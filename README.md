@@ -13,7 +13,27 @@ Authoritative references:
 - [Linux HID gadget driver](https://docs.kernel.org/usb/gadget_hid.html)
 - [Apple: allow accessibility apps to access your Mac](https://support.apple.com/en-ie/guide/mac-help/mh43185/27/mac/27)
 
-## Installation
+## Single-command installation (Linux or Mac)
+
+Prerequisite: install GitHub CLI (`gh`) and Git, and run `gh auth login` using an account with access to this **private** repository. On Mac, have Homebrew or Python 3.10+ with Tk installed. Then run the same command on each machine:
+
+```sh
+(b=$(mktemp -d) && trap 'rm -rf "$b"' EXIT && gh repo clone indipranisha/lan-keyboard "$b/source" -- --depth 1 && bash "$b/source/install.sh")
+```
+
+The installer detects the OS. On Ubuntu/Debian it installs Python, Tk, venv and SSH with apt (sudo may prompt). On Mac it uses an existing Tk-enabled Python, or installs [Python 3.13 and Tk through Homebrew](https://formulae.brew.sh/formula/python-tk@3.13) if needed, then installs the receiver dependencies in a private virtual environment. Other Linux distributions need Python 3.10+, Tk, venv and SSH installed beforehand.
+
+It installs the app under `~/.local/share/lan-keyboard` and a launcher at `~/.local/bin/lan-keyboard`. Launch on either computer with:
+
+```sh
+~/.local/bin/lan-keyboard
+```
+
+If `~/.local/bin` is in your PATH, `lan-keyboard` is enough. Repeating the installation command updates the application files. This does not create the SSH tunnel, enable Remote Login or grant Mac Accessibility permission; follow the connection steps below. Private-repository authentication is required on each machine; an unauthenticated raw download link will not work.
+
+To uninstall, remove `~/.local/share/lan-keyboard` and `~/.local/bin/lan-keyboard`. Disable Remote Login separately if no longer needed.
+
+## Manual installation
 
 Copy this directory to **both** computers. Use Python 3.10 or newer.
 
