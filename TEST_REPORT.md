@@ -1,6 +1,6 @@
-# 0.15.0 verification report
+# 0.16.0 verification report
 
-Release: **0.15.0**. The stable GitHub release is published only after successful CI for every tagged role commit; it contains immutable verification-run links.
+Release: **0.16.0**. The stable GitHub release is published only after successful CI for every tagged role commit; it contains immutable verification-run links.
 
 ## Scope and acceptance checks
 
@@ -39,3 +39,7 @@ Current per-role run status (the stable GitHub release lists immutable run URLs 
 | receiver-windows | [![verification](https://github.com/indipranisha/ssh-hid-keyboard/actions/workflows/verify.yml/badge.svg?branch=receiver-windows)](https://github.com/indipranisha/ssh-hid-keyboard/actions/workflows/verify.yml?query=branch%3Areceiver-windows) |
 
 UI/UX usability checks were developer task-based checks, not an external participant study. Repeated-session tests exercise 30 sessions per receiver suite; they do not establish days of unattended uptime. OS package/driver installers and target-application-specific behavior still require acceptance on the destination machine.
+
+## 0.16.0 acceptance additions
+
+Native tray Show restoration, unsupported-tray fallback, per-role single-instance restore IPC, Unicode-aware live highlighting, header Quit placement and GhostKeys launcher/logo migration are covered by regression and native UI checks. Exact CI results are linked from the release after verification.

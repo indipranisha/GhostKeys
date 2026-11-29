@@ -13,7 +13,7 @@ import string
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from tkinter import ttk
-from ui import theme, header, card, about, bind_clipboard, ConnectionLight, Button
+from ui import theme, header, card, about, bind_clipboard, ConnectionLight, Button, show_window
 from network import machine_info, details
 from receiver_settings import Listener, load as load_preferences, validate as validate_preferences, config_path as preferences_path
 from common import normalize
@@ -129,7 +129,7 @@ def load_token():
     os.chmod(path,0o600)
     return token
 
-def main():
+def run_receiver(commands,instance):
     from backend import Backend
     from tray import Tray
     parser=argparse.ArgumentParser();parser.add_argument('--port',type=int,default=None);args=parser.parse_args()
@@ -144,7 +144,7 @@ def main():
         dialog.destroy();return
     preferences['receiver_port']=listener.port
     root=tk.Tk();version=APP_VERSION
-    root.title(f'SSH HID Keyboard {version} — Receiver')
+    root.title(f'GhostKeys {version} — Receiver')
     theme(root);root.minsize(640,420);root.geometry('700x440')
     state_card=ttk.Frame(root,style='Card.TFrame',padding=10);state_card.pack(fill='x',padx=16,pady=(0,8))
     status=tk.StringVar();connection=tk.StringVar(value=details(None,listener.server.info.get('ip'),'—',listener.port))
@@ -170,12 +170,10 @@ def main():
     ttk.Label(network,textvariable=connection,style='Muted.TLabel',wraplength=650,justify='left').pack(anchor='w')
 
     footer=ttk.Frame(root,padding=(16,0,16,12));footer.pack(fill='x')
-    commands=__import__('queue').Queue()
-    tray=Tray(commands)
+    tray=Tray(commands,role='receiver')
     tray.start()
     def hide():
-        if tray.available and tray.ready.is_set(): root.withdraw()
-        else: root.iconify()
+        tray.minimize(root)
     updating=False
     def update():
         nonlocal updating
@@ -200,7 +198,6 @@ def main():
         closing=True
         if poll_after:root.after_cancel(poll_after);poll_after=None
         gate.disarm();tray.close();listener.close();root.destroy()
-    Button(footer,text='Quit receiver',command=close).pack(side='right')
     def settings_dialog():
         from tkinter import messagebox
         dialog=tk.Toplevel(root);dialog.title('Receiver settings');dialog.transient(root);dialog.resizable(False,False)
@@ -232,7 +229,7 @@ def main():
         Button(buttons,text='Save',style='Primary.TButton',command=apply).pack(side='left')
         dialog.grab_set()
     first=root.winfo_children()[0]
-    header(root,'Receiver  /  Keyboard input',[('Settings',settings_dialog),('About',lambda:about(root,update))])
+    header(root,'Receiver  /  Keyboard input',[('Settings',settings_dialog),('About',lambda:about(root,update)),('Quit receiver',close)])
     root.winfo_children()[-1].pack_configure(before=first)
     last_bytes=0;last_time=time.monotonic()
     def poll():
@@ -249,7 +246,7 @@ def main():
                         updating=False;gate.maintenance=False
                         (messagebox.showinfo if kind=='update_done' else messagebox.showerror)('Update',value)
                     continue
-                if command=='show': root.deiconify();root.lift()
+                if command=='show': show_window(root)
                 elif command=='disarm': gate.disarm()
                 elif command=='quit':
                     close()
@@ -273,5 +270,13 @@ def main():
         if not closing: poll_after=root.after(50,poll)
     root.protocol('WM_DELETE_WINDOW',hide)
     poll();root.mainloop()
+
+def main():
+    from app_instance import Instance
+    commands=__import__('queue').Queue();instance=Instance('receiver',lambda:commands.put('show'))
+    try:
+        if not instance.acquire():return
+        run_receiver(commands,instance)
+    finally:instance.close()
 
 if __name__=='__main__':main()
