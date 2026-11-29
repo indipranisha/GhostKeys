@@ -4,6 +4,7 @@ import json
 import threading
 import queue
 import tkinter as tk
+from pathlib import Path
 from tkinter import ttk, messagebox
 from urllib.request import Request, build_opener, ProxyHandler
 from common import settings, normalize, delay
@@ -11,7 +12,8 @@ from common import settings, normalize, delay
 class Sender:
     def __init__(self, root):
         self.root = root
-        root.title('SSH HID Keyboard — Sender')
+        version = (Path(__file__).with_name('VERSION')).read_text().strip()
+        root.title(f'SSH HID Keyboard {version} — Sender')
         self.stop = threading.Event()
         self.events = queue.Queue()
         self.running = False

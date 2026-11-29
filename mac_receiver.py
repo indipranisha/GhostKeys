@@ -7,6 +7,7 @@ import secrets
 import threading
 import time
 import tkinter as tk
+from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from common import normalize
 
@@ -126,7 +127,8 @@ def main():
     server.daemon_threads = True
     threading.Thread(target=server.serve_forever, daemon=True).start()
     root = tk.Tk()
-    root.title('SSH HID Keyboard — Mac receiver')
+    version = (Path(__file__).with_name('VERSION')).read_text().strip()
+    root.title(f'SSH HID Keyboard {version} — Mac receiver')
     tk.Label(root, text='Session token (copy to Linux):').pack(padx=15, pady=8)
     entry = tk.Entry(root, width=62)
     entry.insert(0, token)

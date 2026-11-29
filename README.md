@@ -1,5 +1,7 @@
 # SSH HID Keyboard
 
+Current version: **0.8**. See [CHANGELOG.md](CHANGELOG.md) for release notes.
+
 Choose the sender platform: [Linux branch](https://github.com/indipranisha/ssh-hid-keyboard/tree/linux) or [Windows branch](https://github.com/indipranisha/ssh-hid-keyboard/tree/windows). Each branch starts with its own installation steps. The Mac receiver is included in both. The `master` branch contains the shared source and cross-platform tests.
 
 **Suggested product name: KeyBridge SSH.** The repository/project name is SSH HID Keyboard; KeyBridge SSH is the shorter user-facing product name.
