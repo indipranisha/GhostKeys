@@ -399,6 +399,7 @@ class Sender:
             messagebox.showinfo('Update','Wait for the update to finish before closing.');return
         if self.closing:return
         self.closing=True
+        if self.instance:self.instance.begin_close()
         if getattr(self,'poll_after',None):self.root.after_cancel(self.poll_after);self.poll_after=None
         self.quit.set();self.disconnect();self.status.set('Closing connection…')
         deadline=time.monotonic()+4
