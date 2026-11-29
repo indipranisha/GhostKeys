@@ -22,3 +22,6 @@ Version 0.8. This branch contains only the Windows sender. On a different machin
 7. Enter the receiver token in the sender, paste text, click Start, and focus a safe text field on the receiver during the countdown. Stop from either machine if needed.
 
 The sender uses the same protocol with all three receivers. It preserves spaces and line breaks as keyboard events. The receiving application's editing behavior can still affect the result. The USB connector does not make the sender a physical HID keyboard.
+
+## Version 0.9.0
+Timing fields use milliseconds; speed supports 400 WPM. Pause / Resume retains the active session and next character. Choose random character pauses or a fixed N interval. Settings → save configuration stores the token and timing locally in ~/.config/ssh-hid-keyboard/sender.json. Protect this file as a credential. Connection information appears after authentication. SSH tunnel setup remains manual in this release.
