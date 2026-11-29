@@ -13,7 +13,7 @@ This branch contains only the Windows receiver. Install [sender-linux](https://g
    ```
 
 3. The installer enables the Windows OpenSSH Server and creates a launcher. If Windows Defender Firewall does not already allow OpenSSH Server on your private LAN, enable its inbound rule in Windows Security. Use a Windows account permitted to sign in through SSH. Note its username (`whoami`) and the computer's LAN address (`ipconfig`).
-4. In a normal PowerShell window on the receiver's interactive desktop, start the app using the full launcher path printed by the installer. Keep it open. Locking the desktop or using a noninteractive session prevents typing into applications.
+4. In a normal PowerShell window on the receiver's interactive desktop, double-click the receiver Desktop or Start Menu shortcut (or use the full launcher path printed by the installer). Keep it open. Locking the desktop or using a noninteractive session prevents typing into applications.
 5. In sender Settings, save the SSH connection and token, then click Connect to create the tunnel.
 6. Click **Arm receiver**, copy its token into the sender, and focus a safe plain-text field during the sender countdown. Changing the foreground window during a session disarms the receiver. Use **STOP / Disarm** or hold Escape on Windows to stop.
 
