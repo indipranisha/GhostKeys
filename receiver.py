@@ -131,7 +131,7 @@ def main():
     header(root,'Receiver  /  Ready for keyboard input',[('About',lambda:about(root))])
     state_card=card(root,'Keyboard access');state_card.pack(fill='x',padx=24,pady=(0,14))
     status=tk.StringVar();connection=tk.StringVar(value='Disconnected | 0 text bytes/s')
-    ttk.Label(state_card,textvariable=status,style='Badge.TLabel').pack(anchor='w')
+    state_label=ttk.Label(state_card,textvariable=status,style='Inactive.TLabel');state_label.pack(anchor='w')
     ttk.Label(state_card,text='Armed until you click Disarm. Input follows the focused application.',style='Muted.TLabel').pack(anchor='w',pady=(6,12))
     actions=ttk.Frame(state_card,style='Card.TFrame');actions.pack(fill='x')
     arm_button=ttk.Button(actions,text='Arm receiver',style='Primary.TButton',command=gate.arm);arm_button.pack(side='left',padx=(0,8))
@@ -207,6 +207,7 @@ def main():
             gate.expire()
 
             status.set('Updating…' if updating else ('Armed · accepting keyboard input' if gate.armed else 'Disarmed · keyboard input blocked'))
+            state_label.configure(style='Badge.TLabel' if gate.armed else 'Inactive.TLabel')
             arm_button.state(['disabled'] if gate.armed or updating else ['!disabled'])
             disarm_button.state(['!disabled'] if gate.armed and not updating else ['disabled'])
             now=time.monotonic()
