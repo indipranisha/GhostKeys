@@ -23,7 +23,7 @@ mkdir -p "$app_dir" "$bin_dir"
 if [ ! -x "$app_dir/.venv/bin/python" ]; then
   "$python_bin" -m venv "$app_dir/.venv"
 fi
-for file in common.py receiver.py backend.py requirements-mac.txt README.md VERSION; do
+for file in common.py receiver.py backend.py tray.py desktop.py requirements-app.txt requirements-mac.txt README.md VERSION; do
   if [ "$source_dir" != "$app_dir" ]; then cp "$source_dir/$file" "$app_dir/$file"; fi
 done
 "$app_dir/.venv/bin/python" -m pip install -r "$app_dir/requirements-mac.txt"
@@ -36,3 +36,6 @@ path.chmod(0o755)
 PY
 printf '\nInstalled. Launch with:\n  %s/ssh-hid-keyboard\n' "$bin_dir"
 printf '\nEnable Accessibility for the receiver and Remote Login manually; see README.md.\n'
+
+"$app_dir/.venv/bin/python" -m pip install -r "$app_dir/requirements-app.txt"
+"$app_dir/.venv/bin/python" "$app_dir/desktop.py" "$app_dir" receiver.py receiver

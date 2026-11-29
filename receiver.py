@@ -1,133 +1,166 @@
 #!/usr/bin/env python3
-"""Receiver: loopback only, bearer token, local arming and focus lock."""
+"""Locally armed, authenticated keyboard receiver behind a loopback SSH tunnel."""
 import argparse
 import hmac
 import json
+import os
 import secrets
 import socket
-import uuid
 import threading
+import time
 import tkinter as tk
+import uuid
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from common import normalize
 
+LEASE_SECONDS=8
+
+def machine_info():
+    node=uuid.getnode()
+    mac=':'.join(f'{node >> shift & 255:02x}' for shift in range(40,-1,-8)) if not node & (1 << 40) else 'unavailable'
+    try: ips=sorted({item[4][0] for item in socket.getaddrinfo(socket.gethostname(),None) if not item[4][0].startswith(('127.','::1'))})
+    except OSError: ips=[]
+    return dict(hostname=socket.gethostname(),ip=', '.join(ips) or 'unavailable',mac=mac)
+
 class Gate:
-    def __init__(self, backend):
-        self.backend = backend
-        self.lock = threading.RLock()
+    def __init__(self,backend):
+        self.backend=backend;self.lock=threading.RLock()
+        self.owner=None;self.peer={};self.last_seen=0;self.bytes=0
         self.stop()
-
     def stop(self):
+        with self.lock: self.armed=False;self.session=None;self.pid=None
+    def expire(self):
         with self.lock:
-            self.armed = False
-            self.session = None
-            self.pid = None
-
+            if self.owner and time.monotonic()-self.last_seen > LEASE_SECONDS:
+                self.stop();self.owner=None;self.peer={}
+    def touch(self,owner):
+        self.expire()
+        if not owner or owner != self.owner: raise ValueError('Sender disconnected; reconnect and arm again')
+        self.last_seen=time.monotonic()
+    def connect(self,owner,peer):
+        with self.lock:
+            self.expire()
+            if not isinstance(owner,str) or not 16 <= len(owner) <= 128: raise ValueError('Invalid sender identity')
+            if self.owner and owner != self.owner: raise ValueError('Another sender is connected')
+            if not isinstance(peer,dict): raise ValueError('Invalid peer metadata')
+            self.peer={key:str(peer.get(key,''))[:160] for key in ('hostname','ip','mac','ssh_username','ssh_port','local_port','receiver_host')}
+            self.owner=owner;self.last_seen=time.monotonic()
     def arm(self):
-        with self.lock:
-            self.stop()
-            self.armed = True
-
+        with self.lock: self.stop();self.armed=True
     def begin(self):
         with self.lock:
-            if not self.armed or self.session:
-                raise ValueError('Receiver is disarmed or already has an active session')
-            self.backend.check()
-            self.pid = self.backend.focus()
-            self.session = secrets.token_hex(16)
+            if not self.armed or self.session: raise ValueError('Receiver is disarmed or already typing')
+            self.backend.check();self.pid=self.backend.focus();self.session=secrets.token_hex(16)
             return self.session
-
-    def key(self, session, char):
+    def key(self,session,char):
         with self.lock:
-            if not self.armed or not self.session or session != self.session:
-                raise ValueError('Session stopped; arm locally again')
-            if not isinstance(char, str) or len(char) != 1 or normalize(char) != char:
-                raise ValueError('Expected one supported character')
-            if self.backend.focus() != self.pid or self.backend.escape():
-                self.stop()
-                raise ValueError('Focus changed or Escape held; receiver disarmed')
-            self.backend.check()
-            self.backend.emit(char)
+            if not self.armed or not self.session or session != self.session: raise ValueError('Session stopped; arm locally again')
+            if not isinstance(char,str) or len(char)!=1 or normalize(char)!=char: raise ValueError('Expected one supported character')
+            if self.backend.focus()!=self.pid or self.backend.escape():
+                self.stop();raise ValueError('Focus changed or Escape held; receiver disarmed')
+            self.backend.check();self.backend.emit(char);self.bytes+=len(char.encode())
 
-def handler(gate, token):
+def handler(gate,token):
     class Handler(BaseHTTPRequestHandler):
-        def log_message(self, *args):
-            pass  # Never log pasted text or tokens.
-
+        def log_message(self,*args): pass
         def do_POST(self):
-            self.connection.settimeout(2)
-            status, reply = 200, {}
+            self.connection.settimeout(3)
+            status,reply=200,{}
             try:
-                if not hmac.compare_digest(self.headers.get('Authorization', ''), 'Bearer ' + token):
-                    raise ValueError('Invalid token')
-                size = int(self.headers.get('Content-Length', '0'))
-                if not 0 < size <= 4096:
-                    raise ValueError('Invalid request size')
-                data = json.loads(self.rfile.read(size))
-                if not isinstance(data, dict):
-                    raise ValueError('Expected object')
-                if self.path == '/status':
-                    reply = {'ip': socket.gethostbyname(socket.gethostname()), 'mac': ':'.join(f'{(uuid.getnode() >> shift) & 255:02x}' for shift in range(40,-1,-8)), 'port': self.server.server_address[1]}
-                elif self.path == '/begin':
-                    reply = {'session': gate.begin()}
-                elif self.path == '/key':
-                    gate.key(data.get('session'), data.get('char'))
-                elif self.path == '/stop':
-                    gate.stop()
-                else:
-                    raise ValueError('Unknown operation')
-            except Exception as e:
-                status, reply = 400, {'error': str(e)}
-            body = json.dumps(reply).encode()
-            self.send_response(status)
-            self.send_header('Content-Type', 'application/json')
-            self.send_header('Content-Length', str(len(body)))
-            self.end_headers()
-            self.wfile.write(body)
+                if not hmac.compare_digest(self.headers.get('Authorization',''),'Bearer '+token): raise ValueError('Invalid token')
+                size=int(self.headers.get('Content-Length','0'))
+                if not 0 < size <= 4096: raise ValueError('Invalid request size')
+                data=json.loads(self.rfile.read(size))
+                if not isinstance(data,dict): raise ValueError('Expected object')
+                with gate.lock:
+                    if self.path=='/connect': gate.connect(data.get('client_id'),data.get('peer',{}))
+                    else:
+                        gate.touch(data.get('client_id'))
+                        if self.path=='/heartbeat': pass
+                        elif self.path=='/begin': reply={'session':gate.begin()}
+                        elif self.path=='/key': gate.key(data.get('session'),data.get('char'))
+                        elif self.path=='/stop':
+                            if data.get('session') != gate.session: raise ValueError('Invalid session')
+                            gate.stop()
+                        elif self.path=='/disconnect': gate.stop();gate.owner=None;gate.peer={}
+                        else: raise ValueError('Unknown operation')
+                    if self.path in ('/connect','/heartbeat'):
+                        reply={**self.server.info,'port':self.server.server_port,'bytes':gate.bytes,'armed':gate.armed}
+            except Exception as error: status,reply=400,{'error':str(error)}
+            body=json.dumps(reply).encode()
+            self.send_response(status);self.send_header('Content-Type','application/json');self.send_header('Content-Length',str(len(body)));self.end_headers()
+            try: self.wfile.write(body)
+            except OSError: pass
     return Handler
 
+def load_token():
+    directory=Path(os.environ.get('APPDATA',Path.home()/'.config'))/'ssh-hid-keyboard'
+    directory.mkdir(parents=True,exist_ok=True)
+    path=directory/'receiver-token'
+    try:
+        token=path.read_text().strip()
+        if len(token)>=32: return token
+    except FileNotFoundError: pass
+    token=secrets.token_urlsafe(32)
+    fd=os.open(path,os.O_WRONLY|os.O_CREAT|os.O_TRUNC,0o600)
+    with os.fdopen(fd,'w') as file:file.write(token+'\n')
+    os.chmod(path,0o600)
+    return token
 
 def main():
     from backend import Backend
-    parser = argparse.ArgumentParser()
-    parser.add_argument('--port', type=int, default=8765)
-    args = parser.parse_args()
-    backend = Backend()
-    gate = Gate(backend)
-    token = secrets.token_urlsafe(32)
-    server = ThreadingHTTPServer(('127.0.0.1', args.port), handler(gate, token))
-    server.daemon_threads = True
-    threading.Thread(target=server.serve_forever, daemon=True).start()
-    root = tk.Tk()
-    version = (Path(__file__).with_name('VERSION')).read_text().strip()
+    from tray import Tray
+    parser=argparse.ArgumentParser();parser.add_argument('--port',type=int,default=8765);args=parser.parse_args()
+    backend=Backend();gate=Gate(backend);token=load_token()
+    server=ThreadingHTTPServer(('127.0.0.1',args.port),handler(gate,token));server.info=machine_info();server.daemon_threads=True
+    threading.Thread(target=server.serve_forever,daemon=True).start()
+    root=tk.Tk();version=Path(__file__).with_name('VERSION').read_text().strip()
     root.title(f'SSH HID Keyboard {version} — Receiver')
-    tk.Label(root, text='Session token (copy to sender):').pack(padx=15, pady=8)
-    entry = tk.Entry(root, width=62)
-    entry.insert(0, token)
-    entry.configure(state='readonly')
-    entry.pack(padx=15)
-    tk.Label(root, text=f'Host: {socket.gethostname()} | Port: {args.port} | SSH tunnel required').pack(pady=5)
-    tk.Button(root, text='Minimize', command=root.iconify).pack()
-    status = tk.StringVar()
-    tk.Label(root, textvariable=status).pack(padx=15, pady=10)
-    tk.Button(root, text='Arm receiver', command=gate.arm).pack(pady=5)
-    tk.Button(root, text='STOP / Disarm', command=gate.stop, fg='red').pack(pady=10)
-    tk.Label(root, text='After arming, focus the destination app before the sender countdown ends.\nChanging focus stops typing. Hold Escape here to stop.').pack(padx=15, pady=8)
-    def poll():
-        with gate.lock:
-            if backend.escape():
-                gate.stop()
-            status.set('Armed' if gate.armed else 'Disarmed')
-        root.after(50, poll)
+    tk.Label(root,text='Receiver token (saved locally; share privately with sender):').pack(padx=15,pady=8)
+    entry=tk.Entry(root,width=65);entry.insert(0,token);entry.configure(state='readonly');entry.pack(padx=15)
+    tk.Label(root,text=f"Host {server.info['hostname']} | IP {server.info['ip']}\nMachine MAC {server.info['mac']} | loopback port {args.port}\nSSH tunnel required; password and token are never sent as display metadata.",wraplength=650).pack(pady=8)
+    status=tk.StringVar();connection=tk.StringVar(value='Disconnected | 0 text bytes/s')
+    tk.Label(root,textvariable=status).pack(pady=8)
+    tk.Button(root,text='Arm receiver',command=gate.arm).pack(pady=5)
+    tk.Button(root,text='STOP / Disarm',command=gate.stop,fg='red').pack(pady=5)
+    tk.Label(root,text='Arm, then focus the destination before the sender countdown ends.\nChanging focus or holding Escape stops typing.').pack(padx=15,pady=8)
+    tk.Label(root,textvariable=connection,wraplength=650).pack(padx=15,pady=8)
+    commands=__import__('queue').Queue()
+    tray=Tray(commands)
+    tray.start()
+    def hide():
+        if tray.available and tray.ready.is_set(): root.withdraw()
+        else: root.iconify()
+    tk.Button(root,text='Minimize to tray',command=hide).pack(pady=5)
+    tk.Label(root,text=tray.error,wraplength=650).pack()
+    closing=False
     def close():
-        gate.stop()
-        server.shutdown()
-        root.destroy()
-    root.bind('<Escape>', lambda e: gate.stop())
-    root.protocol('WM_DELETE_WINDOW', close)
-    poll()
-    root.mainloop()
+        nonlocal closing
+        closing=True;gate.stop();tray.close();server.shutdown();server.server_close();root.destroy()
+    tk.Button(root,text='Quit receiver',command=close).pack(pady=5)
+    last_bytes=0;last_time=time.monotonic()
+    def poll():
+        nonlocal last_bytes,last_time
+        import queue
+        try:
+            while True:
+                command=commands.get_nowait()
+                if command=='show': root.deiconify();root.lift()
+                elif command=='stop': gate.stop()
+                elif command=='quit': close();return
+        except queue.Empty: pass
+        with gate.lock:
+            gate.expire()
+            if backend.escape(): gate.stop()
+            status.set('Armed' if gate.armed else 'Disarmed')
+            now=time.monotonic()
+            if now-last_time>=1:
+                speed=max(0,gate.bytes-last_bytes)/(now-last_time);last_bytes=gate.bytes;last_time=now
+                peer=gate.peer
+                connection.set(f"Connected | {speed:.1f} text bytes/s | sender {peer.get('hostname')}\nReported IP {peer.get('ip')} | machine MAC {peer.get('mac')}\nSSH {peer.get('ssh_username')}:{peer.get('ssh_port')} | sender tunnel port {peer.get('local_port')} | receiver port {args.port}" if gate.owner else 'Disconnected | 0 text bytes/s')
+        if not closing: root.after(50,poll)
+    root.bind('<Escape>',lambda event:gate.stop());root.protocol('WM_DELETE_WINDOW',hide)
+    poll();root.mainloop()
 
-if __name__ == '__main__':
-    main()
+if __name__=='__main__':main()
