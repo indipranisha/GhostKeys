@@ -26,7 +26,7 @@ def machine_info():
 class Gate:
     def __init__(self,backend):
         self.backend=backend;self.lock=threading.RLock()
-        self.owner=None;self.peer={};self.last_seen=0;self.bytes=0
+        self.owner=None;self.peer={};self.last_seen=0;self.bytes=0;self.maintenance=False
         self.stop()
     def stop(self):
         with self.lock: self.armed=False;self.session=None;self.pid=None
@@ -40,6 +40,7 @@ class Gate:
         self.last_seen=time.monotonic()
     def connect(self,owner,peer):
         with self.lock:
+            if self.maintenance: raise ValueError('Receiver is updating; reconnect after restart')
             self.expire()
             if not isinstance(owner,str) or not 16 <= len(owner) <= 128: raise ValueError('Invalid sender identity')
             if self.owner and owner != self.owner: raise ValueError('Another sender is connected')
@@ -47,7 +48,8 @@ class Gate:
             self.peer={key:str(peer.get(key,''))[:160] for key in ('hostname','ip','mac','ssh_username','ssh_port','local_port','receiver_host')}
             self.owner=owner;self.last_seen=time.monotonic()
     def arm(self):
-        with self.lock: self.stop();self.armed=True
+        with self.lock:
+            if not self.maintenance: self.stop();self.armed=True
     def begin(self):
         with self.lock:
             if not self.armed or self.session: raise ValueError('Receiver is disarmed or already typing')
@@ -138,30 +140,55 @@ def main():
     def hide():
         if tray.available and tray.ready.is_set(): root.withdraw()
         else: root.iconify()
-    tk.Button(root,text='Minimize to tray',command=hide).pack(pady=5)
+    updating=False
+    def update():
+        nonlocal updating
+        from tkinter import messagebox
+        if updating: return
+        with gate.lock:
+            if gate.owner or gate.armed:
+                messagebox.showinfo('Update','Disconnect the sender and disarm the receiver before updating.');return
+            gate.maintenance=True;updating=True
+        from updater import start
+        start(Path(__file__).resolve().parent,commands)
+    tk.Button(root,text='Update',command=update).pack(pady=5)
+    tk.Button(root,text='Minimize to tray' ,command=hide).pack(pady=5)
     tk.Label(root,text=tray.error,wraplength=650).pack()
     closing=False
     def close():
         nonlocal closing
+        if updating:
+            from tkinter import messagebox
+            messagebox.showinfo('Update','Wait for the update to finish before quitting.');return
         closing=True;gate.stop();tray.close();server.shutdown();server.server_close();root.destroy()
     tk.Button(root,text='Quit receiver',command=close).pack(pady=5)
     last_bytes=0;last_time=time.monotonic()
     def poll():
-        nonlocal last_bytes,last_time
+        nonlocal last_bytes,last_time,updating
         import queue
         try:
             while True:
                 command=commands.get_nowait()
+                if isinstance(command,tuple):
+                    kind,value=command
+                    if kind=='update_progress': connection.set(value)
+                    elif kind in ('update_done','update_error'):
+                        from tkinter import messagebox
+                        updating=False;gate.maintenance=False
+                        (messagebox.showinfo if kind=='update_done' else messagebox.showerror)('Update',value)
+                    continue
                 if command=='show': root.deiconify();root.lift()
                 elif command=='stop': gate.stop()
-                elif command=='quit': close();return
+                elif command=='quit':
+                    close()
+                    if closing: return
         except queue.Empty: pass
         with gate.lock:
             gate.expire()
             if backend.escape(): gate.stop()
-            status.set('Armed' if gate.armed else 'Disarmed')
+            status.set('Updating…' if updating else ('Armed' if gate.armed else 'Disarmed'))
             now=time.monotonic()
-            if now-last_time>=1:
+            if not updating and now-last_time>=1:
                 speed=max(0,gate.bytes-last_bytes)/(now-last_time);last_bytes=gate.bytes;last_time=now
                 peer=gate.peer
                 connection.set(f"Connected | {speed:.1f} text bytes/s | sender {peer.get('hostname')}\nReported IP {peer.get('ip')} | machine MAC {peer.get('mac')}\nSSH {peer.get('ssh_username')}:{peer.get('ssh_port')} | sender tunnel port {peer.get('local_port')} | receiver port {args.port}" if gate.owner else 'Disconnected | 0 text bytes/s')
