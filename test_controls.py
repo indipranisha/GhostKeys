@@ -1,0 +1,49 @@
+"""Sender UI behavior with real Tk and a fake authenticated receiver."""
+import queue
+import threading
+import time
+import tkinter as tk
+import unittest
+from unittest.mock import patch
+from connection import DEFAULTS
+from linux_sender import Sender
+
+class SenderControlTests(unittest.TestCase):
+ def setUp(self):
+  try:self.root=tk.Tk();self.root.withdraw()
+  except tk.TclError as error:raise unittest.SkipTest(str(error))
+  with patch('linux_sender.secrets_for',return_value=('','')),patch('linux_sender.load_config',return_value=DEFAULTS.copy()):self.app=Sender(self.root)
+  class Client:
+   def __init__(self):self.calls=[];self.armed=False;self.revision=0
+   def request(self,path,data=None):
+    self.calls.append(path)
+    if path=='arm':self.armed=True;self.revision+=1
+    elif path=='disarm':self.armed=False;self.revision+=1
+    return {'armed':self.armed,'state_revision':self.revision,'bytes':0,'port':8765,'ip':'127.0.0.1','version':'fixture'}
+  self.client=Client();self.app.client=self.client
+ def tearDown(self):
+  self.app.quit.set();self.app.playback.stopped.set()
+  try:self.root.destroy()
+  except tk.TclError:pass
+ def pump(self,predicate):
+  deadline=time.monotonic()+2
+  while not predicate() and time.monotonic()<deadline:self.root.update();time.sleep(.01)
+  self.assertTrue(predicate())
+ def test_remote_arm_disarm_and_stale_heartbeat(self):
+  self.app.remote_control('arm');self.pump(lambda:self.app.receiver_armed is True)
+  self.assertEqual(self.client.calls[0],'arm')
+  self.app.events.put(('receiver_state',(self.client,False,0)));self.app.poll();self.assertTrue(self.app.receiver_armed)
+  self.app.remote_control('disarm');self.pump(lambda:self.app.receiver_armed is False)
+  self.assertTrue(self.app.playback.stopped.is_set());self.assertIn('disarm',self.client.calls)
+ def test_reconnect_blocked_during_cleanup(self):
+  self.app.client=None;self.app.disconnecting=True
+  self.app.connect();self.assertFalse(self.app.connecting)
+ def test_quit_closes_authenticated_connection(self):
+  completed=threading.Event()
+  class Tunnel:
+   def close(self):completed.set()
+  self.app.tunnel=Tunnel();self.app.close()
+  self.assertTrue(completed.wait(1));self.assertIn('disconnect',self.client.calls)
+  self.assertTrue(self.app.quit.is_set())
+  self.pump(lambda:self.app.cleanup_done.is_set())
+if __name__=='__main__':unittest.main()

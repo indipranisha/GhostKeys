@@ -1,0 +1,28 @@
+{
+  "repository": "microsoft/fluentui-system-icons",
+  "revision": "a3de63245b4fa49c30e20d9838593a105affe774",
+  "files": {
+    "start": "assets/Play/SVG/ic_fluent_play_24_filled.svg",
+    "pause": "assets/Pause/SVG/ic_fluent_pause_24_filled.svg",
+    "stop": "assets/Stop/SVG/ic_fluent_stop_24_filled.svg",
+    "connect": "assets/Plug Connected/SVG/ic_fluent_plug_connected_24_filled.svg",
+    "disconnect": "assets/Plug Disconnected/SVG/ic_fluent_plug_disconnected_24_filled.svg",
+    "arm": "assets/Shield Checkmark/SVG/ic_fluent_shield_checkmark_24_color.svg",
+    "disarm": "assets/Lock Closed/SVG/ic_fluent_lock_closed_24_color.svg",
+    "quit": "assets/Power/SVG/ic_fluent_power_24_filled.svg",
+    "settings": "assets/Settings/SVG/ic_fluent_settings_24_color.svg",
+    "about": "assets/Info/SVG/ic_fluent_info_24_filled.svg",
+    "copy": "assets/Copy/SVG/ic_fluent_copy_24_filled.svg",
+    "cut": "assets/Cut/SVG/ic_fluent_cut_24_filled.svg",
+    "paste": "assets/Clipboard/SVG/ic_fluent_clipboard_24_color.svg",
+    "select_all": "assets/Select All On/SVG/ic_fluent_select_all_on_24_filled.svg",
+    "undo": "assets/Arrow Undo/SVG/ic_fluent_arrow_undo_24_filled.svg",
+    "clear": "assets/Delete/SVG/ic_fluent_delete_24_filled.svg",
+    "minimize": "assets/Subtract Square/SVG/ic_fluent_subtract_square_24_filled.svg",
+    "update": "assets/Arrow Sync/SVG/ic_fluent_arrow_sync_24_color.svg",
+    "save": "assets/Save/SVG/ic_fluent_save_24_filled.svg",
+    "cancel": "assets/Dismiss Circle/SVG/ic_fluent_dismiss_circle_24_color.svg",
+    "repository": "assets/Code/SVG/ic_fluent_code_24_filled.svg",
+    "application": "assets/Keyboard/SVG/ic_fluent_keyboard_24_filled.svg"
+  }
+}

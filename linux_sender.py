@@ -10,7 +10,7 @@ import time
 import tkinter as tk
 from pathlib import Path
 from tkinter import ttk, messagebox
-from ui import theme, header, card, about, clipboard, bind_clipboard, ConnectionLight
+from ui import theme, header, card, about, clipboard, bind_clipboard, ConnectionLight, Button
 from network import resolve_address, details, local_address
 from common import settings, normalize
 from connection import (Tunnel, ReceiverClient, load_config, save_config, secrets_for, machine_info, CONFIG_DIR)
@@ -70,6 +70,9 @@ class Sender:
         except Exception as error: self.credential_error = str(error)
         self.tunnel = self.client = None
         self.running = self.connecting = self.updating = False
+        self.control_busy=False;self.receiver_armed=None;self.state_revision=-1;self.disconnecting=False
+        self.cleanup_done=threading.Event();self.cleanup_done.set()
+        self.closing=False
         self.playback = Playback()
         self.quit = threading.Event()
         self.connect_cancel = threading.Event()
@@ -82,8 +85,10 @@ class Sender:
         header(root,'Sender  /  Compose and send', [('Settings',self.settings_dialog),('About',lambda:about(root,self.update))])
         network=card(root,'Connection');network.pack(fill='x',padx=16,pady=(0,8))
         network_actions=ttk.Frame(network,style='Card.TFrame');network_actions.pack(side='right')
-        self.connect_button=ttk.Button(network_actions,text='Connect',style='Primary.TButton',command=self.connect);self.connect_button.pack(side='left',padx=4)
-        self.disconnect_button=ttk.Button(network_actions,text='Disconnect',command=self.disconnect);self.disconnect_button.pack(side='left',padx=4)
+        self.connect_button=Button(network_actions,text='Connect',style='Primary.TButton',command=self.connect);self.connect_button.pack(side='left',padx=4)
+        self.arm_button=Button(network_actions,text='Arm',command=lambda:self.remote_control('arm'));self.arm_button.pack(side='left',padx=4)
+        self.disarm_button=Button(network_actions,text='Disarm',style='Danger.TButton',command=lambda:self.remote_control('disarm'));self.disarm_button.pack(side='left',padx=4)
+        self.disconnect_button=Button(network_actions,text='Disconnect',command=self.disconnect);self.disconnect_button.pack(side='left',padx=4)
         indicators=ttk.Frame(network,style='Card.TFrame');indicators.pack(anchor='w')
         self.ssh_light=ConnectionLight(indicators);self.ssh_light.pack(side='left')
         self.receiver_state=tk.StringVar(value='Receiver: unknown')
@@ -93,7 +98,7 @@ class Sender:
         editor=card(body,'Text to send');editor.grid(row=0,column=0,sticky='nsew',padx=(0,10))
         tools=ttk.Frame(editor,style='Card.TFrame');tools.pack(fill='x',pady=(0,10))
         for label,action in [('Cut','cut'),('Copy','copy'),('Paste','paste'),('Select all','select_all'),('Undo','undo'),('Clear','clear')]:
-            ttk.Button(tools,text=label,command=lambda action=action:clipboard(self.text,action)).pack(side='left',padx=(0,4))
+            Button(tools,text=label,command=lambda action=action:clipboard(self.text,action)).pack(side='left',padx=(0,4))
         text_area=ttk.Frame(editor,style='Card.TFrame');text_area.pack(fill='both',expand=True)
         self.text=tk.Text(text_area,width=50,height=9,wrap='word',undo=True,relief='flat',borderwidth=0,background='#f7f9fc',foreground='#18283f',insertbackground='#12a79b',selectbackground='#cdebe7',padx=10,pady=8,highlightthickness=1,highlightbackground='#dce3ee',highlightcolor='#12a79b')
         scroll=ttk.Scrollbar(text_area,command=self.text.yview);self.text.configure(yscrollcommand=scroll.set)
@@ -125,9 +130,10 @@ class Sender:
         mistake_entry=ttk.Spinbox(mistake_row,from_=0,to=100,textvariable=self.mistake_rate,width=5);mistake_entry.pack(side='right');bind_clipboard(mistake_entry)
         ttk.Label(mistake_page,text='A wrong letter is corrected with Backspace before typing continues.',style='Muted.TLabel',wraplength=220).pack(anchor='w',pady=12)
         playback=ttk.Frame(root,padding=(16,8));playback.pack(side='bottom',fill='x',before=body)
-        self.start_button=ttk.Button(playback,text='Start / Resume',style='Primary.TButton',command=self.start);self.start_button.pack(side='left',padx=(0,8))
-        self.pause_button=ttk.Button(playback,text='Pause',command=self.pause);self.pause_button.pack(side='left',padx=(0,8))
-        self.stop_button=ttk.Button(playback,text='Stop',style='Danger.TButton',command=self.stop);self.stop_button.pack(side='left')
+        self.start_button=Button(playback,text='Start / Resume',style='Primary.TButton',command=self.start);self.start_button.pack(side='left',padx=(0,8))
+        self.pause_button=Button(playback,text='Pause',command=self.pause);self.pause_button.pack(side='left',padx=(0,8))
+        self.stop_button=Button(playback,text='Stop',style='Danger.TButton',command=self.stop);self.stop_button.pack(side='left')
+        Button(playback,text='Quit',command=self.close).pack(side='right',padx=(8,0))
         self.status=tk.StringVar(value='Ready. Connect to a receiver to begin.')
         ttk.Label(playback,textvariable=self.status,style='Subtitle.TLabel',wraplength=500).pack(side='left',padx=12)
         footer=ttk.Frame(root,style='Card.TFrame',padding=(10,8));footer.pack(side='bottom',fill='x',padx=16,pady=(0,12),before=playback)
@@ -153,7 +159,7 @@ class Sender:
         return config
 
     def settings_dialog(self):
-        if self.updating or self.running or self.connecting or self.client:
+        if self.updating or self.running or self.connecting or self.disconnecting or self.client:
             messagebox.showinfo('Settings','Stop and disconnect before changing connection settings.'); return
         dialog=tk.Toplevel(self.root);dialog.title('Connection settings');dialog.transient(self.root)
         dialog.configure(padx=20,pady=16)
@@ -190,12 +196,12 @@ class Sender:
                 self.config=config;self.password=fields['password'].get();self.token=fields['token'].get()
                 dialog.destroy()
             except Exception as error: messagebox.showerror('Settings',str(error),parent=dialog)
-        ttk.Button(dialog,text='Save',command=save).grid(row=12,columnspan=2,pady=8)
+        Button(dialog,text='Save',command=save).grid(row=12,columnspan=2,pady=8)
         dialog.grab_set()
 
     def update(self):
         if self.updating: return
-        if self.running or self.client or self.connecting:
+        if self.running or self.client or self.connecting or self.disconnecting:
             messagebox.showinfo('Update', 'Stop playback and disconnect before updating.');return
         from updater import start
         self.updating=True
@@ -210,7 +216,7 @@ class Sender:
         return bool(answer and answer[0])
 
     def connect(self):
-        if self.updating or self.client or self.connecting: return
+        if self.updating or self.client or self.connecting or self.disconnecting: return
         if not self.config['host'] or not self.token:
             self.settings_dialog();return
         self.connecting=True;self.status.set('Connecting…')
@@ -221,15 +227,16 @@ class Sender:
             try:
                 config['host']=resolve_address(config['host'],config.get('ip_family','IPv4'))
                 tunnel.connect(config,password,lambda host,fingerprint:self.confirm_host(host,fingerprint,cancel))
-                client=ReceiverClient(config['local_port'],token,self.identity)
+                client=ReceiverClient(config['local_port'],token,secrets.token_hex(16))
                 info={'ip':tunnel.sender_ip}
                 info.update(ssh_username=config['username'],ssh_port=config['ssh_port'],local_port=config['local_port'],receiver_host=tunnel.receiver_ip)
                 reply=client.request('connect',{'peer':info})
-                if 'persistent_arming_v2' not in reply.get('features',[]):
+                if not {'persistent_arming_v2','remote_arm'}.issubset(reply.get('features',[])):
                     raise ValueError('Receiver is running an older version. Update it, Quit receiver (including tray), and reopen it before connecting.')
                 config['sender_ip']=tunnel.sender_ip
                 if self.quit.is_set() or cancel.is_set(): raise ValueError('Connection cancelled')
                 self.events.put(('connected',(tunnel,client,config)))
+                self.events.put(('receiver_state',(client,reply['armed'],reply.get('state_revision',0))))
             except Exception as error:
                 if client:
                     try: client.request('disconnect')
@@ -237,17 +244,31 @@ class Sender:
                 tunnel.close();self.events.put(('connect_error',str(error)))
         threading.Thread(target=worker,daemon=True).start()
 
-    def disconnect(self):
-        self.connect_cancel.set()
-        self.stop()
-        client,tunnel=self.client,self.tunnel
-        self.client=self.tunnel=None
-        self.connection.set(details(local_address(self.config['host']),self.config['host'],self.config['local_port'],self.config['receiver_port'],self.config['ssh_port']))
+    def remote_control(self,action):
+        if not self.client or self.control_busy or self.updating:return
+        if action=='disarm':self.stop()
+        self.control_busy=True;client=self.client
         def worker():
-            if client:
-                try: client.request('disconnect')
-                except Exception: pass
-            if tunnel: tunnel.close()
+            try:
+                info=client.request(action)
+                self.events.put(('control_done',(client,info['armed'],None,info.get('state_revision',0))))
+            except Exception as error:self.events.put(('control_done',(client,None,str(error),-1)))
+        threading.Thread(target=worker,daemon=True).start()
+
+    def disconnect(self):
+        self.connect_cancel.set();self.stop()
+        client,tunnel=self.client,self.tunnel
+        self.client=self.tunnel=None;self.receiver_armed=None;self.control_busy=False;self.state_revision=-1
+        self.connection.set(details(local_address(self.config['host']),self.config['host'],self.config['local_port'],self.config['receiver_port'],self.config['ssh_port']))
+        if not client and not tunnel:return
+        self.disconnecting=True;done=threading.Event();self.cleanup_done=done
+        def worker():
+            try:
+                if client:
+                    try:client.request('disconnect')
+                    except Exception:pass
+                if tunnel:tunnel.close()
+            finally:done.set();self.events.put(('disconnected',None))
         threading.Thread(target=worker,daemon=True).start()
 
     def start(self):
@@ -289,7 +310,7 @@ class Sender:
                 config=self.active_config
                 if config:
                     text=details(config.get('sender_ip'),config['host'],config['local_port'],info['port'],config['ssh_port'])+f"  ·  {speed:.0f} B/s  ·  v{info.get('version','?')}"
-                    self.events.put(('receiver_state',(client,info['armed'])))
+                    self.events.put(('receiver_state',(client,info['armed'],info.get('state_revision',0))))
                     self.events.put(('connection',(client,text)))
             except Exception as error: self.events.put(('lost',(client,str(error))))
 
@@ -310,8 +331,15 @@ class Sender:
                     if self.connect_cancel.is_set(): self.disconnect();continue
                     self.connection.set('Connected | 0 text bytes/s');self.status.set('Connected. Arm receiver, focus destination, then Start.')
                 elif kind=='connect_error': self.connecting=False;self.status.set(value)
+                elif kind=='disconnected':self.disconnecting=False
+                elif kind=='control_done':
+                    if value[0] is self.client:
+                        self.control_busy=False
+                        if value[2]:self.status.set('Receiver control failed: '+value[2])
+                        elif value[3]>=self.state_revision:self.state_revision=value[3];self.receiver_armed=value[1];self.receiver_state.set('Receiver: Armed' if value[1] else 'Receiver: Disarmed');self.status.set('Receiver armed' if value[1] else 'Receiver manually disarmed')
                 elif kind=='receiver_state':
-                    if value[0] is self.client:self.receiver_state.set('Receiver: Armed' if value[1] else 'Receiver: Disarmed')
+                    if value[0] is self.client and value[2]>=self.state_revision:
+                        self.state_revision=value[2];self.receiver_armed=value[1];self.receiver_state.set('Receiver: Armed' if value[1] else 'Receiver: Disarmed')
                 elif kind=='connection':
                     if value[0] is self.client: self.connection.set(value[1])
                 elif kind=='lost':
@@ -321,14 +349,20 @@ class Sender:
         except queue.Empty: pass
         self.ssh_light.set(bool(self.client))
         if not self.client:self.receiver_state.set('Receiver: unknown')
-        for button,enabled in [(self.connect_button,not(self.client or self.connecting or self.updating)),(self.disconnect_button,bool(self.client or self.connecting)),(self.start_button,bool(self.client) and not self.updating),(self.pause_button,self.running and not self.playback.paused.is_set()),(self.stop_button,self.running)]:
+        for button,enabled in [(self.connect_button,not(self.client or self.connecting or self.disconnecting or self.updating)),(self.disconnect_button,bool(self.client or self.connecting)),(self.start_button,bool(self.client) and not self.updating),(self.pause_button,self.running and not self.playback.paused.is_set()),(self.stop_button,self.running),(self.arm_button,bool(self.client) and self.receiver_armed is False and not self.control_busy),(self.disarm_button,bool(self.client) and self.receiver_armed is True and not self.control_busy)]:
             button.state(['!disabled'] if enabled else ['disabled'])
         if not self.quit.is_set(): self.root.after(50,self.poll)
 
     def close(self):
         if self.updating:
             messagebox.showinfo('Update','Wait for the update to finish before closing.');return
-        self.quit.set();self.disconnect();self.root.destroy()
+        if self.closing:return
+        self.closing=True;self.quit.set();self.disconnect();self.status.set('Closing connection…')
+        deadline=time.monotonic()+4
+        def finish():
+            if self.cleanup_done.is_set() or time.monotonic()>=deadline:self.root.destroy()
+            else:self.root.after(50,finish)
+        finish()
 
 if __name__=='__main__':
     root=tk.Tk();Sender(root);root.mainloop()
