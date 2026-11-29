@@ -25,6 +25,16 @@ def theme(root):
     root.configure(background='#f0f5f5')
     root._window_icon=tk.PhotoImage(master=root,data=LOGO_SMALL)
     root.iconphoto(True,root._window_icon)
+    def dispose_brand(event):
+        if event.widget is not root:return
+        for name in ('_window_icon','_brand_logo'):
+            photo=getattr(root,name,None)
+            if photo is not None and photo.name:
+                try:root.tk.call('image','delete',photo.name)
+                except tk.TclError:pass
+                photo.name=None
+            setattr(root,name,None)
+    root.bind('<Destroy>',dispose_brand,add='+')
     style=ttk.Style(root);style.theme_use('clam')
     font.nametofont('TkDefaultFont').configure(size=10)
     font.nametofont('TkTextFont').configure(size=10)
