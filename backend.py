@@ -15,8 +15,11 @@ class KEYBDINPUT(ctypes.Structure):
                 ('dwFlags', wintypes.DWORD), ('time', wintypes.DWORD),
                 ('dwExtraInfo', ULONG_PTR)]
 
+class MOUSEINPUT(ctypes.Structure):
+    _fields_ = [('dx', wintypes.LONG), ('dy', wintypes.LONG), ('mouseData', wintypes.DWORD), ('dwFlags', wintypes.DWORD), ('time', wintypes.DWORD), ('dwExtraInfo', ULONG_PTR)]
+
 class INPUT_UNION(ctypes.Union):
-    _fields_ = [('ki', KEYBDINPUT)]
+    _fields_ = [('ki', KEYBDINPUT), ('mi', MOUSEINPUT)]
 
 class INPUT(ctypes.Structure):
     _fields_ = [('type', wintypes.DWORD), ('u', INPUT_UNION)]

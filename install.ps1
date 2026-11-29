@@ -27,7 +27,7 @@ if ((Get-Service sshd).Status -ne 'Running') { throw 'The Windows SSH server did
 
 $appDir = Join-Path $env:LOCALAPPDATA 'Programs\SSH HID Keyboard Receiver'
 New-Item -ItemType Directory -Force -Path $appDir | Out-Null
-foreach ($file in @('common.py', 'receiver.py', 'backend.py', 'README.md', 'VERSION')) {
+foreach ($file in @('common.py', 'receiver.py', 'backend.py', 'tray.py', 'desktop.py', 'requirements-app.txt', 'README.md', 'VERSION')) {
     Copy-Item -Force (Join-Path $sourceDir $file) (Join-Path $appDir $file)
 }
 $venvDir = Join-Path $appDir '.venv'
@@ -40,3 +40,8 @@ $venvPython = Join-Path $venvDir 'Scripts\python.exe'
 $receiver = Join-Path $appDir 'receiver.py'
 Set-Content -Encoding ASCII -Path $launcher -Value "@echo off`r`n`"$venvPython`" `"$receiver`" %*`r`n"
 Write-Host "Installed. Launch the receiver from the interactive desktop with:`n  & `"$launcher`"" -ForegroundColor Green
+
+& $venvPython -m pip install -r (Join-Path $appDir 'requirements-app.txt')
+if ($LASTEXITCODE -ne 0) { throw 'Application dependency installation failed.' }
+& $venvPython (Join-Path $appDir 'desktop.py') $appDir receiver.py receiver
+if ($LASTEXITCODE -ne 0) { throw 'Desktop shortcut installation failed.' }
