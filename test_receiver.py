@@ -47,4 +47,15 @@ class ReceiverTests(unittest.TestCase):
         self.backend.esc=True
         self.request('key',{'session':session,'char':'x'})
         self.assertEqual(self.backend.output,'x');self.assertTrue(self.gate.armed)
+    def test_correction_and_session_message_preserve_arm(self):
+        self.request('connect');self.gate.arm();session=self.request('begin')['session']
+        self.request('corrected_key',{'session':session,'char':'a','wrong':'x'})
+        self.assertEqual(self.backend.output,'x\ba')
+        try:self.request('begin')
+        except HTTPError as error:self.assertIn('already active',json.load(error)['error'])
+        self.assertTrue(self.gate.armed)
+        self.request('stop',{'session':session});self.assertTrue(self.gate.armed)
+        with self.assertRaises(HTTPError):self.request('corrected_key',{'session':session,'char':'a','wrong':'x'})
+        self.gate.disarm();self.assertFalse(self.gate.armed)
+
 if __name__=='__main__':unittest.main()
