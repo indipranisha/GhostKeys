@@ -6,7 +6,7 @@ from urllib.request import Request, urlopen
 from urllib.error import HTTPError
 from http.server import ThreadingHTTPServer
 from common import normalize, settings, delay
-from mac_receiver import Gate, handler
+from receiver import Gate, handler
 
 class Backend:
     pid = 7

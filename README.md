@@ -1,5 +1,17 @@
 # SSH HID Keyboard
 
+Choose one sender branch and one receiver branch. Install each branch on its own machine; the applications communicate through an SSH tunnel over the network.
+
+| Role | Branch | Supported machine |
+| --- | --- | --- |
+| Sender | [sender-windows](https://github.com/indipranisha/ssh-hid-keyboard/tree/sender-windows) | Windows |
+| Sender | [sender-linux](https://github.com/indipranisha/ssh-hid-keyboard/tree/sender-linux) | Linux |
+| Receiver | [receiver-windows](https://github.com/indipranisha/ssh-hid-keyboard/tree/receiver-windows) | Windows |
+| Receiver | [receiver-macos](https://github.com/indipranisha/ssh-hid-keyboard/tree/receiver-macos) | macOS |
+| Receiver | [receiver-linux](https://github.com/indipranisha/ssh-hid-keyboard/tree/receiver-linux) | Linux X11 |
+
+The receiver runs a local listener and must be armed on its machine. The sender opens an SSH tunnel to the receiver's SSH server, then sends characters through the tunnel. The sender and receiver have separate session tokens and Stop controls. The `master` branch is the development source and branch index; install from a role branch.
+
 Current version: **0.8**. See [CHANGELOG.md](CHANGELOG.md) for release notes.
 
 Choose the sender platform: [Linux branch](https://github.com/indipranisha/ssh-hid-keyboard/tree/linux) or [Windows branch](https://github.com/indipranisha/ssh-hid-keyboard/tree/windows). Each branch starts with its own installation steps. The Mac receiver is included in both. The `master` branch contains the shared source and cross-platform tests.

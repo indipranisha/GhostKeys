@@ -30,7 +30,7 @@ class Sender:
         self.start_button = ttk.Button(frame, text='Start', command=self.start)
         self.start_button.grid(row=8, column=0)
         ttk.Button(frame, text='STOP (Esc)', command=self.stop.set).grid(row=8, column=1)
-        self.status = tk.StringVar(value='Arm the Mac receiver, then start. Text goes to the focused Mac application.')
+        self.status = tk.StringVar(value='Arm the receiver, then start. Text goes to its focused application.')
         ttk.Label(frame, textvariable=self.status, wraplength=650).grid(row=9, column=0, columnspan=2)
         frame.columnconfigure(1, weight=1)
         frame.rowconfigure(7, weight=1)
@@ -61,7 +61,7 @@ class Sender:
             v = [var.get() for var in self.values.values()]
             port = int(v[0])
             if not 1 <= port <= 65535 or not v[1]:
-                raise ValueError('Enter a port and the Mac session token')
+                raise ValueError('Enter a port and the receiver session token')
             config = settings(*v[2:6])
             countdown = int(v[6])
             if not 3 <= countdown <= 60:
@@ -86,7 +86,7 @@ class Sender:
         result = 'Stopped'
         try:
             for remaining in range(countdown, 0, -1):
-                self.events.put(('status', f'Starts in {remaining}s — focus the destination on the Mac'))
+                self.events.put(('status', f'Starts in {remaining}s — focus the destination on the receiver'))
                 if self.stop.wait(1):
                     return
             session = request('begin', {})['session']
