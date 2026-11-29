@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import plistlib
 import shutil
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -27,7 +28,8 @@ class LauncherTests(unittest.TestCase):
    desktop.install(self.app,'main.py','test',locations=self.locations)
   entry=self.locations['desktop']/'ssh-hid-test.desktop';text=entry.read_text()
   self.assertIn('Terminal=false',text);self.assertIn('Icon='+str(self.app/'app-icon.png'),text)
-  self.assertIn('"'+str(self.app/'main.py')+'"',text);self.assertTrue(os.access(entry,os.X_OK))
+  command=next(line[5:] for line in text.splitlines() if line.startswith('Exec='))
+  self.assertIn(str(self.app/'main.py'),shlex.split(command));self.assertTrue(os.access(entry,os.X_OK))
  def test_mac_application_link_launches_without_terminal(self):
   if sys.platform!='darwin' or not Path('app-icon.icns').exists():self.skipTest('Requires macOS role assets')
   shutil.copy('app-icon.icns',self.app/'app-icon.icns')
