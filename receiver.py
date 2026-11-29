@@ -15,6 +15,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from tkinter import ttk
 from ui import theme, header, card, about, bind_clipboard, ConnectionLight
 from network import machine_info, details
+from receiver_settings import Listener, load as load_preferences, validate as validate_preferences, config_path as preferences_path
 from common import normalize
 APP_VERSION=Path(__file__).with_name("VERSION").read_text().strip()
 
@@ -125,29 +126,28 @@ def load_token():
 def main():
     from backend import Backend
     from tray import Tray
-    parser=argparse.ArgumentParser();parser.add_argument('--port',type=int,default=8765);args=parser.parse_args()
+    parser=argparse.ArgumentParser();parser.add_argument('--port',type=int,default=None);args=parser.parse_args()
+    preferences=load_preferences()
+    port=preferences['receiver_port'] if args.port is None else args.port
     backend=Backend();gate=Gate(backend);token=load_token()
-    try: server=ThreadingHTTPServer(('127.0.0.1',args.port),handler(gate,token))
+    try: listener=Listener(port,handler(gate,token),machine_info())
     except OSError as error:
         from tkinter import messagebox
         dialog=tk.Tk();dialog.withdraw()
-        messagebox.showerror('Receiver already running or port unavailable',f'Port {args.port} could not be opened. Check the existing receiver in the tray.\n{error}')
+        messagebox.showerror('Receiver already running or port unavailable',f'Port {port} could not be opened. Check the existing receiver in the tray.\n{error}')
         dialog.destroy();return
-    server.info=machine_info();server.daemon_threads=True
-    threading.Thread(target=server.serve_forever,daemon=True).start()
+    preferences['receiver_port']=listener.port
     root=tk.Tk();version=APP_VERSION
     root.title(f'SSH HID Keyboard {version} — Receiver')
-    theme(root);root.minsize(760,720);root.geometry('820x760')
-    header(root,'Receiver  /  Ready for keyboard input',[('About',lambda:about(root))])
-    state_card=card(root,'Keyboard access');state_card.pack(fill='x',padx=24,pady=(0,14))
-    status=tk.StringVar();connection=tk.StringVar(value=details(None,server.info.get('ip'),'—',server.server_port))
-    state_label=ttk.Label(state_card,textvariable=status,style='Tag.TLabel');state_label.pack(anchor='w')
-    ttk.Label(state_card,text='Armed until you click Disarm. Input follows the focused application.',style='Muted.TLabel').pack(anchor='w',pady=(6,12))
-    actions=ttk.Frame(state_card,style='Card.TFrame');actions.pack(fill='x')
+    theme(root);root.minsize(640,460);root.geometry('700x500')
+    state_card=ttk.Frame(root,style='Card.TFrame',padding=10);state_card.pack(fill='x',padx=16,pady=(0,8))
+    status=tk.StringVar();connection=tk.StringVar(value=details(None,listener.server.info.get('ip'),'—',listener.port))
+    state_label=ttk.Label(state_card,textvariable=status,style='Tag.TLabel');state_label.pack(side='left',padx=(0,12))
+    actions=ttk.Frame(state_card,style='Card.TFrame');actions.pack(side='right')
     arm_button=ttk.Button(actions,text='Arm receiver',style='Primary.TButton',command=gate.arm);arm_button.pack(side='left',padx=(0,8))
     disarm_button=ttk.Button(actions,text='Disarm',style='Danger.TButton',command=gate.disarm);disarm_button.pack(side='left')
-    token_card=card(root,'Pair with a sender');token_card.pack(fill='x',padx=24,pady=(0,14))
-    ttk.Label(token_card,text='Share this token privately, then paste it into sender Settings.',style='Muted.TLabel').pack(anchor='w',pady=(0,10))
+    token_card=card(root,'Pair with a sender');token_card.pack(fill='x',padx=16,pady=(0,8))
+    ttk.Label(token_card,text='Share privately with the sender.',style='Muted.TLabel').pack(anchor='w',pady=(0,6))
     token_row=ttk.Frame(token_card,style='Card.TFrame');token_row.pack(fill='x')
     entry=ttk.Entry(token_row);entry.insert(0,token);entry.configure(state='readonly');entry.pack(side='left',fill='x',expand=True,padx=(0,10));bind_clipboard(entry)
     copy_status=tk.StringVar()
@@ -157,13 +157,13 @@ def main():
             copy_status.set('Token copied');root.after(2500,lambda:copy_status.set(''))
         except tk.TclError:copy_status.set('Clipboard unavailable; select and copy the token manually')
     ttk.Button(token_row,text='Copy Token',command=copy_token).pack(side='right')
-    ttk.Label(token_card,textvariable=copy_status,style='Muted.TLabel').pack(anchor='w',pady=(6,0))
-    network=card(root,'Connection details');network.pack(fill='both',expand=True,padx=24,pady=(0,14))
-    ssh_light=ConnectionLight(network);ssh_light.pack(anchor='w',pady=(0,8))
-    ttk.Label(network,textvariable=connection,style='Muted.TLabel',wraplength=720,justify='left').pack(anchor='w',pady=(0,16))
-    ttk.Separator(network).pack(fill='x',pady=(0,16))
-    ttk.Label(network,text='Receiver arming changes only through Arm, Disarm, or Quit.',style='Muted.TLabel').pack(anchor='w')
-    footer=ttk.Frame(root,padding=(24,0,24,20));footer.pack(fill='x')
+    # Clipboard feedback appears beside the token without reserving a blank row.
+    ttk.Label(token_row,textvariable=copy_status,style='Muted.TLabel').pack(side='right',padx=6)
+    network=ttk.Frame(root,style='Card.TFrame',padding=10);network.pack(fill='both',expand=True,padx=16,pady=(0,8))
+    ssh_light=ConnectionLight(network);ssh_light.pack(anchor='w',pady=(0,6))
+    ttk.Label(network,textvariable=connection,style='Muted.TLabel',wraplength=650,justify='left').pack(anchor='w')
+
+    footer=ttk.Frame(root,padding=(16,0,16,12));footer.pack(fill='x')
     commands=__import__('queue').Queue()
     tray=Tray(commands)
     tray.start()
@@ -182,7 +182,7 @@ def main():
             messagebox.showinfo('Update','Disconnect the sender and disarm the receiver before updating.');return
         from updater import start
         start(Path(__file__).resolve().parent,commands)
-    ttk.Button(footer,text='Update',command=update).pack(side='left',padx=(0,8))
+    ttk.Label(footer,text='Armed until Disarm or Quit',style='Subtitle.TLabel').pack(side='left',padx=(0,10))
     ttk.Button(footer,text='Minimize to tray',command=hide).pack(side='left')
     if tray.error: ttk.Label(network,text=tray.error,style='Muted.TLabel',wraplength=700).pack(anchor='w')
     closing=False
@@ -191,8 +191,41 @@ def main():
         if updating:
             from tkinter import messagebox
             messagebox.showinfo('Update','Wait for the update to finish before quitting.');return
-        closing=True;gate.disarm();tray.close();server.shutdown();server.server_close();root.destroy()
+        closing=True;gate.disarm();tray.close();listener.close();root.destroy()
     ttk.Button(footer,text='Quit receiver',command=close).pack(side='right')
+    def settings_dialog():
+        from tkinter import messagebox
+        dialog=tk.Toplevel(root);dialog.title('Receiver settings');dialog.transient(root);dialog.resizable(False,False)
+        panel=ttk.Frame(dialog,style='Card.TFrame',padding=16);panel.pack(fill='both',expand=True)
+        ttk.Label(panel,text='Receiver ports',style='Heading.TLabel').grid(row=0,columnspan=2,sticky='w',pady=(0,10))
+        fields={}
+        for row,(key,label) in enumerate([('receiver_port','Receiver Port'),('ssh_port','SSH Port')],1):
+            ttk.Label(panel,text=label).grid(row=row,column=0,sticky='w',padx=(0,14),pady=6)
+            fields[key]=tk.StringVar(value=str(preferences[key]))
+            entry=ttk.Entry(panel,textvariable=fields[key],width=12);entry.grid(row=row,column=1);bind_clipboard(entry)
+        ttk.Label(panel,text='Receiver Port applies immediately. Update the sender to match.\nSSH Port records the existing OS SSH service port; it does not change sshd.',style='Muted.TLabel',wraplength=410).grid(row=3,columnspan=2,sticky='w',pady=12)
+        def apply():
+            with gate.lock:
+                gate.expire()
+                busy=bool(gate.armed or gate.owner or updating)
+                if not busy:gate.maintenance=True
+            if busy:
+                messagebox.showinfo('Receiver settings','Disconnect and manually disarm before changing ports.',parent=dialog);return
+            try:
+                values=validate_preferences({key:value.get() for key,value in fields.items()})
+                listener.apply(values)
+                preferences.update(values)
+                connection.set(details(None,listener.server.info.get('ip'),'—',listener.port,preferences['ssh_port']))
+                dialog.destroy()
+            except (OSError,ValueError) as error:messagebox.showerror('Receiver settings',str(error),parent=dialog)
+            finally:gate.maintenance=False
+        buttons=ttk.Frame(panel,style='Card.TFrame');buttons.grid(row=4,columnspan=2,sticky='e')
+        ttk.Button(buttons,text='Cancel',command=dialog.destroy).pack(side='left',padx=6)
+        ttk.Button(buttons,text='Save',style='Primary.TButton',command=apply).pack(side='left')
+        dialog.grab_set()
+    first=root.winfo_children()[0]
+    header(root,'Receiver  /  Keyboard input',[('Settings',settings_dialog),('About',lambda:about(root,update))])
+    root.winfo_children()[-1].pack_configure(before=first)
     last_bytes=0;last_time=time.monotonic()
     def poll():
         nonlocal last_bytes,last_time,updating
@@ -226,8 +259,8 @@ def main():
             if not updating and now-last_time>=1:
                 speed=max(0,gate.bytes-last_bytes)/(now-last_time);last_bytes=gate.bytes;last_time=now
                 peer=gate.peer
-                receiver_ip=peer.get('receiver_host') or server.info.get('ip','—')
-                connection.set(f"{speed:.1f} text bytes/s\n"+details(peer.get('ip'),receiver_ip,peer.get('local_port','—'),server.server_port,peer.get('ssh_port','—')))
+                receiver_ip=peer.get('receiver_host') or listener.server.info.get('ip','—')
+                connection.set(details(peer.get('ip'),receiver_ip,peer.get('local_port','—'),listener.port,peer.get('ssh_port',preferences['ssh_port']))+f'  ·  {speed:.0f} B/s')
 
         if not closing: root.after(50,poll)
     root.protocol('WM_DELETE_WINDOW',hide)
