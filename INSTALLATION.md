@@ -26,13 +26,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 
 ## Launch with a click
 
-Double-click **SSH HID Keyboard Receiver** on the Desktop. The same shortcut is available in Start Menu; it targets pythonw.exe and does not open a terminal.
+Double-click **GhostKeys Receiver** on the Desktop. The same shortcut is available in Start Menu; it targets pythonw.exe and does not open a terminal.
 
 If an old launcher is missing, pull this branch and rerun the installer once. Everyday application use and future About updates do not require an open terminal.
 
 ## Update
 
-Use **About → Check for updates**, then quit and reopen. The first upgrade from an older installation without Update requires `git pull --ff-only` followed by this branch's installer. Upgrade both endpoints to 0.15.0 before using sender Arm/Disarm. The sender rejects an older receiver that lacks remote controls.
+Use **About → Check for updates**, then quit and reopen. The first upgrade from an older installation without Update requires `git pull --ff-only` followed by this branch's installer. Upgrade both endpoints to 0.16.0 before using sender Arm/Disarm. The sender rejects an older receiver that lacks remote controls.
 
 ## Configuration and troubleshooting
 
@@ -41,3 +41,11 @@ Settings live under `~/.config/ssh-hid-keyboard` (Windows: `%APPDATA%/ssh-hid-ke
 Receiver Port is the application listener (default 8765); Local Port is the sender's forwarding socket; SSH Port is the OS SSH service (default 22). The sender manages its SSH tunnel; close an old manual tunnel if it occupies Local Port. “Connection refused” means check the SSH service/listener and matching ports. A changed SSH host key is rejected and must be investigated manually.
 
 Receiver arming persists until explicit Disarm or Quit. An already-active-session error is distinct from Disarmed: stop or disconnect the sender before starting another session. No uncertain key acknowledgement is retried automatically; inspect the destination after a connection/input error.
+
+## GhostKeys 0.16.0 desktop changes
+
+Quit sender/receiver is immediately to the right of About. Sender Minimize to tray is at the bottom right. Use **Show GhostKeys Sender/Receiver** in the tray/menu-bar menu to restore a hidden window, or open its Desktop/Application shortcut again: the existing instance is restored through authenticated local IPC. If a restorable tray is unavailable, minimize uses the taskbar/Dock rather than hiding the window.
+
+During playback the current character is highlighted amber while in flight and teal after acknowledgement; previously acknowledged text stays pale green and the editor scrolls to follow it. Pausing retains that position. Highlights track the submitted text, including spaces, line breaks and Unicode; temporary typo/backspace events are represented by their intended character. Input errors do not mark uncertain characters as acknowledged.
+
+Renaming preserves saved credentials/settings in the legacy `ssh-hid-keyboard` configuration directory. After updating, fully Quit the previous application, then reopen **GhostKeys** from the new Desktop/Application shortcut. See BRAND.md for the logo canvas and exact tagline.
