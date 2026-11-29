@@ -152,6 +152,24 @@ failure=0
 python3 -c 'import sys, tkinter, venv; assert sys.version_info >= (3, 10)' && echo "PASS: Python, Tk and venv" || failure=1
 ssh -V 2>&1 | head -n 1
 ip -brief link
+missing_pci_drivers="$(lspci -nnk | awk '
+  /^[0-9a-fA-F]/ {
+    if (network && !driver) print device
+    network = ($0 ~ /(Ethernet controller|Network controller|Wireless controller)/)
+    device = $0
+    driver = 0
+    next
+  }
+  network && /Kernel driver in use:/ {driver=1}
+  END {if (network && !driver) print device}
+')"
+if [[ -n "$missing_pci_drivers" ]]; then
+  echo "FAIL: network hardware without an active kernel driver:"
+  echo "$missing_pci_drivers"
+  failure=1
+else
+  echo "PASS: detected PCI network hardware has an active kernel driver"
+fi
 if have_default_route; then echo "PASS: default route"; else echo "WARN: no default route"; failure=1; fi
 if getent hosts github.com >/dev/null 2>&1; then echo "PASS: DNS"; else echo "FAIL: DNS"; failure=1; fi
 if curl -fsSIL --connect-timeout 5 --max-time 10 https://github.com/ >/dev/null; then echo "PASS: HTTPS to GitHub"; else echo "FAIL: HTTPS to GitHub"; failure=1; fi

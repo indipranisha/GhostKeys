@@ -2,7 +2,7 @@
 
 **Suggested product name: KeyBridge SSH.** The repository/project name is SSH HID Keyboard; KeyBridge SSH is the shorter user-facing product name.
 
-A small Python/Tk Linux GUI sends pasted text to a Mac receiver through an encrypted SSH tunnel over Wi-Fi or Ethernet. The Mac's physical keyboard continues to work. No clipboard paste is used on the Mac: spaces produce Space key-down/up events, line breaks produce Return key-down/up events, and other characters use Quartz Unicode keyboard events.
+A small Python/Tk sender for Windows or Linux sends pasted text to a Mac receiver through an encrypted SSH tunnel over Wi-Fi or Ethernet. The Mac's physical keyboard continues to work. No clipboard paste is used on the Mac: spaces produce Space key-down/up events, line breaks produce Return key-down/up events, and other characters use Quartz Unicode keyboard events.
 
 ## Preflight setup and requirements
 
@@ -12,7 +12,16 @@ Read [REQUIREMENTS.md](REQUIREMENTS.md). On an installed Debian/Ubuntu system, r
 sudo true && ./setup.sh --install
 ```
 
-The setup inventories wired, wireless and USB network hardware; installs the base packages in `requirements-linux.txt`; selects common Broadcom, Intel, Realtek or Atheros firmware/driver packages; and validates Python, Tk, SSH, interfaces, routing, DNS and HTTPS. Use `./setup.sh --check` for a read-only validation afterward.
+The Linux setup inventories wired, wireless and USB network hardware; installs the base packages in `requirements-linux.txt`; selects common Broadcom, Intel, Realtek or Atheros firmware/driver packages; and validates Python, Tk, SSH, interfaces, routing, DNS and HTTPS. Use `./setup.sh --check` for a read-only validation afterward.
+
+On Windows, open PowerShell as Administrator and run:
+
+```powershell
+Set-ExecutionPolicy -Scope Process Bypass
+.\setup.ps1 -Mode Install
+```
+
+Use `.\setup.ps1 -Mode Check` for validation. The Windows setup uses Plug and Play, Windows capabilities, WinGet and signed drivers offered by Windows Update. It does not guess a vendor download from a device name.
 
 The setup cannot run inside Debian's 64 MB installer environment and cannot download a missing Wi-Fi driver without any connection. For a MacBook Air 2017, first complete Debian installation using temporary USB phone tethering or an Ethernet adapter. Then run setup to install the internal Broadcom Wi-Fi driver.
 
@@ -37,6 +46,23 @@ Prerequisite: install GitHub CLI (`gh`) and Git, and run `gh auth login` using a
 
 The installer detects the OS. On Ubuntu/Debian it installs Python, Tk, venv and SSH with apt (sudo may prompt). On Mac it uses an existing Tk-enabled Python, or installs [Python 3.13 and Tk through Homebrew](https://formulae.brew.sh/formula/python-tk@3.13) if needed, then installs the receiver dependencies in a private virtual environment. Other Linux distributions need Python 3.10+, Tk, venv and SSH installed beforehand.
 
+### Windows sender installation
+
+Clone the private repository, open PowerShell as Administrator in its folder, and run:
+
+```powershell
+Set-ExecutionPolicy -Scope Process Bypass
+.\install.ps1
+```
+
+If GitHub CLI is authenticated, the complete private-repository install can be started from an Administrator PowerShell window with:
+
+```powershell
+$d = Join-Path $env:TEMP "ssh-hid-keyboard-$([guid]::NewGuid())"; gh repo clone indipranisha/ssh-hid-keyboard $d -- --depth 1; Set-ExecutionPolicy -Scope Process Bypass -Force; & (Join-Path $d 'install.ps1')
+```
+
+The launcher is installed under `%LOCALAPPDATA%\Programs\SSH HID Keyboard\bin`. A new terminal can launch it with `ssh-hid-keyboard`.
+
 It installs the app under `~/.local/share/ssh-hid-keyboard` and a launcher at `~/.local/bin/ssh-hid-keyboard`. Launch on either computer with:
 
 ```sh
@@ -51,7 +77,7 @@ To uninstall, remove `~/.local/share/ssh-hid-keyboard` and `~/.local/bin/ssh-hid
 
 Copy this directory to **both** computers. Use Python 3.10 or newer.
 
-### Linux (Ubuntu/Debian)
+### Linux sender (Ubuntu/Debian)
 
 ```sh
 sudo apt install python3 python3-tk openssh-client
