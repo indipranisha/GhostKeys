@@ -69,7 +69,7 @@ class Sender:
         if tray_enabled:
             from tray import Tray
             self.tray=Tray(self.events,role='sender');self.tray.start()
-        self.snapshot_offsets=[0]
+        self.snapshot_indices=['1.0']
         self.config = load_config()
         self.password = self.token = ''
         self.credential_error = ''
@@ -158,9 +158,17 @@ class Sender:
         if self.tray:self.tray.minimize(self.root)
         else:self.root.iconify()
 
+    def prepare_progress(self,text):
+        self.snapshot_indices=['1.0'];line=1;column=0
+        for char in text:
+            if char=='\n':line+=1;column=0
+            else:column+=int(self.root.tk.call('string','length',char))
+            self.snapshot_indices.append(f'{line}.{column}')
+        self.text.tag_remove('sent','1.0','end');self.text.tag_remove('current','1.0','end')
+
     def highlight(self,kind,start,end):
-        if not 0 <= start < end < len(self.snapshot_offsets):return
-        first=f'1.0+{self.snapshot_offsets[start]}c';last=f'1.0+{self.snapshot_offsets[end]}c'
+        if not 0 <= start < end < len(self.snapshot_indices):return
+        first=self.snapshot_indices[start];last=self.snapshot_indices[end]
         self.text.tag_remove('current','1.0','end')
         if kind=='sent':
             self.text.tag_add('sent','1.0',last)
@@ -306,9 +314,7 @@ class Sender:
         except ValueError as error: messagebox.showerror('Input',str(error));return
         if text!=self.text.get('1.0','end-1c'):
             self.text.delete('1.0','end');self.text.insert('1.0',text)
-        self.snapshot_offsets=[0]
-        for char in text:self.snapshot_offsets.append(self.snapshot_offsets[-1]+int(self.root.tk.call('string','length',char)))
-        self.text.tag_remove('sent','1.0','end');self.text.tag_remove('current','1.0','end')
+        self.prepare_progress(text)
         self.playback=Playback();self.running=True;self.text.configure(state='disabled')
         client=self.client;playback=self.playback
         def worker():
