@@ -23,6 +23,8 @@ class Button(_Button):
 
 def theme(root):
     root.configure(background='#f0f5f5')
+    root._window_icon=tk.PhotoImage(master=root,data=LOGO_SMALL)
+    root.iconphoto(True,root._window_icon)
     style=ttk.Style(root);style.theme_use('clam')
     font.nametofont('TkDefaultFont').configure(size=10)
     font.nametofont('TkTextFont').configure(size=10)
