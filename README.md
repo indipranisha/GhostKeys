@@ -4,6 +4,8 @@ Current version: **0.8**. See [CHANGELOG.md](CHANGELOG.md) for release notes.
 
 This is the **Linux sender branch**. For a Windows sender, use the [Windows branch](https://github.com/indipranisha/ssh-hid-keyboard/tree/windows). The Mac receiver is included here.
 
+Follow the [Debian installation guide](INSTALL-DEBIAN.md) for the complete setup, including the Mac receiver and SSH connection.
+
 ## Install the Linux sender
 
 On an installed Debian or Ubuntu desktop, first connect to the internet and sign in to GitHub CLI (`gh auth login`). The repository is private. Then run:
