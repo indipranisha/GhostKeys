@@ -2,12 +2,14 @@
 class Backend:
     def __init__(self):
         import Quartz
+        import ApplicationServices
         from AppKit import NSWorkspace
         self.q = Quartz
+        self.accessibility = ApplicationServices
         self.workspace = NSWorkspace.sharedWorkspace()
 
     def check(self):
-        if not self.q.AXIsProcessTrusted():
+        if not self.accessibility.AXIsProcessTrusted():
             raise ValueError('Grant Accessibility permission to this Python/terminal process and restart')
 
     def focus(self):
