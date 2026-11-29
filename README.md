@@ -1,12 +1,12 @@
-# SSH HID Keyboard — Debian/Ubuntu Linux Receiver
+# GhostKeys — Debian/Ubuntu Linux Receiver
 
-Version **0.15.0** · Private repository · Component tag `receiver-linux/v0.15.0`
+Version **0.16.0** · Private repository · Component tag `receiver-linux/v0.16.0`
 
 This branch contains the Debian/Ubuntu Linux receiver only. Install a counterpart on the other computer: [sender-linux](https://github.com/indipranisha/ssh-hid-keyboard/tree/sender-linux) · [sender-windows](https://github.com/indipranisha/ssh-hid-keyboard/tree/sender-windows).
 
 ## Install and launch
 
-Follow [INSTALLATION.md](INSTALLATION.md). Installation is a single installer command after the private checkout is authenticated. Then **double-click SSH HID Keyboard Receiver** on your Desktop; no terminal is needed for everyday use. It also appears in the application menu.
+Follow [INSTALLATION.md](INSTALLATION.md). Installation is a single installer command after the private checkout is authenticated. Then **double-click GhostKeys Receiver** on your Desktop; no terminal is needed for everyday use. It also appears in the application menu.
 
 ## Daily use
 
@@ -33,12 +33,20 @@ The selected Microsoft Fluent Color set is bundled offline. Some action glyphs u
 
 ## Verification and releases
 
-See [TEST_REPORT.md](TEST_REPORT.md), [CHANGELOG.md](CHANGELOG.md) and the **Desktop verification** GitHub Actions run for this branch. A stable release/tag is published only after the checks pass; `v0.15.0` identifies the default sender-linux build, with role tags and downloadable archives for all five branches.
+See [TEST_REPORT.md](TEST_REPORT.md), [CHANGELOG.md](CHANGELOG.md) and the **Desktop verification** GitHub Actions run for this branch. A stable release/tag is published only after the checks pass; `v0.16.0` identifies the default sender-linux build, with role tags and downloadable archives for all five branches.
 
 The tested scope is documented explicitly. Task-based developer usability review is not a human usability study or an unlimited-duration soak test.
 
 This software injects OS keyboard events over an authenticated, encrypted SSH tunnel; it is not a physical USB HID peripheral. Connector shape (USB-B/USB-C) does not establish USB device-mode support. It cannot operate in firmware/UEFI or secure login desktops.
 
-Developer: **Progressive Prateek (@indipranisha)**. Repository: [SSH HID Keyboard](https://github.com/indipranisha/ssh-hid-keyboard).
+Developer: **Progressive Prateek (@indipranisha)**. Repository: [GhostKeys](https://github.com/indipranisha/ssh-hid-keyboard).
 
 Platform requirements: X11 desktop with xdotool/python-xlib; Wayland is unsupported.
+
+## GhostKeys 0.16.0 desktop changes
+
+Quit sender/receiver is immediately to the right of About. Sender Minimize to tray is at the bottom right. Use **Show GhostKeys Sender/Receiver** in the tray/menu-bar menu to restore a hidden window, or open its Desktop/Application shortcut again: the existing instance is restored through authenticated local IPC. If a restorable tray is unavailable, minimize uses the taskbar/Dock rather than hiding the window.
+
+During playback the current character is highlighted amber while in flight and teal after acknowledgement; previously acknowledged text stays pale green and the editor scrolls to follow it. Pausing retains that position. Highlights track the submitted text, including spaces, line breaks and Unicode; temporary typo/backspace events are represented by their intended character. Input errors do not mark uncertain characters as acknowledged.
+
+Renaming preserves saved credentials/settings in the legacy `ssh-hid-keyboard` configuration directory. After updating, fully Quit the previous application, then reopen **GhostKeys** from the new Desktop/Application shortcut. See BRAND.md for the logo canvas and exact tagline.

@@ -10,7 +10,7 @@ REPOSITORY='https://github.com/indipranisha/ssh-hid-keyboard'
 DEVELOPER='Progressive Prateek (@indipranisha)'
 
 _Button=ttk.Button
-_ICON_NAMES={'Start / Resume':'start','Pause':'pause','Stop':'stop','Connect':'connect','Disconnect':'disconnect','Arm':'arm','Arm receiver':'arm','Disarm':'disarm','Quit':'quit','Quit receiver':'quit','Settings':'settings','About':'about','Copy':'copy','Copy Token':'copy','Cut':'cut','Paste':'paste','Select all':'select_all','Undo':'undo','Clear':'clear','Minimize to tray':'minimize','Check for updates':'update','Save':'save','Cancel':'cancel','Close':'cancel','Open repository':'repository'}
+_ICON_NAMES={'Start / Resume':'start','Pause':'pause','Stop':'stop','Connect':'connect','Disconnect':'disconnect','Arm':'arm','Arm receiver':'arm','Disarm':'disarm','Quit':'quit','Quit sender':'quit','Quit receiver':'quit','Settings':'settings','About':'about','Copy':'copy','Copy Token':'copy','Cut':'cut','Paste':'paste','Select all':'select_all','Undo':'undo','Clear':'clear','Minimize to tray':'minimize','Check for updates':'update','Save':'save','Cancel':'cancel','Close':'cancel','Open repository':'repository'}
 
 class Button(_Button):
     def __init__(self,master=None,**kwargs):
@@ -52,8 +52,11 @@ def theme(root):
 
 def header(root,role,actions):
     bar=ttk.Frame(root,padding=(16,12,16,8));bar.pack(fill='x')
+    logo=tk.PhotoImage(master=root,file=str(Path(__file__).with_name('ghostkeys-logo.png'))).subsample(4,4)
+    root._brand_logo=logo
+    ttk.Label(bar,image=logo,style='Subtitle.TLabel').pack(side='left',padx=(0,10))
     title=ttk.Frame(bar);title.pack(side='left')
-    ttk.Label(title,text='SSH HID Keyboard',style='Title.TLabel').pack(anchor='w')
+    ttk.Label(title,text='GhostKeys',style='Title.TLabel').pack(anchor='w')
     ttk.Label(title,text=role,style='Subtitle.TLabel').pack(anchor='w',pady=(4,0))
     for label,command in reversed(actions):Button(bar,text=label,command=command).pack(side='right',padx=(8,0))
 
@@ -63,11 +66,11 @@ def card(parent,title):
     return box
 
 def about(root,on_update=None):
-    dialog=tk.Toplevel(root);dialog.title('About SSH HID Keyboard');dialog.transient(root);dialog.resizable(False,False)
+    dialog=tk.Toplevel(root);dialog.title('About GhostKeys');dialog.transient(root);dialog.resizable(False,False)
     box=ttk.Frame(dialog,padding=24,style='Card.TFrame');box.pack(fill='both',expand=True)
     version=Path(__file__).with_name('VERSION').read_text().strip()
-    ttk.Label(box,text='SSH HID Keyboard',style='Heading.TLabel').pack(anchor='w')
-    ttk.Label(box,text=f'Version {version}\n\nDeveloper: {DEVELOPER}\n\nKeyboard input between computers over an SSH connection.',justify='left').pack(anchor='w',pady=14)
+    ttk.Label(box,text='GhostKeys',style='Heading.TLabel').pack(anchor='w')
+    ttk.Label(box,text=f'Version {version}\n\nDeveloper: {DEVELOPER}\n\nGhostKeys - Send text over SSH. Watch it type.',justify='left').pack(anchor='w',pady=14)
     ttk.Label(box,text='Icons: Microsoft Fluent UI System Icons (MIT)',style='Muted.TLabel').pack(anchor='w',pady=4)
     ttk.Label(box,text=REPOSITORY).pack(anchor='w',pady=5)
     Button(box,text='Open repository',command=lambda:webbrowser.open(REPOSITORY)).pack(anchor='w',pady=5)
@@ -137,3 +140,12 @@ class ConnectionLight(ttk.Frame):
     def set(self,connected):
         self.canvas.itemconfigure(self.dot,fill='#16834a' if connected else '#c63232')
         self.label.configure(text='SSH connected' if connected else 'SSH disconnected')
+
+def show_window(root):
+    root.deiconify();root.state('normal');root.lift()
+    if sys.platform=='darwin':
+        try:
+            from AppKit import NSRunningApplication,NSApplicationActivateIgnoringOtherApps
+            NSRunningApplication.currentApplication().activateWithOptions_(NSApplicationActivateIgnoringOtherApps)
+        except ImportError:pass
+    root.focus_force()

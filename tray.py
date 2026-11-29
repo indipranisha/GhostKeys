@@ -1,36 +1,75 @@
-"""Tray callbacks enqueue actions; Tk is accessed only from its main thread."""
+"""Native Mac menu-bar integration; Windows/Linux use a verified pystray restore action."""
 import sys
 import threading
+from pathlib import Path
+
+_MAC_TARGET_CLASS=None
+
+def mac_target_class():
+    global _MAC_TARGET_CLASS
+    if _MAC_TARGET_CLASS is None:
+        from Foundation import NSObject
+        class GhostKeysMenuTarget(NSObject):
+            def showWindow_(self,sender):self.owner.emit('show')
+            def disarm_(self,sender):self.owner.emit('disarm')
+            def quit_(self,sender):self.owner.emit('quit')
+        _MAC_TARGET_CLASS=GhostKeysMenuTarget
+    return _MAC_TARGET_CLASS
 
 class Tray:
-    def __init__(self,commands):
-        self.ready=threading.Event();self.commands=commands;self.icon=None;self.available=False;self.error=''
+    def __init__(self,commands,role='receiver'):
+        self.commands,self.role=commands,role
+        self.ready=threading.Event();self.available=False;self.error='';self.icon=None
+        self.can_restore=False;self._status_item=self._target=self._menu=None
+    def emit(self,action):
+        self.commands.put(('window',action) if self.role=='sender' else action)
     def start(self):
         try:
+            if sys.platform=='darwin':self._start_mac();return
             import pystray
-            from PIL import Image,ImageDraw
-            image=Image.new('RGBA',(64,64),(0,0,0,0));draw=ImageDraw.Draw(image)
-            draw.rounded_rectangle((4,14,60,50),radius=5,fill='#2475b8')
-            for y in (23,33):
-                for x in range(12,54,10):draw.rectangle((x,y,x+5,y+4),fill='white')
-            draw.rectangle((19,43,46,46),fill='white')
-            def action(name): return lambda *args:self.commands.put(name)
-            self.icon=pystray.Icon('SSH HID Keyboard',image,'SSH HID Keyboard',pystray.Menu(
-                pystray.MenuItem('Show receiver',action('show'),default=True),
-                pystray.MenuItem('Disarm receiver',action('disarm')),
-                pystray.MenuItem('Quit',action('quit'))))
+            from PIL import Image
+            image=Image.open(Path(__file__).with_name('ghostkeys-logo.png')).convert('RGBA').resize((64,64))
+            def action(name):return lambda *args:self.emit(name)
+            items=[pystray.MenuItem('Show GhostKeys '+self.role.title(),action('show'),default=True)]
+            if self.role=='receiver':items.append(pystray.MenuItem('Disarm receiver',action('disarm')))
+            items.append(pystray.MenuItem('Quit '+self.role,action('quit')))
+            self.icon=pystray.Icon('GhostKeys-'+self.role,image,'GhostKeys '+self.role.title(),pystray.Menu(*items))
             def setup(icon):
-                icon.visible=True
-                self.ready.set()
-            if sys.platform=='darwin': self.icon.run_detached(setup=setup)
-            else:
-                def run():
-                    try: self.icon.run(setup=setup)
-                    except Exception as error: self.error=f'Tray unavailable: {error}'
-                threading.Thread(target=run,daemon=True).start()
-            # Wait for pystray readiness without blocking Tk or hiding a window prematurely.
-            self.available=True
-        except Exception as error:
-            self.error=f'Tray unavailable; window minimizes to taskbar/Dock. {error}'
+                try:
+                    icon.visible=True
+                    self.can_restore=bool(icon.HAS_MENU or icon.HAS_DEFAULT_ACTION)
+                    self.available=self.can_restore;self.ready.set()
+                except Exception as error:self.error='Tray unavailable: '+str(error)
+            def run():
+                try:self.icon.run(setup=setup)
+                except Exception as error:self.error='Tray unavailable: '+str(error);self.available=False;self.can_restore=False
+            threading.Thread(target=run,daemon=True).start()
+        except Exception as error:self.error='Tray unavailable; minimize uses the taskbar/Dock. '+str(error)
+    def _start_mac(self):
+        import AppKit
+        self._target=mac_target_class().alloc().init();self._target.owner=self
+        self._status_item=AppKit.NSStatusBar.systemStatusBar().statusItemWithLength_(AppKit.NSVariableStatusItemLength)
+        image=AppKit.NSImage.alloc().initWithContentsOfFile_(str(Path(__file__).with_name('ghostkeys-logo.png')))
+        if image is None:raise ValueError('GhostKeys logo is missing')
+        image.setSize_(AppKit.NSMakeSize(20,20));image.setTemplate_(False)
+        button=self._status_item.button();button.setImage_(image);button.setToolTip_('GhostKeys '+self.role.title())
+        self._menu=AppKit.NSMenu.alloc().initWithTitle_('GhostKeys');self._menu.setAutoenablesItems_(False)
+        items=[('Show GhostKeys '+self.role.title(),'showWindow:')]
+        if self.role=='receiver':items.append(('Disarm receiver','disarm:'))
+        items.append(('Quit '+self.role,'quit:'))
+        for title,action in items:
+            item=AppKit.NSMenuItem.alloc().initWithTitle_action_keyEquivalent_(title,action,'')
+            item.setTarget_(self._target);item.setEnabled_(True);self._menu.addItem_(item)
+        self._status_item.setMenu_(self._menu)
+        self.available=True;self.can_restore=True;self.ready.set()
+    def minimize(self,root):
+        if self.available and self.can_restore and self.ready.is_set():root.withdraw()
+        else:root.iconify()
     def close(self):
-        if self.icon: self.icon.stop()
+        if self._status_item:
+            import AppKit
+            AppKit.NSStatusBar.systemStatusBar().removeStatusItem_(self._status_item);self._status_item=None
+        if self.icon:self.icon.stop()
+        self._menu=None
+        if self._target:self._target.owner=None;self._target=None
+        self.available=False;self.can_restore=False

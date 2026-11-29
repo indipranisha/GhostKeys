@@ -26,7 +26,7 @@ class LauncherTests(unittest.TestCase):
  def test_linux_clickable_shortcut_quoting(self):
   with patch.object(desktop.sys,'platform','linux'),patch('subprocess.run'):
    desktop.install(self.app,'main.py','test',locations=self.locations)
-  entry=self.locations['desktop']/'ssh-hid-test.desktop';text=entry.read_text()
+  entry=self.locations['desktop']/'ghostkeys-test.desktop';text=entry.read_text()
   self.assertIn('Terminal=false',text);self.assertIn('Icon='+str(self.app/'app-icon.png'),text)
   command=next(line[5:] for line in text.splitlines() if line.startswith('Exec='))
   self.assertIn(str(self.app/'main.py'),shlex.split(command));self.assertTrue(os.access(entry,os.X_OK))
@@ -34,7 +34,7 @@ class LauncherTests(unittest.TestCase):
   if sys.platform!='darwin' or not Path('app-icon.icns').exists():self.skipTest('Requires macOS role assets')
   shutil.copy('app-icon.icns',self.app/'app-icon.icns')
   desktop.install(self.app,'main.py','launcher-test',locations=self.locations)
-  link=self.locations['desktop']/'SSH HID Keyboard Launcher-Test.app';self.assertTrue(link.is_symlink())
+  link=self.locations['desktop']/'GhostKeys Launcher-Test.app';self.assertTrue(link.is_symlink())
   with (link/'Contents/Info.plist').open('rb') as file:info=plistlib.load(file)
   self.assertEqual(info['CFBundleIconFile'],'app.icns')
   subprocess.run(['open','-n','-W',str(link),'--args','argument with spaces'],check=True,timeout=20)
@@ -43,7 +43,7 @@ class LauncherTests(unittest.TestCase):
   if sys.platform!='win32' or not Path('app-icon.ico').exists():self.skipTest('Requires Windows role assets')
   shutil.copy('app-icon.ico',self.app/'app-icon.ico')
   desktop.install(self.app,'main.py','launcher-test',locations=self.locations)
-  link=self.locations['desktop']/'SSH HID Keyboard Launcher-Test.lnk';self.assertTrue(link.exists())
+  link=self.locations['desktop']/'GhostKeys Launcher-Test.lnk';self.assertTrue(link.exists())
   env={**os.environ,'HID_TEST_LINK':str(link)}
   result=subprocess.run(['powershell.exe','-NoProfile','-Command','$s=(New-Object -ComObject WScript.Shell).CreateShortcut($env:HID_TEST_LINK); $s.TargetPath; Start-Process -FilePath $env:HID_TEST_LINK'],env=env,capture_output=True,text=True,check=True)
   self.assertIn('pythonw.exe',result.stdout.lower())
