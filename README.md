@@ -4,6 +4,8 @@ Current version: **0.8**. See [CHANGELOG.md](CHANGELOG.md) for release notes.
 
 This is the **Windows sender branch**. For a Linux sender, use the [Linux branch](https://github.com/indipranisha/ssh-hid-keyboard/tree/linux). The Mac receiver is included here.
 
+Follow the [Windows installation guide](INSTALL-WINDOWS.md) for the complete setup, including the Mac receiver and SSH connection.
+
 ## Install the Windows sender
 
 Sign in to GitHub CLI (`gh auth login`) with access to this private repository. Open PowerShell **as Administrator** and run:
@@ -63,7 +65,7 @@ Authoritative references:
 Prerequisite: install GitHub CLI (`gh`) and Git, and run `gh auth login` using an account with access to this **private** repository. On Mac, have Homebrew or Python 3.10+ with Tk installed. Then run the same command on each machine:
 
 ```sh
-(b=$(mktemp -d) && trap 'rm -rf "$b"' EXIT && gh repo clone indipranisha/ssh-hid-keyboard "$b/source" -- --depth 1 && bash "$b/source/install.sh")
+(b=$(mktemp -d) && trap 'rm -rf "$b"' EXIT && gh repo clone indipranisha/ssh-hid-keyboard "$b/source" -- --branch windows --depth 1 && bash "$b/source/install.sh")
 ```
 
 The installer detects the OS. On Ubuntu/Debian it installs Python, Tk, venv and SSH with apt (sudo may prompt). On Mac it uses an existing Tk-enabled Python, or installs [Python 3.13 and Tk through Homebrew](https://formulae.brew.sh/formula/python-tk@3.13) if needed, then installs the receiver dependencies in a private virtual environment. Other Linux distributions need Python 3.10+, Tk, venv and SSH installed beforehand.
