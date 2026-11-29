@@ -50,3 +50,11 @@ Git and access to the private repository must remain available. Authenticate bef
 To enable the button on a 0.10 installation, run `git pull --ff-only` and rerun this branch's installer once. Upgrade both endpoints together when the minor protocol version changes; 0.11 retains the 0.10 connection protocol.
 
 Version 0.11.1 adds **Copy Token** beside the receiver token field. Click it to place the token on the system clipboard; the window confirms when copied.
+
+## Version 0.12.0 — desktop experience
+
+The sender has separate connection, editor, timing and playback areas. Text and settings fields support Cut/Copy/Paste/Select All, Ctrl shortcuts on Windows/Linux, Command shortcuts on macOS, and right-click menus. The editor also has visible clipboard buttons and Undo. During playback the text snapshot is locked against edits; copying remains available. Stop playback to edit or replace it.
+
+The receiver now keeps its armed state across sends, sender Stop, reconnects, connection expiry, focus changes and Escape. Only clicking **Disarm** (or the tray's explicit Disarm action) disarms a running receiver. Input follows the currently focused application. Disconnect ends the active session without changing arming; reconnect and start a new session to send again. The app starts disarmed when launched. Quit exits the receiver.
+
+Both applications include an About dialog with the version, repository URL, and developer credit: Progressive Prateek (@indipranisha). Installers include the shared UI module; the in-app updater installs it automatically. Upgrade both endpoints to get this behavior. This section supersedes the earlier automatic-disarm descriptions above.

@@ -27,7 +27,7 @@ class ReceiverTests(unittest.TestCase):
         with self.assertRaises(HTTPError):self.request('begin')
         self.gate.arm();self.request('begin')
         self.gate.last_seen=time.monotonic()-LEASE_SECONDS-1;self.gate.expire()
-        self.assertIsNone(self.gate.owner);self.assertFalse(self.gate.armed)
+        self.assertIsNone(self.gate.owner);self.assertTrue(self.gate.armed)
     def test_exact_text_focus_stop_and_disconnect(self):
         self.request('connect');self.gate.arm();session=self.request('begin')['session']
         text=' a  b\n\nC '
@@ -35,13 +35,16 @@ class ReceiverTests(unittest.TestCase):
         self.assertEqual(self.backend.output,text)
         self.assertEqual(self.request('heartbeat')['bytes'],len(text.encode()))
         self.backend.focus_id=2
-        with self.assertRaises(HTTPError):self.request('key',{'session':session,'char':'x'})
-        self.assertFalse(self.gate.armed)
-        self.request('disconnect');self.assertIsNone(self.gate.owner)
+        self.request('key',{'session':session,'char':'x'})
+        self.assertTrue(self.gate.armed)
+        self.request('stop',{'session':session});self.assertTrue(self.gate.armed)
+        session=self.request('begin')['session']
+        self.request('disconnect');self.assertIsNone(self.gate.owner);self.assertTrue(self.gate.armed)
+        self.gate.stop();self.assertFalse(self.gate.armed)
     def test_escape_and_invalid_session(self):
         self.request('connect');self.gate.arm();session=self.request('begin')['session']
         with self.assertRaises(HTTPError):self.request('key',{'session':'wrong','char':'x'})
         self.backend.esc=True
-        with self.assertRaises(HTTPError):self.request('key',{'session':session,'char':'x'})
-        self.assertEqual(self.backend.output,'')
+        self.request('key',{'session':session,'char':'x'})
+        self.assertEqual(self.backend.output,'x');self.assertTrue(self.gate.armed)
 if __name__=='__main__':unittest.main()
