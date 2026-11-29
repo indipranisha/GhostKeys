@@ -51,4 +51,17 @@ class ConfigurationTests(unittest.TestCase):
             self.assertEqual(store.call_count,2)
             self.assertEqual(connection.load_config()['host'],'test-host')
 
+class MistakeTests(unittest.TestCase):
+    def test_mistakes_only_for_letters_and_pause_between_operations(self):
+        calls=[]
+        class Client:
+            def request(self,path,data=None):
+                if path=='begin':return {'session':'test'}
+                calls.append((path,data));return {}
+        config={**DEFAULTS,'countdown':0,'wpm':400,'frequency':0,'mistakes':True,'mistake_rate':100}
+        with patch('linux_sender.random.choice',return_value='x'):
+            transmit(Client(),'a \n',config,Playback(),lambda message:None)
+        self.assertEqual([call[0] for call in calls],['corrected_key','key','key','stop'])
+        self.assertEqual(calls[0][1]['char'],'a');self.assertEqual(calls[0][1]['wrong'],'x')
+
 if __name__=='__main__':unittest.main()
