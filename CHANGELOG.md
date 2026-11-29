@@ -1,0 +1,20 @@
+# Changelog
+
+Versions use Semantic Versioning. Before 1.0, a minor release may change the network protocol; upgrade both endpoints together.
+
+## 0.10.0
+
+- Sender: verified SSH tunnel from Settings, OS credential storage, live authenticated connection status and text throughput.
+- Sender: millisecond countdown and pause settings, 400 WPM maximum, fixed/random pauses, exact-position pause/resume with remaining delay retained.
+- Receiver: persistent token, single-sender connection ownership and heartbeat disconnect detection, peer metadata and throughput display.
+- Receiver: tray/menu-bar controls, desktop launcher, Mac Applications bundle; arming remains local and has no expiry timer.
+- Windows receiver: correct native INPUT union size for SendInput.
+- Role-specific protocol/playback tests and installation documentation.
+
+## 0.9.0
+
+- Initial millisecond timing, 400 WPM, playback pause/resume and connection metadata.
+
+## 0.8.0
+
+- Initial separate Windows/Linux senders and macOS/Windows/Linux receivers over an SSH-forwarded loopback protocol.
