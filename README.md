@@ -22,7 +22,7 @@ The receiver binds to `127.0.0.1:8765`, and SSH carries the encrypted connection
 
 This pre-1.0 minor release adds connection management and desktop integration. All five role branches use the same 0.10 protocol; upgrade both endpoints together. Existing manual-tunnel senders from 0.9 are incompatible with this receiver protocol.
 
-Run the existing installer again. Double-click SSH HID Keyboard Receiver: macOS installs an application in `/Applications` when writable, otherwise `~/Applications`; Windows creates Desktop and Start Menu shortcuts; Linux creates Desktop and application-menu launchers (the desktop may ask you to allow launching once).
+Update an existing installation with `git pull --ff-only` and rerun this branch’s installer. Upgrade sender and receiver together. Double-click SSH HID Keyboard Receiver: macOS installs an application in `/Applications` when writable, otherwise `~/Applications`; Windows creates Desktop and Start Menu shortcuts; Linux creates Desktop and application-menu launchers (the desktop may ask you to allow launching once).
 
 The receiver's token persists in `~/.config/ssh-hid-keyboard/receiver-token` (Windows: `%APPDATA%/ssh-hid-keyboard/receiver-token`). Share it privately in sender Settings. To rotate it, quit the receiver, delete that file, and relaunch; update sender Settings. The receiver only listens on loopback. Enable the OS SSH server and connect using the sender's built-in SSH tunnel. On macOS grant Accessibility to the receiver Python executable when prompted; on Linux use an X11 desktop; Windows requires an interactive desktop and cannot type into secure desktops or higher-privilege apps.
 
