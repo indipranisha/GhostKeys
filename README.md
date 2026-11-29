@@ -48,3 +48,5 @@ The button fetches and fast-forwards only this installation's role branch from t
 Git and access to the private repository must remain available. Authenticate beforehand with `gh auth login` and `gh auth setup-git` for HTTPS, or configure SSH keys for an SSH origin. Updates do not display terminal password prompts. If access fails, fix authentication in a terminal and retry. If the source folder was moved, rerun this branch's installer from its new location. System packages, drivers, OS permissions and SSH-service setup remain installer tasks; the Update button does not request administrator access.
 
 To enable the button on a 0.10 installation, run `git pull --ff-only` and rerun this branch's installer once. Upgrade both endpoints together when the minor protocol version changes; 0.11 retains the 0.10 connection protocol.
+
+Version 0.11.1 adds **Copy Token** beside the receiver token field. Click it to place the token on the system clipboard; the window confirms when copied.

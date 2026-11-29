@@ -127,6 +127,18 @@ def main():
     root.title(f'SSH HID Keyboard {version} — Receiver')
     tk.Label(root,text='Receiver token (saved locally; share privately with sender):').pack(padx=15,pady=8)
     entry=tk.Entry(root,width=65);entry.insert(0,token);entry.configure(state='readonly');entry.pack(padx=15)
+    copy_status=tk.StringVar()
+    def copy_token():
+        try:
+            root.clipboard_clear()
+            root.clipboard_append(token)
+            copy_status.set('Token copied')
+            root.after(2500,lambda:copy_status.set(''))
+        except tk.TclError:
+            copy_status.set('Clipboard unavailable; select the token and copy it manually')
+    tk.Button(root,text='Copy Token',command=copy_token).pack(pady=5)
+    tk.Label(root,textvariable=copy_status).pack()
+
     tk.Label(root,text=f"Host {server.info['hostname']} | IP {server.info['ip']}\nMachine MAC {server.info['mac']} | loopback port {args.port}\nSSH tunnel required; password and token are never sent as display metadata.",wraplength=650).pack(pady=8)
     status=tk.StringVar();connection=tk.StringVar(value='Disconnected | 0 text bytes/s')
     tk.Label(root,textvariable=status).pack(pady=8)
