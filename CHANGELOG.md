@@ -2,6 +2,14 @@
 
 Versions use Semantic Versioning. Before 1.0, a minor release may change the network protocol; upgrade both endpoints together.
 
+## 0.13.0
+
+- Show IP-only sender/receiver connection details, explicit port labels and SSH status dots.
+- Save selected IPv4/IPv6 address in Settings; display route addresses from the SSH socket.
+- Optional corrected typing mistakes using native Backspace events.
+- Whole-millisecond timing fields; green Armed/Disarmed tags on both endpoints.
+- Separate active-session errors from Disarmed errors; advertise running receiver version/capabilities and retain arming until manual Disarm or Quit.
+
 ## 0.12.0
 
 - Redesign sender/receiver layouts with consistent spacing, grouped controls and state feedback.

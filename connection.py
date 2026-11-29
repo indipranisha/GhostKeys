@@ -8,12 +8,13 @@ import select
 import socket
 import socketserver
 import threading
+from network import machine_info, resolve_address
 from urllib.request import Request, build_opener, ProxyHandler
 
 CONFIG_DIR = Path(os.environ.get('APPDATA', Path.home() / '.config')) / 'ssh-hid-keyboard'
 DEFAULTS = dict(host='', ssh_port=22, username='', key_file='', local_port=8765,
                 receiver_port=8765, wpm=60, frequency=40, pause_min=1000,
-                pause_max=2000, countdown=5000, random_pauses=False)
+                pause_max=2000, countdown=5000, random_pauses=False, ip_family='IPv4', mistakes=False, mistake_rate=2)
 
 def load_config():
     try:
@@ -76,6 +77,8 @@ class Tunnel:
                        timeout=8, banner_timeout=8, auth_timeout=8)
         transport = client.get_transport()
         transport.set_keepalive(10)
+        self.sender_ip=transport.sock.getsockname()[0]
+        self.receiver_ip=transport.sock.getpeername()[0]
         transport.open_channel('direct-tcpip', ('127.0.0.1', config['receiver_port']), ('127.0.0.1', 0), timeout=5).close()
         closed = self.closed
         class Forward(socketserver.BaseRequestHandler):
@@ -122,13 +125,3 @@ class ReceiverClient:
                 finally: error.close()
             raise
 
-def machine_info():
-    import uuid
-    node = uuid.getnode()
-    mac = ':'.join(f'{node >> shift & 255:02x}' for shift in range(40, -1, -8))
-    if node & (1 << 40): mac = 'unavailable'
-    try:
-        addresses = sorted({item[4][0] for item in socket.getaddrinfo(socket.gethostname(), None)
-                            if not item[4][0].startswith(('127.', '::1'))})
-    except OSError: addresses = []
-    return {'hostname': socket.gethostname(), 'ip': ', '.join(addresses) or 'unavailable', 'mac': mac}

@@ -11,7 +11,7 @@ $BinDir = Join-Path $env:LOCALAPPDATA 'Programs\SSH HID Keyboard\bin'
 New-Item -ItemType Directory -Force -Path $AppDir, $BinDir | Out-Null
 
 $files = @(
-    'common.py', 'linux_sender.py', 'connection.py', 'desktop.py', 'ui.py', 'updater.py', 'requirements-app.txt', 'README.md', 'VERSION',
+    'common.py', 'linux_sender.py', 'connection.py', 'desktop.py', 'ui.py', 'network.py', 'updater.py', 'requirements-app.txt', 'README.md', 'VERSION',
     'requirements-windows.txt', 'setup.ps1'
 )
 foreach ($file in $files) {
