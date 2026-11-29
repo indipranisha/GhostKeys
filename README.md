@@ -61,3 +61,11 @@ Select IPv4 or IPv6 in sender Settings. A hostname entered there is resolved to 
 Pause bounds and countdown use whole milliseconds. Optional **Correct typing mistakes** adds a configurable percentage (0–100) of corrected ASCII-letter typos. The receiver emits wrong letter → Backspace → intended letter as one operation. Spaces, Returns and other Unicode are not intentionally mistyped. Pause/Stop take effect between operations; an in-flight correction finishes. If a network/input failure interrupts acknowledgement, input is never retried automatically—inspect the destination. Target applications with autocorrect may change results.
 
 Arming remains set until manual Disarm (button or tray) or Quit; session completion, Stop, Escape, focus changes and connection expiry do not clear it. An active-session error is distinct from a Disarmed error. Update both endpoints to 0.13 and **Quit receiver**, including the tray instance, then reopen it. The sender checks capabilities to reject older running receivers and displays the running receiver version. Each app launch starts disarmed.
+
+## Version 0.14.0
+
+**About → Check for updates** replaces the main-window Update button on sender and receiver. Both windows use a compact teal/navy card layout inspired by the supplied Shipment Dashboard XD preview. Sender preferences have Timing and Mistakes tabs, and connection details remain in a compact two-line summary.
+
+Receiver **Settings** stores Receiver Port and SSH Port in `receiver-settings.json` beside the token under the user's configuration folder. Disconnect the sender and manually Disarm before saving port changes. Receiver Port rebinds immediately to a new loopback listener; an occupied/invalid port leaves the original listener and settings intact. Match the new Receiver Port in sender Settings. SSH Port is a record of the existing OS SSH service port: changing this field does not reconfigure sshd or the firewall. Configure the OS SSH service separately, and match its port on both apps. The sender's Local Port belongs to its forwarding socket and is configured on the sender. An explicit `--port` command-line option overrides the saved receiver listening port for that launch.
+
+Arming semantics and authentication are unchanged. Native Windows/Linux installers and UI still require validation on those operating systems.

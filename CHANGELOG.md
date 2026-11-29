@@ -2,6 +2,13 @@
 
 Versions use Semantic Versioning. Before 1.0, a minor release may change the network protocol; upgrade both endpoints together.
 
+## 0.14.0
+
+- Compact dashboard-inspired teal/navy desktop layouts and two-line connection summaries.
+- Move Update into About on both endpoints.
+- Add persisted receiver listening-port settings with immediate rebinding and collision handling.
+- Add SSH-port reference setting; OS SSH-service configuration remains external.
+
 ## 0.13.0
 
 - Show IP-only sender/receiver connection details, explicit port labels and SSH status dots.
