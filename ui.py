@@ -32,7 +32,10 @@ def theme(root):
     style.configure('Danger.TButton',foreground='#a02332',background='#fff0ef')
     style.configure('TEntry',padding=3,fieldbackground='white')
     style.configure('TCheckbutton',background='white',padding=2)
-    root.minsize(620,440)
+    style.configure('TNotebook',background='white',borderwidth=0)
+    style.configure('TNotebook.Tab',background='#e8f1f1',foreground='#1c3260',padding=(10,5))
+    style.map('TNotebook.Tab',background=[('selected','#12a79b')],foreground=[('selected','white')])
+    root.minsize(620,400)
 
 def header(root,role,actions):
     bar=ttk.Frame(root,padding=(16,12,16,8));bar.pack(fill='x')
