@@ -34,6 +34,18 @@ class UpdaterTests(unittest.TestCase):
         result=self.run_update()
         self.assertIn('99.0.0',result);self.assertEqual((self.app/'VERSION').read_text(),'99.0.0\n')
         self.assertEqual((self.app/'receiver-token').read_text(),'preserve-this-secret')
+    def test_fetches_new_remote_commit(self):
+        other=Path(self.temp.name)/'publisher'
+        command('git','clone','--branch',updater.BRANCH,str(self.remote),str(other))
+        command('git','-C',str(other),'config','user.name','Fixture')
+        command('git','-C',str(other),'config','user.email','fixture@example.invalid')
+        (other/'VERSION').write_text('100.0.0\n')
+        command('git','-C',str(other),'add','.')
+        command('git','-C',str(other),'commit','-m','remote advance')
+        command('git','-C',str(other),'push','origin',updater.BRANCH)
+        self.assertIn('100.0.0',self.run_update())
+        self.assertEqual((self.source/'VERSION').read_text(),'100.0.0\n')
+
     def test_dirty_checkout_and_wrong_branch_rejected(self):
         (self.source/'VERSION').write_text('dirty')
         with self.assertRaisesRegex(updater.UpdateError,'local changes'):self.run_update()

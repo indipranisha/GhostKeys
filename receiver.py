@@ -146,9 +146,10 @@ def main():
         from tkinter import messagebox
         if updating: return
         with gate.lock:
-            if gate.owner or gate.armed:
-                messagebox.showinfo('Update','Disconnect the sender and disarm the receiver before updating.');return
-            gate.maintenance=True;updating=True
+            busy=bool(gate.owner or gate.armed)
+            if not busy: gate.maintenance=True;updating=True
+        if busy:
+            messagebox.showinfo('Update','Disconnect the sender and disarm the receiver before updating.');return
         from updater import start
         start(Path(__file__).resolve().parent,commands)
     tk.Button(root,text='Update',command=update).pack(pady=5)
