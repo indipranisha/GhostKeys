@@ -87,6 +87,15 @@ if [[ "$mode" == "--check" ]]; then
   if have_default_route; then echo "PASS: default route"; else echo "FAIL: no default route"; failed=1; fi
   if getent hosts deb.debian.org >/dev/null 2>&1; then echo "PASS: DNS"; else echo "FAIL: DNS"; failed=1; fi
   if have_https; then echo "PASS: HTTPS package access"; else echo "FAIL: HTTPS package access"; failed=1; fi
+  if command -v lspci >/dev/null 2>&1 && lspci -nn -d 14e4:43a0 | grep -q .; then
+    wlan_driver="$(lspci -nnk -d 14e4:43a0 | awk -F ': ' '/Kernel driver in use:/ {print $2; exit}')"
+    if [[ "$wlan_driver" == wl ]] && nmcli -t -f TYPE device status | grep -qx wifi; then
+      echo "PASS: BCM4360 uses wl and a Wi-Fi interface exists"
+    else
+      echo "FAIL: BCM4360 uses ${wlan_driver:-no driver}; expected wl and a Wi-Fi interface"
+      failed=1
+    fi
+  fi
   exit "$failed"
 fi
 
@@ -154,7 +163,9 @@ if ((${#driver_packages[@]})); then
   done
   "${sudo_cmd[@]}" apt-get install -y "${driver_packages[@]}"
   if printf '%s\n' "${driver_packages[@]}" | grep -qx broadcom-sta-dkms; then
-    "${sudo_cmd[@]}" modprobe wl || true
+    if ! "${sudo_cmd[@]}" modprobe wl; then
+      echo "The wl module could not load in this session; reboot with temporary networking attached and check again." >&2
+    fi
   fi
 else
   section "Network drivers"
@@ -192,6 +203,14 @@ if have_default_route; then echo "PASS: default route"; else echo "WARN: no defa
 if getent hosts github.com >/dev/null 2>&1; then echo "PASS: DNS"; else echo "FAIL: DNS"; failure=1; fi
 if curl -fsSIL --connect-timeout 5 --max-time 10 https://github.com/ >/dev/null; then echo "PASS: HTTPS to GitHub"; else echo "FAIL: HTTPS to GitHub"; failure=1; fi
 if [[ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]]; then echo "PASS: graphical session"; else echo "WARN: no graphical session detected in this shell"; fi
+if lspci -nn -d 14e4:43a0 | grep -q .; then
+  wlan_driver="$(lspci -nnk -d 14e4:43a0 | awk -F ': ' '/Kernel driver in use:/ {print $2; exit}')"
+  if [[ "$wlan_driver" == wl ]] && nmcli -t -f TYPE device status | grep -qx wifi; then
+    echo "PASS: BCM4360 uses wl and a Wi-Fi interface exists"
+  else
+    echo "WARN: BCM4360 uses ${wlan_driver:-no driver}; reboot, then run setup.sh --check"
+  fi
+fi
 
 if ((failure)); then
   echo "$project_name prerequisites are incomplete; review the failures above." >&2

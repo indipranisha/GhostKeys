@@ -8,6 +8,7 @@ Version 0.8. This branch contains only the Linux sender. On a different machine,
 4. Run `cd ssh-hid-keyboard-sender && ./install.sh`. It installs Python, Tk, SSH and network packages, then places the launcher at `~/.local/bin/ssh-hid-keyboard`. A temporary connection is needed if the internal network driver is missing.
    If you previously saw `broadcom-sta-dkms has no installation candidate`, run `git pull --ff-only` in this folder and rerun `./install.sh`. The setup now enables Debian's `non-free` package component when that driver has no candidate.
 5. Run `./setup.sh --check`, then start `~/.local/bin/ssh-hid-keyboard`.
+   On a BCM4360 machine, `./setup.sh --check` also verifies that the Wi-Fi card is using `wl` and appears in NetworkManager. If packages are installed but it still uses `bcma-pci-bridge`, reboot with the temporary network connection attached and check again. Debian places `dkms` in `/usr/sbin`; use `sudo dkms status` if plain `dkms status` says command not found.
 6. On the receiver machine, start its SSH server and its receiver app. Follow that branch's README to arm it and obtain its token.
 7. On Linux, open a second terminal and leave this SSH tunnel running:
 
