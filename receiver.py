@@ -113,7 +113,13 @@ def main():
     from tray import Tray
     parser=argparse.ArgumentParser();parser.add_argument('--port',type=int,default=8765);args=parser.parse_args()
     backend=Backend();gate=Gate(backend);token=load_token()
-    server=ThreadingHTTPServer(('127.0.0.1',args.port),handler(gate,token));server.info=machine_info();server.daemon_threads=True
+    try: server=ThreadingHTTPServer(('127.0.0.1',args.port),handler(gate,token))
+    except OSError as error:
+        from tkinter import messagebox
+        dialog=tk.Tk();dialog.withdraw()
+        messagebox.showerror('Receiver already running or port unavailable',f'Port {args.port} could not be opened. Check the existing receiver in the tray.\n{error}')
+        dialog.destroy();return
+    server.info=machine_info();server.daemon_threads=True
     threading.Thread(target=server.serve_forever,daemon=True).start()
     root=tk.Tk();version=Path(__file__).with_name('VERSION').read_text().strip()
     root.title(f'SSH HID Keyboard {version} — Receiver')
