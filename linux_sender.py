@@ -64,6 +64,7 @@ class Sender:
         self.running = self.connecting = False
         self.playback = Playback()
         self.quit = threading.Event()
+        self.connect_cancel = threading.Event()
         self.identity = secrets.token_hex(16)
         self.approvals = []
         self.active_config = None
@@ -132,11 +133,11 @@ class Sender:
         ttk.Button(dialog,text='Save',command=save).grid(row=10,columnspan=2,pady=8)
         dialog.grab_set()
 
-    def confirm_host(self,host,fingerprint):
+    def confirm_host(self,host,fingerprint,cancel):
         done=threading.Event();answer=[];self.approvals.append(done)
         self.events.put(('confirm',(host,fingerprint,done,answer)))
         while not done.wait(.1):
-            if self.quit.is_set(): return False
+            if self.quit.is_set() or cancel.is_set(): return False
         return bool(answer and answer[0])
 
     def connect(self):
@@ -144,16 +145,17 @@ class Sender:
         if not self.config['host'] or not self.token:
             self.settings_dialog();return
         self.connecting=True;self.status.set('Connecting…')
+        self.connect_cancel=threading.Event();cancel=self.connect_cancel
         config=self.config.copy();password=self.password;token=self.token
         def worker():
             tunnel=Tunnel();client=None
             try:
-                tunnel.connect(config,password,self.confirm_host)
+                tunnel.connect(config,password,lambda host,fingerprint:self.confirm_host(host,fingerprint,cancel))
                 client=ReceiverClient(config['local_port'],token,self.identity)
                 info=machine_info()
                 info.update(ssh_username=config['username'],ssh_port=config['ssh_port'],local_port=config['local_port'],receiver_host=config['host'])
                 client.request('connect',{'peer':info})
-                if self.quit.is_set(): raise ValueError('Application closed')
+                if self.quit.is_set() or cancel.is_set(): raise ValueError('Connection cancelled')
                 self.events.put(('connected',(tunnel,client,config)))
             except Exception as error:
                 if client:
@@ -163,6 +165,7 @@ class Sender:
         threading.Thread(target=worker,daemon=True).start()
 
     def disconnect(self):
+        self.connect_cancel.set()
         self.stop()
         client,tunnel=self.client,self.tunnel
         self.client=self.tunnel=None
@@ -225,6 +228,7 @@ class Sender:
                     done.set()
                 elif kind=='connected':
                     self.tunnel,self.client,self.active_config=value;self.connecting=False
+                    if self.connect_cancel.is_set(): self.disconnect();continue
                     self.connection.set('Connected | 0 text bytes/s');self.status.set('Connected. Arm receiver, focus destination, then Start.')
                 elif kind=='connect_error': self.connecting=False;self.status.set(value)
                 elif kind=='connection':
