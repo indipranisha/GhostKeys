@@ -195,7 +195,7 @@ def run_receiver(commands,instance):
         if updating:
             from tkinter import messagebox
             messagebox.showinfo('Update','Wait for the update to finish before quitting.');return
-        closing=True
+        closing=True;instance.begin_close()
         if poll_after:root.after_cancel(poll_after);poll_after=None
         gate.disarm();tray.close();listener.close();root.destroy()
     def settings_dialog():
