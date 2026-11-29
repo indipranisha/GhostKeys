@@ -13,11 +13,7 @@ Version 0.10.0. This branch contains only the Windows sender. On a different mac
 3. Run `Set-ExecutionPolicy -Scope Process Bypass -Force`, then `.\install.ps1`. The installer checks network devices, installs Python/Tk and OpenSSH if needed, and creates a launcher. If it installs Python but cannot find it in the same terminal, reopen PowerShell as Administrator and rerun `.\install.ps1`.
 4. Validate with `.\setup.ps1 -Mode Check`. Open a new PowerShell window and run `ssh-hid-keyboard` (or use the full launcher path printed by the installer).
 5. On the receiver machine, start its SSH server and its receiver app. Follow that branch's README to arm it and obtain its token.
-6. In a second Windows PowerShell window, leave this SSH tunnel running:
-
-   ```powershell
-   # Use Settings and Connect in the sender to open its SSH tunnel.
-   ```
+6. Double-click SSH HID Keyboard Sender. Open Settings, save the SSH connection fields and receiver token, then click Connect. The sender opens its own tunnel.
 
 7. Enter the receiver token in the sender, paste text, click Start, and focus a safe text field on the receiver during the countdown. Stop from either machine if needed.
 

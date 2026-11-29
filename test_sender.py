@@ -37,4 +37,18 @@ class SenderTests(unittest.TestCase):
         p=Playback();p.paused.set();result=[]
         worker=threading.Thread(target=lambda:result.append(p.wait(1)));worker.start();p.stopped.set();worker.join(1)
         self.assertEqual(result,[False])
+class ConfigurationTests(unittest.TestCase):
+    def test_secrets_stay_out_of_config(self):
+        import tempfile,json
+        from pathlib import Path
+        import connection
+        import keyring
+        config={**connection.DEFAULTS,'host':'test-host','username':'test-user'}
+        with tempfile.TemporaryDirectory() as directory,patch.object(connection,'CONFIG_DIR',Path(directory)),patch.object(keyring,'set_password') as store:
+            connection.save_config(config,'fixture-password','fixture-token',True)
+            payload=(Path(directory)/'sender.json').read_text()
+            self.assertNotIn('fixture-password',payload);self.assertNotIn('fixture-token',payload)
+            self.assertEqual(store.call_count,2)
+            self.assertEqual(connection.load_config()['host'],'test-host')
+
 if __name__=='__main__':unittest.main()
