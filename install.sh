@@ -18,7 +18,7 @@ mkdir -p "$app_dir" "$bin_dir"
 if [ ! -x "$app_dir/.venv/bin/python" ]; then
   "$python_bin" -m venv "$app_dir/.venv"
 fi
-for file in common.py linux_sender.py connection.py desktop.py requirements-app.txt requirements-linux.txt README.md VERSION setup.sh; do
+for file in common.py linux_sender.py connection.py desktop.py updater.py requirements-app.txt requirements-linux.txt README.md VERSION setup.sh; do
   if [ "$source_dir" != "$app_dir" ]; then cp "$source_dir/$file" "$app_dir/$file"; fi
 done
 "$app_dir/.venv/bin/python" - "$bin_dir/ssh-hid-keyboard" "$app_dir" "$entry" <<'PY'
@@ -32,3 +32,5 @@ printf '\nInstalled. Launch with:\n  %s/ssh-hid-keyboard\n' "$bin_dir"
 
 "$app_dir/.venv/bin/python" -m pip install -r "$app_dir/requirements-app.txt"
 "$app_dir/.venv/bin/python" "$app_dir/desktop.py" "$app_dir" linux_sender.py sender
+
+"$app_dir/.venv/bin/python" "$app_dir/updater.py" --register "$source_dir"

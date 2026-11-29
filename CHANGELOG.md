@@ -2,6 +2,13 @@
 
 Versions use Semantic Versioning. Before 1.0, a minor release may change the network protocol; upgrade both endpoints together.
 
+## 0.11.0
+
+- Add Update button to sender and receiver, locked to the installed role branch.
+- Record installation source, fetch/fast-forward Git updates, refresh Python dependencies and desktop launchers.
+- Protect settings/tokens and refuse updates during active use or with modified/divergent sources.
+- Add offline updater integration tests.
+
 ## 0.10.0
 
 - Sender: verified SSH tunnel from Settings, OS credential storage, live authenticated connection status and text throughput.
