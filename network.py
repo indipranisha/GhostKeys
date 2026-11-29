@@ -26,8 +26,8 @@ def machine_info():
     except (OSError,ValueError):return {'ip':'—'}
 
 def details(sender_ip,receiver_ip,local_port,receiver_port,ssh_port=None):
-    text=f'Sender IP: {display_ip(sender_ip)}    Receiver IP: {display_ip(receiver_ip)}\nLocal Port: {local_port}    Receiver Port: {receiver_port}'
-    if ssh_port is not None:text+=f'    SSH Port: {ssh_port}'
+    text=f'Sender IP: {display_ip(sender_ip)}  ·  Receiver IP: {display_ip(receiver_ip)}\nLocal Port: {local_port}  ·  Receiver Port: {receiver_port}'
+    if ssh_port is not None:text+=f'  ·  SSH Port: {ssh_port}'
     return text
 
 def local_address(receiver_ip):
