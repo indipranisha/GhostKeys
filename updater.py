@@ -13,10 +13,14 @@ REPOSITORY = 'indipranisha/ssh-hid-keyboard'
 
 class UpdateError(Exception): pass
 
+def run_process(*args,**kwargs):
+    if os.name=='nt':kwargs.setdefault('creationflags',subprocess.CREATE_NO_WINDOW)
+    return subprocess.run(*args,**kwargs)
+
 def git(source, *args):
     env={**os.environ,'GIT_TERMINAL_PROMPT':'0','GCM_INTERACTIVE':'never','GH_PROMPT_DISABLED':'1','GIT_SSH_COMMAND':'ssh -o BatchMode=yes'}
     try:
-        result=subprocess.run(['git','-C',str(source),*args],env=env,capture_output=True,text=True,timeout=120)
+        result=run_process(['git','-C',str(source),*args],env=env,capture_output=True,text=True,timeout=120)
     except (OSError,subprocess.TimeoutExpired) as error:
         raise UpdateError('Git is unavailable or timed out. Check Git installation and network access.') from error
     if result.returncode:
@@ -53,7 +57,7 @@ def run(app_dir, report):
     git(source,'merge','--ff-only',f'origin/{BRANCH}')
     report('Validating downloaded files…')
     names=git(source,'ls-files').splitlines()
-    runtime=[name for name in names if '/' not in name and (name in ('README.md','CHANGELOG.md','VERSION') or name.startswith('requirements-') or (name.endswith('.py') and not name.startswith(('test_','setup'))))]
+    runtime=[name for name in names if '/' not in name and (name in ('README.md','CHANGELOG.md','VERSION','THIRD_PARTY_NOTICES.md','ICON_SOURCES.json','app-icon.png','app-icon.ico','app-icon.icns','TEST_REPORT.md','INSTALLATION.md') or name.startswith('requirements-') or (name.endswith('.py') and not name.startswith(('test_','setup'))))]
     required=['VERSION','updater.py','desktop.py','requirements-app.txt','linux_sender.py' if BRANCH.startswith('sender') else 'receiver.py']
     if any(name not in runtime for name in required): raise UpdateError('Downloaded branch is missing required application files. Installation unchanged.')
     for name in runtime:
@@ -68,7 +72,7 @@ def run(app_dir, report):
     for requirement in ('requirements-app.txt','requirements-mac.txt'):
         if requirement not in runtime: continue
         try:
-            result=subprocess.run([sys.executable,'-m','pip','install','--disable-pip-version-check','-r',str(source/requirement)],capture_output=True,text=True,timeout=300)
+            result=run_process([sys.executable,'-m','pip','install','--disable-pip-version-check','-r',str(source/requirement)],capture_output=True,text=True,timeout=300)
         except (OSError,subprocess.TimeoutExpired) as error: raise UpdateError('Dependency installation failed or timed out. Restart the app before retrying.') from error
         if result.returncode: raise UpdateError('Dependency installation failed. Check internet access and rerun the installer if system packages are needed.')
     report('Installing files…')
@@ -80,7 +84,7 @@ def run(app_dir, report):
         try:
             for name in runtime:
                 staged=app/(name+'.update');shutil.copy2(source/name,staged);os.replace(staged,app/name)
-            result=subprocess.run([sys.executable,str(app/'desktop.py'),str(app),'linux_sender.py' if BRANCH.startswith('sender') else 'receiver.py','sender' if BRANCH.startswith('sender') else 'receiver'],capture_output=True,text=True,timeout=60)
+            result=run_process([sys.executable,str(app/'desktop.py'),str(app),'linux_sender.py' if BRANCH.startswith('sender') else 'receiver.py','sender' if BRANCH.startswith('sender') else 'receiver'],capture_output=True,text=True,timeout=60)
             if result.returncode: raise UpdateError('Desktop launcher refresh failed; application files restored. Rerun the installer.')
         except Exception:
             for name in runtime:

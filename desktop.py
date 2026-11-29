@@ -4,6 +4,7 @@ from pathlib import Path
 import plistlib
 import shlex
 import sys
+import shutil
 
 def install(app_dir, entry, role):
     app_dir=Path(app_dir).resolve()
@@ -12,11 +13,17 @@ def install(app_dir, entry, role):
         base=Path('/Applications') if os.access('/Applications',os.W_OK) else Path.home()/'Applications'
         bundle=base/(name+'.app');contents=bundle/'Contents';macos=contents/'MacOS';macos.mkdir(parents=True,exist_ok=True)
         launcher=macos/'launch'
-        launcher.write_text('#!/bin/sh\nexec '+shlex.quote(sys.executable)+' '+shlex.quote(str(app_dir/entry))+' >> '+shlex.quote(str(app_dir/'application.log'))+' 2>&1\n')
+        launcher.write_text('#!/bin/sh\nexec '+shlex.quote(sys.executable)+' '+shlex.quote(str(app_dir/entry))+' "$@" >> '+shlex.quote(str(app_dir/'application.log'))+' 2>&1\n')
         launcher.chmod(0o755)
+        resources=contents/'Resources';resources.mkdir(exist_ok=True)
+        shutil.copy2(app_dir/'app-icon.icns',resources/'app.icns')
+        desktop=Path.home()/'Desktop';desktop.mkdir(exist_ok=True)
+        link=desktop/(name+'.app')
+        if link.is_symlink():link.unlink()
+        if not link.exists():link.symlink_to(bundle,target_is_directory=True)
         version=(app_dir/'VERSION').read_text().strip()
         with (contents/'Info.plist').open('wb') as file:
-            plistlib.dump(dict(CFBundleName=name,CFBundleDisplayName=name,CFBundleIdentifier='io.sshhidkeyboard.'+role,CFBundleExecutable='launch',CFBundlePackageType='APPL',CFBundleShortVersionString=version,CFBundleVersion=version,NSHighResolutionCapable=True),file)
+            plistlib.dump(dict(CFBundleName=name,CFBundleDisplayName=name,CFBundleIdentifier='io.sshhidkeyboard.'+role,CFBundleIconFile='app.icns',CFBundleExecutable='launch',CFBundlePackageType='APPL',CFBundleShortVersionString=version,CFBundleVersion=version,NSHighResolutionCapable=True),file)
         print('Application:',bundle)
     elif sys.platform=='win32':
         import subprocess
@@ -28,19 +35,22 @@ $shortcut=$shell.CreateShortcut((Join-Path $folder $env:HID_SHORTCUT_NAME))
 $shortcut.TargetPath=$env:HID_PYTHON
 $shortcut.Arguments='"'+$env:HID_ENTRY+'"'
 $shortcut.WorkingDirectory=$env:HID_APP_DIR
+$shortcut.IconLocation=$env:HID_ICON
 $shortcut.Save()
 }"""
-        env={**os.environ,'HID_SHORTCUT_NAME':name+'.lnk','HID_PYTHON':str(python),'HID_ENTRY':str(app_dir/entry),'HID_APP_DIR':str(app_dir)}
-        subprocess.run(['powershell.exe','-NoProfile','-Command',script],env=env,check=True)
+        env={**os.environ,'HID_SHORTCUT_NAME':name+'.lnk','HID_PYTHON':str(python),'HID_ENTRY':str(app_dir/entry),'HID_APP_DIR':str(app_dir),'HID_ICON':str(app_dir/'app-icon.ico')+',0'}
+        subprocess.run(['powershell.exe','-NoProfile','-Command',script],env=env,check=True,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
     else:
         def quote(value):return '"'+str(value).replace('\\','\\\\').replace('"','\\"').replace('`','\\`').replace('$','\\$').replace('%','%%')+'"'
-        text='[Desktop Entry]\nType=Application\nName='+name+'\nExec='+quote(sys.executable)+' '+quote(app_dir/entry)+'\nTerminal=false\nCategories=Utility;Accessibility;\n'
+        text='[Desktop Entry]\nType=Application\nName='+name+'\nExec='+quote(sys.executable)+' '+quote(app_dir/entry)+'\nIcon='+str(app_dir/'app-icon.png')+'\nTerminal=false\nCategories=Utility;Accessibility;\n'
         applications=Path.home()/'.local/share/applications';applications.mkdir(parents=True,exist_ok=True)
         (applications/('ssh-hid-'+role+'.desktop')).write_text(text)
         import subprocess
         try: desktop=Path(subprocess.check_output(['xdg-user-dir','DESKTOP'],text=True).strip())
         except (OSError,subprocess.CalledProcessError):desktop=Path.home()/'Desktop'
         desktop.mkdir(parents=True,exist_ok=True);shortcut=desktop/('ssh-hid-'+role+'.desktop');shortcut.write_text(text);shortcut.chmod(0o755)
+        try:subprocess.run(['gio','set',str(shortcut),'metadata::trusted','true'],capture_output=True,timeout=5)
+        except (OSError,subprocess.TimeoutExpired):pass
         print('Desktop launcher:',shortcut,'(your desktop may ask you to allow launching it once)')
 
 if __name__=='__main__':install(*sys.argv[1:])
