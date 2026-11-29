@@ -1,6 +1,24 @@
 # SSH HID Keyboard
 
-Choose the sender platform: [Linux branch](https://github.com/indipranisha/ssh-hid-keyboard/tree/linux) or [Windows branch](https://github.com/indipranisha/ssh-hid-keyboard/tree/windows). Each branch starts with its own installation steps. The Mac receiver is included in both. The `master` branch contains the shared source and cross-platform tests.
+This is the **Windows sender branch**. For a Linux sender, use the [Linux branch](https://github.com/indipranisha/ssh-hid-keyboard/tree/linux). The Mac receiver is included here.
+
+## Install the Windows sender
+
+Sign in to GitHub CLI (`gh auth login`) with access to this private repository. Open PowerShell **as Administrator** and run:
+
+```powershell
+$d = Join-Path $env:TEMP "ssh-hid-keyboard-$([guid]::NewGuid())"; gh repo clone indipranisha/ssh-hid-keyboard $d -- --branch windows --depth 1; if ($LASTEXITCODE -ne 0) { throw 'Clone failed' }; Set-ExecutionPolicy -Scope Process Bypass -Force; & (Join-Path $d 'install.ps1')
+```
+
+Open a new PowerShell window and run `ssh-hid-keyboard`. The installer checks network devices, OpenSSH, Python and Tk. If a network driver is missing, install the signed driver offered by Windows Update and rerun the command.
+
+Install the Mac receiver using the [Mac instructions below](#mac). After enabling Remote Login on the Mac, keep this command running in another Windows PowerShell window:
+
+```powershell
+ssh -N -T -o ExitOnForwardFailure=yes -o ServerAliveInterval=10 -o ServerAliveCountMax=2 -L 127.0.0.1:8765:127.0.0.1:8765 YOUR_MAC_USER@YOUR_MAC_LAN_ADDRESS
+```
+
+Replace both placeholders. Arm the Mac receiver, copy its token into the Windows sender, then start typing.
 
 **Suggested product name: KeyBridge SSH.** The repository/project name is SSH HID Keyboard; KeyBridge SSH is the shorter user-facing product name.
 
@@ -60,7 +78,7 @@ Set-ExecutionPolicy -Scope Process Bypass
 If GitHub CLI is authenticated, the complete private-repository install can be started from an Administrator PowerShell window with:
 
 ```powershell
-$d = Join-Path $env:TEMP "ssh-hid-keyboard-$([guid]::NewGuid())"; gh repo clone indipranisha/ssh-hid-keyboard $d -- --depth 1; Set-ExecutionPolicy -Scope Process Bypass -Force; & (Join-Path $d 'install.ps1')
+$d = Join-Path $env:TEMP "ssh-hid-keyboard-$([guid]::NewGuid())"; gh repo clone indipranisha/ssh-hid-keyboard $d -- --branch windows --depth 1; if ($LASTEXITCODE -ne 0) { throw 'Clone failed' }; Set-ExecutionPolicy -Scope Process Bypass -Force; & (Join-Path $d 'install.ps1')
 ```
 
 The launcher is installed under `%LOCALAPPDATA%\Programs\SSH HID Keyboard\bin`. A new terminal can launch it with `ssh-hid-keyboard`.
