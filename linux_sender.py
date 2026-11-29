@@ -349,7 +349,7 @@ class Sender:
         except queue.Empty: pass
         self.ssh_light.set(bool(self.client))
         if not self.client:self.receiver_state.set('Receiver: unknown')
-        for button,enabled in [(self.connect_button,not(self.client or self.connecting or self.disconnecting or self.updating)),(self.disconnect_button,bool(self.client or self.connecting)),(self.start_button,bool(self.client) and not self.updating),(self.pause_button,self.running and not self.playback.paused.is_set()),(self.stop_button,self.running),(self.arm_button,bool(self.client) and self.receiver_armed is False and not self.control_busy),(self.disarm_button,bool(self.client) and self.receiver_armed is True and not self.control_busy)]:
+        for button,enabled in [(self.connect_button,not(self.client or self.connecting or self.disconnecting or self.updating)),(self.disconnect_button,bool(self.client or self.connecting)),(self.start_button,bool(self.client) and not self.updating and (not self.running or not self.playback.stopped.is_set())),(self.pause_button,self.running and not self.playback.paused.is_set()),(self.stop_button,self.running),(self.arm_button,bool(self.client) and self.receiver_armed is False and not self.control_busy and not self.running),(self.disarm_button,bool(self.client) and self.receiver_armed is True and not self.control_busy)]:
             button.state(['!disabled'] if enabled else ['disabled'])
         if not self.quit.is_set(): self.poll_after=self.root.after(50,self.poll)
 

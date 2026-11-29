@@ -1,0 +1,43 @@
+# Windows Sender installation
+
+## First installation
+
+Install Git and GitHub CLI, and authenticate with an account allowed to read this private repository:
+
+```sh
+gh auth login
+gh auth setup-git
+```
+
+Use Windows PowerShell as Administrator for prerequisite installation. Python 3.10+ with Tcl/Tk is required (the sender prerequisite script can install it); reopen PowerShell if Python was newly installed. Launch the installed app afterward as your ordinary desktop user.
+
+Clone only this role branch:
+
+```sh
+gh repo clone indipranisha/ssh-hid-keyboard ssh-hid-keyboard-sender -- --branch sender-windows --depth 1
+cd ssh-hid-keyboard-sender
+```
+
+Run the single installer command:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
+```
+
+## Launch with a click
+
+Double-click **SSH HID Keyboard Sender** on the Desktop. The same shortcut is available in Start Menu; it targets pythonw.exe and does not open a terminal.
+
+If an old launcher is missing, pull this branch and rerun the installer once. Everyday application use and future About updates do not require an open terminal.
+
+## Update
+
+Use **About → Check for updates**, then quit and reopen. The first upgrade from an older installation without Update requires `git pull --ff-only` followed by this branch's installer. Upgrade both endpoints to 0.15.0 before using sender Arm/Disarm. The sender rejects an older receiver that lacks remote controls.
+
+## Configuration and troubleshooting
+
+Settings live under `~/.config/ssh-hid-keyboard` (Windows: `%APPDATA%/ssh-hid-keyboard`). Receiver token: `receiver-token`; receiver ports: `receiver-settings.json`; sender preferences: `sender.json`; remembered secrets: OS credential store. Keep tokens private. Deleting the receiver token while it is quit rotates it on next launch; update sender Settings afterward.
+
+Receiver Port is the application listener (default 8765); Local Port is the sender's forwarding socket; SSH Port is the OS SSH service (default 22). The sender manages its SSH tunnel; close an old manual tunnel if it occupies Local Port. “Connection refused” means check the SSH service/listener and matching ports. A changed SSH host key is rejected and must be investigated manually.
+
+Receiver arming persists until explicit Disarm or Quit. An already-active-session error is distinct from Disarmed: stop or disconnect the sender before starting another session. No uncertain key acknowledgement is retried automatically; inspect the destination after a connection/input error.
