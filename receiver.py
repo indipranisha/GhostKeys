@@ -9,29 +9,25 @@ import socket
 import threading
 import time
 import tkinter as tk
-import uuid
+import string
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from tkinter import ttk
-from ui import theme, header, card, about, bind_clipboard
+from ui import theme, header, card, about, bind_clipboard, ConnectionLight
+from network import machine_info, details
 from common import normalize
+APP_VERSION=Path(__file__).with_name("VERSION").read_text().strip()
 
 LEASE_SECONDS=8
-
-def machine_info():
-    node=uuid.getnode()
-    mac=':'.join(f'{node >> shift & 255:02x}' for shift in range(40,-1,-8)) if not node & (1 << 40) else 'unavailable'
-    try: ips=sorted({item[4][0] for item in socket.getaddrinfo(socket.gethostname(),None) if not item[4][0].startswith(('127.','::1'))})
-    except OSError: ips=[]
-    return dict(hostname=socket.gethostname(),ip=', '.join(ips) or 'unavailable',mac=mac)
 
 class Gate:
     def __init__(self,backend):
         self.backend=backend;self.lock=threading.RLock()
         self.owner=None;self.peer={};self.last_seen=0;self.bytes=0;self.maintenance=False
-        self.stop()
-    def stop(self):
+        self.armed=False;self.end_session()
+    def disarm(self):
         with self.lock: self.armed=False;self.session=None;self.pid=None
+    stop=disarm  # Compatibility for callers; protocol /stop only ends the session.
     def end_session(self):
         with self.lock: self.session=None;self.pid=None
     def expire(self):
@@ -49,14 +45,15 @@ class Gate:
             if not isinstance(owner,str) or not 16 <= len(owner) <= 128: raise ValueError('Invalid sender identity')
             if self.owner and owner != self.owner: raise ValueError('Another sender is connected')
             if not isinstance(peer,dict): raise ValueError('Invalid peer metadata')
-            self.peer={key:str(peer.get(key,''))[:160] for key in ('hostname','ip','mac','ssh_username','ssh_port','local_port','receiver_host')}
+            self.peer={key:str(peer.get(key,''))[:160] for key in ('ip','ssh_port','local_port','receiver_host')}
             self.owner=owner;self.last_seen=time.monotonic()
     def arm(self):
         with self.lock:
             if not self.maintenance: self.armed=True
     def begin(self):
         with self.lock:
-            if not self.armed or self.session: raise ValueError('Receiver is disarmed or already typing')
+            if not self.armed: raise ValueError('Receiver is Disarmed. Click Arm receiver to accept input.')
+            if self.session: raise ValueError('A typing session is already active. Stop or disconnect the sender before starting again.')
             self.backend.check();self.pid=self.backend.focus();self.session=secrets.token_hex(16)
             return self.session
     def key(self,session,char):
@@ -64,6 +61,17 @@ class Gate:
             if not self.armed or not self.session or session != self.session: raise ValueError('Session ended; start a new send')
             if not isinstance(char,str) or len(char)!=1 or normalize(char)!=char: raise ValueError('Expected one supported character')
             self.backend.check();self.backend.emit(char);self.bytes+=len(char.encode())
+
+    def corrected_key(self,session,char,wrong):
+        with self.lock:
+            if not isinstance(char,str) or char not in string.ascii_letters or len(char)!=1 or not isinstance(wrong,str) or len(wrong)!=1 or wrong not in string.ascii_letters or wrong==char:
+                raise ValueError('Correction requires two different ASCII letters')
+            # One acknowledged operation: pause/stop can only interrupt between complete corrections.
+            self.key(session,wrong)
+            time.sleep(.08)
+            self.backend.check();self.backend.emit('\b');self.bytes+=1
+            time.sleep(.06)
+            self.key(session,char)
 
 def handler(gate,token):
     class Handler(BaseHTTPRequestHandler):
@@ -83,6 +91,7 @@ def handler(gate,token):
                         gate.touch(data.get('client_id'))
                         if self.path=='/heartbeat': pass
                         elif self.path=='/begin': reply={'session':gate.begin()}
+                        elif self.path=='/corrected_key': gate.corrected_key(data.get('session'),data.get('char'),data.get('wrong'))
                         elif self.path=='/key': gate.key(data.get('session'),data.get('char'))
                         elif self.path=='/stop':
                             if data.get('session') != gate.session: raise ValueError('Invalid session')
@@ -90,7 +99,8 @@ def handler(gate,token):
                         elif self.path=='/disconnect': gate.end_session();gate.owner=None;gate.peer={}
                         else: raise ValueError('Unknown operation')
                     if self.path in ('/connect','/heartbeat'):
-                        reply={**self.server.info,'port':self.server.server_port,'bytes':gate.bytes,'armed':gate.armed}
+                        reply={**self.server.info,'port':self.server.server_port,'bytes':gate.bytes,'armed':gate.armed,'version':APP_VERSION,'features':['persistent_arming_v2','corrected_key']}
+                        reply['ip']=gate.peer.get('receiver_host') or self.server.info.get('ip','—')
             except Exception as error: status,reply=400,{'error':str(error)}
             body=json.dumps(reply).encode()
             self.send_response(status);self.send_header('Content-Type','application/json');self.send_header('Content-Length',str(len(body)));self.end_headers()
@@ -125,17 +135,17 @@ def main():
         dialog.destroy();return
     server.info=machine_info();server.daemon_threads=True
     threading.Thread(target=server.serve_forever,daemon=True).start()
-    root=tk.Tk();version=Path(__file__).with_name('VERSION').read_text().strip()
+    root=tk.Tk();version=APP_VERSION
     root.title(f'SSH HID Keyboard {version} — Receiver')
     theme(root);root.minsize(760,720);root.geometry('820x760')
     header(root,'Receiver  /  Ready for keyboard input',[('About',lambda:about(root))])
     state_card=card(root,'Keyboard access');state_card.pack(fill='x',padx=24,pady=(0,14))
     status=tk.StringVar();connection=tk.StringVar(value='Disconnected | 0 text bytes/s')
-    state_label=ttk.Label(state_card,textvariable=status,style='Inactive.TLabel');state_label.pack(anchor='w')
+    state_label=ttk.Label(state_card,textvariable=status,style='Tag.TLabel');state_label.pack(anchor='w')
     ttk.Label(state_card,text='Armed until you click Disarm. Input follows the focused application.',style='Muted.TLabel').pack(anchor='w',pady=(6,12))
     actions=ttk.Frame(state_card,style='Card.TFrame');actions.pack(fill='x')
     arm_button=ttk.Button(actions,text='Arm receiver',style='Primary.TButton',command=gate.arm);arm_button.pack(side='left',padx=(0,8))
-    disarm_button=ttk.Button(actions,text='Disarm',style='Danger.TButton',command=gate.stop);disarm_button.pack(side='left')
+    disarm_button=ttk.Button(actions,text='Disarm',style='Danger.TButton',command=gate.disarm);disarm_button.pack(side='left')
     token_card=card(root,'Pair with a sender');token_card.pack(fill='x',padx=24,pady=(0,14))
     ttk.Label(token_card,text='Share this token privately, then paste it into sender Settings.',style='Muted.TLabel').pack(anchor='w',pady=(0,10))
     token_row=ttk.Frame(token_card,style='Card.TFrame');token_row.pack(fill='x')
@@ -149,9 +159,10 @@ def main():
     ttk.Button(token_row,text='Copy Token',command=copy_token).pack(side='right')
     ttk.Label(token_card,textvariable=copy_status,style='Muted.TLabel').pack(anchor='w',pady=(6,0))
     network=card(root,'Connection details');network.pack(fill='both',expand=True,padx=24,pady=(0,14))
+    ssh_light=ConnectionLight(network);ssh_light.pack(anchor='w',pady=(0,8))
     ttk.Label(network,textvariable=connection,style='Muted.TLabel',wraplength=720,justify='left').pack(anchor='w',pady=(0,16))
     ttk.Separator(network).pack(fill='x',pady=(0,16))
-    ttk.Label(network,text=f"This receiver: {server.info['hostname']}\nIP {server.info['ip']}  ·  MAC {server.info['mac']}\nListening on 127.0.0.1:{server.server_port} through SSH",style='Muted.TLabel',wraplength=720,justify='left').pack(anchor='w')
+    ttk.Label(network,text='Receiver arming changes only through Arm, Disarm, or Quit.',style='Muted.TLabel').pack(anchor='w')
     footer=ttk.Frame(root,padding=(24,0,24,20));footer.pack(fill='x')
     commands=__import__('queue').Queue()
     tray=Tray(commands)
@@ -180,7 +191,7 @@ def main():
         if updating:
             from tkinter import messagebox
             messagebox.showinfo('Update','Wait for the update to finish before quitting.');return
-        closing=True;gate.stop();tray.close();server.shutdown();server.server_close();root.destroy()
+        closing=True;gate.disarm();tray.close();server.shutdown();server.server_close();root.destroy()
     ttk.Button(footer,text='Quit receiver',command=close).pack(side='right')
     last_bytes=0;last_time=time.monotonic()
     def poll():
@@ -198,7 +209,7 @@ def main():
                         (messagebox.showinfo if kind=='update_done' else messagebox.showerror)('Update',value)
                     continue
                 if command=='show': root.deiconify();root.lift()
-                elif command=='stop': gate.stop()
+                elif command=='disarm': gate.disarm()
                 elif command=='quit':
                     close()
                     if closing: return
@@ -206,15 +217,18 @@ def main():
         with gate.lock:
             gate.expire()
 
-            status.set('Updating…' if updating else ('Armed · accepting keyboard input' if gate.armed else 'Disarmed · keyboard input blocked'))
-            state_label.configure(style='Badge.TLabel' if gate.armed else 'Inactive.TLabel')
+            status.set('Updating…' if updating else ('Armed' if gate.armed else 'Disarmed'))
+            state_label.configure(style='Tag.TLabel')
+            ssh_light.set(bool(gate.owner))
             arm_button.state(['disabled'] if gate.armed or updating else ['!disabled'])
             disarm_button.state(['!disabled'] if gate.armed and not updating else ['disabled'])
             now=time.monotonic()
             if not updating and now-last_time>=1:
                 speed=max(0,gate.bytes-last_bytes)/(now-last_time);last_bytes=gate.bytes;last_time=now
                 peer=gate.peer
-                connection.set(f"Connected | {speed:.1f} text bytes/s | sender {peer.get('hostname')}\nReported IP {peer.get('ip')} | machine MAC {peer.get('mac')}\nSSH {peer.get('ssh_username')}:{peer.get('ssh_port')} | sender tunnel port {peer.get('local_port')} | receiver port {args.port}" if gate.owner else 'Disconnected | 0 text bytes/s')
+                receiver_ip=peer.get('receiver_host') or server.info.get('ip','—')
+                connection.set(f"{speed:.1f} text bytes/s\n"+details(peer.get('ip'),receiver_ip,peer.get('local_port','—'),server.server_port,peer.get('ssh_port','—')))
+
         if not closing: root.after(50,poll)
     root.protocol('WM_DELETE_WINDOW',hide)
     poll();root.mainloop()
