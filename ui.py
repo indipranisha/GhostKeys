@@ -22,25 +22,27 @@ def theme(root):
     style.configure('Subtitle.TLabel',foreground='#53647c',background='#eef2f7')
     style.configure('Heading.TLabel',font=('TkDefaultFont',13,'bold'),background='#ffffff')
     style.configure('Badge.TLabel',foreground='#166344',font=('TkDefaultFont',14,'bold'),background='#ffffff')
-    style.configure('TButton',padding=(14,9),background='#e8edf5',borderwidth=0)
+    style.configure('Inactive.TLabel',foreground='#53647c',font=('TkDefaultFont',14,'bold'),background='#ffffff')
+    style.map('TEntry',fieldbackground=[('readonly','#f7f9fc')])
+    style.configure('TButton',padding=(10,7),width=0,background='#e8edf5',borderwidth=0)
     style.map('TButton',background=[('active','#d9e4f4')])
     style.configure('Primary.TButton',background='#2359b8',foreground='white')
     style.map('Primary.TButton',background=[('active','#19458f'),('disabled','#8799b5')])
     style.configure('Danger.TButton',foreground='#a02332',background='#fcebed')
-    style.configure('TEntry',padding=7,fieldbackground='white')
+    style.configure('TEntry',padding=5,fieldbackground='white')
     style.configure('TCheckbutton',background='white',padding=5)
     root.minsize(720,580)
 
 def header(root,role,actions):
-    bar=ttk.Frame(root,padding=(24,22,24,16));bar.pack(fill='x')
+    bar=ttk.Frame(root,padding=(24,18,24,12));bar.pack(fill='x')
     title=ttk.Frame(bar);title.pack(side='left')
     ttk.Label(title,text='SSH HID Keyboard',style='Title.TLabel').pack(anchor='w')
     ttk.Label(title,text=role,style='Subtitle.TLabel').pack(anchor='w',pady=(4,0))
     for label,command in reversed(actions):ttk.Button(bar,text=label,command=command).pack(side='right',padx=(8,0))
 
 def card(parent,title):
-    box=ttk.Frame(parent,style='Card.TFrame',padding=18)
-    ttk.Label(box,text=title,style='Heading.TLabel').pack(anchor='w',pady=(0,12))
+    box=ttk.Frame(parent,style='Card.TFrame',padding=16)
+    ttk.Label(box,text=title,style='Heading.TLabel').pack(anchor='w',pady=(0,10))
     return box
 
 def about(root):
