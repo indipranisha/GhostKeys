@@ -2,6 +2,13 @@
 
 Versions use Semantic Versioning. Before 1.0, a minor release may change the network protocol; upgrade both endpoints together.
 
+## 0.12.0
+
+- Redesign sender/receiver layouts with consistent spacing, grouped controls and state feedback.
+- Add editor clipboard toolbar, field context menus and explicit cross-platform clipboard shortcuts.
+- Preserve receiver arming until explicit Disarm; focus/escape/disconnect/session end no longer disarm.
+- Add About dialog with repository and developer credit.
+
 ## 0.11.1
 
 - Receiver: add Copy Token button with clipboard confirmation and failure feedback.
