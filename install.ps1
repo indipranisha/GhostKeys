@@ -27,7 +27,7 @@ if ((Get-Service sshd).Status -ne 'Running') { throw 'The Windows SSH server did
 
 $appDir = Join-Path $env:LOCALAPPDATA 'Programs\SSH HID Keyboard Receiver'
 New-Item -ItemType Directory -Force -Path $appDir | Out-Null
-foreach ($file in @('common.py', 'receiver.py', 'receiver_settings.py', 'backend.py', 'tray.py', 'desktop.py', 'ui.py', 'app_instance.py', 'ghostkeys-logo.png', 'ghostkeys-logo.svg', 'network.py', 'updater.py', 'button_icons.py', 'app-icon.ico', 'THIRD_PARTY_NOTICES.md', 'ICON_SOURCES.json', 'requirements-app.txt', 'README.md', 'INSTALLATION.md', 'TEST_REPORT.md', 'CHANGELOG.md', 'VERSION')) {
+foreach ($file in @('common.py', 'receiver.py', 'receiver_settings.py', 'backend.py', 'tray.py', 'desktop.py', 'ui.py', 'brand.py', 'app_instance.py', 'ghostkeys-logo.png', 'ghostkeys-logo.svg', 'network.py', 'updater.py', 'button_icons.py', 'app-icon.ico', 'THIRD_PARTY_NOTICES.md', 'ICON_SOURCES.json', 'requirements-app.txt', 'README.md', 'INSTALLATION.md', 'TEST_REPORT.md', 'CHANGELOG.md', 'VERSION')) {
     Copy-Item -Force (Join-Path $sourceDir $file) (Join-Path $appDir $file)
 }
 $venvDir = Join-Path $appDir '.venv'
