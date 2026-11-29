@@ -11,7 +11,7 @@ $BinDir = Join-Path $env:LOCALAPPDATA 'Programs\SSH HID Keyboard\bin'
 New-Item -ItemType Directory -Force -Path $AppDir, $BinDir | Out-Null
 
 $files = @(
-    'common.py', 'linux_sender.py', 'connection.py', 'desktop.py', 'requirements-app.txt', 'README.md', 'VERSION',
+    'common.py', 'linux_sender.py', 'connection.py', 'desktop.py', 'updater.py', 'requirements-app.txt', 'README.md', 'VERSION',
     'requirements-windows.txt', 'setup.ps1'
 )
 foreach ($file in $files) {
@@ -47,3 +47,6 @@ Write-Host 'New terminals can launch it with: ssh-hid-keyboard'
 if ($LASTEXITCODE -ne 0) { throw 'Application dependency installation failed.' }
 & $venvPython (Join-Path $AppDir 'desktop.py') $AppDir linux_sender.py sender
 if ($LASTEXITCODE -ne 0) { throw 'Desktop shortcut installation failed.' }
+
+& $venvPython (Join-Path $AppDir 'updater.py') --register $SourceDir
+if ($LASTEXITCODE -ne 0) { throw 'Could not register update source.' }

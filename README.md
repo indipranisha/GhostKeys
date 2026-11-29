@@ -1,6 +1,6 @@
 # SSH HID Keyboard — Windows sender
 
-Version 0.10.0. This branch contains only the Windows sender. On a different machine, install one receiver branch: [Windows](https://github.com/indipranisha/ssh-hid-keyboard/tree/receiver-windows), [macOS](https://github.com/indipranisha/ssh-hid-keyboard/tree/receiver-macos), or [Linux X11](https://github.com/indipranisha/ssh-hid-keyboard/tree/receiver-linux).
+Version 0.11.0. This branch contains only the Windows sender. On a different machine, install one receiver branch: [Windows](https://github.com/indipranisha/ssh-hid-keyboard/tree/receiver-windows), [macOS](https://github.com/indipranisha/ssh-hid-keyboard/tree/receiver-macos), or [Linux X11](https://github.com/indipranisha/ssh-hid-keyboard/tree/receiver-linux).
 
 1. Connect Windows to the internet. Install [Git for Windows](https://git-scm.com/download/win) and [GitHub CLI](https://cli.github.com/). Run `gh auth login` using an account with access to this private repository.
 2. Open PowerShell as Administrator. Clone this branch and enter its folder:
@@ -39,3 +39,13 @@ Machine MAC/IP metadata describes a reported host adapter/address, not necessari
 This application injects OS keyboard events (including distinct Space and Return events). It does not enumerate as a USB HID peripheral and cannot operate in firmware/UEFI or secure login screens. Laptop USB connector shape (USB-B versus USB-C) does not establish USB device-mode capability.
 
 Validation: `python -m unittest discover -p 'test_*.py'` tests the role's protocol/playback behavior using simulated input. Native typing, credential-store integration, tray appearance and platform installers also require a smoke test on each target OS; a passing simulated test does not establish native OS compatibility.
+
+## Updating from the app (0.11.0)
+
+After installing this release once, click **Update** in the application. Stop and disconnect first; on the receiver, also disarm it. The update runs in the background, then tells you to quit and reopen the application. Keep the original Git checkout at its original path: the installer records it in `update-source.json` beside the installed app.
+
+The button fetches and fast-forwards only this installation's role branch from the private repository, validates Python syntax, installs Python requirements into the existing environment, replaces application files and refreshes the desktop launcher. It preserves saved settings, OS credentials and the receiver token. It rejects a different origin, wrong branch, dirty checkout or divergent/local commits. Errors leave the source checkout available for inspection; launcher-install failure restores application files. Dependency changes cannot be rolled back automatically.
+
+Git and access to the private repository must remain available. Authenticate beforehand with `gh auth login` and `gh auth setup-git` for HTTPS, or configure SSH keys for an SSH origin. Updates do not display terminal password prompts. If access fails, fix authentication in a terminal and retry. If the source folder was moved, rerun this branch's installer from its new location. System packages, drivers, OS permissions and SSH-service setup remain installer tasks; the Update button does not request administrator access.
+
+To enable the button on a 0.10 installation, run `git pull --ff-only` and rerun this branch's installer once. Upgrade both endpoints together when the minor protocol version changes; 0.11 retains the 0.10 connection protocol.

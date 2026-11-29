@@ -61,7 +61,7 @@ class Sender:
         try: self.password, self.token = secrets_for(self.config)
         except Exception as error: self.credential_error = str(error)
         self.tunnel = self.client = None
-        self.running = self.connecting = False
+        self.running = self.connecting = self.updating = False
         self.playback = Playback()
         self.quit = threading.Event()
         self.connect_cancel = threading.Event()
@@ -84,7 +84,7 @@ class Sender:
         self.text = tk.Text(frame,width=85,height=18,wrap='none',undo=True)
         self.text.grid(row=6,columnspan=2,sticky='nsew',pady=10)
         controls = ttk.Frame(frame); controls.grid(row=7,columnspan=2)
-        for label, command in [('Connect',self.connect),('Disconnect',self.disconnect),('Start / Resume',self.start),('Pause',self.pause),('Stop (Esc)',self.stop)]:
+        for label, command in [('Update',self.update),('Connect',self.connect),('Disconnect',self.disconnect),('Start / Resume',self.start),('Pause',self.pause),('Stop (Esc)',self.stop)]:
             ttk.Button(controls,text=label,command=command).pack(side='left',padx=3)
         self.status=tk.StringVar(value='Open Settings, connect, arm receiver, then Start.')
         ttk.Label(frame,textvariable=self.status,wraplength=780).grid(row=8,columnspan=2,sticky='w',pady=8)
@@ -105,7 +105,7 @@ class Sender:
         return config
 
     def settings_dialog(self):
-        if self.running or self.connecting or self.client:
+        if self.updating or self.running or self.connecting or self.client:
             messagebox.showinfo('Settings','Stop and disconnect before changing connection settings.'); return
         dialog=tk.Toplevel(self.root);dialog.title('Connection settings');dialog.transient(self.root)
         fields={}
@@ -133,6 +133,15 @@ class Sender:
         ttk.Button(dialog,text='Save',command=save).grid(row=10,columnspan=2,pady=8)
         dialog.grab_set()
 
+    def update(self):
+        if self.updating: return
+        if self.running or self.client or self.connecting:
+            messagebox.showinfo('Update', 'Stop playback and disconnect before updating.');return
+        from updater import start
+        self.updating=True
+        self.status.set('Checking for updates…')
+        start(Path(__file__).resolve().parent,self.events)
+
     def confirm_host(self,host,fingerprint,cancel):
         done=threading.Event();answer=[];self.approvals.append(done)
         self.events.put(('confirm',(host,fingerprint,done,answer)))
@@ -141,7 +150,7 @@ class Sender:
         return bool(answer and answer[0])
 
     def connect(self):
-        if self.client or self.connecting: return
+        if self.updating or self.client or self.connecting: return
         if not self.config['host'] or not self.token:
             self.settings_dialog();return
         self.connecting=True;self.status.set('Connecting…')
@@ -178,6 +187,7 @@ class Sender:
         threading.Thread(target=worker,daemon=True).start()
 
     def start(self):
+        if self.updating: return
         if self.running:
             self.playback.paused.clear();self.status.set('Resuming…');return
         if not self.client: messagebox.showinfo('Connect','Connect to the receiver first.');return
@@ -222,7 +232,11 @@ class Sender:
         try:
             while True:
                 kind,value=self.events.get_nowait()
-                if kind=='confirm':
+                if kind=='update_progress': self.status.set(value)
+                elif kind in ('update_done','update_error'):
+                    self.updating=False;self.status.set(value)
+                    (messagebox.showinfo if kind=='update_done' else messagebox.showerror)('Update',value)
+                elif kind=='confirm':
                     host,fingerprint,done,answer=value
                     answer.append(messagebox.askyesno('Verify SSH host',f'{host}\n{fingerprint}\nCompare this fingerprint with the receiver machine. Trust this host?'))
                     done.set()
@@ -241,6 +255,8 @@ class Sender:
         if not self.quit.is_set(): self.root.after(50,self.poll)
 
     def close(self):
+        if self.updating:
+            messagebox.showinfo('Update','Wait for the update to finish before closing.');return
         self.quit.set();self.disconnect();self.root.destroy()
 
 if __name__=='__main__':
