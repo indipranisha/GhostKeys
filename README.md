@@ -1,5 +1,7 @@
 # SSH HID Keyboard
 
+Current version: **0.8**. See [CHANGELOG.md](CHANGELOG.md) for release notes.
+
 This is the **Linux sender branch**. For a Windows sender, use the [Windows branch](https://github.com/indipranisha/ssh-hid-keyboard/tree/windows). The Mac receiver is included here.
 
 ## Install the Linux sender
