@@ -57,7 +57,7 @@ class SenderControlTests(unittest.TestCase):
   self.assertEqual(self.app.text.get(*self.app.text.tag_ranges('current')),'🙂')
   self.app.highlight('sent',1,2)
   self.assertEqual(self.app.text.get(*self.app.text.tag_ranges('sent')),'a🙂')
-  self.app.highlight('sending',6,7)
+  self.app.highlight('sending',5,6)
   self.assertEqual(self.app.text.get(*self.app.text.tag_ranges('current')),'\n')
 
 if __name__=='__main__':unittest.main()
