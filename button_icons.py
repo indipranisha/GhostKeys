@@ -5,6 +5,16 @@ ICONS = {'start': 'iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAABM0lEQVR4nNWVM
 def image(master,name):
     root=master.winfo_toplevel()
     cache=getattr(root,"_button_images",None)
-    if cache is None:cache={};root._button_images=cache
+    if cache is None:
+        cache={};root._button_images=cache
+        def dispose(event):
+            if event.widget is not root:return
+            for photo in list(cache.values()):
+                if photo.name:
+                    try:root.tk.call('image','delete',photo.name)
+                    except tk.TclError:pass
+                    photo.name=None
+            cache.clear()
+        root.bind('<Destroy>',dispose,add='+')
     if name not in cache:cache[name]=tk.PhotoImage(master=root,data=ICONS[name])
     return cache[name]
