@@ -71,7 +71,7 @@ class Sender:
         self.active_config = None
         version = Path(__file__).with_name('VERSION').read_text().strip()
         root.title(f'SSH HID Keyboard {version} — Sender')
-        theme(root);root.geometry('1080x800')
+        theme(root);root.minsize(980,760);root.geometry('1080x800')
         header(root,'Sender  /  Compose and send', [('Settings',self.settings_dialog),('Update',self.update),('About',lambda:about(root))])
         network=card(root,'Connection');network.pack(fill='x',padx=24,pady=(0,14))
         network_actions=ttk.Frame(network,style='Card.TFrame');network_actions.pack(side='right')
