@@ -191,13 +191,15 @@ def main():
     ttk.Label(footer,text='Armed until Disarm or Quit',style='Subtitle.TLabel').pack(side='left',padx=(0,10))
     Button(footer,text='Minimize to tray',command=hide).pack(side='left')
     if tray.error: ttk.Label(network,text=tray.error,style='Muted.TLabel',wraplength=700).pack(anchor='w')
-    closing=False
+    closing=False;poll_after=None
     def close():
-        nonlocal closing
+        nonlocal closing,poll_after
         if updating:
             from tkinter import messagebox
             messagebox.showinfo('Update','Wait for the update to finish before quitting.');return
-        closing=True;gate.disarm();tray.close();listener.close();root.destroy()
+        closing=True
+        if poll_after:root.after_cancel(poll_after);poll_after=None
+        gate.disarm();tray.close();listener.close();root.destroy()
     Button(footer,text='Quit receiver',command=close).pack(side='right')
     def settings_dialog():
         from tkinter import messagebox
@@ -234,7 +236,7 @@ def main():
     root.winfo_children()[-1].pack_configure(before=first)
     last_bytes=0;last_time=time.monotonic()
     def poll():
-        nonlocal last_bytes,last_time,updating
+        nonlocal last_bytes,last_time,updating,poll_after
         import queue
         try:
             while True:
@@ -268,7 +270,7 @@ def main():
                 receiver_ip=peer.get('receiver_host') or listener.server.info.get('ip','—')
                 connection.set(details(peer.get('ip'),receiver_ip,peer.get('local_port','—'),listener.port,peer.get('ssh_port',preferences['ssh_port']))+f'  ·  {speed:.0f} B/s')
 
-        if not closing: root.after(50,poll)
+        if not closing: poll_after=root.after(50,poll)
     root.protocol('WM_DELETE_WINDOW',hide)
     poll();root.mainloop()
 
