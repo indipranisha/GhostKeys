@@ -1,6 +1,6 @@
 # SSH HID Keyboard — Linux sender
 
-Version 0.8. This branch contains only the Linux sender. Install one [receiver branch](https://github.com/indipranisha/ssh-hid-keyboard#ssh-hid-keyboard) on a different machine: Windows, macOS, or Linux X11.
+Version 0.8. This branch contains only the Linux sender. On a different machine, install one receiver branch: [Windows](https://github.com/indipranisha/ssh-hid-keyboard/tree/receiver-windows), [macOS](https://github.com/indipranisha/ssh-hid-keyboard/tree/receiver-macos), or [Linux X11](https://github.com/indipranisha/ssh-hid-keyboard/tree/receiver-linux).
 
 1. On Debian/Ubuntu with a graphical desktop, establish internet access. Install Git and GitHub CLI: `sudo apt update && sudo apt install -y git gh`.
 2. Run `gh auth login` with an account that can read this private repository.
