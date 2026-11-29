@@ -127,7 +127,7 @@ def main():
     threading.Thread(target=server.serve_forever,daemon=True).start()
     root=tk.Tk();version=Path(__file__).with_name('VERSION').read_text().strip()
     root.title(f'SSH HID Keyboard {version} — Receiver')
-    theme(root);root.geometry('820x760')
+    theme(root);root.minsize(760,720);root.geometry('820x760')
     header(root,'Receiver  /  Ready for keyboard input',[('About',lambda:about(root))])
     state_card=card(root,'Keyboard access');state_card.pack(fill='x',padx=24,pady=(0,14))
     status=tk.StringVar();connection=tk.StringVar(value='Disconnected | 0 text bytes/s')
