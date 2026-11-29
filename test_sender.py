@@ -64,4 +64,16 @@ class MistakeTests(unittest.TestCase):
         self.assertEqual([call[0] for call in calls],['corrected_key','key','key','stop'])
         self.assertEqual(calls[0][1]['char'],'a');self.assertEqual(calls[0][1]['wrong'],'x')
 
+class ProgressTests(unittest.TestCase):
+    def test_unacknowledged_character_is_not_marked_sent(self):
+        events=[]
+        class Client:
+            def request(self,path,data=None):
+                if path=='begin':return {'session':'fixture'}
+                if path=='key' and data['char']=='b':raise OSError('lost acknowledgement')
+                return {}
+        with self.assertRaises(OSError):
+            transmit(Client(),'ab',{**DEFAULTS,'countdown':0,'wpm':400,'frequency':0},Playback(),lambda message:None,lambda *event:events.append(event))
+        self.assertEqual(events,[('sending',0,1),('sent',0,1),('sending',1,2)])
+
 if __name__=='__main__':unittest.main()
