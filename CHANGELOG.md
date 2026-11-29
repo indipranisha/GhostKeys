@@ -2,6 +2,11 @@
 
 Versions use Semantic Versioning. Before 1.0, a minor release may change the network protocol; upgrade both endpoints together.
 
+## 0.11.1
+
+- Receiver: add Copy Token button with clipboard confirmation and failure feedback.
+- Sender: version alignment; protocol unchanged.
+
 ## 0.11.0
 
 - Add Update button to sender and receiver, locked to the installed role branch.
