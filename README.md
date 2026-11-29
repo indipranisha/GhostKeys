@@ -1,6 +1,18 @@
 # SSH HID Keyboard
 
-Choose the sender platform: [Linux branch](https://github.com/indipranisha/ssh-hid-keyboard/tree/linux) or [Windows branch](https://github.com/indipranisha/ssh-hid-keyboard/tree/windows). Each branch starts with its own installation steps. The Mac receiver is included in both. The `master` branch contains the shared source and cross-platform tests.
+This is the **Linux sender branch**. For a Windows sender, use the [Windows branch](https://github.com/indipranisha/ssh-hid-keyboard/tree/windows). The Mac receiver is included here.
+
+## Install the Linux sender
+
+On an installed Debian or Ubuntu desktop, first connect to the internet and sign in to GitHub CLI (`gh auth login`). The repository is private. Then run:
+
+```sh
+(b=$(mktemp -d) && trap 'rm -rf "$b"' EXIT && gh repo clone indipranisha/ssh-hid-keyboard "$b/source" -- --branch linux --depth 1 && bash "$b/source/install.sh")
+```
+
+Launch with `~/.local/bin/ssh-hid-keyboard`. This installs the Linux requirements and runs the network preflight. If no network route exists, connect a temporary adapter or phone tether and rerun it. The preflight cannot run inside Debian's installer.
+
+Install the Mac receiver from this same branch with the [Mac instructions below](#mac). The Mac needs Remote Login and Accessibility permission. Set up the SSH tunnel as described [below](#mac), then paste its session token into the Linux sender.
 
 **Suggested product name: KeyBridge SSH.** The repository/project name is SSH HID Keyboard; KeyBridge SSH is the shorter user-facing product name.
 
@@ -43,7 +55,7 @@ Authoritative references:
 Prerequisite: install GitHub CLI (`gh`) and Git, and run `gh auth login` using an account with access to this **private** repository. On Mac, have Homebrew or Python 3.10+ with Tk installed. Then run the same command on each machine:
 
 ```sh
-(b=$(mktemp -d) && trap 'rm -rf "$b"' EXIT && gh repo clone indipranisha/ssh-hid-keyboard "$b/source" -- --depth 1 && bash "$b/source/install.sh")
+(b=$(mktemp -d) && trap 'rm -rf "$b"' EXIT && gh repo clone indipranisha/ssh-hid-keyboard "$b/source" -- --branch linux --depth 1 && bash "$b/source/install.sh")
 ```
 
 The installer detects the OS. On Ubuntu/Debian it installs Python, Tk, venv and SSH with apt (sudo may prompt). On Mac it uses an existing Tk-enabled Python, or installs [Python 3.13 and Tk through Homebrew](https://formulae.brew.sh/formula/python-tk@3.13) if needed, then installs the receiver dependencies in a private virtual environment. Other Linux distributions need Python 3.10+, Tk, venv and SSH installed beforehand.
