@@ -12,11 +12,11 @@ This branch contains only the Linux receiver. Install [sender-linux](https://git
    ./install.sh
    ```
 
-4. Log in to the desktop as the user who will receive the text. Start the receiver from a terminal **inside that X11 session**: `~/.local/bin/ssh-hid-receiver`. The installer enables the SSH service. Keep the receiver open.
-5. Note this computer's LAN address (`hostname -I`) and account name (`whoami`). On the sender machine, open the SSH tunnel shown in its branch README using those values.
+4. Log in to the desktop as the user who will receive the text. Double-click the receiver Desktop/application-menu shortcut inside that X11 session (or run `~/.local/bin/ssh-hid-receiver`). The installer enables the SSH service. Keep the receiver open.
+5. Note this computer's LAN address (`hostname -I`) and account name (`whoami`). In sender Settings enter those values and the receiver token, then click Connect.
 6. Click **Arm receiver**, copy the displayed token to the sender, and focus a safe plain-text field on this Linux desktop during the sender countdown. Changing the focused window during a session disarms the receiver. Use **STOP / Disarm** or hold Escape to stop.
 
-The receiver binds to `127.0.0.1:8765`, and SSH carries the encrypted connection. Arming has no timer; it ends when you stop, close the app, press Escape, change the focused window during a session, or complete a send. Spaces use X11 Space key events; line breaks use Return key events. Other characters use `xdotool type`; support depends on the active X11 keyboard layout and target application, so test Unicode in your destination. This is not a physical USB HID device.
+The receiver binds to `127.0.0.1:8765`, and SSH carries the encrypted connection. Arming has no timer; it ends when you stop, quit the app, press Escape, change the focused window during a session, or complete a send. Spaces use X11 Space key events; line breaks use Return key events. Other characters use `xdotool type`; support depends on the active X11 keyboard layout and target application, so test Unicode in your destination. This is not a physical USB HID device.
 
 ## Version 0.10.0
 
