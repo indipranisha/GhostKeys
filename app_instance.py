@@ -47,13 +47,16 @@ class Instance:
                 parent.on_show();self.send_response(204);self.end_headers()
         self.server=ThreadingHTTPServer(('127.0.0.1',0),Handler);self.server.daemon_threads=True
         fd=os.open(self.profile,os.O_WRONLY|os.O_CREAT|os.O_TRUNC,0o600)
-        with os.fdopen(fd,'w') as file:json.dump({'port':self.server.server_port,'token':self.token},file)
+        with os.fdopen(fd,'w') as file:json.dump({'port':self.server.server_port,'token':self.token,'pid':os.getpid()},file)
         threading.Thread(target=self.server.serve_forever,daemon=True).start()
         atexit.register(self.close)
         return True
     def notify(self):
         try:
             data=json.loads(self.profile.read_text())
+            if os.name=='nt' and data.get('pid'):
+                import ctypes
+                ctypes.windll.user32.AllowSetForegroundWindow(int(data['pid']))
             request=Request(f'http://127.0.0.1:{int(data["port"])}/show',b'',{'Authorization':'Bearer '+data['token']})
             with build_opener(ProxyHandler({})).open(request,timeout=1) as reply:return reply.status==204
         except (OSError,ValueError,KeyError):return False

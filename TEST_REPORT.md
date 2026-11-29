@@ -1,45 +1,38 @@
-# 0.16.0 verification report
+# GhostKeys 0.16.0 verification
 
-Release: **0.16.0**. The stable GitHub release is published only after successful CI for every tagged role commit; it contains immutable verification-run links.
+Stable release tags are published only after every role commit passes its native-OS CI checks. The release notes contain immutable run URLs; role workflow badges in the repository show the latest branch status.
 
-## Scope and acceptance checks
+## Functional and stability checks
 
-- Functional: exact spaces/Returns; typing speed validation; random/fixed pauses; pause/resume; corrected mistakes/Backspace; authentication/ownership; remote Arm/Disarm; persistent arming; receiver-port rebinding/collision rollback; config/secret separation; Git updater/rollback.
-- Stability: repeated sessions, disconnect expiry, stale state revisions, reconnect cleanup ordering, graceful Quit and Tk callback cleanup. This is a bounded regression suite, not a long-duration endurance claim.
-- UI/UX: rendered compact windows, labels/icons, visible controls, Timing/Mistakes tabs, Settings, About-only Update, clipboard actions/shortcuts and context-menu bindings.
-- Usability: developer task walkthrough of launch → configure → connect → arm → paste → start/pause/resume → disarm → quit, plus desktop launch with paths containing spaces. No participant-based usability study was performed.
-- Native platform checks: hosted CI on each role's target OS; isolated Linux X11 typing, Windows INPUT ABI, isolated input (when the runner can foreground the test window), and Windows shortcut launch; Mac application-link launch and local isolated Mac typing/Backspace and tray smoke tests.
+- Authenticated receiver ownership and remote Arm/Disarm; no automatic disarming on completion, Stop, focus change, Escape, disconnect or expiry.
+- Exact spaces/Returns, native Backspace corrections, pause/resume, WPM/millisecond validation, safe handling of uncertain acknowledgements.
+- Live current-character/acknowledged-prefix highlighting; Unicode and newline positions; failed acknowledgements do not advance sent highlighting.
+- Single instance per role, authenticated local Show requests on shortcut relaunch, lock release/restart, and independent sender/receiver instances.
+- Tray fallback when no restorable host exists; explicit taskbar fallback, native Mac menu Show, and sender event routing.
+- Receiver port persistence, live rebind and collision rollback; config/secret separation; Git updater/rollback and legacy updater-compatible embedded branding.
+- Fresh connection identities, ordered state revisions, graceful Quit and UI-thread image cleanup. Repeated-session tests cover 30 sessions per receiver suite; this is bounded regression coverage, not a days-long endurance test.
 
-## Fixes found during verification
+## Native UI/UX and usability walkthrough
 
-- Old connection cleanup could race a new connection: fresh connection identities and a cleanup gate now isolate them.
-- A delayed heartbeat could overwrite a newer arming acknowledgement: monotonically versioned state now rejects stale updates.
-- Pending Tk callbacks could survive window teardown: scheduled polling is cancelled on Quit.
-- Mac application wrapper omitted command-line arguments: launcher now preserves quoted arguments.
-- Launcher tests needed canonical temporary paths on macOS; fixtures now normalize them.
+On the development Mac, both rendered windows were inspected with the new GhostKeys logo, exact About tagline, labeled action images, header Quit controls and bottom-right sender minimization. The native Mac tray menu was invoked to restore a withdrawn window. A receiver IPC Show request also restored its hidden window. Settings, About-only Update, clipboard actions and native application-link launches passed.
 
-## Limits
+The sender's highlight checks cover in-flight versus acknowledged state, emoji, repeated spaces and line breaks. A real-mainloop restored sender window was captured and inspected with a highlighted prefix. The initial screenshot taken too early after restoration was a blank compositor frame; the settled real-mainloop capture rendered correctly.
 
-Hosted native GUI checks cannot prove every physical desktop, keyboard layout, macOS permission state or Windows target application's input policy. Windows secure/elevated desktops and Linux Wayland are outside the supported receiver scope. Installer package/driver changes and long-duration operation require target-machine acceptance. Configurations and permissions are not automatically broadened by a release tag.
+The prior complete local SSH-to-native-Mac input test remains applicable to the unchanged transport/typing protocol: verified SSH tunnel, token auth, remote Arm, native text/Space/Return/Backspace, pause/resume, persistent arming and remote Disarm. CI includes actual Linux X11 input and isolated Windows input when foregrounding is available, plus native application-link tests.
 
-## Results and CI evidence
+This was a developer task walkthrough, not an external participant usability study. Native Windows/Linux tray-menu interaction and desktop-specific policies still require target-machine acceptance; unsupported tray hosts fall back to the taskbar and shortcut relaunch remains available.
 
-The local Mac development run passed the functional/UI suites and task walkthroughs. A complete isolated local test also passed verified SSH forwarding → token authentication → remote Arm → native Mac Space/Return/Backspace and typo correction → pause/resume → persistent arming → remote Disarm. Rendered default windows and About/Settings dialogs were reviewed; text labels remain alongside bundled icons. Mac desktop application links were launched through Launch Services with no terminal, including paths/arguments containing spaces.
+## Issues fixed during this release
 
-The first hosted checks passed Linux sender, Linux receiver (including real X11 typing/Backspace), and Mac receiver/application-link tests. Windows native shortcuts and app checks passed, but the cross-platform Linux-launcher fixture incorrectly compared escaped Windows path text. The test now checks parsed command arguments, and complete suites are rerun before release. Native platform conditions are reported as skips rather than claimed as passes.
+- Native Mac tray integration now exposes an explicit, enabled Show command; relaunching a shortcut restores the existing instance instead of colliding with its listening port.
+- Older file-list updaters could omit newly named logo files. The brand is also embedded in a Python module and the launcher regenerates platform icons, preserving upgrade compatibility.
+- Tk images could be collected by a worker after closing windows. Root/dialog image caches now dispose Tcl image handles on UI-thread destruction.
+- Tk text character arithmetic differed on Mac versus Windows/Linux for emoji. Highlights now use canonical line/column indices and are tested on each platform.
 
-Current per-role run status (the stable GitHub release lists immutable run URLs for its exact commits):
+## Scope
 
-| Role | CI |
-|---|---|
-| sender-linux | [![verification](https://github.com/indipranisha/ssh-hid-keyboard/actions/workflows/verify.yml/badge.svg?branch=sender-linux)](https://github.com/indipranisha/ssh-hid-keyboard/actions/workflows/verify.yml?query=branch%3Asender-linux) |
-| sender-windows | [![verification](https://github.com/indipranisha/ssh-hid-keyboard/actions/workflows/verify.yml/badge.svg?branch=sender-windows)](https://github.com/indipranisha/ssh-hid-keyboard/actions/workflows/verify.yml?query=branch%3Asender-windows) |
-| receiver-macos | [![verification](https://github.com/indipranisha/ssh-hid-keyboard/actions/workflows/verify.yml/badge.svg?branch=receiver-macos)](https://github.com/indipranisha/ssh-hid-keyboard/actions/workflows/verify.yml?query=branch%3Areceiver-macos) |
-| receiver-linux | [![verification](https://github.com/indipranisha/ssh-hid-keyboard/actions/workflows/verify.yml/badge.svg?branch=receiver-linux)](https://github.com/indipranisha/ssh-hid-keyboard/actions/workflows/verify.yml?query=branch%3Areceiver-linux) |
-| receiver-windows | [![verification](https://github.com/indipranisha/ssh-hid-keyboard/actions/workflows/verify.yml/badge.svg?branch=receiver-windows)](https://github.com/indipranisha/ssh-hid-keyboard/actions/workflows/verify.yml?query=branch%3Areceiver-windows) |
+Supported receiver contexts remain macOS with Accessibility permission, Linux X11, and interactive Windows desktops. Secure/elevated desktops, Linux Wayland and firmware/UEFI input are outside scope. OS driver/package installation, physical hardware, keyboard-layout effects and target-editor autocorrect require acceptance on that destination. A stable tag covers recorded checks rather than every possible desktop configuration.
 
-UI/UX usability checks were developer task-based checks, not an external participant study. Repeated-session tests exercise 30 sessions per receiver suite; they do not establish days of unattended uptime. OS package/driver installers and target-application-specific behavior still require acceptance on the destination machine.
+## Brand provenance
 
-## 0.16.0 acceptance additions
-
-Native tray Show restoration, unsupported-tray fallback, per-role single-instance restore IPC, Unicode-aware live highlighting, header Quit placement and GhostKeys launcher/logo migration are covered by regression and native UI checks. Exact CI results are linked from the release after verification.
+The logo was generated once through the requested AI Graphic Design/Superdesign workflow in the user-selected multicolor ghost-and-keyboard direction. The exact tagline was corrected through an editable HTML revision, and the returned inline SVG was rendered directly for PNG/ICO/ICNS assets. See BRAND.md and ICON_SOURCES.json. Saved credentials and legacy configuration identifiers are intentionally preserved.
