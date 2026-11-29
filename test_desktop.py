@@ -23,7 +23,7 @@ class LauncherTests(unittest.TestCase):
   self.locations={'desktop':self.base/'Desktop','applications':self.base/'Applications'}
   (self.app/'app-icon.png').write_bytes(base64.b64decode(ICONS['application']))
  def test_linux_clickable_shortcut_quoting(self):
-  with patch.object(desktop.sys,'platform','linux'),patch.object(desktop.subprocess,'run'):
+  with patch.object(desktop.sys,'platform','linux'),patch('subprocess.run'):
    desktop.install(self.app,'main.py','test',locations=self.locations)
   entry=self.locations['desktop']/'ssh-hid-test.desktop';text=entry.read_text()
   self.assertIn('Terminal=false',text);self.assertIn('Icon='+str(self.app/'app-icon.png'),text)
