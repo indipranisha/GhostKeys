@@ -12,6 +12,8 @@ import tkinter as tk
 import uuid
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from tkinter import ttk
+from ui import theme, header, card, about, bind_clipboard
 from common import normalize
 
 LEASE_SECONDS=8
@@ -30,13 +32,15 @@ class Gate:
         self.stop()
     def stop(self):
         with self.lock: self.armed=False;self.session=None;self.pid=None
+    def end_session(self):
+        with self.lock: self.session=None;self.pid=None
     def expire(self):
         with self.lock:
             if self.owner and time.monotonic()-self.last_seen > LEASE_SECONDS:
-                self.stop();self.owner=None;self.peer={}
+                self.end_session();self.owner=None;self.peer={}
     def touch(self,owner):
         self.expire()
-        if not owner or owner != self.owner: raise ValueError('Sender disconnected; reconnect and arm again')
+        if not owner or owner != self.owner: raise ValueError('Sender disconnected; reconnect to continue')
         self.last_seen=time.monotonic()
     def connect(self,owner,peer):
         with self.lock:
@@ -49,7 +53,7 @@ class Gate:
             self.owner=owner;self.last_seen=time.monotonic()
     def arm(self):
         with self.lock:
-            if not self.maintenance: self.stop();self.armed=True
+            if not self.maintenance: self.armed=True
     def begin(self):
         with self.lock:
             if not self.armed or self.session: raise ValueError('Receiver is disarmed or already typing')
@@ -59,8 +63,6 @@ class Gate:
         with self.lock:
             if not self.armed or not self.session or session != self.session: raise ValueError('Session stopped; arm locally again')
             if not isinstance(char,str) or len(char)!=1 or normalize(char)!=char: raise ValueError('Expected one supported character')
-            if self.backend.focus()!=self.pid or self.backend.escape():
-                self.stop();raise ValueError('Focus changed or Escape held; receiver disarmed')
             self.backend.check();self.backend.emit(char);self.bytes+=len(char.encode())
 
 def handler(gate,token):
@@ -84,8 +86,8 @@ def handler(gate,token):
                         elif self.path=='/key': gate.key(data.get('session'),data.get('char'))
                         elif self.path=='/stop':
                             if data.get('session') != gate.session: raise ValueError('Invalid session')
-                            gate.stop()
-                        elif self.path=='/disconnect': gate.stop();gate.owner=None;gate.peer={}
+                            gate.end_session()
+                        elif self.path=='/disconnect': gate.end_session();gate.owner=None;gate.peer={}
                         else: raise ValueError('Unknown operation')
                     if self.path in ('/connect','/heartbeat'):
                         reply={**self.server.info,'port':self.server.server_port,'bytes':gate.bytes,'armed':gate.armed}
@@ -125,27 +127,32 @@ def main():
     threading.Thread(target=server.serve_forever,daemon=True).start()
     root=tk.Tk();version=Path(__file__).with_name('VERSION').read_text().strip()
     root.title(f'SSH HID Keyboard {version} — Receiver')
-    tk.Label(root,text='Receiver token (saved locally; share privately with sender):').pack(padx=15,pady=8)
-    entry=tk.Entry(root,width=65);entry.insert(0,token);entry.configure(state='readonly');entry.pack(padx=15)
+    theme(root);root.geometry('820x760')
+    header(root,'Receiver  /  Ready for keyboard input',[('About',lambda:about(root))])
+    state_card=card(root,'Keyboard access');state_card.pack(fill='x',padx=24,pady=(0,14))
+    status=tk.StringVar();connection=tk.StringVar(value='Disconnected | 0 text bytes/s')
+    ttk.Label(state_card,textvariable=status,style='Badge.TLabel').pack(anchor='w')
+    ttk.Label(state_card,text='Armed until you click Disarm. Input follows the focused application.',style='Muted.TLabel').pack(anchor='w',pady=(6,12))
+    actions=ttk.Frame(state_card,style='Card.TFrame');actions.pack(fill='x')
+    arm_button=ttk.Button(actions,text='Arm receiver',style='Primary.TButton',command=gate.arm);arm_button.pack(side='left',padx=(0,8))
+    disarm_button=ttk.Button(actions,text='Disarm',style='Danger.TButton',command=gate.stop);disarm_button.pack(side='left')
+    token_card=card(root,'Pair with a sender');token_card.pack(fill='x',padx=24,pady=(0,14))
+    ttk.Label(token_card,text='Share this token privately, then paste it into sender Settings.',style='Muted.TLabel').pack(anchor='w',pady=(0,10))
+    token_row=ttk.Frame(token_card,style='Card.TFrame');token_row.pack(fill='x')
+    entry=ttk.Entry(token_row);entry.insert(0,token);entry.configure(state='readonly');entry.pack(side='left',fill='x',expand=True,padx=(0,10));bind_clipboard(entry)
     copy_status=tk.StringVar()
     def copy_token():
         try:
-            root.clipboard_clear()
-            root.clipboard_append(token)
-            copy_status.set('Token copied')
-            root.after(2500,lambda:copy_status.set(''))
-        except tk.TclError:
-            copy_status.set('Clipboard unavailable; select the token and copy it manually')
-    tk.Button(root,text='Copy Token',command=copy_token).pack(pady=5)
-    tk.Label(root,textvariable=copy_status).pack()
-
-    tk.Label(root,text=f"Host {server.info['hostname']} | IP {server.info['ip']}\nMachine MAC {server.info['mac']} | loopback port {args.port}\nSSH tunnel required; password and token are never sent as display metadata.",wraplength=650).pack(pady=8)
-    status=tk.StringVar();connection=tk.StringVar(value='Disconnected | 0 text bytes/s')
-    tk.Label(root,textvariable=status).pack(pady=8)
-    tk.Button(root,text='Arm receiver',command=gate.arm).pack(pady=5)
-    tk.Button(root,text='STOP / Disarm',command=gate.stop,fg='red').pack(pady=5)
-    tk.Label(root,text='Arm, then focus the destination before the sender countdown ends.\nChanging focus or holding Escape stops typing.').pack(padx=15,pady=8)
-    tk.Label(root,textvariable=connection,wraplength=650).pack(padx=15,pady=8)
+            root.clipboard_clear();root.clipboard_append(token)
+            copy_status.set('Token copied');root.after(2500,lambda:copy_status.set(''))
+        except tk.TclError:copy_status.set('Clipboard unavailable; select and copy the token manually')
+    ttk.Button(token_row,text='Copy Token',command=copy_token).pack(side='right')
+    ttk.Label(token_card,textvariable=copy_status,style='Muted.TLabel').pack(anchor='w',pady=(6,0))
+    network=card(root,'Connection details');network.pack(fill='both',expand=True,padx=24,pady=(0,14))
+    ttk.Label(network,textvariable=connection,style='Muted.TLabel',wraplength=720,justify='left').pack(anchor='w',pady=(0,16))
+    ttk.Separator(network).pack(fill='x',pady=(0,16))
+    ttk.Label(network,text=f"This receiver: {server.info['hostname']}\nIP {server.info['ip']}  ·  MAC {server.info['mac']}\nListening on 127.0.0.1:{server.server_port} through SSH",style='Muted.TLabel',wraplength=720,justify='left').pack(anchor='w')
+    footer=ttk.Frame(root,padding=(24,0,24,20));footer.pack(fill='x')
     commands=__import__('queue').Queue()
     tray=Tray(commands)
     tray.start()
@@ -164,9 +171,9 @@ def main():
             messagebox.showinfo('Update','Disconnect the sender and disarm the receiver before updating.');return
         from updater import start
         start(Path(__file__).resolve().parent,commands)
-    tk.Button(root,text='Update',command=update).pack(pady=5)
-    tk.Button(root,text='Minimize to tray' ,command=hide).pack(pady=5)
-    tk.Label(root,text=tray.error,wraplength=650).pack()
+    ttk.Button(footer,text='Update',command=update).pack(side='left',padx=(0,8))
+    ttk.Button(footer,text='Minimize to tray',command=hide).pack(side='left')
+    if tray.error: ttk.Label(network,text=tray.error,style='Muted.TLabel',wraplength=700).pack(anchor='w')
     closing=False
     def close():
         nonlocal closing
@@ -174,7 +181,7 @@ def main():
             from tkinter import messagebox
             messagebox.showinfo('Update','Wait for the update to finish before quitting.');return
         closing=True;gate.stop();tray.close();server.shutdown();server.server_close();root.destroy()
-    tk.Button(root,text='Quit receiver',command=close).pack(pady=5)
+    ttk.Button(footer,text='Quit receiver',command=close).pack(side='right')
     last_bytes=0;last_time=time.monotonic()
     def poll():
         nonlocal last_bytes,last_time,updating
@@ -198,15 +205,17 @@ def main():
         except queue.Empty: pass
         with gate.lock:
             gate.expire()
-            if backend.escape(): gate.stop()
-            status.set('Updating…' if updating else ('Armed' if gate.armed else 'Disarmed'))
+
+            status.set('Updating…' if updating else ('Armed · accepting keyboard input' if gate.armed else 'Disarmed · keyboard input blocked'))
+            arm_button.state(['disabled'] if gate.armed or updating else ['!disabled'])
+            disarm_button.state(['!disabled'] if gate.armed and not updating else ['disabled'])
             now=time.monotonic()
             if not updating and now-last_time>=1:
                 speed=max(0,gate.bytes-last_bytes)/(now-last_time);last_bytes=gate.bytes;last_time=now
                 peer=gate.peer
                 connection.set(f"Connected | {speed:.1f} text bytes/s | sender {peer.get('hostname')}\nReported IP {peer.get('ip')} | machine MAC {peer.get('mac')}\nSSH {peer.get('ssh_username')}:{peer.get('ssh_port')} | sender tunnel port {peer.get('local_port')} | receiver port {args.port}" if gate.owner else 'Disconnected | 0 text bytes/s')
         if not closing: root.after(50,poll)
-    root.bind('<Escape>',lambda event:gate.stop());root.protocol('WM_DELETE_WINDOW',hide)
+    root.protocol('WM_DELETE_WINDOW',hide)
     poll();root.mainloop()
 
 if __name__=='__main__':main()
