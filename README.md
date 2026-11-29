@@ -1,5 +1,7 @@
 # SSH HID Keyboard
 
+Choose the sender platform: [Linux branch](https://github.com/indipranisha/ssh-hid-keyboard/tree/linux) or [Windows branch](https://github.com/indipranisha/ssh-hid-keyboard/tree/windows). Each branch starts with its own installation steps. The Mac receiver is included in both. The `master` branch contains the shared source and cross-platform tests.
+
 **Suggested product name: KeyBridge SSH.** The repository/project name is SSH HID Keyboard; KeyBridge SSH is the shorter user-facing product name.
 
 A small Python/Tk sender for Windows or Linux sends pasted text to a Mac receiver through an encrypted SSH tunnel over Wi-Fi or Ethernet. The Mac's physical keyboard continues to work. No clipboard paste is used on the Mac: spaces produce Space key-down/up events, line breaks produce Return key-down/up events, and other characters use Quartz Unicode keyboard events.
