@@ -66,7 +66,7 @@ def clipboard(widget,action):
                 value=widget.get('sel.first','sel.last')
             else:
                 if not widget.selection_present():return
-                value=widget.selection_get()
+                value=widget.get()[widget.index('sel.first'):widget.index('sel.last')]
             widget.clipboard_clear();widget.clipboard_append(value)
             if action=='cut' and editable:
                 if text:widget.delete('sel.first','sel.last')
