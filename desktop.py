@@ -9,6 +9,8 @@ import shutil
 def install(app_dir, entry, role, *, locations=None):
     locations=locations or {}
     app_dir=Path(app_dir).resolve()
+    from brand import write_icons
+    write_icons(app_dir)
     name='GhostKeys '+role.title()
     if sys.platform=='darwin':
         base=Path('/Applications') if os.access('/Applications',os.W_OK) else Path.home()/'Applications'

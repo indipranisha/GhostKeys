@@ -2,6 +2,8 @@
 import sys
 import threading
 from pathlib import Path
+from io import BytesIO
+from brand import small_png
 
 _MAC_TARGET_CLASS=None
 
@@ -28,7 +30,7 @@ class Tray:
             if sys.platform=='darwin':self._start_mac();return
             import pystray
             from PIL import Image
-            image=Image.open(Path(__file__).with_name('ghostkeys-logo.png')).convert('RGBA').resize((64,64))
+            image=Image.open(BytesIO(small_png())).convert('RGBA').resize((64,64))
             def action(name):return lambda *args:self.emit(name)
             items=[pystray.MenuItem('Show GhostKeys '+self.role.title(),action('show'),default=True)]
             if self.role=='receiver':items.append(pystray.MenuItem('Disarm receiver',action('disarm')))
@@ -49,7 +51,8 @@ class Tray:
         import AppKit
         self._target=mac_target_class().alloc().init();self._target.owner=self
         self._status_item=AppKit.NSStatusBar.systemStatusBar().statusItemWithLength_(AppKit.NSVariableStatusItemLength)
-        image=AppKit.NSImage.alloc().initWithContentsOfFile_(str(Path(__file__).with_name('ghostkeys-logo.png')))
+        from Foundation import NSData
+        png=small_png();image=AppKit.NSImage.alloc().initWithData_(NSData.dataWithBytes_length_(png,len(png)))
         if image is None:raise ValueError('GhostKeys logo is missing')
         image.setSize_(AppKit.NSMakeSize(20,20));image.setTemplate_(False)
         button=self._status_item.button();button.setImage_(image);button.setToolTip_('GhostKeys '+self.role.title())
