@@ -4,9 +4,21 @@ import tkinter as tk
 from tkinter import ttk, font
 from pathlib import Path
 import webbrowser
+from button_icons import image as button_image
 
 REPOSITORY='https://github.com/indipranisha/ssh-hid-keyboard'
 DEVELOPER='Progressive Prateek (@indipranisha)'
+
+_Button=ttk.Button
+_ICON_NAMES={'Start / Resume':'start','Pause':'pause','Stop':'stop','Connect':'connect','Disconnect':'disconnect','Arm':'arm','Arm receiver':'arm','Disarm':'disarm','Quit':'quit','Quit receiver':'quit','Settings':'settings','About':'about','Copy':'copy','Copy Token':'copy','Cut':'cut','Paste':'paste','Select all':'select_all','Undo':'undo','Clear':'clear','Minimize to tray':'minimize','Check for updates':'update','Save':'save','Cancel':'cancel','Close':'cancel','Open repository':'repository'}
+
+class Button(_Button):
+    def __init__(self,master=None,**kwargs):
+        name=_ICON_NAMES.get(kwargs.get('text'))
+        if name and 'image' not in kwargs:
+            kwargs['image']=button_image(master,name);kwargs['compound']='left'
+        super().__init__(master,**kwargs)
+
 
 def theme(root):
     root.configure(background='#f0f5f5')
@@ -32,6 +44,7 @@ def theme(root):
     style.configure('Danger.TButton',foreground='#a02332',background='#fff0ef')
     style.configure('TEntry',padding=3,fieldbackground='white')
     style.configure('TCheckbutton',background='white',padding=2)
+    style.configure('TButton',compound='left')
     style.configure('TNotebook',background='white',borderwidth=0)
     style.configure('TNotebook.Tab',background='#e8f1f1',foreground='#1c3260',padding=(10,5))
     style.map('TNotebook.Tab',background=[('selected','#12a79b')],foreground=[('selected','white')])
@@ -42,7 +55,7 @@ def header(root,role,actions):
     title=ttk.Frame(bar);title.pack(side='left')
     ttk.Label(title,text='SSH HID Keyboard',style='Title.TLabel').pack(anchor='w')
     ttk.Label(title,text=role,style='Subtitle.TLabel').pack(anchor='w',pady=(4,0))
-    for label,command in reversed(actions):ttk.Button(bar,text=label,command=command).pack(side='right',padx=(8,0))
+    for label,command in reversed(actions):Button(bar,text=label,command=command).pack(side='right',padx=(8,0))
 
 def card(parent,title):
     box=ttk.Frame(parent,style='Card.TFrame',padding=10)
@@ -55,13 +68,14 @@ def about(root,on_update=None):
     version=Path(__file__).with_name('VERSION').read_text().strip()
     ttk.Label(box,text='SSH HID Keyboard',style='Heading.TLabel').pack(anchor='w')
     ttk.Label(box,text=f'Version {version}\n\nDeveloper: {DEVELOPER}\n\nKeyboard input between computers over an SSH connection.',justify='left').pack(anchor='w',pady=14)
+    ttk.Label(box,text='Icons: Microsoft Fluent UI System Icons (MIT)',style='Muted.TLabel').pack(anchor='w',pady=4)
     ttk.Label(box,text=REPOSITORY).pack(anchor='w',pady=5)
-    ttk.Button(box,text='Open repository',command=lambda:webbrowser.open(REPOSITORY)).pack(anchor='w',pady=5)
+    Button(box,text='Open repository',command=lambda:webbrowser.open(REPOSITORY)).pack(anchor='w',pady=5)
     if on_update:
         def update():
             dialog.destroy();on_update()
-        ttk.Button(box,text='Check for updates',style='Primary.TButton',command=update).pack(anchor='w',pady=5)
-    ttk.Button(box,text='Close',command=dialog.destroy).pack(anchor='e',pady=(15,0))
+        Button(box,text='Check for updates',style='Primary.TButton',command=update).pack(anchor='w',pady=5)
+    Button(box,text='Close',command=dialog.destroy).pack(anchor='e',pady=(15,0))
 
 def clipboard(widget,action):
     text=isinstance(widget,tk.Text)
