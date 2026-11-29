@@ -13,7 +13,7 @@ import string
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from tkinter import ttk
-from ui import theme, header, card, about, bind_clipboard, ConnectionLight
+from ui import theme, header, card, about, bind_clipboard, ConnectionLight, Button
 from network import machine_info, details
 from receiver_settings import Listener, load as load_preferences, validate as validate_preferences, config_path as preferences_path
 from common import normalize
@@ -25,9 +25,11 @@ class Gate:
     def __init__(self,backend):
         self.backend=backend;self.lock=threading.RLock()
         self.owner=None;self.peer={};self.last_seen=0;self.bytes=0;self.maintenance=False
-        self.armed=False;self.end_session()
+        self.state_revision=0;self.armed=False;self.end_session()
     def disarm(self):
-        with self.lock: self.armed=False;self.session=None;self.pid=None
+        with self.lock:
+            if self.armed:self.state_revision+=1
+            self.armed=False;self.session=None;self.pid=None
     stop=disarm  # Compatibility for callers; protocol /stop only ends the session.
     def end_session(self):
         with self.lock: self.session=None;self.pid=None
@@ -50,7 +52,7 @@ class Gate:
             self.owner=owner;self.last_seen=time.monotonic()
     def arm(self):
         with self.lock:
-            if not self.maintenance: self.armed=True
+            if not self.maintenance and not self.armed:self.armed=True;self.state_revision+=1
     def begin(self):
         with self.lock:
             if not self.armed: raise ValueError('Receiver is Disarmed. Click Arm receiver to accept input.')
@@ -91,6 +93,10 @@ def handler(gate,token):
                     else:
                         gate.touch(data.get('client_id'))
                         if self.path=='/heartbeat': pass
+                        elif self.path=='/arm':
+                            gate.arm();reply={'armed':gate.armed,'state_revision':gate.state_revision}
+                        elif self.path=='/disarm':
+                            gate.disarm();reply={'armed':gate.armed,'state_revision':gate.state_revision}
                         elif self.path=='/begin': reply={'session':gate.begin()}
                         elif self.path=='/corrected_key': gate.corrected_key(data.get('session'),data.get('char'),data.get('wrong'))
                         elif self.path=='/key': gate.key(data.get('session'),data.get('char'))
@@ -100,7 +106,7 @@ def handler(gate,token):
                         elif self.path=='/disconnect': gate.end_session();gate.owner=None;gate.peer={}
                         else: raise ValueError('Unknown operation')
                     if self.path in ('/connect','/heartbeat'):
-                        reply={**self.server.info,'port':self.server.server_port,'bytes':gate.bytes,'armed':gate.armed,'version':APP_VERSION,'features':['persistent_arming_v2','corrected_key']}
+                        reply={**self.server.info,'port':self.server.server_port,'bytes':gate.bytes,'armed':gate.armed,'state_revision':gate.state_revision,'version':APP_VERSION,'features':['persistent_arming_v2','corrected_key','remote_arm']}
                         reply['ip']=gate.peer.get('receiver_host') or self.server.info.get('ip','—')
             except Exception as error: status,reply=400,{'error':str(error)}
             body=json.dumps(reply).encode()
@@ -144,8 +150,8 @@ def main():
     status=tk.StringVar();connection=tk.StringVar(value=details(None,listener.server.info.get('ip'),'—',listener.port))
     state_label=ttk.Label(state_card,textvariable=status,style='Tag.TLabel');state_label.pack(side='left',padx=(0,12))
     actions=ttk.Frame(state_card,style='Card.TFrame');actions.pack(side='right')
-    arm_button=ttk.Button(actions,text='Arm receiver',style='Primary.TButton',command=gate.arm);arm_button.pack(side='left',padx=(0,8))
-    disarm_button=ttk.Button(actions,text='Disarm',style='Danger.TButton',command=gate.disarm);disarm_button.pack(side='left')
+    arm_button=Button(actions,text='Arm receiver',style='Primary.TButton',command=gate.arm);arm_button.pack(side='left',padx=(0,8))
+    disarm_button=Button(actions,text='Disarm',style='Danger.TButton',command=gate.disarm);disarm_button.pack(side='left')
     token_card=card(root,'Pair with a sender');token_card.pack(fill='x',padx=16,pady=(0,8))
     ttk.Label(token_card,text='Share privately with the sender.',style='Muted.TLabel').pack(anchor='w',pady=(0,6))
     token_row=ttk.Frame(token_card,style='Card.TFrame');token_row.pack(fill='x')
@@ -156,7 +162,7 @@ def main():
             root.clipboard_clear();root.clipboard_append(token)
             copy_status.set('Token copied');root.after(2500,lambda:copy_status.set(''))
         except tk.TclError:copy_status.set('Clipboard unavailable; select and copy the token manually')
-    ttk.Button(token_row,text='Copy Token',command=copy_token).pack(side='right')
+    Button(token_row,text='Copy Token',command=copy_token).pack(side='right')
     # Clipboard feedback appears beside the token without reserving a blank row.
     ttk.Label(token_row,textvariable=copy_status,style='Muted.TLabel').pack(side='right',padx=6)
     network=ttk.Frame(root,style='Card.TFrame',padding=10);network.pack(fill='both',expand=True,padx=16,pady=(0,8))
@@ -183,7 +189,7 @@ def main():
         from updater import start
         start(Path(__file__).resolve().parent,commands)
     ttk.Label(footer,text='Armed until Disarm or Quit',style='Subtitle.TLabel').pack(side='left',padx=(0,10))
-    ttk.Button(footer,text='Minimize to tray',command=hide).pack(side='left')
+    Button(footer,text='Minimize to tray',command=hide).pack(side='left')
     if tray.error: ttk.Label(network,text=tray.error,style='Muted.TLabel',wraplength=700).pack(anchor='w')
     closing=False
     def close():
@@ -192,7 +198,7 @@ def main():
             from tkinter import messagebox
             messagebox.showinfo('Update','Wait for the update to finish before quitting.');return
         closing=True;gate.disarm();tray.close();listener.close();root.destroy()
-    ttk.Button(footer,text='Quit receiver',command=close).pack(side='right')
+    Button(footer,text='Quit receiver',command=close).pack(side='right')
     def settings_dialog():
         from tkinter import messagebox
         dialog=tk.Toplevel(root);dialog.title('Receiver settings');dialog.transient(root);dialog.resizable(False,False)
@@ -220,8 +226,8 @@ def main():
             except (OSError,ValueError) as error:messagebox.showerror('Receiver settings',str(error),parent=dialog)
             finally:gate.maintenance=False
         buttons=ttk.Frame(panel,style='Card.TFrame');buttons.grid(row=4,columnspan=2,sticky='e')
-        ttk.Button(buttons,text='Cancel',command=dialog.destroy).pack(side='left',padx=6)
-        ttk.Button(buttons,text='Save',style='Primary.TButton',command=apply).pack(side='left')
+        Button(buttons,text='Cancel',command=dialog.destroy).pack(side='left',padx=6)
+        Button(buttons,text='Save',style='Primary.TButton',command=apply).pack(side='left')
         dialog.grab_set()
     first=root.winfo_children()[0]
     header(root,'Receiver  /  Keyboard input',[('Settings',settings_dialog),('About',lambda:about(root,update))])

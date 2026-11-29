@@ -58,4 +58,22 @@ class ReceiverTests(unittest.TestCase):
         with self.assertRaises(HTTPError):self.request('corrected_key',{'session':session,'char':'a','wrong':'x'})
         self.gate.disarm();self.assertFalse(self.gate.armed)
 
+    def test_remote_arm_controls_are_authenticated_and_versioned(self):
+        self.request('connect')
+        with self.assertRaises(HTTPError):self.request('arm',token='wrong')
+        with self.assertRaises(HTTPError):self.request('arm',owner='b'*32)
+        reply=self.request('arm');self.assertTrue(reply['armed']);revision=reply['state_revision']
+        session=self.request('begin')['session']
+        self.request('key',{'session':session,'char':'a'})
+        reply=self.request('disarm');self.assertFalse(reply['armed']);self.assertGreater(reply['state_revision'],revision)
+        with self.assertRaises(HTTPError):self.request('key',{'session':session,'char':'b'})
+        self.assertEqual(self.backend.output,'a')
+    def test_repeated_sessions_remain_armed(self):
+        self.gate.arm()
+        for _ in range(30):
+            session=self.gate.begin()
+            for char in ' a  b\n\nC ':self.gate.key(session,char)
+            self.gate.end_session();self.assertTrue(self.gate.armed)
+        self.assertEqual(self.backend.output,' a  b\n\nC '*30)
+
 if __name__=='__main__':unittest.main()

@@ -2,6 +2,14 @@
 
 Versions use Semantic Versioning. Before 1.0, a minor release may change the network protocol; upgrade both endpoints together.
 
+## 0.15.0
+
+- Sender: authenticated remote Arm/Disarm, explicit Quit, fresh connection identities, ordered arming updates and graceful disconnect cleanup.
+- Add offline Microsoft Fluent Color/recolored action images and application icons with MIT notices.
+- Add Mac desktop application links and improve Linux/Windows graphical launchers.
+- Add per-role native-OS CI, UI/clipboard/control, repeated-session stability and launcher checks.
+- Stable release tags are published only after verification.
+
 ## 0.14.0
 
 - Compact dashboard-inspired teal/navy desktop layouts and two-line connection summaries.
