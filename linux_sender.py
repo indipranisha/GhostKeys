@@ -141,7 +141,7 @@ class Sender:
         ttk.Label(footer,textvariable=self.connection,style='Muted.TLabel',wraplength=880).pack(anchor='w')
         root.bind('<Escape>',lambda e:self.stop())
         root.protocol('WM_DELETE_WINDOW',self.close)
-        root.after(50,self.poll)
+        self.poll_after=root.after(50,self.poll)
         threading.Thread(target=self.monitor,daemon=True).start()
 
     def timing(self):
@@ -351,13 +351,15 @@ class Sender:
         if not self.client:self.receiver_state.set('Receiver: unknown')
         for button,enabled in [(self.connect_button,not(self.client or self.connecting or self.disconnecting or self.updating)),(self.disconnect_button,bool(self.client or self.connecting)),(self.start_button,bool(self.client) and not self.updating),(self.pause_button,self.running and not self.playback.paused.is_set()),(self.stop_button,self.running),(self.arm_button,bool(self.client) and self.receiver_armed is False and not self.control_busy),(self.disarm_button,bool(self.client) and self.receiver_armed is True and not self.control_busy)]:
             button.state(['!disabled'] if enabled else ['disabled'])
-        if not self.quit.is_set(): self.root.after(50,self.poll)
+        if not self.quit.is_set(): self.poll_after=self.root.after(50,self.poll)
 
     def close(self):
         if self.updating:
             messagebox.showinfo('Update','Wait for the update to finish before closing.');return
         if self.closing:return
-        self.closing=True;self.quit.set();self.disconnect();self.status.set('Closing connection…')
+        self.closing=True
+        if getattr(self,'poll_after',None):self.root.after_cancel(self.poll_after);self.poll_after=None
+        self.quit.set();self.disconnect();self.status.set('Closing connection…')
         deadline=time.monotonic()+4
         def finish():
             if self.cleanup_done.is_set() or time.monotonic()>=deadline:self.root.destroy()

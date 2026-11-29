@@ -23,6 +23,9 @@ class SenderControlTests(unittest.TestCase):
   self.client=Client();self.app.client=self.client
  def tearDown(self):
   self.app.quit.set();self.app.playback.stopped.set()
+  if getattr(self.app,'poll_after',None):
+   try:self.root.after_cancel(self.app.poll_after)
+   except tk.TclError:pass
   try:self.root.destroy()
   except tk.TclError:pass
  def pump(self,predicate):
