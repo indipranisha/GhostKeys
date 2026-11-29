@@ -23,8 +23,8 @@ class Backend:
         return bool(code and keys[code // 8] & (1 << (code % 8)))
 
     def emit(self, char):
-        if char in (' ', '\n'):
-            command = ['xdotool', 'key', '--clearmodifiers', 'space' if char == ' ' else 'Return']
+        if char in (' ', '\n', '\b'):
+            command = ['xdotool', 'key', '--clearmodifiers', {' ': 'space', '\n': 'Return', '\b': 'BackSpace'}[char]]
         else:
             command = ['xdotool', 'type', '--clearmodifiers', '--delay', '0', '--', char]
         subprocess.run(command, check=True, timeout=3, stdout=subprocess.DEVNULL)
