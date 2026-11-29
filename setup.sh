@@ -126,14 +126,32 @@ grep -Eqi '(Atheros|Qualcomm.*(Wireless|Network)|\[168c:)' <<<"$hardware_invento
 if ((${#driver_packages[@]})); then
   section "Detected network driver packages"
   printf '%s\n' "${driver_packages[@]}"
-  if ! apt-cache show "${driver_packages[0]}" >/dev/null 2>&1; then
-    if [[ "${ID:-}" == "debian" ]]; then
-      codename="${VERSION_CODENAME:-trixie}"
-      repo_file="/etc/apt/sources.list.d/ssh-hid-keyboard-nonfree.sources"
-      printf 'Types: deb\nURIs: https://deb.debian.org/debian\nSuites: %s %s-updates\nComponents: main contrib non-free non-free-firmware\nSigned-By: /usr/share/keyrings/debian-archive-keyring.gpg\n' "$codename" "$codename" | "${sudo_cmd[@]}" tee "$repo_file" >/dev/null
-      "${sudo_cmd[@]}" apt-get update
+  # `apt-cache show` can find metadata even when apt has no installable
+  # candidate. Check the candidate explicitly before adding Debian components.
+  missing_components=()
+  for package in "${driver_packages[@]}"; do
+    candidate="$(apt-cache policy "$package" | awk '/^[[:space:]]*Candidate:/ {print $2; exit}')"
+    if [[ -z "$candidate" || "$candidate" == "(none)" ]]; then
+      case "$package" in
+        broadcom-sta-dkms) missing_components+=(non-free) ;;
+        firmware-*) missing_components+=(non-free-firmware) ;;
+      esac
     fi
+  done
+  if [[ "${ID:-}" == "debian" && ${#missing_components[@]} -gt 0 ]]; then
+    codename="${VERSION_CODENAME:-trixie}"
+    repo_file="/etc/apt/sources.list.d/ssh-hid-keyboard-drivers.sources"
+    mapfile -t missing_components < <(printf '%s\n' "${missing_components[@]}" | sort -u)
+    printf 'Types: deb\nURIs: https://deb.debian.org/debian\nSuites: %s %s-updates\nComponents: %s\nSigned-By: /usr/share/keyrings/debian-archive-keyring.gpg\n' "$codename" "$codename" "${missing_components[*]}" | "${sudo_cmd[@]}" tee "$repo_file" >/dev/null
+    "${sudo_cmd[@]}" apt-get update
   fi
+  for package in "${driver_packages[@]}"; do
+    candidate="$(apt-cache policy "$package" | awk '/^[[:space:]]*Candidate:/ {print $2; exit}')"
+    if [[ -z "$candidate" || "$candidate" == "(none)" ]]; then
+      echo "No installation candidate for $package. Check Debian package sources and network access." >&2
+      exit 1
+    fi
+  done
   "${sudo_cmd[@]}" apt-get install -y "${driver_packages[@]}"
   if printf '%s\n' "${driver_packages[@]}" | grep -qx broadcom-sta-dkms; then
     "${sudo_cmd[@]}" modprobe wl || true

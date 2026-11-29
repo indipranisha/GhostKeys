@@ -6,6 +6,7 @@ Version 0.8. This branch contains only the Linux sender. On a different machine,
 2. Run `gh auth login` with an account that can read this private repository.
 3. Clone this branch: `gh repo clone indipranisha/ssh-hid-keyboard ssh-hid-keyboard-sender -- --branch sender-linux --depth 1`.
 4. Run `cd ssh-hid-keyboard-sender && ./install.sh`. It installs Python, Tk, SSH and network packages, then places the launcher at `~/.local/bin/ssh-hid-keyboard`. A temporary connection is needed if the internal network driver is missing.
+   If you previously saw `broadcom-sta-dkms has no installation candidate`, run `git pull --ff-only` in this folder and rerun `./install.sh`. The setup now enables Debian's `non-free` package component when that driver has no candidate.
 5. Run `./setup.sh --check`, then start `~/.local/bin/ssh-hid-keyboard`.
 6. On the receiver machine, start its SSH server and its receiver app. Follow that branch's README to arm it and obtain its token.
 7. On Linux, open a second terminal and leave this SSH tunnel running:
