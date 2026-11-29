@@ -1,2 +1,0 @@
-pyobjc-framework-Quartz>=10
-pyobjc-framework-Cocoa>=10
