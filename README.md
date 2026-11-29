@@ -1,6 +1,6 @@
 # SSH HID Keyboard — Windows sender
 
-Version 0.8. This branch contains only the Windows sender. Install one [receiver branch](https://github.com/indipranisha/ssh-hid-keyboard#ssh-hid-keyboard) on a different machine: Windows, macOS, or Linux X11.
+Version 0.8. This branch contains only the Windows sender. On a different machine, install one receiver branch: [Windows](https://github.com/indipranisha/ssh-hid-keyboard/tree/receiver-windows), [macOS](https://github.com/indipranisha/ssh-hid-keyboard/tree/receiver-macos), or [Linux X11](https://github.com/indipranisha/ssh-hid-keyboard/tree/receiver-linux).
 
 1. Connect Windows to the internet. Install [Git for Windows](https://git-scm.com/download/win) and [GitHub CLI](https://cli.github.com/). Run `gh auth login` using an account with access to this private repository.
 2. Open PowerShell as Administrator. Clone this branch and enter its folder:
