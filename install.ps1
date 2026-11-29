@@ -1,44 +1,42 @@
 [CmdletBinding()]
 param()
-
 $ErrorActionPreference = 'Stop'
-$SourceDir = Split-Path -Parent $MyInvocation.MyCommand.Path
-& (Join-Path $SourceDir 'setup.ps1') -Mode Install
-if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-$AppDir = Join-Path $env:LOCALAPPDATA 'Programs\SSH HID Keyboard'
-$BinDir = Join-Path $env:LOCALAPPDATA 'Programs\SSH HID Keyboard\bin'
-New-Item -ItemType Directory -Force -Path $AppDir, $BinDir | Out-Null
-
-$files = @(
-    'common.py', 'linux_sender.py', 'README.md', 'REQUIREMENTS.md', 'CHANGELOG.md', 'VERSION',
-    'requirements-windows.txt', 'setup.ps1'
-)
-foreach ($file in $files) {
-    Copy-Item -Force (Join-Path $SourceDir $file) (Join-Path $AppDir $file)
+$identity = [Security.Principal.WindowsIdentity]::GetCurrent()
+$principal = [Security.Principal.WindowsPrincipal]::new($identity)
+if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+    throw 'Run PowerShell as Administrator to install the Windows receiver.'
 }
-
-$python = if (Get-Command py -ErrorAction SilentlyContinue) { @('py', '-3') } else { @('python') }
-$pythonExe = $python[0]
+$sourceDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+$pythonCommand = if (Get-Command py -ErrorAction SilentlyContinue) { @('py', '-3') } elseif (Get-Command python -ErrorAction SilentlyContinue) { @('python') } else { $null }
+if (-not $pythonCommand) {
+    throw 'Install Python 3.10+ with Tk from python.org, reopen PowerShell, then rerun this installer.'
+}
+$pythonExe = $pythonCommand[0]
 $pythonPrefix = @()
-if ($python.Count -gt 1) { $pythonPrefix = $python[1..($python.Count - 1)] }
-$venvDir = Join-Path $AppDir '.venv'
+if ($pythonCommand.Count -gt 1) { $pythonPrefix = $pythonCommand[1..($pythonCommand.Count - 1)] }
+& $pythonExe @pythonPrefix -c 'import sys, tkinter, venv; assert sys.version_info >= (3,10)'
+if ($LASTEXITCODE -ne 0) { throw 'Python 3.10+, Tk and venv are required.' }
+
+$capability = Get-WindowsCapability -Online -Name 'OpenSSH.Server~~~~0.0.1.0'
+if ($capability.State -ne 'Installed') {
+    Add-WindowsCapability -Online -Name 'OpenSSH.Server~~~~0.0.1.0' | Out-Host
+}
+Set-Service -Name sshd -StartupType Automatic
+Start-Service -Name sshd -ErrorAction SilentlyContinue
+if ((Get-Service sshd).Status -ne 'Running') { throw 'The Windows SSH server did not start.' }
+
+$appDir = Join-Path $env:LOCALAPPDATA 'Programs\SSH HID Keyboard Receiver'
+New-Item -ItemType Directory -Force -Path $appDir | Out-Null
+foreach ($file in @('common.py', 'receiver.py', 'backend.py', 'README.md', 'VERSION')) {
+    Copy-Item -Force (Join-Path $sourceDir $file) (Join-Path $appDir $file)
+}
+$venvDir = Join-Path $appDir '.venv'
 if (-not (Test-Path (Join-Path $venvDir 'Scripts\python.exe'))) {
     & $pythonExe @pythonPrefix -m venv $venvDir
-    if ($LASTEXITCODE -ne 0) { throw 'Could not create the application virtual environment.' }
+    if ($LASTEXITCODE -ne 0) { throw 'Could not create the receiver virtual environment.' }
 }
-
-$launcher = Join-Path $BinDir 'ssh-hid-keyboard.cmd'
+$launcher = Join-Path $appDir 'ssh-hid-receiver.cmd'
 $venvPython = Join-Path $venvDir 'Scripts\python.exe'
-$sender = Join-Path $AppDir 'linux_sender.py'
-Set-Content -Encoding ASCII -Path $launcher -Value "@echo off`r`n`"$venvPython`" `"$sender`" %*`r`n"
-
-$userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
-$pathParts = @($userPath -split ';' | Where-Object { $_ })
-if ($BinDir -notin $pathParts) {
-    [Environment]::SetEnvironmentVariable('Path', (($pathParts + $BinDir) -join ';'), 'User')
-}
-
-Write-Host "`nInstalled. Launch now with:`n  `"$launcher`"" -ForegroundColor Green
-Write-Host 'New terminals can launch it with: ssh-hid-keyboard'
-
+$receiver = Join-Path $appDir 'receiver.py'
+Set-Content -Encoding ASCII -Path $launcher -Value "@echo off`r`n`"$venvPython`" `"$receiver`" %*`r`n"
+Write-Host "Installed. Launch the receiver from the interactive desktop with:`n  & `"$launcher`"" -ForegroundColor Green
