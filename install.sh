@@ -6,6 +6,8 @@ bin_dir="$HOME/.local/bin"
 python_bin="${SSH_HID_KEYBOARD_PYTHON:-${LAN_KEYBOARD_PYTHON:-python3}}"
 if [ "$(uname -s)" != Linux ]; then echo 'This installer is for Linux senders.' >&2; exit 1; fi
 "$source_dir/setup.sh" --install
+# Secret Service provides protected password/token storage.
+sudo apt-get install -y gnome-keyring dbus-user-session
 entry=linux_sender.py
 "$python_bin" -c 'import tkinter, venv; import sys; assert sys.version_info >= (3,10), "Python 3.10+ required"' || {
   echo 'Install Python 3.10+, Tk and venv using your system package manager, then rerun.' >&2
@@ -16,7 +18,7 @@ mkdir -p "$app_dir" "$bin_dir"
 if [ ! -x "$app_dir/.venv/bin/python" ]; then
   "$python_bin" -m venv "$app_dir/.venv"
 fi
-for file in common.py linux_sender.py requirements-linux.txt README.md VERSION setup.sh; do
+for file in common.py linux_sender.py connection.py desktop.py requirements-app.txt requirements-linux.txt README.md VERSION setup.sh; do
   if [ "$source_dir" != "$app_dir" ]; then cp "$source_dir/$file" "$app_dir/$file"; fi
 done
 "$app_dir/.venv/bin/python" - "$bin_dir/ssh-hid-keyboard" "$app_dir" "$entry" <<'PY'
@@ -27,3 +29,6 @@ path.write_text('#!/bin/sh\nexec ' + shlex.quote(app + '/.venv/bin/python') + ' 
 path.chmod(0o755)
 PY
 printf '\nInstalled. Launch with:\n  %s/ssh-hid-keyboard\n' "$bin_dir"
+
+"$app_dir/.venv/bin/python" -m pip install -r "$app_dir/requirements-app.txt"
+"$app_dir/.venv/bin/python" "$app_dir/desktop.py" "$app_dir" linux_sender.py sender
