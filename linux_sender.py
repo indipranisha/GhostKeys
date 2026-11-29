@@ -3,13 +3,15 @@
 import json
 import queue
 import random
+import string
 import secrets
 import threading
 import time
 import tkinter as tk
 from pathlib import Path
 from tkinter import ttk, messagebox
-from ui import theme, header, card, about, clipboard, bind_clipboard
+from ui import theme, header, card, about, clipboard, bind_clipboard, ConnectionLight
+from network import resolve_address, details
 from common import settings, normalize
 from connection import (Tunnel, ReceiverClient, load_config, save_config, secrets_for, machine_info, CONFIG_DIR)
 
@@ -41,7 +43,12 @@ def transmit(client, text, config, playback, report):
         for index, char in enumerate(text, 1):
             if not playback.wait(0): return
             # Advance only after acknowledgement; never retry an uncertain key automatically.
-            client.request('key', {'session': session, 'char': char})
+            if config.get('mistakes') and char in string.ascii_letters and random.random()*100 < config.get('mistake_rate',2):
+                alphabet=string.ascii_uppercase if char.isupper() else string.ascii_lowercase
+                wrong=random.choice(alphabet.replace(char,''))
+                client.request('corrected_key', {'session':session,'char':char,'wrong':wrong})
+            else:
+                client.request('key', {'session': session, 'char': char})
             report(f'Sent {index}/{len(text)} characters')
             extra = 0
             if frequency and (random.randrange(frequency) == 0 if config['random_pauses'] else index % frequency == 0):
@@ -77,7 +84,10 @@ class Sender:
         network_actions=ttk.Frame(network,style='Card.TFrame');network_actions.pack(side='right')
         self.connect_button=ttk.Button(network_actions,text='Connect',style='Primary.TButton',command=self.connect);self.connect_button.pack(side='left',padx=4)
         self.disconnect_button=ttk.Button(network_actions,text='Disconnect',command=self.disconnect);self.disconnect_button.pack(side='left',padx=4)
-        ttk.Label(network,text='Configure the receiver in Settings, then connect.',style='Muted.TLabel').pack(anchor='w')
+        indicators=ttk.Frame(network,style='Card.TFrame');indicators.pack(anchor='w')
+        self.ssh_light=ConnectionLight(indicators);self.ssh_light.pack(side='left')
+        self.receiver_state=tk.StringVar(value='Receiver: unknown')
+        ttk.Label(indicators,textvariable=self.receiver_state,style='Tag.TLabel').pack(side='left',padx=14)
         body=ttk.Frame(root);body.pack(fill='both',expand=True,padx=24)
         body.columnconfigure(0,weight=1);body.rowconfigure(0,weight=1)
         editor=card(body,'Text to send');editor.grid(row=0,column=0,sticky='nsew',padx=(0,14))
@@ -94,10 +104,16 @@ class Sender:
         self.values={}
         for key,label in [('wpm','Words per minute · 1–400'),('frequency','Pause interval · characters (0 = off)'),('pause_min','Minimum pause · ms'),('pause_max','Maximum pause · ms'),('countdown','Start countdown · ms')]:
             ttk.Label(timing,text=label,style='Muted.TLabel').pack(anchor='w',pady=(5,3))
-            self.values[key]=tk.StringVar(value=str(self.config[key]))
+            self.values[key]=tk.StringVar(value=str(int(float(self.config[key]))) if key in ('pause_min','pause_max','countdown') else str(self.config[key]))
             entry=ttk.Entry(timing,textvariable=self.values[key],width=25);entry.pack(fill='x');bind_clipboard(entry)
         self.random_pauses=tk.BooleanVar(value=self.config['random_pauses'])
         ttk.Checkbutton(timing,text='Randomize character intervals',variable=self.random_pauses).pack(anchor='w',pady=(14,0))
+        self.mistakes=tk.BooleanVar(value=self.config.get('mistakes',False))
+        ttk.Checkbutton(timing,text='Correct typing mistakes',variable=self.mistakes).pack(anchor='w',pady=(6,0))
+        mistake_row=ttk.Frame(timing,style='Card.TFrame');mistake_row.pack(fill='x')
+        ttk.Label(mistake_row,text='Rate · % of letters',style='Muted.TLabel').pack(side='left')
+        self.mistake_rate=tk.StringVar(value=str(self.config.get('mistake_rate',2)))
+        mistake_entry=ttk.Spinbox(mistake_row,from_=0,to=100,textvariable=self.mistake_rate,width=5);mistake_entry.pack(side='right');bind_clipboard(mistake_entry)
         playback=ttk.Frame(root,padding=(24,16));playback.pack(side='bottom',fill='x',before=body)
         self.start_button=ttk.Button(playback,text='Start / Resume',style='Primary.TButton',command=self.start);self.start_button.pack(side='left',padx=(0,8))
         self.pause_button=ttk.Button(playback,text='Pause',command=self.pause);self.pause_button.pack(side='left',padx=(0,8))
@@ -113,7 +129,13 @@ class Sender:
         threading.Thread(target=self.monitor,daemon=True).start()
 
     def timing(self):
-        config = {**self.config, **{key:float(var.get()) for key,var in self.values.items()}, 'random_pauses':self.random_pauses.get()}
+        config = {**self.config, **{key:float(var.get()) for key,var in self.values.items()}, 'random_pauses':self.random_pauses.get(),'mistakes':self.mistakes.get(),'mistake_rate':int(self.mistake_rate.get())}
+        for key in ('pause_min','pause_max','countdown'):
+            value=config[key]
+            if not value.is_integer(): raise ValueError('Pause and countdown values must be whole milliseconds')
+            config[key]=int(value)
+            self.values[key].set(str(config[key]))
+        if not 0 <= config['mistake_rate'] <= 100: raise ValueError('Mistake rate must be 0–100 percent')
         config['frequency']=int(self.values['frequency'].get())
         settings(config['wpm'],config['frequency'],config['pause_min']/1000,config['pause_max']/1000)
         if not 0 <= config['countdown'] <= 60000: raise ValueError('Countdown must be 0–60000 ms')
@@ -126,15 +148,18 @@ class Sender:
         dialog=tk.Toplevel(self.root);dialog.title('Connection settings');dialog.transient(self.root)
         dialog.configure(padx=20,pady=16)
         fields={}
-        entries=[('host','Receiver IP / hostname',self.config['host']),('ssh_port','SSH port',self.config['ssh_port']),('username','SSH username',self.config['username']),('password','SSH password / private key passphrase',self.password),('key_file','Private key path (optional)',self.config['key_file']),('local_port','Local tunnel port',self.config['local_port']),('receiver_port','Receiver port',self.config['receiver_port']),('token','Receiver token',self.token)]
+        entries=[('host','Receiver IP',self.config['host']),('ssh_port','SSH port',self.config['ssh_port']),('username','SSH username',self.config['username']),('password','SSH password / private key passphrase',self.password),('key_file','Private key path (optional)',self.config['key_file']),('local_port','Local Port',self.config['local_port']),('receiver_port','Receiver Port',self.config['receiver_port']),('token','Receiver token',self.token)]
         for row,(key,label,value) in enumerate(entries):
             ttk.Label(dialog,text=label).grid(row=row,column=0,sticky='w',padx=8,pady=4)
             fields[key]=tk.StringVar(value=str(value))
             entry=ttk.Entry(dialog,textvariable=fields[key],width=48,show='*' if key in ('password','token') else '')
             entry.grid(row=row,column=1,padx=8,pady=4);bind_clipboard(entry)
+        ttk.Label(dialog,text='IP version').grid(row=8,column=0,sticky='w',padx=8)
+        family=tk.StringVar(value=self.config.get('ip_family','IPv4'))
+        ttk.Combobox(dialog,textvariable=family,values=('IPv4','IPv6'),state='readonly').grid(row=8,column=1,sticky='ew',padx=8)
         remember=tk.BooleanVar(value=True)
-        ttk.Checkbutton(dialog,text='Remember password and token in OS credential store',variable=remember).grid(row=8,columnspan=2)
-        ttk.Label(dialog,text=f'Config: {CONFIG_DIR / "sender.json"}',wraplength=600).grid(row=9,columnspan=2)
+        ttk.Checkbutton(dialog,text='Remember password and token in OS credential store',variable=remember).grid(row=9,columnspan=2)
+        ttk.Label(dialog,text=f'Config: {CONFIG_DIR / "sender.json"}',wraplength=600).grid(row=10,columnspan=2)
         def save():
             try:
                 config=self.timing()
@@ -144,11 +169,14 @@ class Sender:
                     config[key]=int(config[key])
                     if not 1 <= config[key] <= 65535: raise ValueError('Ports must be 1–65535')
                 if not config['host'] or not config['username'] or not fields['token'].get(): raise ValueError('Host, username and token are required')
+                config['ip_family']=family.get()
+                config['host']=resolve_address(config['host'],family.get())
+                fields['host'].set(config['host'])
                 save_config(config,fields['password'].get(),fields['token'].get(),remember.get())
                 self.config=config;self.password=fields['password'].get();self.token=fields['token'].get()
                 dialog.destroy()
             except Exception as error: messagebox.showerror('Settings',str(error),parent=dialog)
-        ttk.Button(dialog,text='Save',command=save).grid(row=10,columnspan=2,pady=8)
+        ttk.Button(dialog,text='Save',command=save).grid(row=11,columnspan=2,pady=8)
         dialog.grab_set()
 
     def update(self):
@@ -177,11 +205,15 @@ class Sender:
         def worker():
             tunnel=Tunnel();client=None
             try:
+                config['host']=resolve_address(config['host'],config.get('ip_family','IPv4'))
                 tunnel.connect(config,password,lambda host,fingerprint:self.confirm_host(host,fingerprint,cancel))
                 client=ReceiverClient(config['local_port'],token,self.identity)
-                info=machine_info()
-                info.update(ssh_username=config['username'],ssh_port=config['ssh_port'],local_port=config['local_port'],receiver_host=config['host'])
-                client.request('connect',{'peer':info})
+                info={'ip':tunnel.sender_ip}
+                info.update(ssh_username=config['username'],ssh_port=config['ssh_port'],local_port=config['local_port'],receiver_host=tunnel.receiver_ip)
+                reply=client.request('connect',{'peer':info})
+                if 'persistent_arming_v2' not in reply.get('features',[]):
+                    raise ValueError('Receiver is running an older version. Update it, Quit receiver (including tray), and reopen it before connecting.')
+                config['sender_ip']=tunnel.sender_ip
                 if self.quit.is_set() or cancel.is_set(): raise ValueError('Connection cancelled')
                 self.events.put(('connected',(tunnel,client,config)))
             except Exception as error:
@@ -242,7 +274,8 @@ class Sender:
                 last_bytes=info['bytes'];last_time=now
                 config=self.active_config
                 if config:
-                    text=f"Connected | {speed:.1f} text bytes/s | receiver IP {config['host']} | reported IP {info['ip']} | machine MAC {info['mac']} | receiver port {info['port']} | local {config['local_port']} | SSH {config['username']}:{config['ssh_port']}"
+                    text=f"{speed:.1f} text bytes/s | Receiver Version: {info.get('version','unknown')}\n"+details(config.get('sender_ip'),config['host'],config['local_port'],info['port'],config['ssh_port'])
+                    self.events.put(('receiver_state',(client,info['armed'])))
                     self.events.put(('connection',(client,text)))
             except Exception as error: self.events.put(('lost',(client,str(error))))
 
@@ -263,6 +296,8 @@ class Sender:
                     if self.connect_cancel.is_set(): self.disconnect();continue
                     self.connection.set('Connected | 0 text bytes/s');self.status.set('Connected. Arm receiver, focus destination, then Start.')
                 elif kind=='connect_error': self.connecting=False;self.status.set(value)
+                elif kind=='receiver_state':
+                    if value[0] is self.client:self.receiver_state.set('Receiver: Armed' if value[1] else 'Receiver: Disarmed')
                 elif kind=='connection':
                     if value[0] is self.client: self.connection.set(value[1])
                 elif kind=='lost':
@@ -270,6 +305,8 @@ class Sender:
                 elif kind=='done': self.running=False;self.text.configure(state='normal');self.status.set(value)
                 elif kind=='status' and not self.playback.paused.is_set(): self.status.set(value)
         except queue.Empty: pass
+        self.ssh_light.set(bool(self.client))
+        if not self.client:self.receiver_state.set('Receiver: unknown')
         for button,enabled in [(self.connect_button,not(self.client or self.connecting or self.updating)),(self.disconnect_button,bool(self.client or self.connecting)),(self.start_button,bool(self.client) and not self.updating),(self.pause_button,self.running and not self.playback.paused.is_set()),(self.stop_button,self.running)]:
             button.state(['!disabled'] if enabled else ['disabled'])
         if not self.quit.is_set(): self.root.after(50,self.poll)
