@@ -29,3 +29,10 @@ def details(sender_ip,receiver_ip,local_port,receiver_port,ssh_port=None):
     text=f'Sender IP: {display_ip(sender_ip)}    Receiver IP: {display_ip(receiver_ip)}\nLocal Port: {local_port}    Receiver Port: {receiver_port}'
     if ssh_port is not None:text+=f'    SSH Port: {ssh_port}'
     return text
+
+def local_address(receiver_ip):
+    try:
+        family=socket.AF_INET6 if ipaddress.ip_address(receiver_ip).version==6 else socket.AF_INET
+        with socket.socket(family,socket.SOCK_DGRAM) as route:
+            route.connect((receiver_ip,22));return route.getsockname()[0]
+    except (OSError,ValueError):return '—'
