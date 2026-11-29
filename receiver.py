@@ -139,7 +139,7 @@ def main():
     preferences['receiver_port']=listener.port
     root=tk.Tk();version=APP_VERSION
     root.title(f'SSH HID Keyboard {version} — Receiver')
-    theme(root);root.minsize(640,460);root.geometry('700x500')
+    theme(root);root.minsize(640,420);root.geometry('700x440')
     state_card=ttk.Frame(root,style='Card.TFrame',padding=10);state_card.pack(fill='x',padx=16,pady=(0,8))
     status=tk.StringVar();connection=tk.StringVar(value=details(None,listener.server.info.get('ip'),'—',listener.port))
     state_label=ttk.Label(state_card,textvariable=status,style='Tag.TLabel');state_label.pack(side='left',padx=(0,12))
