@@ -18,6 +18,28 @@ def mac_target_class():
         _MAC_TARGET_CLASS=GhostKeysMenuTarget
     return _MAC_TARGET_CLASS
 
+def desktop_supports_tray(icon):
+    if sys.platform!='linux':return True
+    backend=type(icon).__module__
+    if '_xorg' in backend:
+        try:
+            from Xlib import display
+            connection=display.Display()
+            try:
+                selection=connection.intern_atom('_NET_SYSTEM_TRAY_S'+str(connection.get_default_screen()))
+                owner=connection.get_selection_owner(selection)
+                return bool(owner and getattr(owner,'id',0))
+            finally:connection.close()
+        except Exception:return False
+    if '_appindicator' in backend:
+        try:
+            from gi.repository import Gio,GLib
+            bus=Gio.bus_get_sync(Gio.BusType.SESSION,None)
+            reply=bus.call_sync('org.freedesktop.DBus','/org/freedesktop/DBus','org.freedesktop.DBus','NameHasOwner',GLib.Variant('(s)',('org.kde.StatusNotifierWatcher',)),GLib.VariantType.new('(b)'),Gio.DBusCallFlags.NONE,1000,None)
+            return bool(reply.unpack()[0])
+        except Exception:return False
+    return True
+
 class Tray:
     def __init__(self,commands,role='receiver'):
         self.commands,self.role=commands,role
@@ -36,6 +58,9 @@ class Tray:
             if self.role=='receiver':items.append(pystray.MenuItem('Disarm receiver',action('disarm')))
             items.append(pystray.MenuItem('Quit '+self.role,action('quit')))
             self.icon=pystray.Icon('GhostKeys-'+self.role,image,'GhostKeys '+self.role.title(),pystray.Menu(*items))
+            if not desktop_supports_tray(self.icon):
+                self.error='This desktop has no tray host; minimize uses the taskbar. Reopen the shortcut to restore.'
+                return
             def setup(icon):
                 try:
                     icon.visible=True
