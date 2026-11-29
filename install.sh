@@ -23,7 +23,7 @@ mkdir -p "$app_dir" "$bin_dir"
 if [ ! -x "$app_dir/.venv/bin/python" ]; then
   "$python_bin" -m venv "$app_dir/.venv"
 fi
-for file in common.py receiver.py backend.py tray.py desktop.py updater.py requirements-app.txt requirements-mac.txt README.md VERSION; do
+for file in common.py receiver.py backend.py tray.py desktop.py ui.py updater.py requirements-app.txt requirements-mac.txt README.md VERSION; do
   if [ "$source_dir" != "$app_dir" ]; then cp "$source_dir/$file" "$app_dir/$file"; fi
 done
 "$app_dir/.venv/bin/python" -m pip install -r "$app_dir/requirements-mac.txt"
