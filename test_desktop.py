@@ -16,7 +16,7 @@ import desktop
 class LauncherTests(unittest.TestCase):
  def setUp(self):
   self.temp=tempfile.TemporaryDirectory();self.addCleanup(self.temp.cleanup)
-  self.base=Path(self.temp.name);self.app=self.base/'application with spaces';self.app.mkdir()
+  self.base=Path(self.temp.name).resolve();self.app=self.base/'application with spaces';self.app.mkdir()
   self.marker=self.app/'launched.json'
   (self.app/'VERSION').write_text('0.15.0\n')
   (self.app/'main.py').write_text('import json,sys\nfrom pathlib import Path\nPath(__file__).with_name("launched.json").write_text(json.dumps(sys.argv[1:]))\n')
