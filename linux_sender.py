@@ -11,7 +11,7 @@ import tkinter as tk
 from pathlib import Path
 from tkinter import ttk, messagebox
 from ui import theme, header, card, about, clipboard, bind_clipboard, ConnectionLight
-from network import resolve_address, details
+from network import resolve_address, details, local_address
 from common import settings, normalize
 from connection import (Tunnel, ReceiverClient, load_config, save_config, secrets_for, machine_info, CONFIG_DIR)
 
@@ -157,9 +157,12 @@ class Sender:
         ttk.Label(dialog,text='IP version').grid(row=8,column=0,sticky='w',padx=8)
         family=tk.StringVar(value=self.config.get('ip_family','IPv4'))
         ttk.Combobox(dialog,textvariable=family,values=('IPv4','IPv6'),state='readonly').grid(row=8,column=1,sticky='ew',padx=8)
+        ttk.Label(dialog,text='Sender IP').grid(row=9,column=0,sticky='w',padx=8)
+        sender_address=tk.StringVar(value=local_address(self.config['host']))
+        address_entry=ttk.Entry(dialog,textvariable=sender_address,state='readonly',width=48);address_entry.grid(row=9,column=1,padx=8,sticky='ew');bind_clipboard(address_entry)
         remember=tk.BooleanVar(value=True)
-        ttk.Checkbutton(dialog,text='Remember password and token in OS credential store',variable=remember).grid(row=9,columnspan=2)
-        ttk.Label(dialog,text=f'Config: {CONFIG_DIR / "sender.json"}',wraplength=600).grid(row=10,columnspan=2)
+        ttk.Checkbutton(dialog,text='Remember password and token in OS credential store',variable=remember).grid(row=10,columnspan=2)
+        ttk.Label(dialog,text=f'Config: {CONFIG_DIR / "sender.json"}',wraplength=600).grid(row=11,columnspan=2)
         def save():
             try:
                 config=self.timing()
@@ -172,11 +175,12 @@ class Sender:
                 config['ip_family']=family.get()
                 config['host']=resolve_address(config['host'],family.get())
                 fields['host'].set(config['host'])
+                config['sender_ip']=local_address(config['host']);sender_address.set(config['sender_ip'])
                 save_config(config,fields['password'].get(),fields['token'].get(),remember.get())
                 self.config=config;self.password=fields['password'].get();self.token=fields['token'].get()
                 dialog.destroy()
             except Exception as error: messagebox.showerror('Settings',str(error),parent=dialog)
-        ttk.Button(dialog,text='Save',command=save).grid(row=11,columnspan=2,pady=8)
+        ttk.Button(dialog,text='Save',command=save).grid(row=12,columnspan=2,pady=8)
         dialog.grab_set()
 
     def update(self):

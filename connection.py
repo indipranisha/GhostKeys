@@ -14,7 +14,7 @@ from urllib.request import Request, build_opener, ProxyHandler
 CONFIG_DIR = Path(os.environ.get('APPDATA', Path.home() / '.config')) / 'ssh-hid-keyboard'
 DEFAULTS = dict(host='', ssh_port=22, username='', key_file='', local_port=8765,
                 receiver_port=8765, wpm=60, frequency=40, pause_min=1000,
-                pause_max=2000, countdown=5000, random_pauses=False, ip_family='IPv4', mistakes=False, mistake_rate=2)
+                pause_max=2000, countdown=5000, random_pauses=False, ip_family='IPv4', sender_ip='', mistakes=False, mistake_rate=2)
 
 def load_config():
     try:
