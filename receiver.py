@@ -61,7 +61,7 @@ class Gate:
             return self.session
     def key(self,session,char):
         with self.lock:
-            if not self.armed or not self.session or session != self.session: raise ValueError('Session stopped; arm locally again')
+            if not self.armed or not self.session or session != self.session: raise ValueError('Session ended; start a new send')
             if not isinstance(char,str) or len(char)!=1 or normalize(char)!=char: raise ValueError('Expected one supported character')
             self.backend.check();self.backend.emit(char);self.bytes+=len(char.encode())
 
