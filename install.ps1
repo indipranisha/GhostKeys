@@ -11,7 +11,7 @@ $BinDir = Join-Path $env:LOCALAPPDATA 'Programs\SSH HID Keyboard\bin'
 New-Item -ItemType Directory -Force -Path $AppDir, $BinDir | Out-Null
 
 $files = @(
-    'common.py', 'linux_sender.py', 'README.md', 'VERSION',
+    'common.py', 'linux_sender.py', 'connection.py', 'desktop.py', 'requirements-app.txt', 'README.md', 'VERSION',
     'requirements-windows.txt', 'setup.ps1'
 )
 foreach ($file in $files) {
@@ -42,3 +42,8 @@ if ($BinDir -notin $pathParts) {
 Write-Host "`nInstalled. Launch now with:`n  `"$launcher`"" -ForegroundColor Green
 Write-Host 'New terminals can launch it with: ssh-hid-keyboard'
 
+
+& $venvPython -m pip install -r (Join-Path $AppDir 'requirements-app.txt')
+if ($LASTEXITCODE -ne 0) { throw 'Application dependency installation failed.' }
+& $venvPython (Join-Path $AppDir 'desktop.py') $AppDir linux_sender.py sender
+if ($LASTEXITCODE -ne 0) { throw 'Desktop shortcut installation failed.' }

@@ -23,5 +23,23 @@ Version 0.8. This branch contains only the Windows sender. On a different machin
 
 The sender uses the same protocol with all three receivers. It preserves spaces and line breaks as keyboard events. The receiving application's editing behavior can still affect the result. The USB connector does not make the sender a physical HID keyboard.
 
-## Version 0.9.0
-Timing fields use milliseconds; speed supports 400 WPM. Pause / Resume retains the active session and next character. Choose random character pauses or a fixed N interval. Settings → save configuration stores the token and timing locally in ~/.config/ssh-hid-keyboard/sender.json. Protect this file as a credential. Connection information appears after authentication. SSH tunnel setup remains manual in this release.
+## Version 0.10.0
+
+This pre-1.0 minor release adds connection management and desktop integration. All five role branches use the same 0.10 protocol; upgrade both endpoints together. Existing manual-tunnel senders from 0.9 are incompatible with this receiver protocol.
+
+Run the existing installer again to install Paramiko and keyring into the application virtual environment and create Desktop/application-menu shortcuts. On Linux a graphical Secret Service keyring must be available and unlocked to remember credentials. Windows uses its credential store. If storage is unavailable, uncheck Remember to use credentials for this run only. Passwords and tokens are not stored in JSON.
+
+1. Double-click SSH HID Keyboard Sender, then open Settings.
+2. Enter receiver hostname/IP, SSH port (22), username, password or private-key path, receiver port (8765), local tunnel port (8765), and the receiver token shared privately. The password field also accepts an encrypted key's passphrase. SSH agent/default keys are supported.
+3. Save. Config is in `%APPDATA%/ssh-hid-keyboard/sender.json` on Windows or `~/.config/ssh-hid-keyboard/sender.json` on Linux. Secrets are referenced by username/host/SSH port in the OS credential store. The app also keeps its verified SSH host keys there in `known_hosts`.
+4. Close any manually started tunnel using the same local port. Click Connect. For a new SSH host, compare its SHA256 fingerprint with the host's key before accepting. A changed key is rejected. Password and token are both required when password authentication is used: the token authenticates the receiver application; SSH authenticates and encrypts network transport.
+5. Arm the receiver and focus the destination. Paste text on sender, select timing, then Start. Speeds are 1–400 WPM (five characters per word); network and input latency may reduce actual speed. Countdown and pause bounds are milliseconds. Choose fixed every N characters or random pauses with probability 1/N per character (N=0 disables pauses).
+6. Pause stops before the next character and freezes any remaining wait. Start / Resume continues the same text and session. A key already in flight may finish. Stop ends the session; a subsequent fresh Start begins at the start of the text. Disconnect or a network error ends playback without retrying uncertain keystrokes.
+
+The bottom status shows authenticated Connected/Disconnected, acknowledged text bytes per second, receiver host/IP, reported machine MAC, SSH username/port and both forwarding ports. A heartbeat detects a failed connection; no automatic replay occurs. Timing is validated when starting and saved with Settings → Save.
+
+Machine MAC/IP metadata describes a reported host adapter/address, not necessarily the interface used for the SSH route. A routed SSH connection cannot discover the remote link's MAC address. Throughput measures accepted UTF-8 text bytes, excluding SSH/HTTP overhead. Display refresh/heartbeat is about one second.
+
+This application injects OS keyboard events (including distinct Space and Return events). It does not enumerate as a USB HID peripheral and cannot operate in firmware/UEFI or secure login screens. Laptop USB connector shape (USB-B versus USB-C) does not establish USB device-mode capability.
+
+Validation: `python -m unittest discover -p 'test_*.py'` tests the role's protocol/playback behavior using simulated input. Native typing, credential-store integration, tray appearance and platform installers also require a smoke test on each target OS; a passing simulated test does not establish native OS compatibility.
