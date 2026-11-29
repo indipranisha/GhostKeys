@@ -102,10 +102,14 @@ class Sender:
         ttk.Label(editor,text='Spaces and line breaks are preserved. Editing is locked during a send.',style='Muted.TLabel',wraplength=530).pack(anchor='w',pady=(10,0))
         timing=card(body,'Typing preferences');timing.grid(row=0,column=1,sticky='ns')
         self.values={}
-        for key,label in [('wpm','Words per minute · 1–400'),('frequency','Pause interval · characters (0 = off)'),('pause_min','Minimum pause · ms'),('pause_max','Maximum pause · ms'),('countdown','Start countdown · ms')]:
-            ttk.Label(timing,text=label,style='Muted.TLabel').pack(anchor='w',pady=(5,3))
-            self.values[key]=tk.StringVar(value=str(int(float(self.config[key]))) if key in ('pause_min','pause_max','countdown') else str(self.config[key]))
-            entry=ttk.Entry(timing,textvariable=self.values[key],width=25);entry.pack(fill='x');bind_clipboard(entry)
+        labels={'wpm':'Words per minute · 1–400','frequency':'Pause interval · characters (0 = off)','pause_min':'Min pause · ms','pause_max':'Max pause · ms','countdown':'Start countdown · ms'}
+        for keys in [('wpm',),('frequency',),('pause_min','pause_max'),('countdown',)]:
+            row=ttk.Frame(timing,style='Card.TFrame');row.pack(fill='x',pady=3)
+            for key in keys:
+                field=ttk.Frame(row,style='Card.TFrame');field.pack(side='left',fill='x',expand=True,padx=(0,5))
+                ttk.Label(field,text=labels[key],style='Muted.TLabel').pack(anchor='w',pady=(0,3))
+                self.values[key]=tk.StringVar(value=str(int(float(self.config[key]))) if key in ('pause_min','pause_max','countdown') else str(self.config[key]))
+                entry=ttk.Entry(field,textvariable=self.values[key],width=12);entry.pack(fill='x');bind_clipboard(entry)
         self.random_pauses=tk.BooleanVar(value=self.config['random_pauses'])
         ttk.Checkbutton(timing,text='Randomize character intervals',variable=self.random_pauses).pack(anchor='w',pady=(14,0))
         self.mistakes=tk.BooleanVar(value=self.config.get('mistakes',False))
@@ -121,7 +125,7 @@ class Sender:
         self.status=tk.StringVar(value='Ready. Connect to a receiver to begin.')
         ttk.Label(playback,textvariable=self.status,style='Subtitle.TLabel',wraplength=600).pack(side='left',padx=18)
         footer=card(root,'Connection details');footer.pack(side='bottom',fill='x',padx=24,pady=(0,20),before=playback)
-        self.connection=tk.StringVar(value='Disconnected | 0 text bytes/s')
+        self.connection=tk.StringVar(value=details(local_address(self.config['host']),self.config['host'],self.config['local_port'],self.config['receiver_port'],self.config['ssh_port']))
         ttk.Label(footer,textvariable=self.connection,style='Muted.TLabel',wraplength=980).pack(anchor='w')
         root.bind('<Escape>',lambda e:self.stop())
         root.protocol('WM_DELETE_WINDOW',self.close)
@@ -232,7 +236,7 @@ class Sender:
         self.stop()
         client,tunnel=self.client,self.tunnel
         self.client=self.tunnel=None
-        self.connection.set('Disconnected | 0 bytes/s')
+        self.connection.set(details(local_address(self.config['host']),self.config['host'],self.config['local_port'],self.config['receiver_port'],self.config['ssh_port']))
         def worker():
             if client:
                 try: client.request('disconnect')
