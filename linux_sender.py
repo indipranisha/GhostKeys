@@ -9,6 +9,7 @@ import time
 import tkinter as tk
 from pathlib import Path
 from tkinter import ttk, messagebox
+from ui import theme, header, card, about, clipboard, bind_clipboard
 from common import settings, normalize
 from connection import (Tunnel, ReceiverClient, load_config, save_config, secrets_for, machine_info, CONFIG_DIR)
 
@@ -70,27 +71,42 @@ class Sender:
         self.active_config = None
         version = Path(__file__).with_name('VERSION').read_text().strip()
         root.title(f'SSH HID Keyboard {version} — Sender')
-        menu = tk.Menu(root)
-        menu.add_command(label='Settings', command=self.settings_dialog)
-        root.config(menu=menu)
-        frame = ttk.Frame(root, padding=12); frame.pack(fill='both', expand=True)
-        self.values = {}
-        for row, (key, label) in enumerate([('wpm','Words per minute (1–400)'), ('frequency','Pause every / average N characters (0 = off)'), ('pause_min','Minimum pause (ms)'), ('pause_max','Maximum pause (ms)'), ('countdown','Start countdown (ms)')]):
-            ttk.Label(frame, text=label).grid(row=row, column=0, sticky='w')
-            self.values[key] = tk.StringVar(value=str(self.config[key]))
-            ttk.Entry(frame, textvariable=self.values[key]).grid(row=row,column=1,sticky='ew')
-        self.random_pauses = tk.BooleanVar(value=self.config['random_pauses'])
-        ttk.Checkbutton(frame,text='Random character pauses (otherwise fixed every N)',variable=self.random_pauses).grid(row=5,columnspan=2,sticky='w')
-        self.text = tk.Text(frame,width=85,height=18,wrap='none',undo=True)
-        self.text.grid(row=6,columnspan=2,sticky='nsew',pady=10)
-        controls = ttk.Frame(frame); controls.grid(row=7,columnspan=2)
-        for label, command in [('Update',self.update),('Connect',self.connect),('Disconnect',self.disconnect),('Start / Resume',self.start),('Pause',self.pause),('Stop (Esc)',self.stop)]:
-            ttk.Button(controls,text=label,command=command).pack(side='left',padx=3)
-        self.status=tk.StringVar(value='Open Settings, connect, arm receiver, then Start.')
-        ttk.Label(frame,textvariable=self.status,wraplength=780).grid(row=8,columnspan=2,sticky='w',pady=8)
-        self.connection=tk.StringVar(value='Disconnected | 0 bytes/s')
-        ttk.Label(frame,textvariable=self.connection,wraplength=780).grid(row=9,columnspan=2,sticky='w')
-        frame.columnconfigure(1,weight=1);frame.rowconfigure(6,weight=1)
+        theme(root);root.geometry('1080x800')
+        header(root,'Sender  /  Compose and send', [('Settings',self.settings_dialog),('Update',self.update),('About',lambda:about(root))])
+        network=card(root,'Connection');network.pack(fill='x',padx=24,pady=(0,14))
+        network_actions=ttk.Frame(network,style='Card.TFrame');network_actions.pack(side='right')
+        self.connect_button=ttk.Button(network_actions,text='Connect',style='Primary.TButton',command=self.connect);self.connect_button.pack(side='left',padx=4)
+        self.disconnect_button=ttk.Button(network_actions,text='Disconnect',command=self.disconnect);self.disconnect_button.pack(side='left',padx=4)
+        ttk.Label(network,text='Configure the receiver in Settings, then connect.',style='Muted.TLabel').pack(anchor='w')
+        body=ttk.Frame(root);body.pack(fill='both',expand=True,padx=24)
+        body.columnconfigure(0,weight=1);body.rowconfigure(0,weight=1)
+        editor=card(body,'Text to send');editor.grid(row=0,column=0,sticky='nsew',padx=(0,14))
+        tools=ttk.Frame(editor,style='Card.TFrame');tools.pack(fill='x',pady=(0,10))
+        for label,action in [('Cut','cut'),('Copy','copy'),('Paste','paste'),('Select all','select_all'),('Undo','undo'),('Clear','clear')]:
+            ttk.Button(tools,text=label,command=lambda action=action:clipboard(self.text,action)).pack(side='left',padx=(0,4))
+        text_area=ttk.Frame(editor,style='Card.TFrame');text_area.pack(fill='both',expand=True)
+        self.text=tk.Text(text_area,width=50,height=14,wrap='word',undo=True,relief='flat',borderwidth=0,background='#f7f9fc',foreground='#18283f',insertbackground='#2359b8',selectbackground='#cbdcf9',padx=14,pady=12)
+        scroll=ttk.Scrollbar(text_area,command=self.text.yview);self.text.configure(yscrollcommand=scroll.set)
+        scroll.pack(side='right',fill='y');self.text.pack(fill='both',expand=True)
+        bind_clipboard(self.text)
+        ttk.Label(editor,text='Spaces and line breaks are preserved. Editing is locked during a send.',style='Muted.TLabel',wraplength=530).pack(anchor='w',pady=(10,0))
+        timing=card(body,'Typing preferences');timing.grid(row=0,column=1,sticky='ns')
+        self.values={}
+        for key,label in [('wpm','Words per minute · 1–400'),('frequency','Pause interval · characters (0 = off)'),('pause_min','Minimum pause · ms'),('pause_max','Maximum pause · ms'),('countdown','Start countdown · ms')]:
+            ttk.Label(timing,text=label,style='Muted.TLabel').pack(anchor='w',pady=(8,4))
+            self.values[key]=tk.StringVar(value=str(self.config[key]))
+            entry=ttk.Entry(timing,textvariable=self.values[key],width=25);entry.pack(fill='x');bind_clipboard(entry)
+        self.random_pauses=tk.BooleanVar(value=self.config['random_pauses'])
+        ttk.Checkbutton(timing,text='Randomize character intervals',variable=self.random_pauses).pack(anchor='w',pady=(14,0))
+        playback=ttk.Frame(root,padding=(24,16));playback.pack(fill='x')
+        self.start_button=ttk.Button(playback,text='Start / Resume',style='Primary.TButton',command=self.start);self.start_button.pack(side='left',padx=(0,8))
+        self.pause_button=ttk.Button(playback,text='Pause',command=self.pause);self.pause_button.pack(side='left',padx=(0,8))
+        self.stop_button=ttk.Button(playback,text='Stop',style='Danger.TButton',command=self.stop);self.stop_button.pack(side='left')
+        self.status=tk.StringVar(value='Ready. Connect to a receiver to begin.')
+        ttk.Label(playback,textvariable=self.status,style='Subtitle.TLabel',wraplength=600).pack(side='left',padx=18)
+        footer=card(root,'Connection details');footer.pack(fill='x',padx=24,pady=(0,20))
+        self.connection=tk.StringVar(value='Disconnected | 0 text bytes/s')
+        ttk.Label(footer,textvariable=self.connection,style='Muted.TLabel',wraplength=980).pack(anchor='w')
         root.bind('<Escape>',lambda e:self.stop())
         root.protocol('WM_DELETE_WINDOW',self.close)
         root.after(50,self.poll)
@@ -108,12 +124,14 @@ class Sender:
         if self.updating or self.running or self.connecting or self.client:
             messagebox.showinfo('Settings','Stop and disconnect before changing connection settings.'); return
         dialog=tk.Toplevel(self.root);dialog.title('Connection settings');dialog.transient(self.root)
+        dialog.configure(padx=20,pady=16)
         fields={}
         entries=[('host','Receiver IP / hostname',self.config['host']),('ssh_port','SSH port',self.config['ssh_port']),('username','SSH username',self.config['username']),('password','SSH password / private key passphrase',self.password),('key_file','Private key path (optional)',self.config['key_file']),('local_port','Local tunnel port',self.config['local_port']),('receiver_port','Receiver port',self.config['receiver_port']),('token','Receiver token',self.token)]
         for row,(key,label,value) in enumerate(entries):
             ttk.Label(dialog,text=label).grid(row=row,column=0,sticky='w',padx=8,pady=4)
             fields[key]=tk.StringVar(value=str(value))
-            ttk.Entry(dialog,textvariable=fields[key],width=48,show='*' if key in ('password','token') else '').grid(row=row,column=1,padx=8)
+            entry=ttk.Entry(dialog,textvariable=fields[key],width=48,show='*' if key in ('password','token') else '')
+            entry.grid(row=row,column=1,padx=8,pady=4);bind_clipboard(entry)
         remember=tk.BooleanVar(value=True)
         ttk.Checkbutton(dialog,text='Remember password and token in OS credential store',variable=remember).grid(row=8,columnspan=2)
         ttk.Label(dialog,text=f'Config: {CONFIG_DIR / "sender.json"}',wraplength=600).grid(row=9,columnspan=2)
@@ -252,6 +270,8 @@ class Sender:
                 elif kind=='done': self.running=False;self.text.configure(state='normal');self.status.set(value)
                 elif kind=='status' and not self.playback.paused.is_set(): self.status.set(value)
         except queue.Empty: pass
+        for button,enabled in [(self.connect_button,not(self.client or self.connecting or self.updating)),(self.disconnect_button,bool(self.client or self.connecting)),(self.start_button,bool(self.client) and not self.updating),(self.pause_button,self.running and not self.playback.paused.is_set()),(self.stop_button,self.running)]:
+            button.state(['!disabled'] if enabled else ['disabled'])
         if not self.quit.is_set(): self.root.after(50,self.poll)
 
     def close(self):
