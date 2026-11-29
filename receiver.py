@@ -4,6 +4,8 @@ import argparse
 import hmac
 import json
 import secrets
+import socket
+import uuid
 import threading
 import tkinter as tk
 from pathlib import Path
@@ -65,7 +67,9 @@ def handler(gate, token):
                 data = json.loads(self.rfile.read(size))
                 if not isinstance(data, dict):
                     raise ValueError('Expected object')
-                if self.path == '/begin':
+                if self.path == '/status':
+                    reply = {'ip': socket.gethostbyname(socket.gethostname()), 'mac': ':'.join(f'{(uuid.getnode() >> shift) & 255:02x}' for shift in range(40,-1,-8)), 'port': self.server.server_address[1]}
+                elif self.path == '/begin':
                     reply = {'session': gate.begin()}
                 elif self.path == '/key':
                     gate.key(data.get('session'), data.get('char'))
@@ -103,6 +107,8 @@ def main():
     entry.insert(0, token)
     entry.configure(state='readonly')
     entry.pack(padx=15)
+    tk.Label(root, text=f'Host: {socket.gethostname()} | Port: {args.port} | SSH tunnel required').pack(pady=5)
+    tk.Button(root, text='Minimize', command=root.iconify).pack()
     status = tk.StringVar()
     tk.Label(root, textvariable=status).pack(padx=15, pady=10)
     tk.Button(root, text='Arm receiver', command=gate.arm).pack(pady=5)
