@@ -21,20 +21,16 @@ def install(app_dir, entry, role):
     elif sys.platform=='win32':
         import subprocess
         python=Path(sys.executable).with_name('pythonw.exe')
-        target=app_dir/(role+'.vbs')
-        def vb(value):return '"'+str(value).replace('"','""')+'"'
-        command='"'+str(python)+'" "'+str(app_dir/entry)+'"'
-        target.write_text('CreateObject("WScript.Shell").Run '+vb(command)+', 0, False\r\n')
-        # PowerShell handles Unicode paths and creates native Desktop/Start Menu shortcuts.
-        script='''$shell=New-Object -ComObject WScript.Shell
+        # Native shortcut targets pythonw directly, with no console or VBScript dependency.
+        script="""$shell=New-Object -ComObject WScript.Shell
 foreach ($folder in @([Environment]::GetFolderPath('Desktop'),(Join-Path ([Environment]::GetFolderPath('StartMenu')) 'Programs'))) {
 $shortcut=$shell.CreateShortcut((Join-Path $folder $env:HID_SHORTCUT_NAME))
-$shortcut.TargetPath=(Join-Path $env:WINDIR 'System32\\wscript.exe')
-$shortcut.Arguments='"'+$env:HID_VBS+'"'
+$shortcut.TargetPath=$env:HID_PYTHON
+$shortcut.Arguments='"'+$env:HID_ENTRY+'"'
 $shortcut.WorkingDirectory=$env:HID_APP_DIR
 $shortcut.Save()
-}'''
-        env={**os.environ,'HID_SHORTCUT_NAME':name+'.lnk','HID_VBS':str(target),'HID_APP_DIR':str(app_dir)}
+}"""
+        env={**os.environ,'HID_SHORTCUT_NAME':name+'.lnk','HID_PYTHON':str(python),'HID_ENTRY':str(app_dir/entry),'HID_APP_DIR':str(app_dir)}
         subprocess.run(['powershell.exe','-NoProfile','-Command',script],env=env,check=True)
     else:
         def quote(value):return '"'+str(value).replace('\\','\\\\').replace('"','\\"').replace('`','\\`').replace('$','\\$').replace('%','%%')+'"'

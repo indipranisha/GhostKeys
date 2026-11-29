@@ -1,6 +1,6 @@
 # SSH HID Keyboard — Windows sender
 
-Version 0.8. This branch contains only the Windows sender. On a different machine, install one receiver branch: [Windows](https://github.com/indipranisha/ssh-hid-keyboard/tree/receiver-windows), [macOS](https://github.com/indipranisha/ssh-hid-keyboard/tree/receiver-macos), or [Linux X11](https://github.com/indipranisha/ssh-hid-keyboard/tree/receiver-linux).
+Version 0.10.0. This branch contains only the Windows sender. On a different machine, install one receiver branch: [Windows](https://github.com/indipranisha/ssh-hid-keyboard/tree/receiver-windows), [macOS](https://github.com/indipranisha/ssh-hid-keyboard/tree/receiver-macos), or [Linux X11](https://github.com/indipranisha/ssh-hid-keyboard/tree/receiver-linux).
 
 1. Connect Windows to the internet. Install [Git for Windows](https://git-scm.com/download/win) and [GitHub CLI](https://cli.github.com/). Run `gh auth login` using an account with access to this private repository.
 2. Open PowerShell as Administrator. Clone this branch and enter its folder:
@@ -16,7 +16,7 @@ Version 0.8. This branch contains only the Windows sender. On a different machin
 6. In a second Windows PowerShell window, leave this SSH tunnel running:
 
    ```powershell
-   ssh -N -T -o ExitOnForwardFailure=yes -o ServerAliveInterval=10 -o ServerAliveCountMax=2 -L 127.0.0.1:8765:127.0.0.1:8765 RECEIVER_USER@RECEIVER_LAN_ADDRESS
+   # Use Settings and Connect in the sender to open its SSH tunnel.
    ```
 
 7. Enter the receiver token in the sender, paste text, click Start, and focus a safe text field on the receiver during the countdown. Stop from either machine if needed.
