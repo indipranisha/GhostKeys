@@ -44,8 +44,8 @@ class Backend:
         return bool(self.user32.GetAsyncKeyState(VK_ESCAPE) & 0x8000)
 
     def emit(self, char):
-        if char in (' ', '\n'):
-            pairs = [(VK_SPACE if char == ' ' else VK_RETURN, 0)]
+        if char in (' ', '\n', '\b'):
+            pairs = [({' ': VK_SPACE, '\n': VK_RETURN, '\b': 0x08}[char], 0)]
         else:
             data = char.encode('utf-16-le')
             pairs = [(0, int.from_bytes(data[i:i+2], 'little')) for i in range(0, len(data), 2)]

@@ -22,6 +22,7 @@ def theme(root):
     style.configure('Subtitle.TLabel',foreground='#53647c',background='#eef2f7')
     style.configure('Heading.TLabel',font=('TkDefaultFont',13,'bold'),background='#ffffff')
     style.configure('Badge.TLabel',foreground='#166344',font=('TkDefaultFont',14,'bold'),background='#ffffff')
+    style.configure('Tag.TLabel',foreground='#166344',background='#e5f4eb',padding=(10,5),font=('TkDefaultFont',11,'bold'))
     style.configure('Inactive.TLabel',foreground='#53647c',font=('TkDefaultFont',14,'bold'),background='#ffffff')
     style.map('TEntry',fieldbackground=[('readonly','#f7f9fc')])
     style.configure('TButton',padding=(10,7),width=0,background='#e8edf5',borderwidth=0)
@@ -104,3 +105,14 @@ def bind_clipboard(widget):
         return 'break'
     widget.bind('<Button-3>',popup)
     if sys.platform=='darwin':widget.bind('<Button-2>',popup)
+
+class ConnectionLight(ttk.Frame):
+    def __init__(self,parent):
+        super().__init__(parent,style='Card.TFrame')
+        self.canvas=tk.Canvas(self,width=16,height=16,highlightthickness=0,background='white')
+        self.dot=self.canvas.create_oval(3,3,13,13,fill='#c63232',outline='')
+        self.canvas.pack(side='left',padx=(0,5))
+        self.label=ttk.Label(self,text='SSH disconnected',style='Muted.TLabel');self.label.pack(side='left')
+    def set(self,connected):
+        self.canvas.itemconfigure(self.dot,fill='#16834a' if connected else '#c63232')
+        self.label.configure(text='SSH connected' if connected else 'SSH disconnected')

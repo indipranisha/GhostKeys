@@ -17,7 +17,7 @@ class Tray:
             def action(name): return lambda *args:self.commands.put(name)
             self.icon=pystray.Icon('SSH HID Keyboard',image,'SSH HID Keyboard',pystray.Menu(
                 pystray.MenuItem('Show receiver',action('show'),default=True),
-                pystray.MenuItem('Stop / Disarm',action('stop')),
+                pystray.MenuItem('Disarm receiver',action('disarm')),
                 pystray.MenuItem('Quit',action('quit'))))
             def setup(icon):
                 icon.visible=True

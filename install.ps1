@@ -27,7 +27,7 @@ if ((Get-Service sshd).Status -ne 'Running') { throw 'The Windows SSH server did
 
 $appDir = Join-Path $env:LOCALAPPDATA 'Programs\SSH HID Keyboard Receiver'
 New-Item -ItemType Directory -Force -Path $appDir | Out-Null
-foreach ($file in @('common.py', 'receiver.py', 'backend.py', 'tray.py', 'desktop.py', 'ui.py', 'updater.py', 'requirements-app.txt', 'README.md', 'VERSION')) {
+foreach ($file in @('common.py', 'receiver.py', 'backend.py', 'tray.py', 'desktop.py', 'ui.py', 'network.py', 'updater.py', 'requirements-app.txt', 'README.md', 'VERSION')) {
     Copy-Item -Force (Join-Path $sourceDir $file) (Join-Path $appDir $file)
 }
 $venvDir = Join-Path $appDir '.venv'
