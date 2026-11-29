@@ -18,7 +18,7 @@ mkdir -p "$app_dir" "$bin_dir"
 if [ ! -x "$app_dir/.venv/bin/python" ]; then
   "$python_bin" -m venv "$app_dir/.venv"
 fi
-for file in common.py linux_sender.py tray.py connection.py desktop.py ui.py app_instance.py ghostkeys-logo.png ghostkeys-logo.svg network.py updater.py button_icons.py app-icon.png THIRD_PARTY_NOTICES.md ICON_SOURCES.json requirements-app.txt requirements-linux.txt README.md INSTALLATION.md TEST_REPORT.md CHANGELOG.md VERSION setup.sh; do
+for file in common.py linux_sender.py tray.py connection.py desktop.py ui.py brand.py app_instance.py ghostkeys-logo.png ghostkeys-logo.svg network.py updater.py button_icons.py app-icon.png THIRD_PARTY_NOTICES.md ICON_SOURCES.json requirements-app.txt requirements-linux.txt README.md INSTALLATION.md TEST_REPORT.md CHANGELOG.md VERSION setup.sh; do
   if [ "$source_dir" != "$app_dir" ]; then cp "$source_dir/$file" "$app_dir/$file"; fi
 done
 "$app_dir/.venv/bin/python" - "$bin_dir/ssh-hid-keyboard" "$app_dir" "$entry" <<'PY'

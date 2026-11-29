@@ -5,6 +5,7 @@ from tkinter import ttk, font
 from pathlib import Path
 import webbrowser
 from button_icons import image as button_image
+from brand import LOGO_SMALL
 
 REPOSITORY='https://github.com/indipranisha/ssh-hid-keyboard'
 DEVELOPER='Progressive Prateek (@indipranisha)'
@@ -52,7 +53,7 @@ def theme(root):
 
 def header(root,role,actions):
     bar=ttk.Frame(root,padding=(16,12,16,8));bar.pack(fill='x')
-    logo=tk.PhotoImage(master=root,file=str(Path(__file__).with_name('ghostkeys-logo.png'))).subsample(4,4)
+    logo=tk.PhotoImage(master=root,data=LOGO_SMALL).subsample(4,4)
     root._brand_logo=logo
     ttk.Label(bar,image=logo,style='Subtitle.TLabel').pack(side='left',padx=(0,10))
     title=ttk.Frame(bar);title.pack(side='left')
