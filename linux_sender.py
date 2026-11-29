@@ -11,7 +11,7 @@ from common import settings, normalize, delay
 class Sender:
     def __init__(self, root):
         self.root = root
-        root.title('LAN Keyboard — Linux')
+        root.title('SSH HID Keyboard — Linux sender')
         self.stop = threading.Event()
         self.events = queue.Queue()
         self.running = False

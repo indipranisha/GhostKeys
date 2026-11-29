@@ -1,6 +1,20 @@
-# LAN Keyboard
+# SSH HID Keyboard
+
+**Suggested product name: KeyBridge SSH.** The repository/project name is SSH HID Keyboard; KeyBridge SSH is the shorter user-facing product name.
 
 A small Python/Tk Linux GUI sends pasted text to a Mac receiver through an encrypted SSH tunnel over Wi-Fi or Ethernet. The Mac's physical keyboard continues to work. No clipboard paste is used on the Mac: spaces produce Space key-down/up events, line breaks produce Return key-down/up events, and other characters use Quartz Unicode keyboard events.
+
+## Preflight setup and requirements
+
+Read [REQUIREMENTS.md](REQUIREMENTS.md). On an installed Debian/Ubuntu system, run this before installing the application:
+
+```sh
+sudo true && ./setup.sh --install
+```
+
+The setup inventories wired, wireless and USB network hardware; installs the base packages in `requirements-linux.txt`; selects common Broadcom, Intel, Realtek or Atheros firmware/driver packages; and validates Python, Tk, SSH, interfaces, routing, DNS and HTTPS. Use `./setup.sh --check` for a read-only validation afterward.
+
+The setup cannot run inside Debian's 64 MB installer environment and cannot download a missing Wi-Fi driver without any connection. For a MacBook Air 2017, first complete Debian installation using temporary USB phone tethering or an Ethernet adapter. Then run setup to install the internal Broadcom Wi-Fi driver.
 
 ## USB feasibility first
 
@@ -18,20 +32,20 @@ Authoritative references:
 Prerequisite: install GitHub CLI (`gh`) and Git, and run `gh auth login` using an account with access to this **private** repository. On Mac, have Homebrew or Python 3.10+ with Tk installed. Then run the same command on each machine:
 
 ```sh
-(b=$(mktemp -d) && trap 'rm -rf "$b"' EXIT && gh repo clone indipranisha/lan-keyboard "$b/source" -- --depth 1 && bash "$b/source/install.sh")
+(b=$(mktemp -d) && trap 'rm -rf "$b"' EXIT && gh repo clone indipranisha/ssh-hid-keyboard "$b/source" -- --depth 1 && bash "$b/source/install.sh")
 ```
 
 The installer detects the OS. On Ubuntu/Debian it installs Python, Tk, venv and SSH with apt (sudo may prompt). On Mac it uses an existing Tk-enabled Python, or installs [Python 3.13 and Tk through Homebrew](https://formulae.brew.sh/formula/python-tk@3.13) if needed, then installs the receiver dependencies in a private virtual environment. Other Linux distributions need Python 3.10+, Tk, venv and SSH installed beforehand.
 
-It installs the app under `~/.local/share/lan-keyboard` and a launcher at `~/.local/bin/lan-keyboard`. Launch on either computer with:
+It installs the app under `~/.local/share/ssh-hid-keyboard` and a launcher at `~/.local/bin/ssh-hid-keyboard`. Launch on either computer with:
 
 ```sh
-~/.local/bin/lan-keyboard
+~/.local/bin/ssh-hid-keyboard
 ```
 
-If `~/.local/bin` is in your PATH, `lan-keyboard` is enough. Repeating the installation command updates the application files. This does not create the SSH tunnel, enable Remote Login or grant Mac Accessibility permission; follow the connection steps below. Private-repository authentication is required on each machine; an unauthenticated raw download link will not work.
+If `~/.local/bin` is in your PATH, `ssh-hid-keyboard` is enough. Repeating the installation command updates the application files. This does not create the SSH tunnel, enable Remote Login or grant Mac Accessibility permission; follow the connection steps below. Private-repository authentication is required on each machine; an unauthenticated raw download link will not work.
 
-To uninstall, remove `~/.local/share/lan-keyboard` and `~/.local/bin/lan-keyboard`. Disable Remote Login separately if no longer needed.
+To uninstall, remove `~/.local/share/ssh-hid-keyboard` and `~/.local/bin/ssh-hid-keyboard`. Disable Remote Login separately if no longer needed.
 
 ## Manual installation
 
