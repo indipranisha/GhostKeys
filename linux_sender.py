@@ -10,7 +10,7 @@ import time
 import tkinter as tk
 from pathlib import Path
 from tkinter import ttk, messagebox
-from ui import theme, header, card, about, clipboard, bind_clipboard, ConnectionLight, Button
+from ui import theme, header, card, about, clipboard, bind_clipboard, ConnectionLight, Button, show_window
 from network import resolve_address, details, local_address
 from common import settings, normalize
 from connection import (Tunnel, ReceiverClient, load_config, save_config, secrets_for, machine_info, CONFIG_DIR)
@@ -33,7 +33,7 @@ class Playback:
             remaining -= time.monotonic() - started
         return not self.stopped.is_set()
 
-def transmit(client, text, config, playback, report):
+def transmit(client, text, config, playback, report, on_key=None):
     session = None
     try:
         if not playback.wait(config['countdown']/1000, lambda ms: report(f'Starts in {ms} ms — focus destination')): return
@@ -42,6 +42,7 @@ def transmit(client, text, config, playback, report):
         wpm, frequency, low, high = timing
         for index, char in enumerate(text, 1):
             if not playback.wait(0): return
+            if on_key:on_key('sending',index-1,index)
             # Advance only after acknowledgement; never retry an uncertain key automatically.
             if config.get('mistakes') and char in string.ascii_letters and random.random()*100 < config.get('mistake_rate',2):
                 alphabet=string.ascii_uppercase if char.isupper() else string.ascii_lowercase
@@ -49,6 +50,7 @@ def transmit(client, text, config, playback, report):
                 client.request('corrected_key', {'session':session,'char':char,'wrong':wrong})
             else:
                 client.request('key', {'session': session, 'char': char})
+            if on_key:on_key('sent',index-1,index)
             report(f'Sent {index}/{len(text)} characters')
             extra = 0
             if frequency and (random.randrange(frequency) == 0 if config['random_pauses'] else index % frequency == 0):
@@ -61,8 +63,13 @@ def transmit(client, text, config, playback, report):
             except Exception: pass
 
 class Sender:
-    def __init__(self, root):
-        self.root, self.events = root, queue.Queue()
+    def __init__(self, root, *, events=None, instance=None, tray_enabled=False):
+        self.root, self.events = root, events if events is not None else queue.Queue()
+        self.instance=instance;self.tray=None
+        if tray_enabled:
+            from tray import Tray
+            self.tray=Tray(self.events,role='sender');self.tray.start()
+        self.snapshot_offsets=[0]
         self.config = load_config()
         self.password = self.token = ''
         self.credential_error = ''
@@ -80,9 +87,9 @@ class Sender:
         self.approvals = []
         self.active_config = None
         version = Path(__file__).with_name('VERSION').read_text().strip()
-        root.title(f'SSH HID Keyboard {version} — Sender')
+        root.title(f'GhostKeys {version} — Sender')
         theme(root);root.minsize(900,640);root.geometry('940x680')
-        header(root,'Sender  /  Compose and send', [('Settings',self.settings_dialog),('About',lambda:about(root,self.update))])
+        header(root,'Sender  /  Compose and send', [('Settings',self.settings_dialog),('About',lambda:about(root,self.update)),('Quit sender',self.close)])
         network=card(root,'Connection');network.pack(fill='x',padx=16,pady=(0,8))
         network_actions=ttk.Frame(network,style='Card.TFrame');network_actions.pack(side='right')
         self.connect_button=Button(network_actions,text='Connect',style='Primary.TButton',command=self.connect);self.connect_button.pack(side='left',padx=4)
@@ -104,7 +111,10 @@ class Sender:
         scroll=ttk.Scrollbar(text_area,command=self.text.yview);self.text.configure(yscrollcommand=scroll.set)
         scroll.pack(side='right',fill='y');self.text.pack(fill='both',expand=True)
         bind_clipboard(self.text)
-        ttk.Label(editor,text='Spaces and line breaks are preserved. Editing is locked during a send.',style='Muted.TLabel',wraplength=500).pack(anchor='w',pady=(6,0))
+        self.text.tag_configure('sent',background='#dff4ec',foreground='#1c3260')
+        self.text.tag_configure('current',background='#ffe4a3',foreground='#1c3260')
+        self.text.tag_raise('current')
+        ttk.Label(editor,text='Highlight follows live typing; green text is acknowledged. Editing locks during playback.',style='Muted.TLabel',wraplength=500).pack(anchor='w',pady=(6,0))
         timing=card(body,'Typing preferences');timing.grid(row=0,column=1,sticky='ns')
         tabs=ttk.Notebook(timing);tabs.pack(fill='both',expand=True)
         timing_page=ttk.Frame(tabs,style='Card.TFrame',padding=8)
@@ -133,16 +143,30 @@ class Sender:
         self.start_button=Button(playback,text='Start / Resume',style='Primary.TButton',command=self.start);self.start_button.pack(side='left',padx=(0,8))
         self.pause_button=Button(playback,text='Pause',command=self.pause);self.pause_button.pack(side='left',padx=(0,8))
         self.stop_button=Button(playback,text='Stop',style='Danger.TButton',command=self.stop);self.stop_button.pack(side='left')
-        Button(playback,text='Quit',command=self.close).pack(side='right',padx=(8,0))
         self.status=tk.StringVar(value='Ready. Connect to a receiver to begin.')
         ttk.Label(playback,textvariable=self.status,style='Subtitle.TLabel',wraplength=500).pack(side='left',padx=12)
         footer=ttk.Frame(root,style='Card.TFrame',padding=(10,8));footer.pack(side='bottom',fill='x',padx=16,pady=(0,12),before=playback)
         self.connection=tk.StringVar(value=details(local_address(self.config['host']),self.config['host'],self.config['local_port'],self.config['receiver_port'],self.config['ssh_port']))
-        ttk.Label(footer,textvariable=self.connection,style='Muted.TLabel',wraplength=880).pack(anchor='w')
+        Button(footer,text='Minimize to tray',command=self.hide).pack(side='right',padx=(10,0))
+        ttk.Label(footer,textvariable=self.connection,style='Muted.TLabel',wraplength=680).pack(side='left',fill='x',expand=True)
         root.bind('<Escape>',lambda e:self.stop())
         root.protocol('WM_DELETE_WINDOW',self.close)
         self.poll_after=root.after(50,self.poll)
         threading.Thread(target=self.monitor,daemon=True).start()
+
+    def hide(self):
+        if self.tray:self.tray.minimize(self.root)
+        else:self.root.iconify()
+
+    def highlight(self,kind,start,end):
+        if not 0 <= start < end < len(self.snapshot_offsets):return
+        first=f'1.0+{self.snapshot_offsets[start]}c';last=f'1.0+{self.snapshot_offsets[end]}c'
+        self.text.tag_remove('current','1.0','end')
+        if kind=='sent':
+            self.text.tag_add('sent','1.0',last)
+            self.text.tag_configure('current',background='#12a79b',foreground='white')
+        else:self.text.tag_configure('current',background='#ffe4a3',foreground='#1c3260')
+        self.text.tag_add('current',first,last);self.text.tag_raise('current');self.text.see(first)
 
     def timing(self):
         config = {**self.config, **{key:float(var.get()) for key,var in self.values.items()}, 'random_pauses':self.random_pauses.get(),'mistakes':self.mistakes.get(),'mistake_rate':int(self.mistake_rate.get())}
@@ -280,12 +304,17 @@ class Sender:
             config=self.timing();text=normalize(self.text.get('1.0','end-1c'))
             if not 1 <= len(text) <= 100000: raise ValueError('Enter 1–100000 characters')
         except ValueError as error: messagebox.showerror('Input',str(error));return
+        if text!=self.text.get('1.0','end-1c'):
+            self.text.delete('1.0','end');self.text.insert('1.0',text)
+        self.snapshot_offsets=[0]
+        for char in text:self.snapshot_offsets.append(self.snapshot_offsets[-1]+int(self.root.tk.call('string','length',char)))
+        self.text.tag_remove('sent','1.0','end');self.text.tag_remove('current','1.0','end')
         self.playback=Playback();self.running=True;self.text.configure(state='disabled')
         client=self.client;playback=self.playback
         def worker():
             result='Stopped'
             try:
-                transmit(client,text,config,playback,lambda text:self.events.put(('status',text)))
+                transmit(client,text,config,playback,lambda text:self.events.put(('status',text)),lambda kind,start,end:self.events.put(('progress',(kind,start,end))))
                 result='Stopped' if playback.stopped.is_set() else 'Completed'
             except Exception as error: result=f'Stopped: {error}. Inspect destination before restarting; no automatic retry.'
             self.events.put(('done',result))
@@ -318,7 +347,13 @@ class Sender:
         try:
             while True:
                 kind,value=self.events.get_nowait()
-                if kind=='update_progress': self.status.set(value)
+                if kind=='window':
+                    if value=='show':show_window(self.root)
+                    elif value=='quit':
+                        self.close()
+                        if self.closing:return
+                elif kind=='progress':self.highlight(*value)
+                elif kind=='update_progress': self.status.set(value)
                 elif kind in ('update_done','update_error'):
                     self.updating=False;self.status.set(value)
                     (messagebox.showinfo if kind=='update_done' else messagebox.showerror)('Update',value)
@@ -362,9 +397,19 @@ class Sender:
         self.quit.set();self.disconnect();self.status.set('Closing connection…')
         deadline=time.monotonic()+4
         def finish():
-            if self.cleanup_done.is_set() or time.monotonic()>=deadline:self.root.destroy()
+            if self.cleanup_done.is_set() or time.monotonic()>=deadline:
+                if self.tray:self.tray.close()
+                if self.instance:self.instance.close()
+                self.root.destroy()
             else:self.root.after(50,finish)
         finish()
 
-if __name__=='__main__':
-    root=tk.Tk();Sender(root);root.mainloop()
+def main():
+    from app_instance import Instance
+    events=queue.Queue();instance=Instance('sender',lambda:events.put(('window','show')))
+    try:
+        if not instance.acquire():return
+        root=tk.Tk();Sender(root,events=events,instance=instance,tray_enabled=True);root.mainloop()
+    finally:instance.close()
+
+if __name__=='__main__':main()

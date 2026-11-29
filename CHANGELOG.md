@@ -2,6 +2,14 @@
 
 Versions use Semantic Versioning. Before 1.0, a minor release may change the network protocol; upgrade both endpoints together.
 
+## 0.16.0
+
+- Rename visible app/launchers to GhostKeys; add original ghost-and-keyboard logo and exact tagline.
+- Restore windows through native Mac tray menus, other-platform tray Show actions, and shortcut relaunch/single-instance IPC.
+- Sender highlights in-flight and acknowledged text with Unicode-aware positions.
+- Move Quit to the right of About; place sender tray minimization at bottom right.
+- Preserve legacy settings/credential IDs and migrate owned launchers.
+
 ## 0.15.0
 
 - Sender: authenticated remote Arm/Disarm, explicit Quit, fresh connection identities, ordered arming updates and graceful disconnect cleanup.

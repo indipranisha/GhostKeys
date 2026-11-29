@@ -26,13 +26,13 @@ Run the single installer command:
 
 ## Launch with a click
 
-Double-click **SSH HID Keyboard Sender** on the Desktop. The application-menu entry also works. If your desktop asks, choose **Allow Launching** once for the Desktop shortcut. The installer attempts to mark it trusted; some desktop policies require that one graphical confirmation.
+Double-click **GhostKeys Sender** on the Desktop. The application-menu entry also works. If your desktop asks, choose **Allow Launching** once for the Desktop shortcut. The installer attempts to mark it trusted; some desktop policies require that one graphical confirmation.
 
 If an old launcher is missing, pull this branch and rerun the installer once. Everyday application use and future About updates do not require an open terminal.
 
 ## Update
 
-Use **About → Check for updates**, then quit and reopen. The first upgrade from an older installation without Update requires `git pull --ff-only` followed by this branch's installer. Upgrade both endpoints to 0.15.0 before using sender Arm/Disarm. The sender rejects an older receiver that lacks remote controls.
+Use **About → Check for updates**, then quit and reopen. The first upgrade from an older installation without Update requires `git pull --ff-only` followed by this branch's installer. Upgrade both endpoints to 0.16.0 before using sender Arm/Disarm. The sender rejects an older receiver that lacks remote controls.
 
 ## Configuration and troubleshooting
 
@@ -45,3 +45,11 @@ Receiver arming persists until explicit Disarm or Quit. An already-active-sessio
 For BCM4360 Wi-Fi, setup checks the `wl` driver and NetworkManager. If packages are installed but `bcma-pci-bridge` remains active, reboot and run `./setup.sh --check`. Debian places dkms under `/usr/sbin`; use `sudo dkms status`. The setup script enables the appropriate non-free package source when broadcom-sta-dkms has no candidate. Driver discovery cannot download packages without a working temporary network connection.
 
 A graphical Secret Service keyring must be unlocked to remember credentials. If unavailable, uncheck Remember for a session-only connection; credentials are never silently saved as plaintext.
+
+## GhostKeys 0.16.0 desktop changes
+
+Quit sender/receiver is immediately to the right of About. Sender Minimize to tray is at the bottom right. Use **Show GhostKeys Sender/Receiver** in the tray/menu-bar menu to restore a hidden window, or open its Desktop/Application shortcut again: the existing instance is restored through authenticated local IPC. If a restorable tray is unavailable, minimize uses the taskbar/Dock rather than hiding the window.
+
+During playback the current character is highlighted amber while in flight and teal after acknowledgement; previously acknowledged text stays pale green and the editor scrolls to follow it. Pausing retains that position. Highlights track the submitted text, including spaces, line breaks and Unicode; temporary typo/backspace events are represented by their intended character. Input errors do not mark uncertain characters as acknowledged.
+
+Renaming preserves saved credentials/settings in the legacy `ssh-hid-keyboard` configuration directory. After updating, fully Quit the previous application, then reopen **GhostKeys** from the new Desktop/Application shortcut. See BRAND.md for the logo canvas and exact tagline.

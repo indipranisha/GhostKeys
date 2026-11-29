@@ -49,4 +49,15 @@ class SenderControlTests(unittest.TestCase):
   self.assertTrue(completed.wait(1));self.assertIn('disconnect',self.client.calls)
   self.assertTrue(self.app.quit.is_set())
   self.pump(lambda:self.app.cleanup_done.is_set())
+ def test_live_highlight_follows_acknowledged_unicode_text(self):
+  sample='a🙂  b\nc'
+  self.app.text.insert('1.0',sample);self.app.snapshot_offsets=[0]
+  for char in sample:self.app.snapshot_offsets.append(self.app.snapshot_offsets[-1]+int(self.root.tk.call('string','length',char)))
+  self.app.highlight('sending',1,2)
+  self.assertEqual(self.app.text.get(*self.app.text.tag_ranges('current')),'🙂')
+  self.app.highlight('sent',1,2)
+  self.assertEqual(self.app.text.get(*self.app.text.tag_ranges('sent')),'a🙂')
+  self.app.highlight('sending',6,7)
+  self.assertEqual(self.app.text.get(*self.app.text.tag_ranges('current')),'\n')
+
 if __name__=='__main__':unittest.main()
