@@ -5,7 +5,6 @@ import hmac
 import json
 import secrets
 import threading
-import time
 import tkinter as tk
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -19,18 +18,18 @@ class Gate:
 
     def stop(self):
         with self.lock:
-            self.deadline = 0
+            self.armed = False
             self.session = None
             self.pid = None
 
     def arm(self):
         with self.lock:
             self.stop()
-            self.deadline = time.monotonic() + 600
+            self.armed = True
 
     def begin(self):
         with self.lock:
-            if time.monotonic() >= self.deadline or self.session:
+            if not self.armed or self.session:
                 raise ValueError('Receiver is disarmed or already has an active session')
             self.backend.check()
             self.pid = self.backend.focus()
@@ -39,8 +38,8 @@ class Gate:
 
     def key(self, session, char):
         with self.lock:
-            if time.monotonic() >= self.deadline or not self.session or session != self.session:
-                raise ValueError('Session expired or stopped; arm locally again')
+            if not self.armed or not self.session or session != self.session:
+                raise ValueError('Session stopped; arm locally again')
             if not isinstance(char, str) or len(char) != 1 or normalize(char) != char:
                 raise ValueError('Expected one supported character')
             if self.backend.focus() != self.pid or self.backend.escape():
@@ -106,14 +105,14 @@ def main():
     entry.pack(padx=15)
     status = tk.StringVar()
     tk.Label(root, textvariable=status).pack(padx=15, pady=10)
-    tk.Button(root, text='Arm for 10 minutes', command=gate.arm).pack(pady=5)
+    tk.Button(root, text='Arm receiver', command=gate.arm).pack(pady=5)
     tk.Button(root, text='STOP / Disarm', command=gate.stop, fg='red').pack(pady=10)
     tk.Label(root, text='After arming, focus the destination app before the sender countdown ends.\nChanging focus stops typing. Hold Escape here to stop.').pack(padx=15, pady=8)
     def poll():
         with gate.lock:
-            if backend.escape() or time.monotonic() >= gate.deadline:
+            if backend.escape():
                 gate.stop()
-            status.set(f'Armed: {max(0, int(gate.deadline - time.monotonic()))}s remaining' if gate.deadline else 'Disarmed')
+            status.set('Armed' if gate.armed else 'Disarmed')
         root.after(50, poll)
     def close():
         gate.stop()
