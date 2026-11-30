@@ -25,36 +25,76 @@ class Button(_Button):
         self.tooltip=ToolTip(self,tooltip)
 
 class ToolTip:
+    """Mouse-hover help; native on macOS/Windows, plain Tk elsewhere."""
     def __init__(self,widget,text):
-        self.widget,self.text=widget,text;self.after_id=None;self.window=None
+        self.widget,self.text=widget,text
+        self.after_id=self.native_after_id=self.dismiss_after_id=None
+        self.window=self.native=None
+        self._native_failed=False
         widget.bind('<Enter>',self.schedule,add='+');widget.bind('<Leave>',self.hide,add='+')
-        widget.bind('<FocusIn>',self.schedule,add='+');widget.bind('<FocusOut>',self.hide,add='+')
-        widget.bind('<ButtonPress>',self.hide,add='+');widget.bind('<Destroy>',self.hide,add='+')
+        widget.bind('<ButtonPress>',self.hide,add='+');widget.bind('<Unmap>',self.hide,add='+')
+        widget.bind('<Destroy>',self.hide,add='+')
+        widget.bind('<Map>',self.queue_native,add='+');widget.bind('<Configure>',self.queue_native,add='+')
+        self.queue_native()
+    def queue_native(self,event=None):
+        if self.widget is not None and self.native_after_id is None and sys.platform in ('darwin','win32'):
+            self.native_after_id=self.widget.after_idle(self.native_idle)
+    def native_idle(self):
+        self.native_after_id=None
+        self.refresh_native()
+    def refresh_native(self):
+        if self.widget is None or self._native_failed or not self.widget.winfo_viewable():return False
+        try:
+            if self.native is None:
+                from native_tooltip import create_tooltip
+                self.native=create_tooltip(self.widget,self.text)
+            return bool(self.native and self.native.update())
+        except Exception:
+            if self.native:
+                self.native.close();self.native=None
+            self._native_failed=True
+            return False
     def schedule(self,event=None):
+        if self.widget is None or not self.text:return
+        if self.refresh_native():
+            if self.window:self.hide()
+            return
         self.hide()
-        if self.widget is not None and self.text:self.after_id=self.widget.after(450,self.show)
+        self.after_id=self.widget.after(600,self.show)
     def show(self):
         self.after_id=None
         if self.widget is None or not self.widget.winfo_exists() or not self.widget.winfo_viewable():return
-        self.window=tk.Toplevel(self.widget);self.window.wm_overrideredirect(True)
-        tk.Label(self.window,text=self.text,background='#18283f',foreground='white',padx=8,pady=5,wraplength=300,justify='left').pack()
-        self.window.update_idletasks()
-        x=min(self.widget.winfo_rootx()+8,self.widget.winfo_screenwidth()-self.window.winfo_reqwidth()-8)
-        y=self.widget.winfo_rooty()+self.widget.winfo_height()+6
-        if y+self.window.winfo_reqheight()>self.widget.winfo_screenheight():y=self.widget.winfo_rooty()-self.window.winfo_reqheight()-6
-        self.window.geometry(f'+{max(0,x)}+{max(0,y)}')
-        self.window.lift()
+        if self.refresh_native():return
+        tip=self.window=tk.Toplevel(self.widget);tip.withdraw();tip.wm_overrideredirect(True)
+        options=dict(text=self.text,font='TkTooltipFont',relief='solid',borderwidth=1,
+                     padx=4,pady=2,wraplength=320,justify='left',takefocus=False)
+        # These are semantic OS colors; on X11, Label uses Tk/X resource defaults.
+        if sys.platform=='win32':options.update(background='SystemInfoBackground',foreground='SystemInfoText')
+        elif sys.platform=='darwin':options.update(background='SystemWindowBackgroundColor',foreground='SystemLabelColor')
+        tk.Label(tip,**options).pack()
+        tip.update_idletasks()
+        x=min(self.widget.winfo_rootx()+8,self.widget.winfo_screenwidth()-tip.winfo_reqwidth()-8)
+        y=self.widget.winfo_rooty()+self.widget.winfo_height()+4
+        if y+tip.winfo_reqheight()>self.widget.winfo_screenheight():y=self.widget.winfo_rooty()-tip.winfo_reqheight()-4
+        tip.geometry(f'+{max(0,x)}+{max(0,y)}');tip.deiconify()
+        self.dismiss_after_id=self.widget.after(5000,self.hide)
     def hide(self,event=None):
-        if self.after_id:
-            try:self.widget.after_cancel(self.after_id)
-            except tk.TclError:pass
-            self.after_id=None
+        destroying=event is not None and event.widget is self.widget and event.type==tk.EventType.Destroy
+        names=['after_id','dismiss_after_id']+(['native_after_id'] if destroying else [])
+        for name in names:
+            callback=getattr(self,name)
+            if callback and self.widget is not None:
+                try:self.widget.after_cancel(callback)
+                except tk.TclError:pass
+            setattr(self,name,None)
         if self.window:
             window,self.window=self.window,None
             try:window.destroy()
             except tk.TclError:pass
-        if event is not None and event.widget is self.widget and event.type==tk.EventType.Destroy:
-            self.widget=None
+        if self.native:
+            if destroying:self.native.close();self.native=None
+            else:self.native.hide()
+        if destroying:self.widget=None
 
 
 def theme(root):
