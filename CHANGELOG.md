@@ -2,6 +2,14 @@
 
 Versions use Semantic Versioning. Before 1.0, a minor release may change the network protocol; upgrade both endpoints together.
 
+## 1.0.0-beta.1
+
+- Reuse and focus a single About dialog per application; clear its reference on Close or Update.
+- Add live sender word/character counts covering edits, clipboard actions, undo and Unicode text.
+- Replace unbounded random-pause coin flips with bounded 1–N-character intervals, independent from corrected-mistake randomness; show pause configuration and countdown explicitly.
+- Verify combined mistakes/random pauses, fixed/off modes, pause/resume and repeated About activation.
+- Advance the beta prerelease; macOS build metadata advances to 1.0.0b2.
+
 ## 1.0.0-beta
 
 - Add fixed application-health polling, bounded status expiry and shutdown-state handling; clear stale remote arming and distinguish local readiness from peer connectivity.
