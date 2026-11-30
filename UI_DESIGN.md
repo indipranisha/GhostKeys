@@ -2,7 +2,7 @@
 
 AI Graphic Design/Superdesign canvas: https://superdesign.dev/teams/1b3e3ec2-3273-41d6-8bea-3557b493c8f9/projects/c97dd16d-e0a6-4c80-ae53-986f1284008d
 
-Status board: bf1869ec-1c2e-43e4-9040-84ce46bb530b, editable revision v2, 1200×800. The original GhostKeys logo is reused exactly; no new logo was generated. The board supplies color/spacing/type inference for the Tk widgets; editable status text remains native in the application.
+Status board: bf1869ec-1c2e-43e4-9040-84ce46bb530b, editable board, 1200×800. The original GhostKeys logo is reused exactly; no new logo was generated. The board supplies color/spacing/type inference for the Tk widgets; editable status text remains native in the application.
 
 | State | Foreground | Background |
 |---|---|---|
