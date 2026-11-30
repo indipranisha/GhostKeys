@@ -9,7 +9,8 @@ import tempfile
 import threading
 
 BRANCH = 'receiver-linux'
-REPOSITORY = 'indipranisha/ssh-hid-keyboard'
+REPOSITORY = 'indipranisha/GhostKeys'
+LEGACY_REPOSITORY = 'indipranisha/ssh-hid-keyboard'
 
 class UpdateError(Exception): pass
 
@@ -30,7 +31,7 @@ def git(source, *args):
 def validate(source):
     source=Path(source).resolve()
     remote=git(source,'config','--get','remote.origin.url')
-    allowed={f'https://github.com/{REPOSITORY}.git',f'https://github.com/{REPOSITORY}',f'git@github.com:{REPOSITORY}.git',f'ssh://git@github.com/{REPOSITORY}.git'}
+    allowed={url for name in (REPOSITORY,LEGACY_REPOSITORY) for url in (f'https://github.com/{name}.git',f'https://github.com/{name}',f'git@github.com:{name}.git',f'ssh://git@github.com/{name}.git')}
     if remote not in allowed: raise UpdateError('Update source must use the official private GitHub repository as origin.')
     if git(source,'branch','--show-current') != BRANCH: raise UpdateError(f'Update source must be on {BRANCH}. Switch the original checkout back to that branch.')
     if git(source,'status','--porcelain'): raise UpdateError('The source checkout has local changes. Commit or move them before updating; nothing was overwritten.')
@@ -48,6 +49,9 @@ def run(app_dir, report):
     if metadata.get('branch') != BRANCH: raise UpdateError('Update metadata belongs to a different role; rerun the correct installer.')
     source=validate(metadata['source'])
     if source==app: raise UpdateError('Run the app from its installed desktop launcher, then update; the installation must be separate from its source checkout.')
+    remote=git(source,'config','--get','remote.origin.url')
+    if LEGACY_REPOSITORY in remote:
+        git(source,'remote','set-url','origin',remote.replace(LEGACY_REPOSITORY,REPOSITORY))
     report(f'Fetching {BRANCH}…')
     git(source,'fetch','origin',BRANCH)
     # Do not overwrite locally committed changes, even when git could fast-forward a local branch.

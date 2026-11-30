@@ -7,6 +7,23 @@ HEARTBEAT_SECONDS = 1.0
 STATUS_TIMEOUT_SECONDS = 4.0
 LEASE_SECONDS = 5.0
 
+class TransferStats:
+    """Intended receiver-applied text, without storing the text itself."""
+    def __init__(self):
+        self.characters=self.words=self.bytes=0;self.in_word=False
+    def add(self,text):
+        self.characters+=len(text);self.bytes+=len(text.encode('utf-8'))
+        for char in text:
+            if char.isspace():self.in_word=False
+            else:
+                if not self.in_word:self.words+=1
+                self.in_word=True
+    def snapshot(self):
+        return {'characters':self.characters,'words':self.words,'bytes':self.bytes}
+
+def valid_transfer(stats):
+    return isinstance(stats,dict) and all(type(stats.get(key)) is int and stats[key]>=0 for key in ('characters','words','bytes')) and stats['words']<=stats['characters']<=stats['bytes']
+
 class PeerHealth:
     def __init__(self):
         self.last_seen = None
