@@ -5,6 +5,7 @@
 - Keep compact Connect, Arm, Disarm and Disconnect actions in one row on Android.
 - Reduce clipboard button padding, labels and icon sizes while retaining Android touch targets.
 - Check narrow-phone toolbar alignment, unclipped labels and all six editing actions in native UI tests.
+- Verified the 320dp layout on Android 8, 15 and 16: five unit tests and eight native checks per emulator passed ([CI](https://github.com/indipranisha/GhostKeys/actions/runs/46498165752)).
 
 ## 1.3.1
 
