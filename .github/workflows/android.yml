@@ -63,7 +63,10 @@ jobs:
           arch: x86_64
           target: google_apis
           disable-animations: false
-          script: ./gradlew --no-daemon connectedDebugAndroidTest
+          script: |
+            ./gradlew --no-daemon connectedDebugAndroidTest
+            mkdir -p app/build/outputs/screenshots
+            adb pull /sdcard/Android/data/dev.ghostkeys.sender/files/screenshots app/build/outputs/screenshots
       - name: Verify exact native receiver input operations
         run: |
           python3 - <<'PYCODE'
@@ -78,3 +81,4 @@ jobs:
           path: |
             app/build/reports/androidTests/
             app/build/outputs/androidTest-results/
+            app/build/outputs/screenshots/

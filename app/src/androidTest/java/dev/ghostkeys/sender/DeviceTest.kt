@@ -3,6 +3,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.*
+import androidx.compose.ui.graphics.asAndroidBitmap
 import org.junit.*
 import org.junit.runner.RunWith
 import java.security.Security
@@ -15,11 +16,14 @@ class DeviceTest {
     @Test fun launchSettingsAboutAndKeystore() {
         compose.waitUntil(10000) { compose.onAllNodesWithText("About").fetchSemanticsNodes().isNotEmpty() }
         Thread.sleep(2200)
+        capture("sender")
         compose.onNodeWithText("About").performClick()
         compose.onNodeWithText("Version 1.3.0").assertExists()
+        capture("about")
         compose.onNodeWithText("Close").performClick()
         compose.onNodeWithText("Settings").performClick()
         compose.onNodeWithText("Connection settings").assertExists()
+        capture("settings")
         compose.onNodeWithText("Cancel").performScrollTo().performClick()
         val ctx=InstrumentationRegistry.getInstrumentation().targetContext
         val storage=Storage(ctx)
@@ -33,4 +37,12 @@ class DeviceTest {
         Assert.assertNotNull(Class.forName(JSch.getConfig("signature.ed25519")))
         Assert.assertNotNull(Class.forName(JSch.getConfig("curve25519-sha256")))
     }
+    private fun capture(name:String) {
+        val ctx=InstrumentationRegistry.getInstrumentation().targetContext
+        val dir=java.io.File(ctx.getExternalFilesDir(null),"screenshots").apply { mkdirs() }
+        java.io.File(dir,"$name.png").outputStream().use { stream ->
+            compose.onAllNodes(isRoot()).onLast().captureToImage().asAndroidBitmap().compress(android.graphics.Bitmap.CompressFormat.PNG,100,stream)
+        }
+    }
+
 }

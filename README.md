@@ -6,7 +6,7 @@ Android 8.0 (API 26) or newer. This branch contains only the Android sender. Rec
 
 ## Install
 
-Download the signed `GhostKeys-1.3.0-android.apk` from the private GitHub release. Open it on Android and allow installation from your browser/file manager when prompted. No Python, Termux, native SSH package or runtime dependency download is needed. Android itself, network access, the desktop receiver and SSH server are prerequisites. Keep the APK signing identity unchanged for upgrades.
+Download the signed [GhostKeys-1.3.0-android.apk](https://github.com/indipranisha/GhostKeys/releases/download/v1.3.0/GhostKeys-1.3.0-android.apk) from the private GitHub release. Open it on Android and allow installation from your browser/file manager when prompted. No Python, Termux, native SSH package or runtime dependency download is needed. Android itself, network access, the desktop receiver and SSH server are prerequisites. Keep the APK signing identity unchanged for upgrades.
 
 ## Connect and type
 
