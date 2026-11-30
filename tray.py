@@ -50,6 +50,11 @@ def interactive_icon_class(base):
     if sys.platform=='linux' and '_xorg' in base.__module__:
         class MenuIcon(base):
             __module__=base.__module__
+            def _create_window(self):
+                from Xlib import X
+                window=super()._create_window()
+                window.change_attributes(event_mask=X.ExposureMask|X.StructureNotifyMask|X.ButtonPressMask)
+                return window
             def _on_button_press(self,event):
                 if event.detail==3:self.ghostkeys_menu()
                 elif event.detail==1:self()
