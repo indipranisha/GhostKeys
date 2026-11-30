@@ -10,7 +10,7 @@ import time
 import tkinter as tk
 from pathlib import Path
 from tkinter import ttk, messagebox
-from ui import theme, header, card, about, clipboard, bind_clipboard, ConnectionLight, StatusTag, Button, show_window, IPVersionSwitch
+from ui import theme, header, card, about, clipboard, bind_clipboard, ConnectionLight, StatusTag, Button, show_window, RoundedNotebook
 from network import resolve_address, details, local_address, transfer_details
 from common import settings, normalize, PeerHealth, HEARTBEAT_SECONDS, STATUS_TIMEOUT_SECONDS, TransferStats, valid_transfer
 from connection import (Tunnel, ReceiverClient, load_config, save_config, secrets_for, machine_info, CONFIG_DIR)
@@ -130,7 +130,7 @@ class Sender:
         self.text.tag_raise('current')
         ttk.Label(editor,text='Highlight follows live typing; green text is acknowledged. Editing locks during playback.',style='Muted.TLabel',wraplength=500).pack(anchor='w',pady=(6,0))
         timing=card(body,'Typing preferences');timing.grid(row=0,column=1,sticky='ns')
-        tabs=ttk.Notebook(timing);tabs.pack(fill='both',expand=True)
+        tabs=RoundedNotebook(timing);tabs.pack(fill='both',expand=True)
         timing_page=ttk.Frame(tabs,style='Card.TFrame',padding=8)
         mistake_page=ttk.Frame(tabs,style='Card.TFrame',padding=8)
         tabs.add(timing_page,text='Timing');tabs.add(mistake_page,text='Humanise')
@@ -159,7 +159,6 @@ class Sender:
         ttk.Label(mistake_row,text='Rate · % of letters',style='Muted.TLabel').pack(side='left')
         self.mistake_rate=tk.StringVar(value=str(self.config.get('mistake_rate',2)))
         mistake_entry=ttk.Spinbox(mistake_row,from_=0,to=100,textvariable=self.mistake_rate,width=5);mistake_entry.pack(side='right');bind_clipboard(mistake_entry)
-        ttk.Label(mistake_page,text='A wrong letter is corrected with Backspace before typing continues.',style='Muted.TLabel',wraplength=220).pack(anchor='w',pady=12)
         playback=ttk.Frame(root,padding=(16,8));playback.pack(side='bottom',fill='x',before=body)
         self.start_button=Button(playback,text='Start / Resume',style='Primary.TButton',command=self.start);self.start_button.pack(side='left',padx=(0,8))
         self.pause_button=Button(playback,text='Pause',command=self.pause);self.pause_button.pack(side='left',padx=(0,8))
@@ -267,36 +266,17 @@ class Sender:
         field('username','SSH username',self.config['username'],1,span=3)
         field('password','Password / passphrase',self.password,2,span=3,secret=True)
         field('key_file','Private key (optional)',self.config['key_file'],3,span=3)
-        field('local_port','Local Port',self.config['local_port'],4,width=7)
-        field('receiver_port','Receiver Port',self.config['receiver_port'],4,2,width=7)
-        field('token','Receiver token',self.token,5,span=3,secret=True)
-        ttk.Label(box,text='IP version',style='Muted.TLabel').grid(row=6,column=0,sticky='w',padx=(0,8),pady=7)
-        family=tk.StringVar(value=self.config.get('ip_family','IPv4'))
-        switch=IPVersionSwitch(box,family);switch.grid(row=6,column=1,sticky='w',padx=(0,12))
-        ttk.Label(box,text='Sender IP',style='Muted.TLabel').grid(row=6,column=2,sticky='w',padx=(0,8))
-        sender_address=tk.StringVar(value=local_address(self.config['host']))
-        address_entry=ttk.Entry(box,textvariable=sender_address,state='readonly',width=25)
-        address_entry.grid(row=6,column=3,sticky='ew');bind_clipboard(address_entry)
-        # Route lookup uses numeric addresses only; no DNS or blocking SSH work in Tk callbacks.
-        def refresh_address(*args):
-            import ipaddress
-            try:
-                address=ipaddress.ip_address(fields['host'].get().strip().strip('[]'))
-                sender_address.set(local_address(str(address)) if address.version==(6 if family.get()=='IPv6' else 4) else '—')
-            except ValueError:sender_address.set('—')
-        traces=[(var,var.trace_add('write',refresh_address)) for var in (fields['host'],family)]
+        field('token','Receiver token',self.token,4,span=3,secret=True)
+        field('local_port','Local Port',self.config['local_port'],5,width=7)
+        field('receiver_port','Receiver Port',self.config['receiver_port'],5,2,width=7)
         def dispose(event):
-            if event.widget is not dialog:return
-            for var,trace in traces:var.trace_remove('write',trace)
-            if self._settings_dialog is dialog:self._settings_dialog=None
+            if event.widget is dialog and self._settings_dialog is dialog:self._settings_dialog=None
         dialog.bind('<Destroy>',dispose,add='+')
-        refresh_address()
         remember=tk.BooleanVar(value=True)
-        ttk.Checkbutton(box,text='Remember password and token in OS credential store',variable=remember).grid(row=7,columnspan=4,sticky='w',pady=(10,0))
+        ttk.Checkbutton(box,text='Remember password and token in OS credential store',variable=remember).grid(row=6,columnspan=4,sticky='w',pady=(10,0))
         ttk.Label(outer,text=f'Config: {CONFIG_DIR / "sender.json"}',style='Subtitle.TLabel',wraplength=620).pack(anchor='w',pady=(10,0))
         actions=ttk.Frame(outer);actions.pack(fill='x',pady=(12,0))
-        dialog.fields=fields;dialog.field_widgets=widgets;dialog.family=family;dialog.sender_address=sender_address
-        dialog.ip_switch=switch
+        dialog.fields=fields;dialog.field_widgets=widgets
         def save():
             try:
                 config=self.timing()
@@ -306,10 +286,8 @@ class Sender:
                     config[key]=int(config[key])
                     if not 1 <= config[key] <= 65535: raise ValueError('Ports must be 1–65535')
                 if not config['host'] or not config['username'] or not fields['token'].get(): raise ValueError('Host, username and token are required')
-                config['ip_family']=family.get()
-                config['host']=resolve_address(config['host'],family.get())
+                config['host']=resolve_address(config['host'],'IPv4')
                 fields['host'].set(config['host'])
-                config['sender_ip']=local_address(config['host']);sender_address.set(config['sender_ip'])
                 save_config(config,fields['password'].get(),fields['token'].get(),remember.get())
                 self.config=config;self.password=fields['password'].get();self.token=fields['token'].get();self.render_connection()
                 dialog.destroy()
@@ -347,7 +325,7 @@ class Sender:
         def worker():
             tunnel=Tunnel();client=None
             try:
-                config['host']=resolve_address(config['host'],config.get('ip_family','IPv4'))
+                config['host']=resolve_address(config['host'],'IPv4')
                 tunnel.connect(config,password,lambda host,fingerprint:self.confirm_host(host,fingerprint,cancel))
                 client=ReceiverClient(config['local_port'],token,secrets.token_hex(16),tunnel=tunnel)
                 info={'ip':tunnel.sender_ip}

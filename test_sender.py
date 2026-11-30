@@ -51,6 +51,21 @@ class ConfigurationTests(unittest.TestCase):
             self.assertEqual(store.call_count,2)
             self.assertEqual(connection.load_config()['host'],'test-host')
 
+    def test_legacy_ipv6_and_sender_address_preferences_are_ignored(self):
+        import tempfile,json
+        from pathlib import Path
+        import connection
+        config={**DEFAULTS,'host':'192.0.2.10','ip_family':'IPv6','sender_ip':'2001:db8::1'}
+        with tempfile.TemporaryDirectory() as directory,patch.object(connection,'CONFIG_DIR',Path(directory)):
+            (Path(directory)/'sender.json').write_text(json.dumps(config))
+            loaded=connection.load_config()
+            self.assertEqual(loaded['host'],'192.0.2.10')
+            self.assertNotIn('ip_family',loaded);self.assertNotIn('sender_ip',loaded)
+            with patch('keyring.set_password'):
+                connection.save_config(loaded,'fixture-password','fixture-token',True)
+            saved=json.loads((Path(directory)/'sender.json').read_text())
+            self.assertNotIn('ip_family',saved);self.assertNotIn('sender_ip',saved)
+
 class MistakeTests(unittest.TestCase):
     def test_mistakes_only_for_letters_and_pause_between_operations(self):
         calls=[]
