@@ -41,7 +41,7 @@ jobs:
           else
             gh release create v1.3.0 --draft --target "$target" --title 'GhostKeys 1.3.0 — Stable' --notes-file release-notes.md
           fi
-          gh release upload v1.3.0 GhostKeys-1.3.0-android.apk GhostKeys-1.3.0-android.apk.sha256 verification.json dependencies.txt signature.txt --clobber
+          gh release upload v1.3.0 GhostKeys-1.3.0-android.apk GhostKeys-1.3.0-android.apk.sha256 GhostKeys-1.3.0-*-source.zip SHA256SUMS verification.json dependencies.txt signature.txt --clobber
           gh release edit v1.3.0 --draft=false --prerelease=false --latest
       - uses: actions/upload-artifact@v7
         if: always()

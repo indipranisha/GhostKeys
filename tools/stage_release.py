@@ -39,4 +39,15 @@ Path(output.name+'.sha256').write_text(payload['sha256']+'  '+output.name+'\n')
 Path('verification.json').write_text(json.dumps(payload['verification'],indent=2)+'\n')
 Path('release-notes.md').write_text(payload['notes'])
 Path('expected-certificate.txt').write_text(payload['certificate_sha256'])
+checksums=[payload['sha256']+'  '+output.name]
+for role in payload['verification']['roles']:
+    assert role['role'] in ('sender-linux','sender-windows','receiver-macos','receiver-linux','receiver-windows','sender-android')
+    assert re.fullmatch('[0-9a-f]{40}',role['commit'])
+    archive=Path(f'GhostKeys-1.3.0-{role["role"]}-source.zip')
+    with archive.open('wb') as stream:
+        subprocess.run(['gh','api',f'/repos/{repo}/zipball/{role["commit"]}'],stdout=stream,check=True)
+    with zipfile.ZipFile(archive) as source:
+        assert source.testzip() is None
+    checksums.append(hashlib.sha256(archive.read_bytes()).hexdigest()+'  '+archive.name)
+Path('SHA256SUMS').write_text('\n'.join(checksums)+'\n')
 print('Verified APK bytes, source-build provenance and all six native CI runs.')

@@ -63,8 +63,9 @@ jobs:
           arch: x86_64
           target: google_apis
           disable-animations: false
+          emulator-boot-timeout: 300
           script: |
-            ./gradlew --no-daemon connectedDebugAndroidTest
+            ./gradlew --no-daemon -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true connectedDebugAndroidTest
             mkdir -p app/build/outputs/screenshots
             adb pull /sdcard/Android/data/dev.ghostkeys.sender/files/screenshots app/build/outputs/screenshots
       - name: Verify exact native receiver input operations
