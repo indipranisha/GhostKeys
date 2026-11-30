@@ -7,3 +7,9 @@ The new update-status regression confirms that a successful newer-version discov
 All release gates, exact source commits/trees and workflow results are recorded in the release verification.json. README and INSTALLATION.md cover installation, required permissions and known-issue resolutions. Native GUI checks and developer review are not a participant usability study, physical all-hardware certification or an unlimited soak guarantee. The application does not provide physical USB HID, firmware/UEFI or secure-desktop input.
 
 The 1.3.0 release remains available with its original evidence; this patch preserves wire compatibility and the established 6px tabs/4px buttons.
+
+## Completed 1.3.1 results
+
+**PASS** — [native sender-windows CI](https://github.com/indipranisha/GhostKeys/actions/runs/46451179716), tested commit `1ebc4dc7ef7333d5c4c8f4e2747e40ef3ace0a72`: 80 tests discovered, 3 explicit platform/permission skips, zero failures. The offline-update-dot regression passes. Source and installed-version discovery remain read-only.
+
+The local Mac suite also passed 64 tests with five platform/permission skips. All five desktop role CI gates and the Android API 26/35/36 matrices passed before release. Completed source and binary provenance is attached as verification.json to the stable release.
