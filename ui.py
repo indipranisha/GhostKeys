@@ -32,10 +32,10 @@ class ToolTip:
         widget.bind('<ButtonPress>',self.hide,add='+');widget.bind('<Destroy>',self.hide,add='+')
     def schedule(self,event=None):
         self.hide()
-        if self.text:self.after_id=self.widget.after(450,self.show)
+        if self.widget is not None and self.text:self.after_id=self.widget.after(450,self.show)
     def show(self):
         self.after_id=None
-        if not self.widget.winfo_exists() or not self.widget.winfo_viewable():return
+        if self.widget is None or not self.widget.winfo_exists() or not self.widget.winfo_viewable():return
         self.window=tk.Toplevel(self.widget);self.window.wm_overrideredirect(True)
         tk.Label(self.window,text=self.text,background='#18283f',foreground='white',padx=8,pady=5,wraplength=300,justify='left').pack()
         self.window.update_idletasks()
@@ -53,6 +53,8 @@ class ToolTip:
             window,self.window=self.window,None
             try:window.destroy()
             except tk.TclError:pass
+        if event is not None and event.widget is self.widget and event.type==tk.EventType.Destroy:
+            self.widget=None
 
 
 def theme(root):
