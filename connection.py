@@ -56,6 +56,7 @@ class Tunnel:
     def __init__(self):
         self.client = self.server = None
         self.closed = threading.Event()
+        self.forward_error = None
 
     def connect(self, config, password, confirm):
         import paramiko
@@ -79,22 +80,41 @@ class Tunnel:
         transport.set_keepalive(10)
         self.sender_ip=transport.sock.getsockname()[0]
         self.receiver_ip=transport.sock.getpeername()[0]
-        transport.open_channel('direct-tcpip', ('127.0.0.1', config['receiver_port']), ('127.0.0.1', 0), timeout=5).close()
+        def channel_error(error):
+            return (f'SSH forwarding to Receiver Port: {config["receiver_port"]} failed: {error}. '
+                    'Check that the receiver app is running on that port and that the SSH server allows TCP forwarding; then reconnect.')
+        try:
+            probe=transport.open_channel('direct-tcpip', ('127.0.0.1', config['receiver_port']), ('127.0.0.1', 0), timeout=5)
+            if probe is None:raise paramiko.SSHException('No channel returned')
+            probe.close()
+        except (paramiko.SSHException, OSError, EOFError) as error:
+            self.forward_error=channel_error(error)
+            client.close()
+            raise ConnectionError(self.forward_error) from error
         closed = self.closed
+        tunnel = self
         class Forward(socketserver.BaseRequestHandler):
             def handle(self):
                 channel = None
                 try:
+                    if closed.is_set() or tunnel.forward_error:return
                     channel = transport.open_channel('direct-tcpip', ('127.0.0.1', config['receiver_port']), self.request.getpeername(), timeout=5)
+                    if channel is None:raise paramiko.SSHException('No channel returned')
                     while not closed.is_set():
                         ready, _, _ = select.select([self.request, channel], [], [], .2)
                         for source in ready:
                             data = source.recv(65536)
                             if not data: return
                             (channel if source is self.request else self.request).sendall(data)
+                except (paramiko.SSHException, ValueError) as error:
+                    # Opening/using an SSH channel may fail during normal peer shutdown.
+                    # Surface it through the authenticated client, never socketserver stderr.
+                    if not closed.is_set():tunnel.forward_error=channel_error(error)
                 except (OSError, EOFError): pass
                 finally:
-                    if channel: channel.close()
+                    if channel:
+                        try:channel.close()
+                        except (paramiko.SSHException, OSError, EOFError):pass
         class Server(socketserver.ThreadingTCPServer):
             daemon_threads = True
             allow_reuse_address = True
@@ -109,10 +129,12 @@ class Tunnel:
             self.server.server_close()
 
 class ReceiverClient:
-    def __init__(self, port, token, identity):
+    def __init__(self, port, token, identity, tunnel=None):
         self.port, self.token, self.identity = port, token, identity
+        self.tunnel=tunnel
         self.opener = build_opener(ProxyHandler({}))
     def request(self, path, data=None):
+        if self.tunnel and self.tunnel.forward_error:raise ConnectionError(self.tunnel.forward_error)
         payload = {**(data or {}), 'client_id': self.identity}
         req = Request(f'http://127.0.0.1:{self.port}/{path}', json.dumps(payload).encode(),
                       {'Authorization': 'Bearer ' + self.token, 'Content-Type': 'application/json'})
@@ -123,5 +145,6 @@ class ReceiverClient:
             if isinstance(error, HTTPError):
                 try: raise ValueError(json.load(error).get('error', 'Receiver rejected request')) from None
                 finally: error.close()
+            if self.tunnel and self.tunnel.forward_error:raise ConnectionError(self.tunnel.forward_error) from error
             raise
 

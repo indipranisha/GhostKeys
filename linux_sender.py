@@ -10,7 +10,7 @@ import time
 import tkinter as tk
 from pathlib import Path
 from tkinter import ttk, messagebox
-from ui import theme, header, card, about, clipboard, bind_clipboard, ConnectionLight, StatusTag, Button, show_window
+from ui import theme, header, card, about, clipboard, bind_clipboard, ConnectionLight, StatusTag, Button, show_window, IPVersionSwitch
 from network import resolve_address, details, local_address, transfer_details
 from common import settings, normalize, PeerHealth, HEARTBEAT_SECONDS, STATUS_TIMEOUT_SECONDS, TransferStats, valid_transfer
 from connection import (Tunnel, ReceiverClient, load_config, save_config, secrets_for, machine_info, CONFIG_DIR)
@@ -133,26 +133,28 @@ class Sender:
         tabs=ttk.Notebook(timing);tabs.pack(fill='both',expand=True)
         timing_page=ttk.Frame(tabs,style='Card.TFrame',padding=8)
         mistake_page=ttk.Frame(tabs,style='Card.TFrame',padding=8)
-        tabs.add(timing_page,text='Timing');tabs.add(mistake_page,text='Mistakes')
+        tabs.add(timing_page,text='Timing');tabs.add(mistake_page,text='Humanise')
+        self.preference_tabs=tabs
         timing=timing_page
         self.values={}
         labels={'wpm':'Words per minute · 1–400','frequency':'Pause interval · N chars (0 = off)','pause_min':'Min pause · ms','pause_max':'Max pause · ms','countdown':'Start countdown · ms'}
-        for keys in [('wpm',),('frequency',),('pause_min','pause_max'),('countdown',)]:
-            row=ttk.Frame(timing,style='Card.TFrame');row.pack(fill='x',pady=2)
+        for keys in [('wpm',),('countdown',),('frequency',),('pause_min','pause_max')]:
+            target=timing if keys[0] in ('wpm','countdown') else mistake_page
+            row=ttk.Frame(target,style='Card.TFrame');row.pack(fill='x',pady=2)
             for key in keys:
                 field=ttk.Frame(row,style='Card.TFrame');field.pack(side='left',fill='x',expand=True,padx=(0,5))
                 ttk.Label(field,text=labels[key],style='Muted.TLabel').pack(anchor='w',pady=(0,3))
                 self.values[key]=tk.StringVar(value=str(int(float(self.config[key]))) if key in ('pause_min','pause_max','countdown') else str(self.config[key]))
                 entry=ttk.Entry(field,textvariable=self.values[key],width=12);entry.pack(fill='x');bind_clipboard(entry)
         self.random_pauses=tk.BooleanVar(value=self.config['random_pauses'])
-        ttk.Checkbutton(timing,text='Random pause interval (1–N chars)',variable=self.random_pauses).pack(anchor='w',pady=(6,0))
+        ttk.Checkbutton(mistake_page,text='Random pause interval (1–N chars)',variable=self.random_pauses).pack(anchor='w',pady=(6,0))
         self.pause_summary=tk.StringVar()
-        ttk.Label(timing,textvariable=self.pause_summary,style='Muted.TLabel',wraplength=220).pack(anchor='w',pady=(4,0))
+        ttk.Label(mistake_page,textvariable=self.pause_summary,style='Muted.TLabel',wraplength=220).pack(anchor='w',pady=(4,0))
         for variable in [self.random_pauses,self.values['frequency'],self.values['pause_min'],self.values['pause_max']]:
             variable.trace_add('write',self.update_pause_summary)
         self.update_pause_summary()
         self.mistakes=tk.BooleanVar(value=self.config.get('mistakes',False))
-        ttk.Checkbutton(mistake_page,text='Correct typing mistakes',variable=self.mistakes).pack(anchor='w',pady=(6,0))
+        ttk.Checkbutton(mistake_page,text='Introduce typing mistakes',variable=self.mistakes).pack(anchor='w',pady=(6,0))
         mistake_row=ttk.Frame(mistake_page,style='Card.TFrame');mistake_row.pack(fill='x')
         ttk.Label(mistake_row,text='Rate · % of letters',style='Muted.TLabel').pack(side='left')
         self.mistake_rate=tk.StringVar(value=str(self.config.get('mistake_rate',2)))
@@ -243,24 +245,58 @@ class Sender:
     def settings_dialog(self):
         if self.updating or self.running or self.connecting or self.disconnecting or self.client:
             messagebox.showinfo('Settings','Stop and disconnect before changing connection settings.'); return
+        existing=getattr(self,'_settings_dialog',None)
+        if existing is not None and existing.winfo_exists():
+            show_window(existing);return existing
         dialog=tk.Toplevel(self.root);dialog.title('Connection settings');dialog.transient(self.root)
-        dialog.configure(padx=20,pady=16)
-        fields={}
-        entries=[('host','Receiver IP',self.config['host']),('ssh_port','SSH port',self.config['ssh_port']),('username','SSH username',self.config['username']),('password','SSH password / private key passphrase',self.password),('key_file','Private key path (optional)',self.config['key_file']),('local_port','Local Port',self.config['local_port']),('receiver_port','Receiver Port',self.config['receiver_port']),('token','Receiver token',self.token)]
-        for row,(key,label,value) in enumerate(entries):
-            ttk.Label(dialog,text=label).grid(row=row,column=0,sticky='w',padx=8,pady=4)
+        self._settings_dialog=dialog
+        dialog.configure(background='#f0f5f5');dialog.resizable(False,False)
+        outer=ttk.Frame(dialog,padding=16);outer.pack(fill='both',expand=True)
+        ttk.Label(outer,text='Connection settings',style='Title.TLabel').pack(anchor='w',pady=(0,10))
+        box=ttk.Frame(outer,style='Card.TFrame',padding=14);box.pack(fill='both',expand=True)
+        box.columnconfigure(1,weight=1);box.columnconfigure(3,weight=1)
+        fields={};widgets={}
+        def field(key,label,value,row,column=0,span=1,secret=False,width=25):
+            ttk.Label(box,text=label,style='Muted.TLabel').grid(row=row,column=column,sticky='w',padx=(0,8),pady=7)
             fields[key]=tk.StringVar(value=str(value))
-            entry=ttk.Entry(dialog,textvariable=fields[key],width=48,show='*' if key in ('password','token') else '')
-            entry.grid(row=row,column=1,padx=8,pady=4);bind_clipboard(entry)
-        ttk.Label(dialog,text='IP version').grid(row=8,column=0,sticky='w',padx=8)
+            entry=ttk.Entry(box,textvariable=fields[key],width=width,show='*' if secret else '')
+            entry.grid(row=row,column=column+1,columnspan=span,sticky='ew',padx=(0,12 if column==0 and span==1 else 0),pady=7)
+            bind_clipboard(entry);widgets[key]=entry
+        field('host','Receiver IP',self.config['host'],0)
+        field('ssh_port','SSH Port',self.config['ssh_port'],0,2,width=7)
+        field('username','SSH username',self.config['username'],1,span=3)
+        field('password','Password / passphrase',self.password,2,span=3,secret=True)
+        field('key_file','Private key (optional)',self.config['key_file'],3,span=3)
+        field('local_port','Local Port',self.config['local_port'],4,width=7)
+        field('receiver_port','Receiver Port',self.config['receiver_port'],4,2,width=7)
+        field('token','Receiver token',self.token,5,span=3,secret=True)
+        ttk.Label(box,text='IP version',style='Muted.TLabel').grid(row=6,column=0,sticky='w',padx=(0,8),pady=7)
         family=tk.StringVar(value=self.config.get('ip_family','IPv4'))
-        ttk.Combobox(dialog,textvariable=family,values=('IPv4','IPv6'),state='readonly').grid(row=8,column=1,sticky='ew',padx=8)
-        ttk.Label(dialog,text='Sender IP').grid(row=9,column=0,sticky='w',padx=8)
+        switch=IPVersionSwitch(box,family);switch.grid(row=6,column=1,sticky='w',padx=(0,12))
+        ttk.Label(box,text='Sender IP',style='Muted.TLabel').grid(row=6,column=2,sticky='w',padx=(0,8))
         sender_address=tk.StringVar(value=local_address(self.config['host']))
-        address_entry=ttk.Entry(dialog,textvariable=sender_address,state='readonly',width=48);address_entry.grid(row=9,column=1,padx=8,sticky='ew');bind_clipboard(address_entry)
+        address_entry=ttk.Entry(box,textvariable=sender_address,state='readonly',width=25)
+        address_entry.grid(row=6,column=3,sticky='ew');bind_clipboard(address_entry)
+        # Route lookup uses numeric addresses only; no DNS or blocking SSH work in Tk callbacks.
+        def refresh_address(*args):
+            import ipaddress
+            try:
+                address=ipaddress.ip_address(fields['host'].get().strip().strip('[]'))
+                sender_address.set(local_address(str(address)) if address.version==(6 if family.get()=='IPv6' else 4) else '—')
+            except ValueError:sender_address.set('—')
+        traces=[(var,var.trace_add('write',refresh_address)) for var in (fields['host'],family)]
+        def dispose(event):
+            if event.widget is not dialog:return
+            for var,trace in traces:var.trace_remove('write',trace)
+            if self._settings_dialog is dialog:self._settings_dialog=None
+        dialog.bind('<Destroy>',dispose,add='+')
+        refresh_address()
         remember=tk.BooleanVar(value=True)
-        ttk.Checkbutton(dialog,text='Remember password and token in OS credential store',variable=remember).grid(row=10,columnspan=2)
-        ttk.Label(dialog,text=f'Config: {CONFIG_DIR / "sender.json"}',wraplength=600).grid(row=11,columnspan=2)
+        ttk.Checkbutton(box,text='Remember password and token in OS credential store',variable=remember).grid(row=7,columnspan=4,sticky='w',pady=(10,0))
+        ttk.Label(outer,text=f'Config: {CONFIG_DIR / "sender.json"}',style='Subtitle.TLabel',wraplength=620).pack(anchor='w',pady=(10,0))
+        actions=ttk.Frame(outer);actions.pack(fill='x',pady=(12,0))
+        dialog.fields=fields;dialog.field_widgets=widgets;dialog.family=family;dialog.sender_address=sender_address
+        dialog.ip_switch=switch
         def save():
             try:
                 config=self.timing()
@@ -278,8 +314,12 @@ class Sender:
                 self.config=config;self.password=fields['password'].get();self.token=fields['token'].get();self.render_connection()
                 dialog.destroy()
             except Exception as error: messagebox.showerror('Settings',str(error),parent=dialog)
-        Button(dialog,text='Save',command=save).grid(row=12,columnspan=2,pady=8)
+        Button(actions,text='Save',style='Primary.TButton',command=save).pack(side='right')
+        Button(actions,text='Cancel',command=dialog.destroy).pack(side='right',padx=(0,8))
+        dialog.bind('<Escape>',lambda event:dialog.destroy())
         dialog.grab_set()
+        widgets['host'].focus_set()
+        return dialog
 
     def update(self):
         if self.updating: return
@@ -309,7 +349,7 @@ class Sender:
             try:
                 config['host']=resolve_address(config['host'],config.get('ip_family','IPv4'))
                 tunnel.connect(config,password,lambda host,fingerprint:self.confirm_host(host,fingerprint,cancel))
-                client=ReceiverClient(config['local_port'],token,secrets.token_hex(16))
+                client=ReceiverClient(config['local_port'],token,secrets.token_hex(16),tunnel=tunnel)
                 info={'ip':tunnel.sender_ip}
                 info.update(ssh_username=config['username'],ssh_port=config['ssh_port'],local_port=config['local_port'],receiver_host=tunnel.receiver_ip)
                 reply=client.request('connect',{'peer':info})

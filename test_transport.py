@@ -19,7 +19,23 @@ class SSHServer(paramiko.ServerInterface):
         self.destinations[channel_id]=destination;return paramiko.OPEN_SUCCEEDED
 
 class TransportTests(unittest.TestCase):
-    def test_verified_ssh_forward_and_token_request(self):
+    def test_verified_ssh_forward_and_token_request(self):self.exercise_forward()
+    def test_channel_open_failure_is_reported_without_thread_traceback(self):self.exercise_forward('channel')
+    def test_closed_ssh_transport_is_reported_without_thread_traceback(self):self.exercise_forward('closed')
+
+    def test_initial_channel_failure_closes_ssh_without_binding_listener(self):
+        from unittest.mock import Mock
+        transport=Mock();transport.sock.getsockname.return_value=('127.0.0.1',2222)
+        transport.sock.getpeername.return_value=('127.0.0.1',22)
+        transport.open_channel.side_effect=paramiko.SSHException('Unable to open channel.')
+        client=Mock();client.get_transport.return_value=transport
+        tunnel=connection.Tunnel()
+        with tempfile.TemporaryDirectory() as directory,patch.object(connection,'CONFIG_DIR',Path(directory)),patch.object(paramiko,'SSHClient',return_value=client):
+            with self.assertRaisesRegex(ConnectionError,'Receiver Port: 8765'):
+                tunnel.connect(connection.DEFAULTS.copy(),'fixture',lambda *args:True)
+        client.close.assert_called_once();self.assertIsNone(tunnel.server)
+
+    def exercise_forward(self,failure=None):
         class Handler(BaseHTTPRequestHandler):
             def log_message(self,*args):pass
             def do_POST(self):
@@ -60,10 +76,32 @@ class TransportTests(unittest.TestCase):
         try:
             with tempfile.TemporaryDirectory() as directory,patch.object(connection,'CONFIG_DIR',Path(directory)):
                 tunnel.connect(config,'fixture',lambda host,fingerprint:fingerprints.append(fingerprint) or True)
-                reply=connection.ReceiverClient(local_port,'fixture-token','fixture-client').request('heartbeat')
+                reply=connection.ReceiverClient(local_port,'fixture-token','fixture-client',tunnel=tunnel).request('heartbeat')
                 self.assertTrue(reply['forwarded']);self.assertEqual(reply['owner'],'fixture-client')
                 self.assertTrue(fingerprints[0].startswith('SHA256:'))
                 self.assertTrue((Path(directory)/'known_hosts').exists())
+                if failure:
+                    client=connection.ReceiverClient(local_port,'fixture-token','fixture-client',tunnel=tunnel)
+                    transport=tunnel.client.get_transport()
+                    if failure=='closed':transport.close()
+                    # Reproduce the user's Paramiko exception after a working connection.
+                    with patch.object(tunnel.server,'handle_error') as unhandled:
+                        if failure=='channel':
+                            with patch.object(transport,'open_channel',side_effect=paramiko.SSHException('Unable to open channel.')) as opening:
+                                with self.assertRaisesRegex(ConnectionError,'SSH forwarding to Receiver Port:'):
+                                    client.request('heartbeat')
+                                self.assertEqual(opening.call_count,1)
+                        else:
+                            with self.assertRaisesRegex(ConnectionError,'SSH forwarding to Receiver Port:'):
+                                client.request('heartbeat')
+                        unhandled.assert_not_called()
+                    self.assertIn(str(http.server_port),tunnel.forward_error)
+                    self.assertIn('TCP forwarding',tunnel.forward_error)
+                    # Failure remains actionable; never resend a possibly delivered key.
+                    with patch.object(transport,'open_channel') as opening:
+                        with self.assertRaises(ConnectionError):client.request('key',{'char':'a'})
+                        opening.assert_not_called()
+
         finally:
             tunnel.close();stopped.set();listener.close()
             for transport in transports:transport.close()

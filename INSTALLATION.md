@@ -32,7 +32,7 @@ If an old launcher is missing, pull this branch and rerun the installer once. Ev
 
 ## Update
 
-Use **About → Check for updates**, then quit and reopen. The first upgrade from an older installation without Update requires `git pull --ff-only` followed by this branch's installer. Upgrade both endpoints to 1.1.0-beta.1 before using sender Arm/Disarm. The sender rejects an older receiver that lacks remote controls.
+Use **About → Check for updates**, then quit and reopen. The first upgrade from an older installation without Update requires `git pull --ff-only` followed by this branch's installer. Upgrade both endpoints to 1.2.0-beta before using sender Arm/Disarm. The sender rejects an older receiver that lacks remote controls.
 
 ## Configuration and troubleshooting
 
@@ -54,9 +54,9 @@ During playback the current character is highlighted amber while in flight and t
 
 Renaming preserves saved credentials/settings in the legacy `ssh-hid-keyboard` configuration directory. After updating, fully Quit the previous application, then reopen **GhostKeys** from the new Desktop/Application shortcut. See BRAND.md for the logo canvas and exact tagline.
 
-## 1.1.0-beta.1 acceptance
+## 1.2.0-beta acceptance
 
-After updating, fully Quit old sender/receiver tray instances, then double-click the new GhostKeys launcher. Verify About shows **1.1.0-beta.1**. Test Minimize, tray Show, right-click/menu-bar actions and shortcut reopening. Quit one endpoint and confirm the peer turns red/disconnected within 4 seconds (receiver quit) or 5 seconds (silent sender loss). A receiver left running may correctly show **Receiver: Armed** until you Disarm it. If there is no usable tray host, use the taskbar/Dock or reopen the shortcut. Install/update from the original role Git checkout; configuration and credential-store identifiers are preserved.
+After updating, fully Quit old sender/receiver tray instances, then double-click the new GhostKeys launcher. Verify About shows **1.2.0-beta**. Test Minimize, tray Show, right-click/menu-bar actions and shortcut reopening. Quit one endpoint and confirm the peer turns red/disconnected within 4 seconds (receiver quit) or 5 seconds (silent sender loss). A receiver left running may correctly show **Receiver: Armed** until you Disarm it. If there is no usable tray host, use the taskbar/Dock or reopen the shortcut. Install/update from the original role Git checkout; configuration and credential-store identifiers are preserved.
 
 ## Beta.1 fixes
 
@@ -66,7 +66,7 @@ The sender displays a live **Words / Characters** count below its textbox. Words
 
 For **Random pause interval (1–N chars)**, N is the maximum gap: each next pause is scheduled after a random 1 through N intended characters, with a duration inside the configured millisecond range. Fixed mode still pauses every N characters. Interval 0 disables pauses; the live timing summary also identifies a zero duration. Pauses happen between complete corrected-character operations, never between a wrong letter and its Backspace correction. Mistake decisions and pause scheduling use independent randomness. The sender shows a millisecond pause countdown; Pause/Resume preserves the remaining wait. No extra pause occurs after the final character.
 
-## 1.1.0-beta.1 controls and transfer totals
+## 1.2.0-beta controls and transfer totals
 
 On the receiver, hover the icon buttons for **Copy token** or **Refresh token**. Refresh saves a new token and disconnects the current sender; old tokens immediately stop authenticating. Share the new token privately, update sender Settings and reconnect explicitly. Receiver **Disconnect** also ends input/ownership but preserves manual arming. The receiver never initiates a connection. Minimize to tray is at the bottom right.
 
@@ -81,3 +81,9 @@ The private repository is now **indipranisha/GhostKeys**, with the same five rol
 Tooltips use native **AppKit** help on macOS and standard **Windows tooltip controls** on Windows, so the OS supplies their font, colors, positioning and hover behavior. Linux uses a small plain Tk/X-resource box with TkTooltipFont and a thin border. If native integration is unavailable, the same plain fallback uses semantic system colors on macOS/Windows. There is no custom navy tooltip card, icon or balloon. Help appears on mouse hover; keyboard focus alone does not open a popup.
 
 After About → Check for updates, fully Quit the app (including the tray) and reopen it to load the new tooltip implementation. Existing settings and tokens are retained.
+
+## Upgrade to 1.2.0-beta
+
+On each machine choose **About → Check for updates**, then fully **Quit** its old app/tray instance and reopen the Desktop/Application shortcut. Confirm version **1.2.0-beta** in About. If upgrading manually, pull only that machine's existing role branch with `git pull --ff-only` and rerun its installer. Saved tokens, credentials and configuration paths are preserved.
+
+Sender SSH forwarding recovery: launch the receiver first, match Receiver Port in both Settings dialogs, and use the OS SSH service's actual SSH Port. If forwarding is refused, verify TCP forwarding is allowed for that SSH account. Reconnect after resolving the cause; inspect the destination before starting text again, since an input acknowledgement may have been lost. The update handles channel failure and cleanup, but cannot repair the remote SSH service or network automatically.

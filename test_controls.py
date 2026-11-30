@@ -152,4 +152,84 @@ class SenderControlTests(unittest.TestCase):
   self.assertIn('1–3 characters',self.app.pause_summary.get())
   self.app.values['frequency'].set('0');self.assertIn('Pauses off',self.app.pause_summary.get())
 
+ def test_humanise_tab_groups_random_pauses_and_mistakes(self):
+  from tkinter import ttk
+  tabs=self.app.preference_tabs
+  self.assertEqual([tabs.tab(tab,'text') for tab in tabs.tabs()],['Timing','Humanise'])
+  page=tabs.nametowidget(tabs.tabs()[1])
+  def descendants(widget):
+   return [child for node in widget.winfo_children() for child in [node,*descendants(node)]]
+  text=[widget.cget('text') for widget in descendants(page) if isinstance(widget,(ttk.Label,ttk.Checkbutton))]
+  self.assertIn('Introduce typing mistakes',text)
+  self.assertIn('Random pause interval (1–N chars)',text)
+  self.assertIn('Pause interval · N chars (0 = off)',text)
+  self.assertNotIn('Correct typing mistakes',text)
+
+ def test_settings_compact_rows_switch_and_cancel_preserve_credentials(self):
+  from tkinter import ttk
+  self.app.client=None
+  before=self.app.config.copy();password=self.app.password;token=self.app.token
+  with patch('linux_sender.save_config') as save:
+   dialog=self.app.settings_dialog();self.root.update()
+   self.assertIs(self.app.settings_dialog(),dialog)
+   widgets=dialog.field_widgets
+   self.assertEqual(widgets['host'].grid_info()['row'],widgets['ssh_port'].grid_info()['row'])
+   self.assertEqual(widgets['local_port'].grid_info()['row'],widgets['receiver_port'].grid_info()['row'])
+   self.assertEqual(dialog.ip_switch.grid_info()['row'],6)
+   self.assertEqual(dialog.family.get(),'IPv4')
+   dialog.ip_switch.control.invoke();self.assertEqual(dialog.family.get(),'IPv6')
+   dialog.fields['host'].set('::1');self.assertIn(':',dialog.sender_address.get())
+   dialog.ip_switch.control.invoke();self.assertEqual(dialog.family.get(),'IPv4')
+   self.assertEqual(dialog.sender_address.get(),'—')
+   self.assertFalse(any(isinstance(w,ttk.Combobox) for w in dialog.winfo_children()))
+   dialog.fields['host'].set('192.0.2.5');dialog.fields['password'].set('unsaved')
+   def buttons(widget):
+    return [child for node in widget.winfo_children() for child in ([node] if isinstance(node,ttk.Button) else buttons(node))]
+   photos=list(dialog.ip_switch.photos)
+   next(w for w in buttons(dialog) if w.cget('text')=='Cancel').invoke()
+   self.assertTrue(all(photo.name is None for photo in photos))
+   save.assert_not_called()
+  self.assertEqual(self.app.config,before);self.assertEqual(self.app.password,password);self.assertEqual(self.app.token,token)
+
+ def test_humanise_controls_fit_at_minimum_window_size(self):
+  from tkinter import ttk
+  self.root.deiconify();self.root.geometry('900x640')
+  self.app.preference_tabs.select(1);self.root.update()
+  page=self.app.preference_tabs.nametowidget(self.app.preference_tabs.tabs()[1])
+  def descendants(widget):
+   return [child for node in widget.winfo_children() for child in [node,*descendants(node)]]
+  bottom=self.root.winfo_rooty()+self.root.winfo_height()
+  for widget in descendants(page):
+   if isinstance(widget,(ttk.Entry,ttk.Spinbox,ttk.Checkbutton)):
+    self.assertLessEqual(widget.winfo_rooty()+widget.winfo_height(),bottom,str(widget))
+    self.assertGreater(widget.winfo_width(),20)
+
+ def test_repeated_settings_open_close_releases_dialog_resources(self):
+  self.app.client=None
+  for _ in range(20):
+   dialog=self.app.settings_dialog();photos=list(dialog.ip_switch.photos)
+   dialog.destroy()
+   self.assertIsNone(self.app._settings_dialog)
+   self.assertTrue(all(photo.name is None for photo in photos))
+   self.assertEqual(dialog.family.trace_info(),[])
+   self.assertEqual(dialog.fields['host'].trace_info(),[])
+
+ def test_settings_save_validates_ports_and_persists_ip_toggle(self):
+  from tkinter import ttk
+  self.app.client=None
+  def buttons(widget):
+   return [child for node in widget.winfo_children() for child in ([node] if isinstance(node,ttk.Button) else buttons(node))]
+  with patch('linux_sender.save_config') as save,patch('linux_sender.messagebox.showerror') as error:
+   dialog=self.app.settings_dialog()
+   dialog.fields['host'].set('::1');dialog.family.set('IPv6')
+   dialog.fields['username'].set('fixture');dialog.fields['token'].set('fixture-token')
+   dialog.fields['ssh_port'].set('0')
+   button=next(w for w in buttons(dialog) if w.cget('text')=='Save')
+   button.invoke();error.assert_called_once();save.assert_not_called();self.assertTrue(dialog.winfo_exists())
+   dialog.fields['ssh_port'].set('2222');dialog.fields['local_port'].set('8877');dialog.fields['receiver_port'].set('9988')
+   button.invoke();save.assert_called_once()
+   config=save.call_args.args[0]
+   self.assertEqual((config['ip_family'],config['host'],config['ssh_port'],config['local_port'],config['receiver_port']),('IPv6','::1',2222,8877,9988))
+   self.assertFalse(dialog.winfo_exists())
+
 if __name__=='__main__':unittest.main()
