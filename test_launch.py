@@ -28,6 +28,7 @@ class LaunchTests(unittest.TestCase):
             while not launch.supported(root) and time.monotonic()<deadline:root.update();time.sleep(.02)
             self.assertTrue(launch.supported(root))
             root.update();splash=launch.show(root);self.assertIsNotNone(splash)
+            self.assertTrue(splash.winfo_exists());self.assertFalse(root.winfo_viewable())
             deadline=time.monotonic()+3
             while splash.winfo_exists() and time.monotonic()<deadline:root.update();time.sleep(.01)
             self.assertFalse(splash.winfo_exists());self.assertTrue(root.winfo_viewable())
