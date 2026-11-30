@@ -25,6 +25,7 @@ class LauncherTests(unittest.TestCase):
   (self.app/'app-icon.png').write_bytes(base64.b64decode(ICONS['application']))
  def test_beta_bundle_versions(self):
   self.assertEqual(desktop.mac_versions('1.0.0-beta'),('1.0.0','1.0.0b1'))
+  self.assertEqual(desktop.mac_versions('1.0.0-beta.1'),('1.0.0','1.0.0b2'))
   self.assertEqual(desktop.mac_versions('0.16.0'),('0.16.0','0.16.0'))
  def test_linux_clickable_shortcut_quoting(self):
   with patch.object(desktop.sys,'platform','linux'),patch('subprocess.run'):

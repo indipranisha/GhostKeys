@@ -61,4 +61,15 @@ class ClipboardTests(unittest.TestCase):
         logo=dialog._about_logo
         buttons['Check for updates'].invoke();update.assert_called_once()
         self.assertIsNone(logo.name)
+
+    def test_about_reuses_window_and_reopens_after_close(self):
+        root=tk.Toplevel(self.root);theme(root);self.addCleanup(root.destroy)
+        dialog=about(root)
+        for _ in range(25):self.assertIs(about(root),dialog)
+        self.assertEqual(len([w for w in root.winfo_children() if isinstance(w,tk.Toplevel)]),1)
+        dialog.withdraw();self.assertIs(about(root),dialog)
+        self.assertEqual(dialog.state(),'normal')
+        dialog.destroy();self.assertIsNone(root._about_dialog)
+        replacement=about(root)
+        self.assertIsNot(replacement,dialog);self.assertTrue(replacement.winfo_exists())
 if __name__=='__main__':unittest.main()
