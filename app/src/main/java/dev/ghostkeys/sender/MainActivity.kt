@@ -128,7 +128,7 @@ class MainActivity:ComponentActivity() {
             Column(Modifier.weight(1f).padding(start=8.dp)) { Text("GhostKeys",style=MaterialTheme.typography.titleLarge);Text("Sender / Compose and send",fontSize=11.sp,color=Muted) }
         }
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-            GButton("Settings",{settings=true},enabled=!s.connected&&!s.busy&&!s.sending)
+            GButton("Settings",{settings=true},enabled=!s.connected&&!s.busy&&!s.sending&&!s.downloading)
             Box {
                 GButton("About",{about=true})
                 if(s.update!=null)Box(Modifier.align(Alignment.TopEnd).padding(3.dp).size(8.dp).background(Teal,RoundedCornerShape(50)))
@@ -141,7 +141,7 @@ class MainActivity:ComponentActivity() {
                 Tag("Receiver: ${when(s.armed){true->"Armed";false->"Disarmed";null->"Unavailable"}}",s.armed,s.armed==null)
             }
             FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-                GButton("Connect",vm::connect,!s.connected&&!s.busy,primary=true)
+                GButton("Connect",vm::connect,!s.connected&&!s.busy&&!s.downloading,primary=true)
                 GButton("Arm",{vm.control("arm")},s.connected&&!s.busy&&s.armed!=true)
                 GButton("Disarm",{vm.control("disarm")},s.connected&&!s.busy&&s.armed==true,danger=true)
                 GButton("Disconnect",{vm.disconnect()},s.connected||s.busy)
@@ -198,7 +198,7 @@ class MainActivity:ComponentActivity() {
             }
         }
         FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-            GButton("Start / Resume",vm::send,s.connected&&s.armed==true&&!s.busy&&(!s.sending||s.paused),primary=true)
+            GButton("Start / Resume",vm::send,s.connected&&s.armed==true&&!s.busy&&!s.downloading&&(!s.sending||s.paused),primary=true)
             GButton("Pause",vm::pause,s.sending&&!s.paused)
             GButton("Stop",vm::stop,s.sending,danger=true)
         }

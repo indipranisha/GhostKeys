@@ -55,7 +55,7 @@ class SenderViewModel(application: Application): AndroidViewModel(application) {
     fun message(value:String) { mutable.update { it.copy(status=value) } }
     fun hostAnswer(answer:Boolean) { approved=answer;approval?.countDown();mutable.update { it.copy(hostPrompt=null) } }
     fun connect() {
-        if(state.value.connected || state.value.busy) return
+        if(state.value.connected || state.value.busy || state.value.downloading) return
         val snapshot=state.value
         try { snapshot.config.validate(true);require(snapshot.secrets.token.isNotBlank()) { "Receiver token is required" } }
         catch(e:Exception) { message(e.message!!);return }
@@ -119,7 +119,7 @@ class SenderViewModel(application: Application): AndroidViewModel(application) {
     }
     fun send() {
         if(state.value.paused && typing?.isActive==true) { playback?.paused=false;mutable.update { it.copy(paused=false,status="Sending…") };return }
-        if(state.value.sending || state.value.busy || !state.value.connected || state.value.armed!=true)return
+        if(state.value.downloading || state.value.sending || state.value.busy || !state.value.connected || state.value.armed!=true)return
         val c=receiver ?: return
         val snapshot=state.value
         val value=try { normalize(snapshot.text).also { require(it.isNotEmpty()) { "Enter text first" };snapshot.config.validate() } }
