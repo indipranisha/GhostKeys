@@ -24,11 +24,16 @@ class SenderControlTests(unittest.TestCase):
   self.client=Client();self.app.client=self.client
  def tearDown(self):
   self.app.quit.set();self.app.playback.stopped.set()
+  self.app.monitor_thread.join(timeout=4)
+  self.assertFalse(self.app.monitor_thread.is_alive())
   if getattr(self.app,'poll_after',None):
    try:self.root.after_cancel(self.app.poll_after)
    except tk.TclError:pass
   try:self.root.destroy()
   except tk.TclError:pass
+  # Destroyed Tk object cycles must be collected by their owning thread.
+  self.app=None;self.root=None
+  __import__('gc').collect()
  def pump(self,predicate):
   deadline=time.monotonic()+2
   while not predicate() and time.monotonic()<deadline:self.root.update();time.sleep(.01)

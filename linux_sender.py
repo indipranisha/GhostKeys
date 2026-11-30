@@ -153,7 +153,8 @@ class Sender:
         root.bind('<Escape>',lambda e:self.stop())
         root.protocol('WM_DELETE_WINDOW',self.close)
         self.poll_after=root.after(50,self.poll)
-        threading.Thread(target=self.monitor,daemon=True).start()
+        self.monitor_thread=threading.Thread(target=self.monitor,daemon=True)
+        self.monitor_thread.start()
 
     def hide(self):
         if self.tray:
@@ -431,7 +432,7 @@ class Sender:
         self.quit.set();self.disconnect();self.status.set('Closing connection…')
         deadline=time.monotonic()+4
         def finish():
-            if self.cleanup_done.is_set() or time.monotonic()>=deadline:
+            if (self.cleanup_done.is_set() and not self.monitor_thread.is_alive()) or time.monotonic()>=deadline:
                 if self.tray:self.tray.close()
                 if self.instance:self.instance.close()
                 self.root.destroy()
