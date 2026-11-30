@@ -32,14 +32,32 @@ class StatusUITests(unittest.TestCase):
     fg=luminance(style.lookup(name,'foreground',states));bg=luminance(style.lookup(name,'background',states))
     self.assertGreaterEqual((max(fg,bg)+.05)/(min(fg,bg)+.05),4.5,(name,states))
  def test_icon_button_tooltip_shows_and_disposes_on_destroy(self):
+  from unittest.mock import patch
   button=Button(self.root,text='',icon='copy',tooltip='Copy token',style='Icon.TButton');button.pack();self.root.update()
   self.assertEqual(button.cget('text'),'');self.assertTrue(button.cget('image'))
+  if button.tooltip.native:
+   native=button.tooltip.native;self.assertTrue(native.ready)
+   button.event_generate('<Enter>');self.root.update();self.assertIsNone(button.tooltip.window)
+   button.destroy();self.assertFalse(native.ready);self.assertIsNone(button.tooltip.native)
+   self.assertIsNone(button.tooltip.widget);return
   button.event_generate('<Enter>');deadline=time.monotonic()+2
   while button.tooltip.window is None and time.monotonic()<deadline:self.root.update();time.sleep(.01)
   self.assertIsNotNone(button.tooltip.window)
   self.assertEqual(button.tooltip.window.winfo_children()[0].cget('text'),'Copy token')
   button.destroy();self.assertIsNone(button.tooltip.window);self.assertIsNone(button.tooltip.after_id)
   self.assertIsNone(button.tooltip.widget)
+ def test_plain_fallback_uses_system_font_without_focus_popup(self):
+  from unittest.mock import patch
+  with patch('native_tooltip.create_tooltip',return_value=None):
+   button=Button(self.root,text='About');button.pack();self.root.update()
+   self.assertEqual(button.bind('<FocusIn>'),'')
+   button.event_generate('<Enter>');deadline=time.monotonic()+2
+   while button.tooltip.window is None and time.monotonic()<deadline:self.root.update();time.sleep(.01)
+   label=button.tooltip.window.winfo_children()[0]
+   self.assertEqual(label.cget('font'),'TkTooltipFont');self.assertEqual(label.cget('text'),'About')
+   self.assertEqual(label.cget('relief'),'solid');self.assertEqual(int(label.cget('borderwidth')),1)
+   self.assertNotEqual(label.cget('background'),'#18283f')
+   button.event_generate('<Leave>');self.root.update();self.assertIsNone(button.tooltip.window)
  def test_all_button_classes_have_tooltips(self):
   button=Button(self.root,text='Connect');self.assertEqual(button.tooltip.text,'Connect')
 
