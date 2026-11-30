@@ -171,7 +171,7 @@ def run_receiver(commands,instance):
         messagebox.showerror('Receiver already running or port unavailable',f'Port {port} could not be opened. Check the existing receiver in the tray.\n{error}')
         dialog.destroy();return
     preferences['receiver_port']=listener.port
-    root=tk.Tk();version=APP_VERSION
+    root=tk.Tk();root.withdraw();version=APP_VERSION
     root.title(f'GhostKeys {version} — Receiver')
     theme(root);root.minsize(780,350);root.geometry('800x350')
     state_card=ttk.Frame(root,style='Card.TFrame',padding=10);state_card.pack(fill='x',padx=16,pady=(0,8))
@@ -310,7 +310,7 @@ def run_receiver(commands,instance):
 
         if not closing: poll_after=root.after(50,poll)
     root.protocol('WM_DELETE_WINDOW',hide)
-    poll();root.mainloop()
+    poll();__import__('launch').show(root);root.mainloop()
 
 def main():
     from app_instance import Instance

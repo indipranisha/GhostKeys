@@ -1,0 +1,74 @@
+"""Non-blocking stable-release discovery using existing private Git credentials."""
+import json
+import re
+import time
+import threading
+import queue
+from pathlib import Path
+from updater import git, BRANCH, REPOSITORY, LEGACY_REPOSITORY, UpdateError
+
+INTERVAL=6*60*60
+RETRY=60
+
+def stable_version(value):
+    match=re.fullmatch(r'v?(\d+)\.(\d+)\.(\d+)',value)
+    return tuple(map(int,match.groups())) if match else None
+
+def check(app_dir):
+    app=Path(app_dir)
+    try:metadata=json.loads((app/'update-source.json').read_text())
+    except (OSError,ValueError) as error:raise UpdateError('Automatic checks need the original installation checkout. Rerun this role’s installer once.') from error
+    if metadata.get('branch')!=BRANCH:raise UpdateError('Update source belongs to another installation role.')
+    source=Path(metadata['source']).resolve()
+    remote=git(source,'config','--get','remote.origin.url')
+    allowed={url for name in (REPOSITORY,LEGACY_REPOSITORY) for url in (f'https://github.com/{name}.git',f'https://github.com/{name}',f'git@github.com:{name}.git',f'ssh://git@github.com/{name}.git')}
+    if remote not in allowed:raise UpdateError('Update checks require the official private repository.')
+    if git(source,'branch','--show-current')!=BRANCH:raise UpdateError('Update checkout has the wrong role.')
+    # No fetch, checkout, merge, install or interaction with the typing connection.
+    refs=git(source,'ls-remote','--tags','--refs','origin',timeout=8)
+    versions=[stable_version(line.split('refs/tags/')[-1]) for line in refs.splitlines() if 'refs/tags/' in line]
+    latest=max((v for v in versions if v is not None),default=None)
+    current=stable_version((app/'VERSION').read_text().strip())
+    if current is None:raise UpdateError('Automatic stable checks need a stable installed version.')
+    return '.'.join(map(str,latest)) if latest and latest>current else None
+
+class Watcher:
+    def __init__(self,root,button,app_dir=None,*,checker=check,clock=time.monotonic):
+        self.root,self.button=root,button
+        self.app_dir=Path(app_dir or Path(__file__).parent)
+        self.checker,self.clock=checker,clock
+        self.events=queue.Queue();self.next_check=0;self.running=False;self.closed=False;self.after_id=None
+        root._update_watcher=self
+        root.bind('<Destroy>',self.destroy,add='+')
+        self.tick()
+    def destroy(self,event):
+        if event.widget is not self.root:return
+        self.closed=True
+        if self.after_id:
+            try:self.root.after_cancel(self.after_id)
+            except Exception:pass
+            self.after_id=None
+    def request(self):
+        if not self.running:self.next_check=0
+    def tick(self):
+        if self.closed:return
+        try:
+            result,error=self.events.get_nowait();self.running=False
+            self.next_check=self.clock()+(RETRY if error else INTERVAL)
+            self.root._available_update=result
+            self.root._update_status.set(error or (f'Version {result} is available.' if result else 'Up to date.'))
+            self.button.configure(text='About ●' if result else 'About')
+        except queue.Empty:pass
+        if not self.running and self.clock()>=self.next_check:
+            self.running=True
+            def worker():
+                try:self.events.put((self.checker(self.app_dir),None))
+                except Exception as error:self.events.put((None,str(error)))
+            threading.Thread(target=worker,daemon=True).start()
+        self.after_id=self.root.after(500,self.tick)
+
+def attach(root,button):
+    import tkinter as tk
+    root._available_update=None
+    root._update_status=tk.StringVar(root,value='Checking for updates…')
+    return Watcher(root,button)
