@@ -2,7 +2,7 @@
 
 # GhostKeys — Linux Sender
 
-Version **1.3.0** · Private repository · Role branch `sender-linux`
+Version **1.3.1** · Private repository · Role branch `sender-linux`
 
 **GhostKeys - Send text over SSH. Watch it type.**
 
@@ -78,3 +78,7 @@ Settings retain the legacy `ssh-hid-keyboard` identifiers: `~/.config/ssh-hid-ke
 See [TEST_REPORT.md](TEST_REPORT.md), [CHANGELOG.md](CHANGELOG.md) and the release’s exact native CI results for tested scope and platform skips. Developer usability checks are not a participant study or an unlimited hardware/soak guarantee. Icons are bundled offline; licenses/sources are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [ICON_SOURCES.json](ICON_SOURCES.json).
 
 Developer: **Progressive Prateek (@indipranisha)**. Repository: [GhostKeys](https://github.com/indipranisha/GhostKeys).
+
+## 1.3.1 update-status fix
+
+Once a newer stable release has been confirmed, its About dot stays visible during an offline retry. About reports the check error, and retries continue; a successful check clears the dot when no newer release remains. Private Git credentials are still required. Update from your existing role branch, fully Quit the tray instance and reopen the launcher. Configuration paths and OS permissions are unchanged.
