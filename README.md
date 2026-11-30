@@ -46,6 +46,7 @@ No direct USB HID mode, BIOS/UEFI input, arbitrary control keys, silent updates 
 | No connection on shared Wi-Fi | Check firewall, VPN routing and guest-network/client isolation. Use a reachable private LAN; sharing an SSID alone does not guarantee reachability. |
 | Port in use / old sender still owns receiver | Disconnect the old sender or choose a free Local Port. One sender owns the receiver at a time. |
 | Token invalid | Refresh/copy the token on the receiver, enter the new value in Settings and reconnect. |
+| Multi-step SSH MFA / hardware-backed SSH agent required | This release supports password, a single password-style keyboard-interactive prompt, or imported private keys. Multi-step MFA and external SSH-agent/security-key integrations are not supported. |
 | Host key changed | Verify the computer’s identity before replacing its trusted-host record. Reinstalling/clearing app data resets trust and saved settings; do not do this merely to bypass a warning. |
 | Paste unavailable in background | Open GhostKeys and paste there. Android restricts background clipboard reads. |
 | Very large text or emoji/layout differences | Start with a small sample in an ordinary destination editor. Unicode support depends on the receiver OS/layout; tabs/control characters are rejected rather than silently expanded. |

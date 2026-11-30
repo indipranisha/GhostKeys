@@ -77,6 +77,7 @@ class MainActivity:ComponentActivity() {
             }
         } }
     }
+    override fun onStart() { super.onStart();vm.foreground() }
     override fun onStop() { vm.pause();super.onStop() }
     override fun onDestroy() { connectivity.unregisterNetworkCallback(callback);super.onDestroy() }
 }

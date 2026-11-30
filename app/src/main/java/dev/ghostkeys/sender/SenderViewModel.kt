@@ -32,6 +32,9 @@ class SenderViewModel(application: Application): AndroidViewModel(application) {
     private var typing: Job? = null
     private var playback: Playback? = null
     private var revision = -1L
+    private var disconnecting = false
+    private var afterDisconnect: (() -> Unit)? = null
+    private var lastSeen = 0L
     private var nextCheck = 0L
     private var checking = false
     private var approval: CountDownLatch? = null
@@ -88,11 +91,12 @@ class SenderViewModel(application: Application): AndroidViewModel(application) {
             } catch(e:Exception) {
                 withContext(NonCancellable+Dispatchers.IO) { candidate?.close() }
                 if(receiver===candidate)receiver=null
-                mutable.update { it.copy(busy=false,connected=false,armed=null,hostPrompt=null,status=if(e is CancellationException) "Disconnected" else "Connection failed: ${e.message}") }
+                mutable.update { it.copy(busy=disconnecting,connected=false,armed=null,hostPrompt=null,status=if(e is CancellationException) "Disconnected" else "Connection failed: ${e.message}") }
             }
         }
     }
     private fun accept(j:JSONObject) {
+        lastSeen=android.os.SystemClock.elapsedRealtime()
         val rev=j.optLong("state_revision",-1)
         mutable.update { old ->
             var n=old
@@ -110,7 +114,7 @@ class SenderViewModel(application: Application): AndroidViewModel(application) {
         viewModelScope.launch {
             try { val reply=withContext(Dispatchers.IO) { c.request(action) };if(receiver===c)accept(reply) }
             catch(e:Exception) { message(e.message ?: "Receiver control failed") }
-            finally { mutable.update { it.copy(busy=false) } }
+            finally { if(!disconnecting)mutable.update { it.copy(busy=false) } }
         }
     }
     fun send() {
@@ -143,15 +147,21 @@ class SenderViewModel(application: Application): AndroidViewModel(application) {
     fun pause() { if(state.value.sending) { playback?.paused=true;mutable.update { it.copy(paused=true,status="Paused — Start / Resume continues here") } } }
     fun stop() { typing?.cancel() }
     fun disconnect(reason:String="Disconnected", done:(()->Unit)?=null) {
-        if(state.value.busy && connectJob?.isActive!=true && done==null)return
+        if(done!=null)afterDisconnect=done
+        if(disconnecting)return
+        disconnecting=true
         hostAnswer(false);connectJob?.cancel();heartbeat?.cancel();typing?.cancel()
         val c=receiver;receiver=null
         mutable.update { it.copy(connected=false,armed=null,busy=true,speed=0,status=reason) }
         viewModelScope.launch {
             typing?.join()
             withContext(Dispatchers.IO) { try { c?.request("disconnect") } catch(_:Exception) {} finally { c?.close() } }
-            mutable.update { it.copy(busy=false,status=reason) };done?.invoke()
+            disconnecting=false;mutable.update { it.copy(busy=false,status=reason) };afterDisconnect?.invoke();afterDisconnect=null
         }
+    }
+    fun foreground() {
+        if(state.value.connected && android.os.SystemClock.elapsedRealtime()-lastSeen>=4000)disconnect("Connection expired while away. Reconnect and review the destination before restarting.")
+        checkUpdate()
     }
     fun checkUpdate(force:Boolean=false) {
         if(checking || !force && System.currentTimeMillis()<nextCheck)return
