@@ -26,3 +26,7 @@ Use the same teal primary actions, white cards, slate labels and compact spacing
 Humanise contains fixed/random character pause intervals, whole-millisecond pause bounds and Introduce typing mistakes/rate. Timing contains WPM/countdown. Apply a blurred 10% alpha shadow to the existing header/About logo without changing its 40/64-pixel dimensions or the brand artwork. Tooltips retain their existing native Mac/Windows behavior and plain Linux fallback.
 
 Timing/Humanise tabs use antialiased rounded shapes with compact padding, deep teal selected state/white text, pale teal inactive state/navy text, and retained ttk focus/keyboard traversal. Selected/unselected tabs have identical spacing and no panel border. The mistake explanation paragraph is removed; its controls and behavior stay intact.
+
+## 1.2.2 corner radii
+
+Use 6px radii for Timing/Humanise tabs and 4px radii for every application action button. Fixed corner regions preserve those radii as controls stretch. Button corner pixels match their parent surface, covering both white cards/dialogs and pale header/footer surfaces. Keep the existing palette, spacing, icons, tooltips and ttk focus/keyboard handling; share and dispose background images with their owning window.
