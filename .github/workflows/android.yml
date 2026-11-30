@@ -82,3 +82,5 @@ jobs:
             app/build/reports/androidTests/
             app/build/outputs/androidTest-results/
             app/build/outputs/screenshots/
+            /tmp/gk-ssh/receiver.log
+            /tmp/gk-ssh/sshd.log

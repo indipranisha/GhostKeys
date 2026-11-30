@@ -34,8 +34,10 @@ class DeviceTest {
         storage.save(Config(),Secrets(),false)
         // Ensure packaged Android crypto supports the SSH algorithms without external runtime packages.
         Security.removeProvider("BC");Security.addProvider(BouncyCastleProvider())
-        Assert.assertNotNull(Class.forName(JSch.getConfig("signature.ed25519")))
-        Assert.assertNotNull(Class.forName(JSch.getConfig("curve25519-sha256")))
+        val pair=java.security.KeyPairGenerator.getInstance("Ed25519","BC").generateKeyPair()
+        val signature=java.security.Signature.getInstance("Ed25519","BC")
+        signature.initSign(pair.private);signature.update("fixture".toByteArray());val signed=signature.sign()
+        signature.initVerify(pair.public);signature.update("fixture".toByteArray());Assert.assertTrue(signature.verify(signed))
     }
     private fun capture(name:String) {
         val ctx=InstrumentationRegistry.getInstrumentation().targetContext

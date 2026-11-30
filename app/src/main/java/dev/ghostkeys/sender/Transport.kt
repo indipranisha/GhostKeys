@@ -80,7 +80,7 @@ class SshReceiver(private val dir: File, private val config: Config, private val
     override fun request(path:String,data:JSONObject):JSONObject {
         check(session?.isConnected == true) { "SSH disconnected" }
         val body = JSONObject(data.toString()).put("client_id",identity).toString().toRequestBody("application/json".toMediaType())
-        val req = Request.Builder().url("http://127.0.0.1:${config.localPort}/$path").header("Authorization","Bearer ${secrets.token}").post(body).build()
+        val req = Request.Builder().url("http://127.0.0.1:${config.localPort}/$path").header("Authorization","Bearer ${secrets.token}").header("Connection","close").post(body).build()
         http.newCall(req).execute().use { response ->
             val raw = response.body?.string() ?: error("Empty receiver response")
             require(raw.length <= 65536) { "Invalid receiver response" }
