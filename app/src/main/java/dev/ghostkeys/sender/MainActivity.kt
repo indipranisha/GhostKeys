@@ -110,7 +110,7 @@ class MainActivity:ComponentActivity() {
         if(stacked) {
             Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(2.dp)) {
                 if(icon!=null)Image(painterResource(icon),null,Modifier.size(14.dp))
-                Text(label,fontSize=11.sp,lineHeight=14.sp,textAlign=androidx.compose.ui.text.style.TextAlign.Center)
+                Text(label,modifier=Modifier.fillMaxWidth(),fontSize=11.sp,lineHeight=14.sp,textAlign=androidx.compose.ui.text.style.TextAlign.Center)
             }
         } else {
             if(icon!=null) { Image(painterResource(icon),null,Modifier.size(if(compact)14.dp else 18.dp));Spacer(Modifier.width(if(compact)3.dp else 5.dp)) }

@@ -13,6 +13,8 @@ adb shell "run-as dev.ghostkeys.sender sh -c 'cat > files/previous-release.apk'"
 adb shell appops set dev.ghostkeys.sender REQUEST_INSTALL_PACKAGES allow
 mkdir -p app/build/outputs/device-tests app/build/outputs/screenshots
 adb shell am instrument -w -r dev.ghostkeys.sender.test/androidx.test.runner.AndroidJUnitRunner | tee app/build/outputs/device-tests/instrumentation.txt
+# Retain screenshots even when an assertion fails, before validating the test summary.
+adb pull /sdcard/Android/data/dev.ghostkeys.sender/files/screenshots app/build/outputs/screenshots || true
 # am instrument can exit zero on test failures: require explicit success for every expected test.
 python3 - <<'PY'
 from pathlib import Path
@@ -30,4 +32,3 @@ for cls,name in [('DeviceTest','launchSettingsAboutAndKeystore'),('SshInteropTes
     ET.SubElement(suite,'testcase',classname='dev.ghostkeys.sender.'+cls,name=name)
 ET.ElementTree(suite).write('app/build/outputs/device-tests/results.xml',encoding='utf-8',xml_declaration=True)
 PY
-adb pull /sdcard/Android/data/dev.ghostkeys.sender/files/screenshots app/build/outputs/screenshots
