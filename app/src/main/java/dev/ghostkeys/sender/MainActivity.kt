@@ -31,6 +31,8 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.buildAnnotatedString
@@ -97,7 +99,7 @@ class MainActivity:ComponentActivity() {
             "Settings"->R.drawable.action_settings;"About"->R.drawable.action_about;"Quit"->R.drawable.action_quit
             "Connect"->R.drawable.action_connect;"Disconnect"->R.drawable.action_disconnect;"Arm"->R.drawable.action_arm;"Disarm"->R.drawable.action_disarm
             "Start / Resume"->R.drawable.action_start;"Pause"->R.drawable.action_pause;"Stop"->R.drawable.action_stop
-            "Copy"->R.drawable.action_copy;"Paste"->R.drawable.action_paste;"Clear"->R.drawable.action_clear;"Save"->R.drawable.action_save
+            "Cut"->R.drawable.action_cut;"Select all"->R.drawable.action_select_all;"Undo"->R.drawable.action_undo;"Copy"->R.drawable.action_copy;"Paste"->R.drawable.action_paste;"Clear"->R.drawable.action_clear;"Save"->R.drawable.action_save
             "Repository"->R.drawable.action_repository;"Update","Check updates"->R.drawable.action_update
             else->null
         }
@@ -122,6 +124,18 @@ class MainActivity:ComponentActivity() {
     var about by rememberSaveable { mutableStateOf(false) }
     var humanise by rememberSaveable { mutableStateOf(false) }
     val clipboard=LocalClipboardManager.current
+    var editorValue by remember { mutableStateOf(TextFieldValue(s.text)) }
+    val history=remember { mutableStateListOf<TextFieldValue>() }
+    fun edit(next:TextFieldValue) {
+        if(next.text!=editorValue.text) {
+            history.add(editorValue)
+            while(history.size>20 || history.sumOf { it.text.length }>2_000_000)history.removeAt(0)
+        }
+        editorValue=next;vm.text(next.text)
+    }
+    LaunchedEffect(s.text) {
+        if(editorValue.text!=s.text)editorValue=TextFieldValue(s.text,TextRange(s.sentEnd.coerceIn(0,s.text.length)))
+    }
     Column(Modifier.fillMaxSize().safeDrawingPadding().imePadding().verticalScroll(rememberScrollState()).padding(12.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
         Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
             Image(painterResource(R.drawable.ghostkeys_logo),"GhostKeys logo",Modifier.size(40.dp))
@@ -149,9 +163,22 @@ class MainActivity:ComponentActivity() {
         }
         Panel("Text to send") {
             FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-                GButton("Copy",{clipboard.setText(AnnotatedString(s.text))})
-                GButton("Paste",{clipboard.getText()?.let { vm.text(it.text) }},!s.sending)
-                GButton("Clear",{vm.text("")},!s.sending)
+                GButton("Cut",{
+                    val range=editorValue.selection
+                    clipboard.setText(AnnotatedString(editorValue.text.substring(range.min,range.max)))
+                    edit(TextFieldValue(editorValue.text.removeRange(range.min,range.max),TextRange(range.min)))
+                },!s.sending&&!editorValue.selection.collapsed)
+                GButton("Copy",{
+                    val range=editorValue.selection
+                    clipboard.setText(AnnotatedString(if(!s.sending&&!range.collapsed)editorValue.text.substring(range.min,range.max)else s.text))
+                },s.text.isNotEmpty())
+                GButton("Paste",{clipboard.getText()?.let { value ->
+                    val range=editorValue.selection
+                    edit(TextFieldValue(editorValue.text.replaceRange(range.min,range.max,value.text),TextRange(range.min+value.length)))
+                }},!s.sending)
+                GButton("Select all",{editorValue=editorValue.copy(selection=TextRange(0,editorValue.text.length))},!s.sending)
+                GButton("Undo",{if(history.isNotEmpty()){editorValue=history.removeAt(history.lastIndex);vm.text(editorValue.text)}},!s.sending&&history.isNotEmpty())
+                GButton("Clear",{edit(TextFieldValue(""))},!s.sending)
             }
             if(s.sending) {
                 val scroll=rememberScrollState()
@@ -171,7 +198,7 @@ class MainActivity:ComponentActivity() {
                 Box(Modifier.fillMaxWidth().height(180.dp).background(Color(0xfff7f9fc)).verticalScroll(scroll).padding(10.dp)) {
                     SelectionContainer { Text(highlighted,onTextLayout={layout=it}) }
                 }
-            } else OutlinedTextField(s.text,vm::text,Modifier.fillMaxWidth().heightIn(min=180.dp),placeholder={Text("Paste text here…")})
+            } else OutlinedTextField(editorValue,{edit(it)},Modifier.fillMaxWidth().heightIn(min=180.dp),placeholder={Text("Paste text here…")})
             Text("Words: ${wordCount(s.text)}  ·  Characters: ${characterCount(s.text)}",fontSize=12.sp,color=Muted,modifier=Modifier.align(Alignment.End))
         }
         Panel("Typing preferences") {
