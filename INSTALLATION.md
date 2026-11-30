@@ -32,7 +32,7 @@ If an old launcher is missing, pull this branch and rerun the installer once. Ev
 
 ## Update
 
-Use **About → Check for updates**, then quit and reopen. The first upgrade from an older installation without Update requires `git pull --ff-only` followed by this branch's installer. Upgrade both endpoints to 0.16.0 before using sender Arm/Disarm. The sender rejects an older receiver that lacks remote controls.
+Use **About → Check for updates**, then quit and reopen. The first upgrade from an older installation without Update requires `git pull --ff-only` followed by this branch's installer. Upgrade both endpoints to 1.0.0-beta before using sender Arm/Disarm. The sender rejects an older receiver that lacks remote controls.
 
 ## Configuration and troubleshooting
 
@@ -49,3 +49,7 @@ Quit sender/receiver is immediately to the right of About. Sender Minimize to tr
 During playback the current character is highlighted amber while in flight and teal after acknowledgement; previously acknowledged text stays pale green and the editor scrolls to follow it. Pausing retains that position. Highlights track the submitted text, including spaces, line breaks and Unicode; temporary typo/backspace events are represented by their intended character. Input errors do not mark uncertain characters as acknowledged.
 
 Renaming preserves saved credentials/settings in the legacy `ssh-hid-keyboard` configuration directory. After updating, fully Quit the previous application, then reopen **GhostKeys** from the new Desktop/Application shortcut. See BRAND.md for the logo canvas and exact tagline.
+
+## 1.0.0-beta acceptance
+
+After updating, fully Quit old sender/receiver tray instances, then double-click the new GhostKeys launcher. Verify About shows **1.0.0-beta**. Test Minimize, tray Show, right-click/menu-bar actions and shortcut reopening. Quit one endpoint and confirm the peer turns red/disconnected within 4 seconds (receiver quit) or 5 seconds (silent sender loss). A receiver left running may correctly show **Armed · no sender** until you Disarm it. If there is no usable tray host, use the taskbar/Dock or reopen the shortcut. Install/update from the original role Git checkout; configuration and credential-store identifiers are preserved.
