@@ -30,8 +30,14 @@ jobs:
           set -euo pipefail
           signer=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
           "$signer" verify --verbose --print-certs GhostKeys-1.3.0-android.apk > signature.txt
-          expected=$(cat expected-certificate.txt)
-          grep -F "Signer #1 certificate SHA-256 digest: $expected" signature.txt
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          expected=Path('expected-certificate.txt').read_text().strip().lower()
+          fingerprints=set(re.findall(r'certificate SHA-256 digest:\s*([0-9a-fA-F]{64})',Path('signature.txt').read_text()))
+          assert {value.lower() for value in fingerprints}=={expected},'Unexpected APK signing certificate'
+          print('Verified the APK signing certificate SHA256:',expected)
+          PY
       - name: Publish immutable version and APK assets
         run: |
           set -euo pipefail

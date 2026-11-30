@@ -4,7 +4,7 @@
 
 The native Kotlin/Compose sender targets SDK 36 and supports API 26+. JDK 17, Gradle 8.13, AGP 8.13.0 and pinned dependency versions build the APK. Runtime SSH, crypto, HTTP, UI libraries, Fluent images and license notices are bundled; Python, Termux and external SSH packages are not required on the phone.
 
-The release verification.json identifies the exact source commit, tree and workflow run for every role. The locally signed APK must have identical application ZIP entries to that run's unsigned release APK before publication. Google's apksig verifies v1/v2/v3 signatures; the release workflow independently checks the certificate using apksigner. The persistent private signing key remains outside Git and CI.
+The release verification.json identifies the exact source commit, tree and workflow run for every role. The locally signed APK must have identical application ZIP entries to that run's unsigned release APK before publication. Google's apksig validates the APK for the supported API 26+ range; v1/v2/v3 signing is enabled; the release workflow independently checks the certificate using apksigner. The persistent private signing key remains outside Git and CI.
 
 All four packaged native ABIs are present (arm64-v8a, armeabi-v7a, x86 and x86_64). ELF load segments and uncompressed APK native-library offsets are aligned to 16 KB.
 
