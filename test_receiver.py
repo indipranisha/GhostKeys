@@ -76,4 +76,24 @@ class ReceiverTests(unittest.TestCase):
             self.gate.end_session();self.assertTrue(self.gate.armed)
         self.assertEqual(self.backend.output,' a  b\n\nC '*30)
 
+    def test_receiver_quit_clears_peer_and_rejects_late_heartbeat(self):
+        self.request('connect');self.request('arm')
+        self.assertTrue(self.request('heartbeat')['online'])
+        self.gate.shutdown()
+        self.assertFalse(self.gate.armed);self.assertIsNone(self.gate.owner)
+        with self.assertRaises(HTTPError):self.request('heartbeat')
+        with self.assertRaises(HTTPError):self.request('connect')
+        self.gate.arm();self.assertFalse(self.gate.armed)
+
+    def test_sender_quit_and_abrupt_loss_clear_connection_without_disarming(self):
+        self.request('connect');self.request('arm');self.request('disconnect')
+        self.assertIsNone(self.gate.owner);self.assertEqual(self.gate.peer,{})
+        self.assertTrue(self.gate.armed)
+        self.request('connect',{'peer':{'ip':'192.0.2.1'}})
+        self.gate.last_seen=time.monotonic()-LEASE_SECONDS-.01
+        self.gate.expire()
+        self.assertIsNone(self.gate.owner);self.assertEqual(self.gate.peer,{})
+        self.assertTrue(self.gate.armed)
+        with self.assertRaises(HTTPError):self.request('heartbeat')
+
 if __name__=='__main__':unittest.main()

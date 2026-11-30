@@ -2,6 +2,21 @@
 import random
 import math
 
+# Application heartbeat; an SSH daemon alone is not a live GhostKeys peer.
+HEARTBEAT_SECONDS = 1.0
+STATUS_TIMEOUT_SECONDS = 4.0
+LEASE_SECONDS = 5.0
+
+class PeerHealth:
+    def __init__(self):
+        self.last_seen = None
+    def seen(self, now):
+        self.last_seen = now
+    def clear(self):
+        self.last_seen = None
+    def fresh(self, now):
+        return self.last_seen is not None and 0 <= now-self.last_seen < STATUS_TIMEOUT_SECONDS
+
 def settings(wpm, frequency, low, high):
     wpm, frequency, low, high = float(wpm), int(frequency), float(low), float(high)
     if not all(math.isfinite(v) for v in (wpm, low, high)):

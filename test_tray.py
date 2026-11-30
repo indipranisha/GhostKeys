@@ -3,7 +3,7 @@ import sys
 import tkinter as tk
 import unittest
 from unittest.mock import Mock,patch
-from tray import Tray,desktop_supports_tray
+from tray import Tray,desktop_supports_tray,interactive_icon_class
 from ui import show_window
 class TrayTests(unittest.TestCase):
  def test_no_restore_backend_minimizes_to_taskbar(self):
@@ -21,6 +21,28 @@ class TrayTests(unittest.TestCase):
   connection.close.assert_called_once()
  def test_sender_show_routes_to_window_event(self):
   events=queue.Queue();Tray(events,'sender').emit('show');self.assertEqual(events.get_nowait(),('window','show'))
+ def test_tray_host_loss_restores_taskbar_access(self):
+  root=Mock();root.state.return_value='withdrawn';tray=Tray(queue.Queue())
+  tray.check(root);root.deiconify.assert_called_once();root.iconify.assert_called_once()
+ def test_xorg_clicks_offer_show_and_popup_menu(self):
+  class Base:
+   __module__='pystray._xorg'
+   def __call__(self):self.show()
+  from types import SimpleNamespace
+  with patch('tray.sys.platform','linux'):
+   icon=interactive_icon_class(Base)();icon.show=Mock();icon.ghostkeys_menu=Mock()
+   icon._on_button_press(SimpleNamespace(detail=1));icon.show.assert_called_once()
+   icon._on_button_press(SimpleNamespace(detail=3));icon.ghostkeys_menu.assert_called_once()
+ def test_popup_actions_are_available_while_window_hidden(self):
+  root=tk.Tk();self.addCleanup(root.destroy);root.withdraw()
+  events=queue.Queue();tray=Tray(events,'sender');self.addCleanup(tray.close)
+  with patch.object(tk.Menu,'tk_popup') as popup:tray.popup(root);popup.assert_called_once()
+  root.update()
+  self.assertEqual(tray._popup.entrycget(0,'label'),'Show GhostKeys Sender')
+  tray._popup.invoke(0);self.assertEqual(events.get_nowait(),('window','show'))
+  show_window(root);root.update();self.assertEqual(root.state(),'normal')
+  tray._popup.invoke(1);self.assertEqual(events.get_nowait(),('window','hide'))
+  tray._popup.invoke(3);self.assertEqual(events.get_nowait(),('window','quit'))
  def test_mac_menu_restores_hidden_window(self):
   if sys.platform!='darwin':self.skipTest('Native Mac menu test')
   root=tk.Tk();self.addCleanup(root.destroy);events=queue.Queue();tray=Tray(events)
@@ -30,5 +52,6 @@ class TrayTests(unittest.TestCase):
    tray._menu.performActionForItemAtIndex_(0)
    self.assertEqual(events.get(timeout=1),'show');show_window(root);root.update()
    self.assertEqual(root.state(),'normal');self.assertTrue(root.winfo_viewable())
+   tray._menu.performActionForItemAtIndex_(1);self.assertEqual(events.get(timeout=1),'hide')
   finally:tray.close()
 if __name__=='__main__':unittest.main()
