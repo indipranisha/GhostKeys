@@ -13,17 +13,17 @@ import string
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from tkinter import ttk
-from ui import theme, header, card, about, bind_clipboard, ConnectionLight, Button, show_window
-from network import machine_info, details
+from ui import theme, header, card, about, bind_clipboard, ConnectionLight, StatusTag, Button, show_window
+from network import machine_info, details, transfer_details
 from receiver_settings import Listener, load as load_preferences, validate as validate_preferences, config_path as preferences_path
-from common import normalize, LEASE_SECONDS, HEARTBEAT_SECONDS
+from common import normalize, LEASE_SECONDS, HEARTBEAT_SECONDS, TransferStats
 APP_VERSION=Path(__file__).with_name("VERSION").read_text().strip()
 
 class Gate:
     def __init__(self,backend):
         self.backend=backend;self.lock=threading.RLock()
         self.owner=None;self.peer={};self.last_seen=0;self.bytes=0;self.maintenance=False;self.online=True
-        self.state_revision=0;self.armed=False;self.end_session()
+        self.state_revision=0;self.armed=False;self.transfer=TransferStats();self.token=None;self.end_session()
     def disarm(self):
         with self.lock:
             if self.armed:self.state_revision+=1
@@ -34,7 +34,16 @@ class Gate:
     def expire(self):
         with self.lock:
             if self.owner and time.monotonic()-self.last_seen > LEASE_SECONDS:
-                self.end_session();self.owner=None;self.peer={}
+                self.disconnect()
+    def disconnect(self):
+        with self.lock:
+            self.end_session();self.owner=None;self.peer={}
+    def rotate_token(self,persist):
+        with self.lock:
+            token=secrets.token_urlsafe(32)
+            persist(token)  # A failed write must leave the previous token/session usable.
+            self.token=token;self.disconnect()
+            return token
     def touch(self,owner):
         self.expire()
         if not self.online:raise ValueError('Receiver has quit')
@@ -48,6 +57,7 @@ class Gate:
             if not isinstance(owner,str) or not 16 <= len(owner) <= 128: raise ValueError('Invalid sender identity')
             if self.owner and owner != self.owner: raise ValueError('Another sender is connected')
             if not isinstance(peer,dict): raise ValueError('Invalid peer metadata')
+            if owner!=self.owner:self.transfer=TransferStats()
             self.peer={key:str(peer.get(key,''))[:160] for key in ('ip','ssh_port','local_port','receiver_host')}
             self.owner=owner;self.last_seen=time.monotonic()
     def arm(self):
@@ -62,36 +72,38 @@ class Gate:
             if self.session: raise ValueError('A typing session is already active. Stop or disconnect the sender before starting again.')
             self.backend.check();self.pid=self.backend.focus();self.session=secrets.token_hex(16)
             return self.session
-    def key(self,session,char):
+    def key(self,session,char,*,record=True):
         with self.lock:
             if not self.armed or not self.session or session != self.session: raise ValueError('Session ended; start a new send')
             if not isinstance(char,str) or len(char)!=1 or normalize(char)!=char: raise ValueError('Expected one supported character')
             self.backend.check();self.backend.emit(char);self.bytes+=len(char.encode())
+            if record:self.transfer.add(char)
 
     def corrected_key(self,session,char,wrong):
         with self.lock:
             if not isinstance(char,str) or char not in string.ascii_letters or len(char)!=1 or not isinstance(wrong,str) or len(wrong)!=1 or wrong not in string.ascii_letters or wrong==char:
                 raise ValueError('Correction requires two different ASCII letters')
             # One acknowledged operation: pause/stop can only interrupt between complete corrections.
-            self.key(session,wrong)
+            self.key(session,wrong,record=False)
             time.sleep(.08)
             self.backend.check();self.backend.emit('\b');self.bytes+=1
             time.sleep(.06)
-            self.key(session,char)
+            self.key(session,char,record=False);self.transfer.add(char)
 
 def handler(gate,token):
+    gate.token=token
     class Handler(BaseHTTPRequestHandler):
         def log_message(self,*args): pass
         def do_POST(self):
             self.connection.settimeout(3)
             status,reply=200,{}
             try:
-                if not hmac.compare_digest(self.headers.get('Authorization',''),'Bearer '+token): raise ValueError('Invalid token')
                 size=int(self.headers.get('Content-Length','0'))
                 if not 0 < size <= 4096: raise ValueError('Invalid request size')
                 data=json.loads(self.rfile.read(size))
                 if not isinstance(data,dict): raise ValueError('Expected object')
                 with gate.lock:
+                    if not hmac.compare_digest(self.headers.get('Authorization',''),'Bearer '+gate.token): raise ValueError('Invalid token')
                     if self.path=='/connect': gate.connect(data.get('client_id'),data.get('peer',{}))
                     else:
                         gate.touch(data.get('client_id'))
@@ -106,11 +118,12 @@ def handler(gate,token):
                         elif self.path=='/stop':
                             if data.get('session') != gate.session: raise ValueError('Invalid session')
                             gate.end_session()
-                        elif self.path=='/disconnect': gate.end_session();gate.owner=None;gate.peer={}
+                        elif self.path=='/disconnect': gate.disconnect()
                         else: raise ValueError('Unknown operation')
                     if self.path in ('/connect','/heartbeat'):
-                        reply={**self.server.info,'port':self.server.server_port,'bytes':gate.bytes,'armed':gate.armed,'online':gate.online,'state_revision':gate.state_revision,'version':APP_VERSION,'features':['persistent_arming_v2','corrected_key','remote_arm']}
+                        reply={**self.server.info,'port':self.server.server_port,'bytes':gate.bytes,'armed':gate.armed,'online':gate.online,'state_revision':gate.state_revision,'version':APP_VERSION,'features':['persistent_arming_v2','corrected_key','remote_arm','transfer_stats_v1']}
                         reply['ip']=gate.peer.get('receiver_host') or self.server.info.get('ip','—')
+                    reply['transfer']=gate.transfer.snapshot()
             except Exception as error: status,reply=400,{'error':str(error)}
             body=json.dumps(reply).encode()
             self.send_response(status);self.send_header('Content-Type','application/json');self.send_header('Content-Length',str(len(body)));self.end_headers()
@@ -118,18 +131,30 @@ def handler(gate,token):
             except OSError: pass
     return Handler
 
-def load_token():
+def token_path():
     directory=Path(os.environ.get('APPDATA',Path.home()/'.config'))/'ssh-hid-keyboard'
     directory.mkdir(parents=True,exist_ok=True)
-    path=directory/'receiver-token'
+    return directory/'receiver-token'
+
+def save_token(token,path=None):
+    import tempfile
+    path=Path(path or token_path());path.parent.mkdir(parents=True,exist_ok=True)
+    fd,name=tempfile.mkstemp(prefix='.receiver-token-',dir=path.parent)
+    try:
+        with os.fdopen(fd,'w') as file:
+            file.write(token+'\n');file.flush();os.fsync(file.fileno())
+        os.chmod(name,0o600);os.replace(name,path)
+    finally:
+        Path(name).unlink(missing_ok=True)
+
+def load_token():
+    path=token_path()
     try:
         token=path.read_text().strip()
         if len(token)>=32: return token
     except FileNotFoundError: pass
     token=secrets.token_urlsafe(32)
-    fd=os.open(path,os.O_WRONLY|os.O_CREAT|os.O_TRUNC,0o600)
-    with os.fdopen(fd,'w') as file:file.write(token+'\n')
-    os.chmod(path,0o600)
+    save_token(token,path)
     return token
 
 def run_receiver(commands,instance):
@@ -148,31 +173,36 @@ def run_receiver(commands,instance):
     preferences['receiver_port']=listener.port
     root=tk.Tk();version=APP_VERSION
     root.title(f'GhostKeys {version} — Receiver')
-    theme(root);root.minsize(640,420);root.geometry('700x440')
+    theme(root);root.minsize(780,350);root.geometry('800x350')
     state_card=ttk.Frame(root,style='Card.TFrame',padding=10);state_card.pack(fill='x',padx=16,pady=(0,8))
-    status=tk.StringVar();connection=tk.StringVar(value=details(None,listener.server.info.get('ip'),'—',listener.port))
-    state_label=ttk.Label(state_card,textvariable=status,style='Tag.TLabel');state_label.pack(side='left',padx=(0,12))
+    connection=tk.StringVar(value=details(None,listener.server.info.get('ip'),'—',listener.port,preferences['ssh_port'])+'\n'+transfer_details(gate.transfer.snapshot()))
+    indicators=ttk.Frame(state_card,style='Card.TFrame');indicators.pack(side='left')
+    ssh_light=ConnectionLight(indicators);ssh_light.pack(side='left',padx=(0,10))
+    state_label=StatusTag(indicators);state_label.receiver(False);state_label.pack(side='left')
     actions=ttk.Frame(state_card,style='Card.TFrame');actions.pack(side='right')
     arm_button=Button(actions,text='Arm receiver',style='Primary.TButton',command=gate.arm);arm_button.pack(side='left',padx=(0,8))
     disarm_button=Button(actions,text='Disarm',style='Danger.TButton',command=gate.disarm);disarm_button.pack(side='left')
-    token_card=card(root,'Pair with a sender');token_card.pack(fill='x',padx=16,pady=(0,8))
-    ttk.Label(token_card,text='Share privately with the sender.',style='Muted.TLabel').pack(anchor='w',pady=(0,6))
+    disconnect_button=Button(actions,text='Disconnect',command=gate.disconnect);disconnect_button.pack(side='left',padx=(8,0))
+    token_card=card(root,'Receiver token · share privately');token_card.pack(fill='x',padx=16,pady=(0,8))
     token_row=ttk.Frame(token_card,style='Card.TFrame');token_row.pack(fill='x')
-    entry=ttk.Entry(token_row);entry.insert(0,token);entry.configure(state='readonly');entry.pack(side='left',fill='x',expand=True,padx=(0,10));bind_clipboard(entry)
-    copy_status=tk.StringVar()
+    token_value=tk.StringVar(value=token)
+    entry=ttk.Entry(token_row,textvariable=token_value,state='readonly');entry.pack(side='left',fill='x',expand=True,padx=(0,10));bind_clipboard(entry)
+    notice=tk.StringVar(value='Arming persists until Disarm or Quit.')
     def copy_token():
         try:
-            root.clipboard_clear();root.clipboard_append(token)
-            copy_status.set('Token copied');root.after(2500,lambda:copy_status.set(''))
-        except tk.TclError:copy_status.set('Clipboard unavailable; select and copy the token manually')
-    Button(token_row,text='Copy Token',command=copy_token).pack(side='right')
-    # Clipboard feedback appears beside the token without reserving a blank row.
-    ttk.Label(token_row,textvariable=copy_status,style='Muted.TLabel').pack(side='right',padx=6)
-    network=ttk.Frame(root,style='Card.TFrame',padding=10);network.pack(fill='both',expand=True,padx=16,pady=(0,8))
-    ssh_light=ConnectionLight(network,peer='SSH / Sender');ssh_light.pack(anchor='w',pady=(0,6))
+            root.clipboard_clear();root.clipboard_append(token_value.get());notice.set('Token copied.')
+        except tk.TclError:notice.set('Select and copy the token manually; clipboard unavailable.')
+    def refresh_token():
+        if updating:return
+        try:
+            token_value.set(gate.rotate_token(save_token));notice.set('Token refreshed. Share it privately and reconnect the sender.')
+        except OSError:notice.set('Token could not be saved; previous token and connection retained.')
+    Button(token_row,text='',icon='copy',tooltip='Copy token',style='Icon.TButton',command=copy_token).pack(side='left',padx=(0,6))
+    refresh_button=Button(token_row,text='',icon='update',tooltip='Refresh token',style='Icon.TButton',command=refresh_token);refresh_button.pack(side='left')
+    network=ttk.Frame(root,style='Card.TFrame',padding=10);network.pack(fill='x',padx=16,pady=(0,8))
     ttk.Label(network,textvariable=connection,style='Muted.TLabel',wraplength=650,justify='left').pack(anchor='w')
 
-    footer=ttk.Frame(root,padding=(16,0,16,12));footer.pack(fill='x')
+    footer=ttk.Frame(root,padding=(16,0,16,12));footer.pack(side='bottom',fill='x')
     tray=Tray(commands,role='receiver')
     tray.start()
     def hide():
@@ -189,8 +219,8 @@ def run_receiver(commands,instance):
             messagebox.showinfo('Update','Disconnect the sender and disarm the receiver before updating.');return
         from updater import start
         start(Path(__file__).resolve().parent,commands)
-    ttk.Label(footer,text='Armed until Disarm or Quit',style='Subtitle.TLabel').pack(side='left',padx=(0,10))
-    Button(footer,text='Minimize to tray',command=hide).pack(side='left')
+    ttk.Label(footer,textvariable=notice,style='Subtitle.TLabel',wraplength=520).pack(side='left',padx=(0,10))
+    Button(footer,text='Minimize to tray',command=hide).pack(side='right')
     if tray.error: ttk.Label(network,text=tray.error,style='Muted.TLabel',wraplength=700).pack(anchor='w')
     closing=False;poll_after=None
     def close():
@@ -223,7 +253,7 @@ def run_receiver(commands,instance):
                 values=validate_preferences({key:value.get() for key,value in fields.items()})
                 listener.apply(values)
                 preferences.update(values)
-                connection.set(details(None,listener.server.info.get('ip'),'—',listener.port,preferences['ssh_port']))
+                connection.set(details(None,listener.server.info.get('ip'),'—',listener.port,preferences['ssh_port'])+'\n'+transfer_details(gate.transfer.snapshot()))
                 dialog.destroy()
             except (OSError,ValueError) as error:messagebox.showerror('Receiver settings',str(error),parent=dialog)
             finally:gate.maintenance=False
@@ -234,6 +264,9 @@ def run_receiver(commands,instance):
     first=root.winfo_children()[0]
     header(root,'Receiver  /  Keyboard input',[('Settings',settings_dialog),('About',lambda:about(root,update)),('Quit receiver',close)])
     root.winfo_children()[-1].pack_configure(before=first)
+    root.update_idletasks()
+    compact_height=max(350,root.winfo_reqheight())
+    root.minsize(780,compact_height);root.geometry(f'800x{compact_height}')
     last_bytes=0;last_time=time.monotonic()
     def poll():
         nonlocal last_bytes,last_time,updating,poll_after
@@ -260,17 +293,19 @@ def run_receiver(commands,instance):
         with gate.lock:
             gate.expire()
 
-            status.set('Updating…' if updating else (('Armed' if gate.armed else 'Disarmed')+(' · no sender' if not gate.owner else '')))
-            state_label.configure(style='Tag.TLabel')
+            state_label.receiver(gate.armed)
             ssh_light.set(bool(gate.owner))
             arm_button.state(['disabled'] if gate.armed or updating else ['!disabled'])
             disarm_button.state(['!disabled'] if gate.armed and not updating else ['disabled'])
+            disconnect_button.state(['!disabled'] if gate.owner and not updating else ['disabled'])
+            refresh_button.state(['disabled'] if updating else ['!disabled'])
             now=time.monotonic()
             if not updating and now-last_time>=HEARTBEAT_SECONDS:
-                speed=max(0,gate.bytes-last_bytes)/(now-last_time);last_bytes=gate.bytes;last_time=now
+                totals=gate.transfer.snapshot()
+                speed=max(0,totals['bytes']-last_bytes)/(now-last_time);last_bytes=totals['bytes'];last_time=now
                 peer=gate.peer
                 receiver_ip=peer.get('receiver_host') or listener.server.info.get('ip','—')
-                connection.set(('Connected' if gate.owner else 'Disconnected')+'  ·  '+details(peer.get('ip'),receiver_ip,peer.get('local_port','—'),listener.port,peer.get('ssh_port',preferences['ssh_port']))+f'  ·  {speed:.0f} B/s')
+                connection.set(details(peer.get('ip'),receiver_ip,peer.get('local_port','—'),listener.port,peer.get('ssh_port',preferences['ssh_port']))+'\n'+transfer_details(totals,speed if gate.owner else 0))
                 tray.check(root)
 
         if not closing: poll_after=root.after(50,poll)
