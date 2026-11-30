@@ -12,7 +12,7 @@ from pathlib import Path
 from tkinter import ttk, messagebox
 from ui import theme, header, card, about, clipboard, bind_clipboard, ConnectionLight, Button, show_window
 from network import resolve_address, details, local_address
-from common import settings, normalize
+from common import settings, normalize, PeerHealth, HEARTBEAT_SECONDS, STATUS_TIMEOUT_SECONDS
 from connection import (Tunnel, ReceiverClient, load_config, save_config, secrets_for, machine_info, CONFIG_DIR)
 
 class Playback:
@@ -76,6 +76,7 @@ class Sender:
         try: self.password, self.token = secrets_for(self.config)
         except Exception as error: self.credential_error = str(error)
         self.tunnel = self.client = None
+        self.health=PeerHealth();self.last_tray_check=0
         self.running = self.connecting = self.updating = False
         self.control_busy=False;self.receiver_armed=None;self.state_revision=-1;self.disconnecting=False
         self.cleanup_done=threading.Event();self.cleanup_done.set()
@@ -97,8 +98,8 @@ class Sender:
         self.disarm_button=Button(network_actions,text='Disarm',style='Danger.TButton',command=lambda:self.remote_control('disarm'));self.disarm_button.pack(side='left',padx=4)
         self.disconnect_button=Button(network_actions,text='Disconnect',command=self.disconnect);self.disconnect_button.pack(side='left',padx=4)
         indicators=ttk.Frame(network,style='Card.TFrame');indicators.pack(anchor='w')
-        self.ssh_light=ConnectionLight(indicators);self.ssh_light.pack(side='left')
-        self.receiver_state=tk.StringVar(value='Receiver: unknown')
+        self.ssh_light=ConnectionLight(indicators,peer='SSH / Receiver');self.ssh_light.pack(side='left')
+        self.receiver_state=tk.StringVar(value='Receiver: unavailable')
         ttk.Label(indicators,textvariable=self.receiver_state,style='Tag.TLabel').pack(side='left',padx=14)
         body=ttk.Frame(root);body.pack(fill='both',expand=True,padx=16)
         body.columnconfigure(0,weight=1);body.rowconfigure(0,weight=1)
@@ -155,7 +156,8 @@ class Sender:
         threading.Thread(target=self.monitor,daemon=True).start()
 
     def hide(self):
-        if self.tray:self.tray.minimize(self.root)
+        if self.tray:
+            if not self.tray.minimize(self.root):self.status.set(self.tray.error)
         else:self.root.iconify()
 
     def prepare_progress(self,text):
@@ -291,7 +293,8 @@ class Sender:
         self.connect_cancel.set();self.stop()
         client,tunnel=self.client,self.tunnel
         self.client=self.tunnel=None;self.receiver_armed=None;self.control_busy=False;self.state_revision=-1
-        self.connection.set(details(local_address(self.config['host']),self.config['host'],self.config['local_port'],self.config['receiver_port'],self.config['ssh_port']))
+        self.health.clear();self.receiver_state.set('Receiver: unavailable');self.ssh_light.set(False)
+        self.connection.set('Disconnected  ·  '+details(local_address(self.config['host']),self.config['host'],self.config['local_port'],self.config['receiver_port'],self.config['ssh_port']))
         if not client and not tunnel:return
         self.disconnecting=True;done=threading.Event();self.cleanup_done=done
         def worker():
@@ -333,11 +336,14 @@ class Sender:
 
     def monitor(self):
         previous=None;last_bytes=0;last_time=time.monotonic()
-        while not self.quit.wait(1):
+        next_poll=time.monotonic()+HEARTBEAT_SECONDS
+        while not self.quit.wait(max(0,next_poll-time.monotonic())):
+            next_poll=time.monotonic()+HEARTBEAT_SECONDS
             client=self.client
             if not client: continue
             try:
                 info=client.request('heartbeat')
+                if not info.get('online',True):raise ValueError('Receiver has quit')
                 now=time.monotonic()
                 if client is not previous: last_bytes=info['bytes'];last_time=now;previous=client
                 speed=max(0,info['bytes']-last_bytes)/max(.001,now-last_time)
@@ -345,8 +351,7 @@ class Sender:
                 config=self.active_config
                 if config:
                     text=details(config.get('sender_ip'),config['host'],config['local_port'],info['port'],config['ssh_port'])+f"  ·  {speed:.0f} B/s  ·  v{info.get('version','?')}"
-                    self.events.put(('receiver_state',(client,info['armed'],info.get('state_revision',0))))
-                    self.events.put(('connection',(client,text)))
+                    self.events.put(('heartbeat',(client,now,info,text)))
             except Exception as error: self.events.put(('lost',(client,str(error))))
 
     def poll(self):
@@ -355,6 +360,8 @@ class Sender:
                 kind,value=self.events.get_nowait()
                 if kind=='window':
                     if value=='show':show_window(self.root)
+                    elif value=='hide':self.hide()
+                    elif value=='menu' and self.tray:self.tray.popup(self.root)
                     elif value=='quit':
                         self.close()
                         if self.closing:return
@@ -370,6 +377,7 @@ class Sender:
                 elif kind=='connected':
                     self.tunnel,self.client,self.active_config=value;self.connecting=False
                     if self.connect_cancel.is_set(): self.disconnect();continue
+                    self.health.seen(time.monotonic())
                     self.connection.set('Connected | 0 text bytes/s');self.status.set('Connected. Arm receiver, focus destination, then Start.')
                 elif kind=='connect_error': self.connecting=False;self.status.set(value)
                 elif kind=='disconnected':self.disconnecting=False
@@ -383,13 +391,29 @@ class Sender:
                         self.state_revision=value[2];self.receiver_armed=value[1];self.receiver_state.set('Receiver: Armed' if value[1] else 'Receiver: Disarmed')
                 elif kind=='connection':
                     if value[0] is self.client: self.connection.set(value[1])
+                elif kind=='heartbeat':
+                    client,received,info,text=value
+                    if client is not None and client is self.client:
+                        if time.monotonic()-received>=STATUS_TIMEOUT_SECONDS:
+                            self.disconnect();self.status.set('Disconnected: receiver heartbeat expired')
+                        else:
+                            self.health.seen(received);self.connection.set(text)
+                            revision=info.get('state_revision',0)
+                            if revision>=self.state_revision:
+                                self.state_revision=revision;self.receiver_armed=info['armed']
+                                self.receiver_state.set('Receiver: Armed' if info['armed'] else 'Receiver: Disarmed')
                 elif kind=='lost':
                     if value[0] is self.client: self.disconnect();self.status.set('Disconnected: '+value[1])
                 elif kind=='done': self.running=False;self.text.configure(state='normal');self.status.set(value)
                 elif kind=='status' and not self.playback.paused.is_set(): self.status.set(value)
         except queue.Empty: pass
+        now=time.monotonic()
+        if self.client and self.health.last_seen is not None and not self.health.fresh(now):
+            self.disconnect();self.status.set('Disconnected: no receiver heartbeat for 4 seconds')
+        if self.tray and now-self.last_tray_check>=HEARTBEAT_SECONDS:
+            self.last_tray_check=now;self.tray.check(self.root)
         self.ssh_light.set(bool(self.client))
-        if not self.client:self.receiver_state.set('Receiver: unknown')
+        if not self.client:self.receiver_state.set('Receiver: unavailable')
         for button,enabled in [(self.connect_button,not(self.client or self.connecting or self.disconnecting or self.updating)),(self.disconnect_button,bool(self.client or self.connecting)),(self.start_button,bool(self.client) and not self.updating and (not self.running or not self.playback.stopped.is_set())),(self.pause_button,self.running and not self.playback.paused.is_set()),(self.stop_button,self.running),(self.arm_button,bool(self.client) and self.receiver_armed is False and not self.control_busy and not self.running),(self.disarm_button,bool(self.client) and self.receiver_armed is True and not self.control_busy)]:
             button.state(['!disabled'] if enabled else ['disabled'])
         if not self.quit.is_set(): self.poll_after=self.root.after(50,self.poll)

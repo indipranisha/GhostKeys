@@ -1,7 +1,7 @@
 import tkinter as tk
 from tkinter import ttk
 import unittest
-from ui import bind_clipboard,clipboard
+from ui import bind_clipboard,clipboard,theme,header,about
 
 class ClipboardTests(unittest.TestCase):
     @classmethod
@@ -36,4 +36,29 @@ class ClipboardTests(unittest.TestCase):
         widget=tk.Text(self.root);bind_clipboard(widget);widget.insert('1.0','snapshot');widget.configure(state='disabled')
         clipboard(widget,'select_all');clipboard(widget,'cut');self.assertEqual(self.root.clipboard_get(),'snapshot')
         clipboard(widget,'paste');self.assertEqual(widget.get('1.0','end-1c'),'snapshot');widget.destroy()
+
+    def test_about_brand_and_compact_actions(self):
+        from unittest.mock import Mock,patch
+        root=tk.Toplevel(self.root);theme(root)
+        self.addCleanup(root.destroy)
+        header(root,'Sender',[])
+        self.assertEqual((root._brand_logo.width(),root._brand_logo.height()),(40,40))
+        self.assertEqual(str(ttk.Style(root).lookup('Title.TLabel','font')), 'TkDefaultFont 13 bold')
+        update=Mock()
+        def descendants(widget):
+            return [child for node in widget.winfo_children() for child in [node,*descendants(node)]]
+        about(root,update);dialog=next(w for w in root.winfo_children() if isinstance(w,tk.Toplevel))
+        labels=[w.cget('text') for w in descendants(dialog) if isinstance(w,ttk.Label)]
+        self.assertFalse(any('Icons:' in text for text in labels))
+        self.assertIn('GhostKeys - Send text over SSH. Watch it type.',labels)
+        self.assertEqual(dialog._about_logo.width(),64)
+        buttons={w.cget('text'):w for w in descendants(dialog) if isinstance(w,ttk.Button)}
+        for name in ('Open repository','Check for updates'):
+            self.assertEqual(buttons[name].cget('style'),'Compact.TButton')
+            self.assertFalse(buttons[name].cget('image'))
+        with patch('ui.webbrowser.open') as open_repo:
+            buttons['Open repository'].invoke();open_repo.assert_called_once()
+        logo=dialog._about_logo
+        buttons['Check for updates'].invoke();update.assert_called_once()
+        self.assertIsNone(logo.name)
 if __name__=='__main__':unittest.main()
