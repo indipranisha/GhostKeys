@@ -54,7 +54,7 @@ class ClipboardTests(unittest.TestCase):
         self.assertEqual(dialog._about_logo.width(),64)
         buttons={w.cget('text'):w for w in descendants(dialog) if isinstance(w,ttk.Button)}
         for name in ('Open repository','Check for updates'):
-            self.assertEqual(buttons[name].cget('style'),'Compact.TButton')
+            self.assertTrue(buttons[name].cget('style').endswith('Compact.TButton'))
             self.assertFalse(buttons[name].cget('image'))
         with patch('ui.webbrowser.open') as open_repo:
             buttons['Open repository'].invoke();open_repo.assert_called_once()

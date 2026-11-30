@@ -12,6 +12,7 @@ class IconTests(unittest.TestCase):
   except tk.TclError as error:self.skipTest(str(error))
   theme(root);button=Button(root,text='About');button.pack()
   images=list(root._button_images.values())+[root._window_icon]
+  images.extend(photo for _,photos in root._rounded_button_styles.values() for photo in photos)
   root.destroy()
   self.assertTrue(all(photo.name is None for photo in images))
 
