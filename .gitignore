@@ -1,5 +1,8 @@
-__pycache__/
-*.py[cod]
-.venv/
-.env
-.DS_Store
+.gradle/
+**/build/
+local.properties
+*.jks
+*.keystore
+*.apk
+*.idsig
+.idea/

@@ -1,0 +1,13 @@
+<resources>
+    <style name="Theme.GhostKeys" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item><item name="android:colorAccent">#087e74</item>
+        <item name="android:windowLightStatusBar">true</item><item name="android:statusBarColor">#f0f5f5</item>
+        <item name="android:navigationBarColor">#f0f5f5</item><item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowActionModeOverlay">true</item>
+    </style>
+    <style name="Theme.GhostKeys.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#f0f5f5</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ghostkeys_logo</item>
+        <item name="postSplashScreenTheme">@style/Theme.GhostKeys</item>
+    </style>
+</resources>
