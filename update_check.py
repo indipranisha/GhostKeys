@@ -55,9 +55,10 @@ class Watcher:
         try:
             result,error=self.events.get_nowait();self.running=False
             self.next_check=self.clock()+(RETRY if error else INTERVAL)
-            self.root._available_update=result
+            # An offline retry cannot invalidate a release we already confirmed.
+            if not error:self.root._available_update=result
             self.root._update_status.set(error or (f'Version {result} is available.' if result else 'Up to date.'))
-            self.button.configure(text='About ●' if result else 'About')
+            self.button.configure(text='About ●' if self.root._available_update else 'About')
         except queue.Empty:pass
         if not self.running and self.clock()>=self.next_check:
             self.running=True

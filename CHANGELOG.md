@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.1
+
+- Keep the confirmed update dot during offline retry failures; clear it only after a successful current-version check.
+- Refresh role installation, permission and troubleshooting documentation and native acceptance evidence.
+
+
 Versions use Semantic Versioning. Before 1.0, a minor release may change the network protocol; upgrade both endpoints together.
 
 ## 1.3.0
