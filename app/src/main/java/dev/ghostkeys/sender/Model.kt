@@ -43,8 +43,8 @@ fun versionNumber(version: String): Long? {
 /** Independent pause and mistake random streams. Cursor advances only after acknowledgement. */
 class Playback(
     val text: String, val config: Config,
-    private val pauseRandom: Random = Random.Default,
-    private val mistakeRandom: Random = Random.Default,
+    private val pauseRandom: Random = Random(System.nanoTime()),
+    private val mistakeRandom: Random = Random(System.nanoTime()),
     private val sleep: suspend (Long) -> Unit = { delay(it) }
 ) {
     @Volatile var paused = false
@@ -68,6 +68,7 @@ class Playback(
         fun interval() = if (config.randomPauses) pauseRandom.nextInt(1, config.frequency + 1) else config.frequency
         var nextPause = if (config.frequency == 0) Int.MAX_VALUE else interval()
         var sent = 0
+        val totalCharacters = characterCount(text)
         while (cursor < text.length) {
             waitMs(0)
             val char = String(Character.toChars(text.codePointAt(cursor)))
@@ -80,7 +81,7 @@ class Playback(
             }
             send(char, wrong) // Never retry uncertain input.
             progress(cursor, end, true); cursor = end; sent++
-            report("Sent $sent/${characterCount(text)} characters")
+            report("Sent $sent/${totalCharacters} characters")
             if (cursor < text.length) {
                 waitMs(60000L / (5 * config.wpm))
                 if (sent == nextPause) {

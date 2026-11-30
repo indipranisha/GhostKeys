@@ -32,6 +32,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -152,12 +153,22 @@ class MainActivity:ComponentActivity() {
                 GButton("Clear",{vm.text("")},!s.sending)
             }
             if(s.sending) {
-                SelectionContainer {
-                    Text(buildAnnotatedString {
-                        append(s.text)
-                        if(s.sentEnd>0)addStyle(SpanStyle(background=Color(0xffdff4ec)),0,s.sentEnd.coerceAtMost(s.text.length))
-                        if(s.currentEnd>s.currentStart)addStyle(SpanStyle(background=Color(0xffffe4a3)),s.currentStart,s.currentEnd.coerceAtMost(s.text.length))
-                    },modifier=Modifier.fillMaxWidth().heightIn(min=180.dp).background(Color(0xfff7f9fc)).padding(10.dp))
+                val scroll=rememberScrollState()
+                var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
+                val heightPx=with(LocalDensity.current) { 180.dp.toPx() }
+                LaunchedEffect(s.currentEnd) {
+                    layout?.let { result ->
+                        val top=result.getLineTop(result.getLineForOffset(s.currentStart.coerceIn(0,s.text.length)))
+                        if(top < scroll.value || top > scroll.value+heightPx-40)scroll.scrollTo((top-30).toInt().coerceAtLeast(0))
+                    }
+                }
+                val highlighted=remember(s.text,s.sentEnd,s.currentEnd,s.currentAcknowledged) { buildAnnotatedString {
+                    append(s.text)
+                    if(s.sentEnd>0)addStyle(SpanStyle(background=Color(0xffdff4ec)),0,s.sentEnd.coerceAtMost(s.text.length))
+                    if(s.currentEnd>s.currentStart)addStyle(SpanStyle(background=if(s.currentAcknowledged)Teal else Color(0xffffe4a3),color=if(s.currentAcknowledged)Color.White else Ink),s.currentStart,s.currentEnd.coerceAtMost(s.text.length))
+                } }
+                Box(Modifier.fillMaxWidth().height(180.dp).background(Color(0xfff7f9fc)).verticalScroll(scroll).padding(10.dp)) {
+                    SelectionContainer { Text(highlighted,onTextLayout={layout=it}) }
                 }
             } else OutlinedTextField(s.text,vm::text,Modifier.fillMaxWidth().heightIn(min=180.dp),placeholder={Text("Paste text here…")})
             Text("Words: ${wordCount(s.text)}  ·  Characters: ${characterCount(s.text)}",fontSize=12.sp,color=Muted,modifier=Modifier.align(Alignment.End))
@@ -202,8 +213,8 @@ class MainActivity:ComponentActivity() {
         confirmButton={GButton("Trust host",{vm.hostAnswer(true)},primary=true)},dismissButton={GButton("Cancel",{vm.hostAnswer(false)})}) }
 }
 @Composable private fun NumberField(label:String,value:Int,enabled:Boolean=true,onChange:(Int)->Unit) {
-    var raw by remember(value) { mutableStateOf(value.toString()) }
-    OutlinedTextField(raw,{raw=it;it.toIntOrNull()?.let(onChange)},Modifier.fillMaxWidth(),enabled=enabled,label={Text(label,fontSize=12.sp)},singleLine=true,keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Number))
+    var raw by remember { mutableStateOf(value.toString()) }
+    OutlinedTextField(raw,{raw=it;onChange(it.toIntOrNull() ?: -1)},Modifier.fillMaxWidth(),enabled=enabled,label={Text(label,fontSize=12.sp)},singleLine=true,keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Number))
 }
 @Composable private fun Toggle(label:String,value:Boolean,enabled:Boolean=true,onChange:(Boolean)->Unit) {
     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) { Checkbox(value,onChange,enabled=enabled);Text(label,fontSize=13.sp) }

@@ -15,7 +15,7 @@ import java.util.concurrent.TimeUnit
  data class ScreenState(
     val config: Config = Config(), val secrets: Secrets = Secrets(), val text: String = "", val connected: Boolean = false,
     val busy: Boolean = false, val armed: Boolean? = null, val sending: Boolean = false, val paused: Boolean = false,
-    val sentEnd: Int = 0, val currentStart: Int = 0, val currentEnd: Int = 0,
+    val sentEnd: Int = 0, val currentStart: Int = 0, val currentEnd: Int = 0, val currentAcknowledged: Boolean = false,
     val status: String = "Ready. Connect to a receiver to begin.", val totals: Totals = Totals(),
     val speed: Long = 0, val senderIp: String = "—", val hostPrompt: String? = null,
     val update: Release? = null, val updateStatus: String = "Checking for updates…", val downloading: Boolean = false,
@@ -130,8 +130,8 @@ class SenderViewModel(application: Application): AndroidViewModel(application) {
                     if(wrong!=null)data.put("wrong",wrong)
                     val reply=withContext(Dispatchers.IO) { c.request(if(wrong==null) "key" else "corrected_key",data) }
                     if(receiver===c)accept(reply)
-                },progress={ start,end,sent -> mutable.update { it.copy(currentStart=start,currentEnd=end,sentEnd=if(sent)end else it.sentEnd) } },
-                    report={ message(it) },begin={ session=withContext(Dispatchers.IO) { c.request("begin").getString("session") } })
+                },progress={ start,end,sent -> mutable.update { it.copy(currentStart=start,currentEnd=end,currentAcknowledged=sent,sentEnd=if(sent)end else it.sentEnd) } },
+                    report={ message(it) },begin={ withContext(NonCancellable+Dispatchers.IO) { session=c.request("begin").getString("session") } })
             } catch(e:CancellationException) { message("Stopped at the last acknowledged character") }
             catch(e:Exception) { message("Sending stopped: ${e.message}. Review the position before restarting.") }
             finally {

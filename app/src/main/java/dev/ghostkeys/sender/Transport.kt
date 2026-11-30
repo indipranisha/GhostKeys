@@ -22,6 +22,7 @@ interface ReceiverApi { fun request(path: String, data: JSONObject = JSONObject(
 class SshReceiver(private val dir: File, private val config: Config, private val secrets: Secrets,
                   private val confirm: (String) -> Boolean) : ReceiverApi, AutoCloseable {
     @Volatile private var session: Session? = null
+    @Volatile private var networkSocket: Socket? = null
     private val http = OkHttpClient.Builder().connectTimeout(3,TimeUnit.SECONDS).readTimeout(3,TimeUnit.SECONDS)
         .callTimeout(4,TimeUnit.SECONDS).retryOnConnectionFailure(false).proxy(java.net.Proxy.NO_PROXY).build()
     private val identity = UUID.randomUUID().toString()
@@ -59,7 +60,7 @@ class SshReceiver(private val dir: File, private val config: Config, private val
             }
         }
         val address = InetAddress.getByName(config.host);require(address is Inet4Address) { "IPv4 is required" }
-        val socket = Socket();socket.connect(InetSocketAddress(address,config.sshPort),5000);senderIp = socket.localAddress.hostAddress ?: "—"
+        val socket = Socket();networkSocket=socket;socket.connect(InetSocketAddress(address,config.sshPort),5000);senderIp = socket.localAddress.hostAddress ?: "—"
         // JSch's socket factory preserves the selected IPv4 connection.
         s.setSocketFactory(object : SocketFactory {
             override fun createSocket(host:String?,port:Int) = socket
@@ -88,5 +89,5 @@ class SshReceiver(private val dir: File, private val config: Config, private val
             return reply
         }
     }
-    override fun close() { session?.disconnect();session=null;http.dispatcher.cancelAll();http.connectionPool.evictAll() }
+    override fun close() { session?.disconnect();session=null;networkSocket?.close();networkSocket=null;http.dispatcher.cancelAll();http.connectionPool.evictAll() }
 }
