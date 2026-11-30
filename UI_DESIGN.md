@@ -19,8 +19,10 @@ GitHub repository-header imagery is the owner's avatar rather than a per-reposit
 
 Tooltip appearance delegates to AppKit on macOS and the standard common-control tooltip on Windows. Linux/fallback help is a small system-font/resource box with a one-pixel border. The previous custom navy card is removed. Native tooltips do not inherit GhostKeys card/status colors and appear on hover rather than automatically on keyboard focus.
 
-## 1.2.0-beta Humanise and Settings
+## 1.2.1-beta Humanise and Settings
 
-Use the same teal primary actions, white cards, slate labels and compact spacing for sender Settings. Pair Receiver IP with SSH Port, Local Port with Receiver Port, and IP version with Sender IP. The IP selector is a two-state switch with IPv4/IPv6 labels and a real ttk checkbutton for keyboard focus/Space activation. Place Cancel immediately left of Save at the bottom right; Escape cancels. Reuse one dialog while open.
+Use the same teal primary actions, white cards, slate labels and compact spacing for sender Settings. Pair Receiver IP with SSH Port and Local Port with Receiver Port. Place Receiver token directly above the ports. Remove IP version and Sender IP controls; sender transport uses IPv4. Place Cancel immediately left of Save at the bottom right; Escape cancels. Reuse one dialog while open.
 
 Humanise contains fixed/random character pause intervals, whole-millisecond pause bounds and Introduce typing mistakes/rate. Timing contains WPM/countdown. Apply a blurred 10% alpha shadow to the existing header/About logo without changing its 40/64-pixel dimensions or the brand artwork. Tooltips retain their existing native Mac/Windows behavior and plain Linux fallback.
+
+Timing/Humanise tabs use antialiased rounded shapes with compact padding, deep teal selected state/white text, pale teal inactive state/navy text, and retained ttk focus/keyboard traversal. Selected/unselected tabs have identical spacing and no panel border. The mistake explanation paragraph is removed; its controls and behavior stay intact.
