@@ -2,6 +2,13 @@
 
 Versions use Semantic Versioning. Before 1.0, a minor release may change the network protocol; upgrade both endpoints together.
 
+## 1.2.2 — Stable
+
+- Reduce Timing/Humanise tab corner radius to 6px.
+- Apply 4px corners to all sender/receiver action buttons, including icon-only, compact, primary and danger actions.
+- Preserve palette, readable normal/hover/pressed/disabled states, native ttk focus/keyboard behavior and image cleanup.
+- Update all five role branches and documentation as a stable patch release.
+
 ## 1.2.1 — Stable
 
 - Promote the reviewed 1.2.1-beta build to stable; remove the prerelease suffix from application and installer metadata.

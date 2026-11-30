@@ -11,7 +11,10 @@ from brand import LOGO_SMALL
 REPOSITORY='https://github.com/indipranisha/GhostKeys'
 DEVELOPER='Progressive Prateek (@indipranisha)'
 
+TAB_CORNER_RADIUS=6
+BUTTON_CORNER_RADIUS=4
 _tab_ids=count()
+_button_style_ids=count()
 _Button=ttk.Button
 _ICON_NAMES={'Start / Resume':'start','Pause':'pause','Stop':'stop','Connect':'connect','Disconnect':'disconnect','Arm':'arm','Arm receiver':'arm','Disarm':'disarm','Quit':'quit','Quit sender':'quit','Quit receiver':'quit','Settings':'settings','About':'about','Copy':'copy','Copy Token':'copy','Cut':'cut','Paste':'paste','Select all':'select_all','Undo':'undo','Clear':'clear','Minimize to tray':'minimize','Check for updates':'update','Save':'save','Cancel':'cancel','Close':'cancel','Open repository':'repository'}
 
@@ -24,7 +27,49 @@ class Button(_Button):
         if name and 'image' not in kwargs:
             kwargs['image']=button_image(master,name);kwargs['compound']='left'
         super().__init__(master,**kwargs)
+        self.configure(style=rounded_button_style(self.master,str(self.cget('style') or 'TButton')))
         self.tooltip=ToolTip(self,tooltip)
+
+def rounded_button_style(parent,base_style):
+    """Retain ttk button behavior and palette with a fixed 4px corner radius."""
+    import base64
+    from io import BytesIO
+    from PIL import Image,ImageDraw
+    owner=parent.winfo_toplevel();style=ttk.Style(parent)
+    try:backdrop=parent.cget('background')
+    except tk.TclError:backdrop=style.lookup(parent.cget('style') or parent.winfo_class(),'background')
+    backdrop=backdrop or '#f0f5f5'
+    cache=getattr(owner,'_rounded_button_styles',None)
+    if cache is None:
+        cache={};owner._rounded_button_styles=cache
+        def dispose(event):
+            if event.widget is not owner:return
+            for _,photos in cache.values():
+                for photo in photos:
+                    if photo.name:
+                        try:owner.tk.call('image','delete',photo.name)
+                        except tk.TclError:pass
+                        photo.name=None
+            cache.clear()
+        owner.bind('<Destroy>',dispose,add='+')
+    key=(base_style,backdrop)
+    if key in cache:return cache[key][0]
+    name='RoundedButton'+str(next(_button_style_ids))+'.'+base_style
+    element=name+'.face';photos=[]
+    def rgba(color):return tuple(channel//257 for channel in parent.winfo_rgb(color))+(255,)
+    for state in ((),('active',),('pressed',),('disabled',)):
+        image=Image.new('RGBA',(96,96),rgba(backdrop));draw=ImageDraw.Draw(image)
+        draw.rounded_rectangle((0,0,95,95),radius=BUTTON_CORNER_RADIUS*4,fill=rgba(style.lookup(base_style,'background',state)))
+        data=BytesIO();image.resize((24,24),Image.Resampling.LANCZOS).save(data,format='PNG')
+        photos.append(tk.PhotoImage(master=owner,data=base64.b64encode(data.getvalue())))
+    style.element_create(element,'image',photos[0],('disabled',photos[3]),('pressed',photos[2]),('active',photos[1]),border=6,padding=0,width=0,height=0,sticky='nswe')
+    style.layout(name,[(element,{'sticky':'nswe','children':[
+        ('Button.focus',{'sticky':'nswe','children':[
+            ('Button.padding',{'sticky':'nswe','children':[
+                ('Button.label',{'sticky':'nswe'})]})]})]})])
+    style.configure(name,focuscolor=style.lookup(base_style,'foreground'))
+    cache[key]=(name,photos)
+    return name
 
 class ToolTip:
     """Mouse-hover help; native on macOS/Windows, plain Tk elsewhere."""
@@ -127,7 +172,7 @@ class RoundedNotebook(ttk.Notebook):
         self.photos=[]
         for color in ('#e8f1f1','#d7eae7','#087e74'):
             image=Image.new('RGBA',(128,128));draw=ImageDraw.Draw(image)
-            draw.rounded_rectangle((4,4,123,123),radius=40,fill=color)
+            draw.rounded_rectangle((4,4,123,123),radius=TAB_CORNER_RADIUS*4,fill=color)
             data=BytesIO();image.resize((32,32),Image.Resampling.LANCZOS).save(data,format='PNG')
             self.photos.append(tk.PhotoImage(master=parent,data=base64.b64encode(data.getvalue())))
         style.element_create(element,'image',self.photos[0],('selected',self.photos[2]),('active',self.photos[1]),border=12,padding=0,sticky='nswe')

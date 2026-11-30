@@ -2,7 +2,7 @@
 
 # GhostKeys — Debian/Ubuntu Linux Sender
 
-Version **1.2.1** · Private repository · Release `v1.2.1` · Role branch `sender-linux`
+Version **1.2.2** · Private repository · Release `v1.2.2` · Role branch `sender-linux`
 
 This branch contains the Debian/Ubuntu Linux sender only. Install a counterpart on the other computer: [receiver-macos](https://github.com/indipranisha/GhostKeys/tree/receiver-macos) · [receiver-linux](https://github.com/indipranisha/GhostKeys/tree/receiver-linux) · [receiver-windows](https://github.com/indipranisha/GhostKeys/tree/receiver-windows).
 
@@ -35,7 +35,7 @@ The selected Microsoft Fluent Color set is bundled offline. Some action glyphs u
 
 ## Verification and releases
 
-See [TEST_REPORT.md](TEST_REPORT.md), [CHANGELOG.md](CHANGELOG.md) and the **Desktop verification** GitHub Actions run for this branch. Stable release `v1.2.1` is published only after the checks pass. Its tag identifies the sender-linux commit; downloadable source archives and verification.json pin the exact tested commit/tree for each of the five role branches.
+See [TEST_REPORT.md](TEST_REPORT.md), [CHANGELOG.md](CHANGELOG.md) and the **Desktop verification** GitHub Actions run for this branch. Stable release `v1.2.2` is published only after the checks pass. Its tag identifies the sender-linux commit; downloadable source archives and verification.json pin the exact tested commit/tree for each of the five role branches.
 
 The tested scope is documented explicitly. Task-based developer usability review is not a human usability study or an unlimited-duration soak test.
 
@@ -51,7 +51,7 @@ During playback the current character is highlighted amber while in flight and t
 
 Renaming preserves saved credentials/settings in the legacy `ssh-hid-keyboard` configuration directory. After updating, fully Quit the previous application, then reopen **GhostKeys** from the new Desktop/Application shortcut. See BRAND.md for the logo canvas and exact tagline.
 
-## 1.2.1 status and tray behavior
+## 1.2.2 status and tray behavior
 
 Application health is checked every **1 second**, independently of whether the OS SSH service is running. The sender clears stale connection/remote arming within **4 seconds** of its last acknowledgement; the receiver releases a silent sender within **5 seconds**. Graceful Quit/disconnect normally clears the peer sooner. The receiver's local arming remains enabled until manual Disarm or Quit; **Receiver: Armed** explicitly distinguishes readiness from an active connection. After receiver Quit, the sender shows **Receiver: Unavailable**.
 
@@ -67,7 +67,7 @@ The sender displays a live **Words / Characters** count below its textbox. Words
 
 For **Random pause interval (1–N chars)**, N is the maximum gap: each next pause is scheduled after a random 1 through N intended characters, with a duration inside the configured millisecond range. Fixed mode still pauses every N characters. Interval 0 disables pauses; the live timing summary also identifies a zero duration. Pauses happen between complete corrected-character operations, never between a wrong letter and its Backspace correction. Mistake decisions and pause scheduling use independent randomness. The sender shows a millisecond pause countdown; Pause/Resume preserves the remaining wait. No extra pause occurs after the final character.
 
-## 1.2.1 controls and transfer totals
+## 1.2.2 controls and transfer totals
 
 On the receiver, hover the icon buttons for **Copy token** or **Refresh token**. Refresh saves a new token and disconnects the current sender; old tokens immediately stop authenticating. Share the new token privately, update sender Settings and reconnect explicitly. Receiver **Disconnect** also ends input/ownership but preserves manual arming. The receiver never initiates a connection. Minimize to tray is at the bottom right.
 
@@ -83,7 +83,7 @@ Tooltips use native **AppKit** help on macOS and standard **Windows tooltip cont
 
 After About → Check for updates, fully Quit the app (including the tray) and reopen it to load the new tooltip implementation. Existing settings and tokens are retained.
 
-## 1.2.1 preferences and connection recovery
+## 1.2.2 preferences and connection recovery
 
 Sender **Timing** contains speed and start countdown. **Humanise** groups the character pause interval, minimum/maximum pause in whole milliseconds, random 1–N-character intervals, and **Introduce typing mistakes** with its letter rate. Random pauses and corrected mistakes can be enabled together. Corrected mistakes use Backspace and preserve the intended text.
 
@@ -91,14 +91,18 @@ Sender **Settings** contains Receiver IP / SSH Port, SSH username, password/pass
 
 If an SSH channel cannot open, the sender now reports the failure without a socketserver traceback. Check that the receiver application is running, that **Receiver Port** matches in both apps, and that the receiver's SSH service permits TCP forwarding. A network drop, timeout or server refusal can cause this error; the message alone does not identify which. The sender clears peer status through its fixed health checks and stops playback. Reconnect explicitly, inspect the destination before restarting, and do not assume an unacknowledged character was absent: uncertain input is never replayed automatically.
 
-Header and About marks in both apps have a soft 10% opacity background shadow. Update both endpoints from **About → Check for updates**, fully Quit old tray/app instances and reopen the shortcuts. About should show **1.2.1**. The five role branches, private visibility, receiver arming behavior and stored credentials remain unchanged.
+Header and About marks in both apps have a soft 10% opacity background shadow. Update both endpoints from **About → Check for updates**, fully Quit old tray/app instances and reopen the shortcuts. About should show **1.2.2**. The five role branches, private visibility, receiver arming behavior and stored credentials remain unchanged.
 
-## 1.2.1 compact sender preferences
+## 1.2.2 compact sender preferences
 
 Timing and Humanise use compact rounded tabs in the GhostKeys teal/slate palette, with visible keyboard focus and standard tab navigation. Their values remain intact when switching pages. The explanatory mistake paragraph is removed; **Introduce typing mistakes** and its rate remain functional alongside fixed/random character pauses.
 
 Receiver token is immediately above the paired Local Port / Receiver Port row in sender Settings. IPv4 is the fixed connection family; there is no IP-version selector or Sender IP setting. Legacy IP-family and saved sender-address preferences are ignored on load and omitted from new config saves. Other saved settings and OS-stored credentials remain. If an existing Receiver IP is IPv6, replace it with that machine's IPv4 address before connecting.
 
-## Stable release 1.2.1
+## Stable release 1.2.2
 
-This promotes the reviewed 1.2.1-beta application to the stable channel. Runtime behavior is unchanged apart from version/build metadata. Use **About → Check for updates**, fully Quit old app/tray instances, and reopen the shortcuts. About should show **1.2.1**. The repository remains private and the five role branches keep their existing names.
+This refines stable 1.2.1 with 6px Timing/Humanise tab corners and 4px action-button corners. Existing typing, connection, clipboard, tooltip and keyboard behavior is retained. Use **About → Check for updates**, fully Quit old app/tray instances, and reopen the shortcuts. About should show **1.2.2**. The repository remains private and the five role branches keep their existing names.
+
+## Corner styling in 1.2.2
+
+Timing/Humanise tabs use a fixed **6px** corner radius. Action buttons throughout the sender and receiver use a fixed **4px** radius, including toolbar, connection, token-icon, Settings, About, Quit and tray-minimize buttons. Existing colors, icons, labels, keyboard focus, disabled states and actions are retained.
