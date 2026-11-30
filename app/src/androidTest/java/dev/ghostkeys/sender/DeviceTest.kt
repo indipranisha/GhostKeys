@@ -29,18 +29,14 @@ class DeviceTest {
         compose.onNodeWithText("Clear").performClick()
         compose.onNodeWithText("Paste").performClick()
         compose.onNodeWithText("Words: 3  ·  Characters: 6").assertExists()
-        compose.runOnUiThread {
-            val window=compose.activity.window
-            WindowInsetsControllerCompat(window,window.decorView).hide(WindowInsetsCompat.Type.ime())
-        }
-        Thread.sleep(500)
+        hideKeyboard()
         compose.onNodeWithText("About").performScrollTo()
         compose.onNodeWithText("About").performClick()
         compose.onNodeWithText("Version 1.3.0").assertExists()
         capture("about")
         compose.onNodeWithText("Close").performClick()
         compose.waitUntil(5000) { compose.onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty() && compose.activity.hasWindowFocus() }
-        Thread.sleep(500)
+        hideKeyboard()
         compose.onNodeWithText("Settings").performScrollTo()
         compose.waitUntil(5000) { runCatching { compose.onNodeWithText("Settings").assertIsDisplayed() }.isSuccess }
         compose.onNodeWithText("Settings").performClick()
@@ -61,6 +57,14 @@ class DeviceTest {
         val signature=java.security.Signature.getInstance("Ed25519","BC")
         signature.initSign(pair.private);signature.update("fixture".toByteArray());val signed=signature.sign()
         signature.initVerify(pair.public);signature.update("fixture".toByteArray());Assert.assertTrue(signature.verify(signed))
+    }
+    private fun hideKeyboard() {
+        compose.runOnUiThread {
+            val window=compose.activity.window
+            WindowInsetsControllerCompat(window,window.decorView).hide(WindowInsetsCompat.Type.ime())
+        }
+        Thread.sleep(500)
+        compose.waitForIdle()
     }
     private fun capture(name:String) {
         compose.mainClock.advanceTimeBy(500)
