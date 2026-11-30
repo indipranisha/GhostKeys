@@ -16,7 +16,7 @@ jobs:
         with:
           python-version: '3.13'
       - name: Install X11 test prerequisites
-        run: sudo apt-get update && sudo apt-get install -y xvfb xauth python3-tk xdotool
+        run: sudo apt-get update && sudo apt-get install -y xvfb xauth python3-tk xdotool picom
       - name: Install application dependencies
         shell: bash
         run: python -m pip install -r requirements-app.txt
