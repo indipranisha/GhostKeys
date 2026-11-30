@@ -4,8 +4,8 @@ version=$(python3 -c 'import json;print(json.load(open("upgrade-request.json"))[
 new_code=$(python3 -c 'import json;a,b,c=map(int,json.load(open("upgrade-request.json"))["version"].split("."));print(a*1000000+b*1000+c)')
 adb install -r "ci-upgrade/GhostKeys-1.3.0-android.apk"
 adb push "ci-upgrade/GhostKeys-$version-android.apk" /data/local/tmp/ghostkeys-candidate.apk
-harness=$(find ci-build/upgrade-check/build/outputs/apk/debug -name '*.apk' -print -quit)
-tests=$(find ci-build/upgrade-check/build/outputs/apk/androidTest/debug -name '*.apk' -print -quit)
+harness=$(find upgrade-check/build/outputs/apk/debug -name '*.apk' -print -quit)
+tests=$(find upgrade-check/build/outputs/apk/androidTest/debug -name '*.apk' -print -quit)
 adb install -r -t "$harness"
 adb install -r -t "$tests"
 fingerprint=$(ssh-keygen -lf /tmp/gk-ssh/host.pub -E sha256 | awk '{print $2}')

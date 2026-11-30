@@ -48,11 +48,23 @@ class SignedUpgradeTest {
         assertTrue("Cannot click $label",node.performAction(AccessibilityNodeInfo.ACTION_CLICK));Thread.sleep(250)
     }
     private fun edit(label:String,value:String) {
-        val node=waitNode { it.className?.toString()=="android.widget.EditText" && text(it).contains(label,true) }
+        // 1.3.0 has no test resource IDs. Some Android versions expose its label as a
+        // hint, while others expose only the editable value. Its fixed form order is
+        // the compatibility fallback, guarded by the installed-version assertion.
+        val order=listOf("Receiver IP","SSH Port","SSH username","Password / passphrase","Receiver token","Local Port","Receiver Port")
+        val node=waitNode { candidate ->
+            if(candidate.className?.toString()!="android.widget.EditText")false
+            else if(text(candidate).contains(label,true))true
+            else {
+                val fields=nodes().filter { it.className?.toString()=="android.widget.EditText" }
+                fields.size>=7 && fields[order.indexOf(label)].boundsInScreen()==candidate.boundsInScreen()
+            }
+        }
         assertTrue("Cannot set $label",node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT,Bundle().apply {
             putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE,value)
         }))
     }
+    private fun AccessibilityNodeInfo.boundsInScreen()=android.graphics.Rect().also { getBoundsInScreen(it) }
     private fun launch() {
         shell("am start -n $app/.MainActivity")
         waitNode { it.text?.toString()=="Settings" };Thread.sleep(2500)

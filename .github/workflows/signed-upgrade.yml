@@ -43,6 +43,8 @@ jobs:
           github-token: ${{ github.token }}
       - name: Verify signed candidate and previous APK
         run: python3 tools/prepare-upgrade.py
+      - name: Build the current isolated upgrade harness
+        run: ./gradlew --no-daemon :upgrade-check:assembleDebug :upgrade-check:assembleDebugAndroidTest
       - name: Enable emulator acceleration
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android/sdk/ndk /opt/ghc
