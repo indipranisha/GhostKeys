@@ -1,0 +1,70 @@
+{
+  "version": "1.2.1",
+  "channel": "stable",
+  "tag": "v1.2.1",
+  "tag_commit": "6d4da63cffc3c734ad72c50c5982f83baa2dd0cc",
+  "roles": [
+    {
+      "role": "sender-linux",
+      "commit": "6d4da63cffc3c734ad72c50c5982f83baa2dd0cc",
+      "tree": "73beb9624c0ba854e3af9497b250cd63c3194bb1",
+      "run_id": 46372242450,
+      "job_id": 141691529613,
+      "ci": "https://github.com/indipranisha/GhostKeys/actions/runs/46372242450",
+      "conclusion": "success",
+      "tests": 76,
+      "skipped": 4,
+      "source_archive_url": "https://github.com/indipranisha/GhostKeys/archive/6d4da63cffc3c734ad72c50c5982f83baa2dd0cc.zip"
+    },
+    {
+      "role": "sender-windows",
+      "commit": "6b2b5fc0f748edb39d763f2602a3f4dc7209b240",
+      "tree": "96a8cf37ceb7f1767daa9a63295b78ecc950ccba",
+      "run_id": 46372250526,
+      "job_id": 141691555945,
+      "ci": "https://github.com/indipranisha/GhostKeys/actions/runs/46372250526",
+      "conclusion": "success",
+      "tests": 76,
+      "skipped": 3,
+      "source_archive_url": "https://github.com/indipranisha/GhostKeys/archive/6b2b5fc0f748edb39d763f2602a3f4dc7209b240.zip"
+    },
+    {
+      "role": "receiver-macos",
+      "commit": "0396f3ea6ccc533764c24ffff4ba2d14cd90f79d",
+      "tree": "ed426997b44d2249a1eb9405c697bbfcbb890e66",
+      "run_id": 46372258642,
+      "job_id": 141691581922,
+      "ci": "https://github.com/indipranisha/GhostKeys/actions/runs/46372258642",
+      "conclusion": "success",
+      "tests": 60,
+      "skipped": 5,
+      "source_archive_url": "https://github.com/indipranisha/GhostKeys/archive/0396f3ea6ccc533764c24ffff4ba2d14cd90f79d.zip"
+    },
+    {
+      "role": "receiver-linux",
+      "commit": "199699279c921d5f3ba5e15bff7ffe874ab1337a",
+      "tree": "626af23d3549052264a8a2d70882577473105c76",
+      "run_id": 46372265296,
+      "job_id": 141691603688,
+      "ci": "https://github.com/indipranisha/GhostKeys/actions/runs/46372265296",
+      "conclusion": "success",
+      "tests": 60,
+      "skipped": 6,
+      "source_archive_url": "https://github.com/indipranisha/GhostKeys/archive/199699279c921d5f3ba5e15bff7ffe874ab1337a.zip"
+    },
+    {
+      "role": "receiver-windows",
+      "commit": "aac315a4eda14f92355c33f1fa8228205666a42f",
+      "tree": "49c4f5a0c7451590360dc1cd19a2df7fd018c4d9",
+      "run_id": 46372272398,
+      "job_id": 141691625324,
+      "ci": "https://github.com/indipranisha/GhostKeys/actions/runs/46372272398",
+      "conclusion": "success",
+      "tests": 60,
+      "skipped": 4,
+      "source_archive_url": "https://github.com/indipranisha/GhostKeys/archive/aac315a4eda14f92355c33f1fa8228205666a42f.zip"
+    }
+  ],
+  "scope": "Promotes the reviewed 1.2.1-beta application with unchanged runtime behavior except version/build metadata. The Windows shortcut test now waits for fixture exit before cleanup. Each exact stable role commit passed native-OS CI. Recorded tests cover protocol, UI, bounded stability, keyboard navigation, native input, tray behavior, launchers and updates; platform-specific skips are retained. Screenshots/developer review covered all six requested views. This is not an all-hardware or unlimited-soak guarantee.",
+  "packaging": "Role source downloads are immutable GitHub-generated commit ZIPs. Git tree hashes identify the tested file contents; these archives are not binary installers."
+}
