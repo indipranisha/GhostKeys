@@ -18,7 +18,7 @@ Download the signed [GhostKeys-1.3.0-android.apk](https://github.com/indipranish
 
 ## Updates
 
-Settings accepts an optional fine-grained GitHub token limited to **Contents: read** for `indipranisha/GhostKeys`. It is separate from SSH credentials and never sent to the receiver. Saved secrets/private keys are encrypted with an Android Keystore key; backups are disabled. Uncheck Remember to keep secrets only in memory.
+Settings accepts an optional fine-grained GitHub token limited to **Contents: read** for `indipranisha/GhostKeys`. It is separate from SSH credentials and never sent to the receiver. Saved secrets/private keys are encrypted with an Android Keystore key; cloud backup is disabled. Vendor device-transfer behavior can vary; remembered secrets require the original Keystore key. Uncheck Remember to keep secrets only in memory.
 
 Automatic checks run at startup, on connectivity availability and every six hours while the app process is alive. Offline/unauthorized checks are non-blocking and retry after a minute. About shows the result and an update dot appears only for a newer stable release containing the Android APK. About → Update downloads the release asset, checks GitHub's SHA256 digest, package name/version and the installed signing certificate, then requests Android's installer confirmation. Android may ask you to allow installation from GhostKeys. Updates never pull/execute Kotlin source or silently install APKs.
 
@@ -34,7 +34,7 @@ No direct USB HID mode, BIOS/UEFI input, arbitrary control keys, silent updates 
 - **Install APK:** download the signed APK from this private repository using your authorized GitHub account. Android may ask you to allow installation for the browser/file manager used to open it. Respect organization/device installation policies and verify the package origin. No root, Termux, Accessibility service or receiver-side input permission is required on Android.
 - **App updates:** About → Update uses Android’s installer. If prompted, allow **Install unknown apps → GhostKeys** and return to About to retry. Every installation still needs your system confirmation. Permission names/settings locations vary by Android vendor.
 - **Network:** connect to a Wi-Fi/LAN that can reach the receiver’s SSH Port; allow network/local-network access if your OS/vendor prompts. This build targets API 36; [Android’s broad LAN permission requirement](https://developer.android.com/privacy-and-security/local-network-permission) applies to apps targeting API 37+, so that permission is not requested by this build. Guest Wi-Fi client isolation can prevent access even on the same SSID.
-- **Secrets:** Remember encrypts SSH password/private key, receiver token and optional GitHub token using Android Keystore. Device backup of app data is disabled. Imported keys are read only from the file you explicitly select; broad storage access is not requested. No GitHub credential is bundled in the APK.
+- **Secrets:** Remember encrypts SSH password/private key, receiver token and optional GitHub token using Android Keystore. Cloud backup is disabled. Vendor device-transfer behavior can vary, but saved secrets cannot be decrypted without the original Keystore key. Imported keys are read only from the file you explicitly select; broad storage access is not requested. No GitHub credential is bundled in the APK.
 - **Receiver:** separately enable the receiver computer’s documented SSH/input permissions. The phone does not grant those remotely. Verify the SSH fingerprint before first trust.
 
 ## Known issues and resolutions
@@ -56,6 +56,6 @@ No direct USB HID mode, BIOS/UEFI input, arbitrary control keys, silent updates 
 | No update dot / check unavailable | In Settings add a fine-grained GitHub token with Contents: read for this private repository. Check internet/repository access. A dot requires a newer stable release with a matching Android APK and SHA256 digest. |
 | Android refuses an APK upgrade | Use the official APK with the same package/signing identity and a higher version code; a debug build cannot be upgraded using the release certificate. Device policy may require administrator approval. |
 | APK checksum/signature mismatch | Installation is blocked. Retry from the official release and report the version; do not bypass verification. |
-| Saved credentials unavailable after device restore/key invalidation | Re-enter Settings credentials and save again. App backup is disabled, and encrypted secrets cannot be recovered without the original Keystore key. |
+| Saved credentials unavailable after device restore/key invalidation | Re-enter Settings credentials and save again. Cloud backup is disabled; vendor device-transfer behavior can vary, and encrypted secrets cannot be recovered without the original Keystore key. |
 
 The native Android system splash is retained. The app-controlled logo transition lasts two seconds; total cold-start time can be longer while Android starts the process. No physical USB HID, firmware input or silent installation is supported.
