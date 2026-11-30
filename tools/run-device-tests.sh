@@ -2,8 +2,8 @@
 set -euo pipefail
 # Test the exact APKs produced by the build job, without rebuilding them on each emulator.
 apk_root=ci-build/app/build/outputs/apk
-adb install -r "$apk_root/debug/app-debug.apk"
-adb install -r "$apk_root/androidTest/debug/app-debug-androidTest.apk"
+adb install -r -t "$apk_root/debug/app-debug.apk"
+adb install -r -t "$apk_root/androidTest/debug/app-debug-androidTest.apk"
 adb shell run-as dev.ghostkeys.sender mkdir -p files
 adb shell "run-as dev.ghostkeys.sender sh -c 'cat > files/ssh-fixture-key'" < /tmp/gk-ssh/client
 mkdir -p app/build/outputs/device-tests app/build/outputs/screenshots
