@@ -19,7 +19,7 @@ GitHub repository-header imagery is the owner's avatar rather than a per-reposit
 
 Tooltip appearance delegates to AppKit on macOS and the standard common-control tooltip on Windows. Linux/fallback help is a small system-font/resource box with a one-pixel border. The previous custom navy card is removed. Native tooltips do not inherit GhostKeys card/status colors and appear on hover rather than automatically on keyboard focus.
 
-## 1.2.1-beta Humanise and Settings
+## 1.2.1 Humanise and Settings
 
 Use the same teal primary actions, white cards, slate labels and compact spacing for sender Settings. Pair Receiver IP with SSH Port and Local Port with Receiver Port. Place Receiver token directly above the ports. Remove IP version and Sender IP controls; sender transport uses IPv4. Place Cancel immediately left of Save at the bottom right; Escape cancels. Reuse one dialog while open.
 
