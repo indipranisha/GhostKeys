@@ -32,7 +32,7 @@ If an old launcher is missing, pull this branch and rerun the installer once. Ev
 
 ## Update
 
-Use **About → Check for updates**, then quit and reopen. The first upgrade from an older installation without Update requires `git pull --ff-only` followed by this branch's installer. Upgrade both endpoints to 1.0.0-beta before using sender Arm/Disarm. The sender rejects an older receiver that lacks remote controls.
+Use **About → Check for updates**, then quit and reopen. The first upgrade from an older installation without Update requires `git pull --ff-only` followed by this branch's installer. Upgrade both endpoints to 1.0.0-beta.1 before using sender Arm/Disarm. The sender rejects an older receiver that lacks remote controls.
 
 ## Configuration and troubleshooting
 
@@ -50,6 +50,14 @@ During playback the current character is highlighted amber while in flight and t
 
 Renaming preserves saved credentials/settings in the legacy `ssh-hid-keyboard` configuration directory. After updating, fully Quit the previous application, then reopen **GhostKeys** from the new Desktop/Application shortcut. See BRAND.md for the logo canvas and exact tagline.
 
-## 1.0.0-beta acceptance
+## 1.0.0-beta.1 acceptance
 
-After updating, fully Quit old sender/receiver tray instances, then double-click the new GhostKeys launcher. Verify About shows **1.0.0-beta**. Test Minimize, tray Show, right-click/menu-bar actions and shortcut reopening. Quit one endpoint and confirm the peer turns red/disconnected within 4 seconds (receiver quit) or 5 seconds (silent sender loss). A receiver left running may correctly show **Armed · no sender** until you Disarm it. If there is no usable tray host, use the taskbar/Dock or reopen the shortcut. Install/update from the original role Git checkout; configuration and credential-store identifiers are preserved.
+After updating, fully Quit old sender/receiver tray instances, then double-click the new GhostKeys launcher. Verify About shows **1.0.0-beta.1**. Test Minimize, tray Show, right-click/menu-bar actions and shortcut reopening. Quit one endpoint and confirm the peer turns red/disconnected within 4 seconds (receiver quit) or 5 seconds (silent sender loss). A receiver left running may correctly show **Armed · no sender** until you Disarm it. If there is no usable tray host, use the taskbar/Dock or reopen the shortcut. Install/update from the original role Git checkout; configuration and credential-store identifiers are preserved.
+
+## Beta.1 fixes
+
+About is a single window per application: repeated clicks restore/focus it, and closing it allows it to be opened again. Update still closes About before starting the update.
+
+The sender displays a live **Words / Characters** count below its textbox. Words are whitespace-separated groups; characters include spaces and line breaks, exclude Tk's implicit final newline, and count Unicode code points. Counts follow typing, pasted text, cut, undo and clear.
+
+For **Random pause interval (1–N chars)**, N is the maximum gap: each next pause is scheduled after a random 1 through N intended characters, with a duration inside the configured millisecond range. Fixed mode still pauses every N characters. Interval 0 disables pauses; the live timing summary also identifies a zero duration. Pauses happen between complete corrected-character operations, never between a wrong letter and its Backspace correction. Mistake decisions and pause scheduling use independent randomness. The sender shows a millisecond pause countdown; Pause/Resume preserves the remaining wait. No extra pause occurs after the final character.
