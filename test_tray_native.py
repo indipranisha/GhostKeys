@@ -11,7 +11,8 @@ from ui import show_window
 class NativeXorgTrayTests(unittest.TestCase):
     @unittest.skipUnless(sys.platform=='linux','Requires Linux X11')
     def test_real_tray_right_click_menu_and_left_click_restore(self):
-        from Xlib import display,X,protocol
+        from Xlib import display,X
+        from Xlib.ext import xtest
         import pystray
         from pystray._xorg import Icon
         bus=display.Display();screen=bus.screen()
@@ -26,11 +27,16 @@ class NativeXorgTrayTests(unittest.TestCase):
             self.assertTrue(tray.ready.wait(3),tray.error)
             root.update();self.assertTrue(tray.minimize(root));root.update()
             self.assertEqual(root.state(),'withdrawn')
-            # Use the real X11 event queue, not a direct call to the adapter.
+            # Embed/map the icon, then inject native pointer input through XTest.
             window=bus.create_resource_object('window',tray.icon._window.id)
+            window.reparent(host,0,0);window.configure(width=24,height=24)
+            window.map();host.map();host.configure(stack_mode=X.Above);bus.sync()
+            self.assertTrue(window.get_attributes().all_event_masks & X.ButtonPressMask)
             def click(button):
-                event=protocol.event.ButtonPress(time=X.CurrentTime,root=screen.root,window=window,child=X.NONE,root_x=10,root_y=10,event_x=1,event_y=1,state=0,detail=button,same_screen=1)
-                window.send_event(event,event_mask=0);bus.flush()
+                host.configure(stack_mode=X.Above);bus.sync()
+                xtest.fake_input(bus,X.MotionNotify,x=10,y=10)
+                xtest.fake_input(bus,X.ButtonPress,button)
+                xtest.fake_input(bus,X.ButtonRelease,button);bus.sync()
             tray.icon._assert_icon_data(24,24)
             click(3);self.assertEqual(events.get(timeout=3),('window','menu'))
             tray.popup(root);root.update()
