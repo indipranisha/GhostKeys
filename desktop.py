@@ -6,6 +6,14 @@ import shlex
 import sys
 import shutil
 
+def mac_versions(version):
+    """Keep SemVer in the app, use Apple's numeric/beta bundle format."""
+    import re
+    match=re.fullmatch(r'(\d+\.\d+\.\d+)(?:-beta(?:\.(\d+))?)?',version)
+    if not match:raise ValueError('Unsupported application version: '+version)
+    base=match.group(1)
+    return base,base+('b'+(match.group(2) or '1') if '-beta' in version else '')
+
 def install(app_dir, entry, role, *, locations=None):
     locations=locations or {}
     app_dir=Path(app_dir).resolve()
@@ -31,8 +39,9 @@ def install(app_dir, entry, role, *, locations=None):
         old_launch=old_bundle/'Contents/MacOS/launch'
         if old_launch.is_file() and str(app_dir) in old_launch.read_text():shutil.rmtree(old_bundle)
         version=(app_dir/'VERSION').read_text().strip()
+        short_version,build_version=mac_versions(version)
         with (contents/'Info.plist').open('wb') as file:
-            plistlib.dump(dict(CFBundleName=name,CFBundleDisplayName=name,CFBundleIdentifier='io.sshhidkeyboard.'+role,CFBundleIconFile='app.icns',CFBundleExecutable='launch',CFBundlePackageType='APPL',CFBundleShortVersionString=version,CFBundleVersion=version,NSHighResolutionCapable=True),file)
+            plistlib.dump(dict(CFBundleName=name,CFBundleDisplayName=name,CFBundleIdentifier='io.sshhidkeyboard.'+role,CFBundleIconFile='app.icns',CFBundleExecutable='launch',CFBundlePackageType='APPL',CFBundleShortVersionString=short_version,CFBundleVersion=build_version,NSHighResolutionCapable=True),file)
         print('Application:',bundle)
     elif sys.platform=='win32':
         import subprocess

@@ -7,6 +7,7 @@ import unittest
 from unittest.mock import patch
 from connection import DEFAULTS
 from linux_sender import Sender
+from common import STATUS_TIMEOUT_SECONDS
 
 class SenderControlTests(unittest.TestCase):
  def setUp(self):
@@ -58,5 +59,48 @@ class SenderControlTests(unittest.TestCase):
   self.assertEqual(self.app.text.get(*self.app.text.tag_ranges('sent')),'a🙂')
   self.app.highlight('sending',5,6)
   self.assertEqual(self.app.text.get(*self.app.text.tag_ranges('current')),'\n')
+
+ def test_silent_receiver_clears_connected_and_armed(self):
+  self.app.receiver_armed=True;self.app.receiver_state.set('Receiver: Armed')
+  self.app.health.seen(time.monotonic()-STATUS_TIMEOUT_SECONDS)
+  self.app.poll()
+  self.assertIsNone(self.app.client);self.assertIsNone(self.app.receiver_armed)
+  self.assertEqual(self.app.receiver_state.get(),'Receiver: unavailable')
+  self.assertIn('disconnected',self.app.ssh_light.label.cget('text'))
+  self.assertIn('Disconnected',self.app.connection.get())
+
+ def test_delayed_and_previous_connection_heartbeats_cannot_revive_status(self):
+  self.app.active_config=DEFAULTS.copy()
+  info=self.client.request('heartbeat');info['armed']=True
+  old=object()
+  self.app.events.put(('heartbeat',(old,time.monotonic(),info,'stale peer')))
+  self.app.poll();self.assertIsNone(self.app.receiver_armed)
+  self.app.events.put(('heartbeat',(self.client,time.monotonic()-STATUS_TIMEOUT_SECONDS,info,'delayed reply')))
+  self.app.poll();self.assertIsNone(self.app.client)
+  self.app.events.put(('heartbeat',(self.client,time.monotonic(),info,'orphan reply')))
+  self.app.poll();self.assertIsNone(self.app.receiver_armed)
+
+ def test_fresh_heartbeat_updates_arm_and_green_light(self):
+  info=self.client.request('heartbeat');info['armed']=True;info['state_revision']=2
+  self.app.events.put(('heartbeat',(self.client,time.monotonic(),info,'live peer')))
+  self.app.poll()
+  self.assertTrue(self.app.receiver_armed);self.assertTrue(self.app.health.fresh(time.monotonic()))
+  self.assertIn('connected',self.app.ssh_light.label.cget('text'))
+  self.assertEqual(self.app.connection.get(),'live peer')
+
+ def test_monitor_polls_live_application_then_detects_quit(self):
+  times=[];dead=threading.Event();client=self.client;request=client.request
+  def heartbeat(path,data=None):
+   if path=='heartbeat':
+    times.append(time.monotonic())
+    if dead.is_set():raise ConnectionRefusedError('Receiver application quit')
+   return request(path,data)
+  client.request=heartbeat;self.app.active_config=DEFAULTS.copy()
+  self.app.health.seen(time.monotonic())
+  self.pump(lambda:self.app.health.last_seen is not None and bool(times) and self.app.connection.get().endswith('vfixture'))
+  dead.set();self.pump(lambda:self.app.client is None)
+  self.assertGreaterEqual(len(times),2)
+  self.assertLess(times[1]-times[0],1.8)
+  self.assertIn('disconnected',self.app.ssh_light.label.cget('text'))
 
 if __name__=='__main__':unittest.main()
