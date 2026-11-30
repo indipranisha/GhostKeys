@@ -1,0 +1,279 @@
+package dev.ghostkeys.sender
+
+import android.content.Intent
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.Uri
+import android.os.Bundle
+import android.provider.Settings
+import android.view.WindowManager
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.viewModels
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+private val Teal=Color(0xff087e74)
+private val Ink=Color(0xff1c3260)
+private val Muted=Color(0xff697d8a)
+private val Backdrop=Color(0xfff0f5f5)
+private val Pale=Color(0xffe8f1f1)
+private val Red=Color(0xff9d2434)
+class MainActivity:ComponentActivity() {
+    private val vm:SenderViewModel by viewModels()
+    private lateinit var connectivity:ConnectivityManager
+    private val callback=object:ConnectivityManager.NetworkCallback() { override fun onAvailable(network:Network) { runOnUiThread { vm.checkUpdate() } } }
+    override fun onCreate(savedInstanceState:Bundle?) {
+        installSplashScreen();super.onCreate(savedInstanceState)
+        connectivity=getSystemService(ConnectivityManager::class.java)
+        connectivity.registerDefaultNetworkCallback(callback)
+        setContent { MaterialTheme(colorScheme=lightColorScheme(primary=Teal,onPrimary=Color.White,surface=Color.White,background=Backdrop,onSurface=Ink,onBackground=Ink)) {
+            val state by vm.state.collectAsStateWithLifecycle()
+            SideEffect { if(state.sending)window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
+            LaunchedEffect(state.installFile) { state.installFile?.let { file ->
+                try {
+                    if(!packageManager.canRequestPackageInstalls()) {
+                        startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,Uri.parse("package:$packageName")))
+                        vm.message("Allow installation from GhostKeys, then use About → Update again.")
+                    } else startActivity(vm.installerIntent(file))
+                } catch(e:Exception) { vm.message("Could not open the Android installer: ${e.message}") }
+                vm.consumedInstall()
+            } }
+            var launching by rememberSaveable { mutableStateOf(savedInstanceState==null) }
+            Box(Modifier.fillMaxSize().background(Backdrop)) {
+                GhostKeysScreen(state,vm,onQuit={vm.disconnect(done={finish()})})
+                if(launching) LogoLaunch { launching=false }
+            }
+        } }
+    }
+    override fun onStop() { vm.pause();super.onStop() }
+    override fun onDestroy() { connectivity.unregisterNetworkCallback(callback);super.onDestroy() }
+}
+@Composable private fun LogoLaunch(done:()->Unit) {
+    val zoom=remember { Animatable(1f) };val fade=remember { Animatable(1f) }
+    LaunchedEffect(Unit) { delay(1500);launch { zoom.animateTo(1.25f,tween(500)) };fade.animateTo(0f,tween(500));done() }
+    val height=with(LocalDensity.current) { 300f.toDp() }
+    Box(Modifier.fillMaxSize().alpha(fade.value).background(Backdrop),contentAlignment=Alignment.Center) {
+        Image(painterResource(R.drawable.ghostkeys_logo),"GhostKeys",Modifier.height(height).aspectRatio(1f).scale(zoom.value))
+    }
+}
+@Composable private fun GButton(label:String,onClick:()->Unit,enabled:Boolean=true,primary:Boolean=false,danger:Boolean=false) {
+    Button(onClick=onClick,enabled=enabled,shape=RoundedCornerShape(4.dp),contentPadding=PaddingValues(horizontal=10.dp,vertical=6.dp),
+        colors=ButtonDefaults.buttonColors(containerColor=if(primary)Teal else if(danger)Color(0xfffff0ef) else Pale,
+            contentColor=if(primary)Color.White else if(danger)Red else Ink,disabledContainerColor=Color(0xffe2e8ec),disabledContentColor=Color(0xff52616b))) {
+        val icon=when(label) {
+            "Settings"->R.drawable.action_settings;"About"->R.drawable.action_about;"Quit"->R.drawable.action_quit
+            "Connect"->R.drawable.action_connect;"Disconnect"->R.drawable.action_disconnect;"Arm"->R.drawable.action_arm;"Disarm"->R.drawable.action_disarm
+            "Start / Resume"->R.drawable.action_start;"Pause"->R.drawable.action_pause;"Stop"->R.drawable.action_stop
+            "Copy"->R.drawable.action_copy;"Paste"->R.drawable.action_paste;"Clear"->R.drawable.action_clear;"Save"->R.drawable.action_save
+            "Repository"->R.drawable.action_repository;"Update","Check updates"->R.drawable.action_update
+            else->null
+        }
+        if(icon!=null) { Image(painterResource(icon),null,Modifier.size(18.dp));Spacer(Modifier.width(5.dp)) }
+        Text(label,fontSize=13.sp)
+    }
+}
+@Composable private fun Panel(title:String?=null,content:@Composable ColumnScope.()->Unit) {
+    Column(Modifier.fillMaxWidth().background(Color.White).padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+        if(title!=null)Text(title,color=Ink,style=MaterialTheme.typography.titleSmall)
+        content()
+    }
+}
+@Composable private fun Tag(text:String,positive:Boolean?=false,unavailable:Boolean=false) {
+    val bg=if(unavailable)Color(0xffe9eef1)else if(positive==true)Color(0xffe4f4e9)else Color(0xfffdecef)
+    val fg=if(unavailable)Color(0xff52616b)else if(positive==true)Color(0xff11633f)else Red
+    Text(text,color=fg,fontSize=12.sp,modifier=Modifier.background(bg,RoundedCornerShape(4.dp)).padding(horizontal=7.dp,vertical=5.dp))
+}
+@OptIn(ExperimentalLayoutApi::class)
+@Composable fun GhostKeysScreen(s:ScreenState,vm:SenderViewModel,onQuit:()->Unit) {
+    var settings by rememberSaveable { mutableStateOf(false) }
+    var about by rememberSaveable { mutableStateOf(false) }
+    var humanise by rememberSaveable { mutableStateOf(false) }
+    val clipboard=LocalClipboardManager.current
+    Column(Modifier.fillMaxSize().safeDrawingPadding().imePadding().verticalScroll(rememberScrollState()).padding(12.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+        Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
+            Image(painterResource(R.drawable.ghostkeys_logo),"GhostKeys logo",Modifier.size(40.dp))
+            Column(Modifier.weight(1f).padding(start=8.dp)) { Text("GhostKeys",style=MaterialTheme.typography.titleLarge);Text("Sender / Compose and send",fontSize=11.sp,color=Muted) }
+        }
+        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+            GButton("Settings",{settings=true},enabled=!s.connected&&!s.busy&&!s.sending)
+            Box {
+                GButton("About",{about=true})
+                if(s.update!=null)Box(Modifier.align(Alignment.TopEnd).padding(3.dp).size(8.dp).background(Teal,RoundedCornerShape(50)))
+            }
+            GButton("Quit",onQuit,enabled=!s.downloading)
+        }
+        Panel("Connection") {
+            FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
+                Tag("SSH: ${if(s.connected)"Connected" else "Disconnected"}",s.connected)
+                Tag("Receiver: ${when(s.armed){true->"Armed";false->"Disarmed";null->"Unavailable"}}",s.armed,s.armed==null)
+            }
+            FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+                GButton("Connect",vm::connect,!s.connected&&!s.busy,primary=true)
+                GButton("Arm",{vm.control("arm")},s.connected&&!s.busy&&s.armed!=true)
+                GButton("Disarm",{vm.control("disarm")},s.connected&&!s.busy&&s.armed==true,danger=true)
+                GButton("Disconnect",{vm.disconnect()},s.connected||s.busy)
+            }
+        }
+        Panel("Text to send") {
+            FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+                GButton("Copy",{clipboard.setText(AnnotatedString(s.text))})
+                GButton("Paste",{clipboard.getText()?.let { vm.text(it.text) }},!s.sending)
+                GButton("Clear",{vm.text("")},!s.sending)
+            }
+            if(s.sending) {
+                SelectionContainer {
+                    Text(buildAnnotatedString {
+                        append(s.text)
+                        if(s.sentEnd>0)addStyle(SpanStyle(background=Color(0xffdff4ec)),0,s.sentEnd.coerceAtMost(s.text.length))
+                        if(s.currentEnd>s.currentStart)addStyle(SpanStyle(background=Color(0xffffe4a3)),s.currentStart,s.currentEnd.coerceAtMost(s.text.length))
+                    },modifier=Modifier.fillMaxWidth().heightIn(min=180.dp).background(Color(0xfff7f9fc)).padding(10.dp))
+                }
+            } else OutlinedTextField(s.text,vm::text,Modifier.fillMaxWidth().heightIn(min=180.dp),placeholder={Text("Paste text here…")})
+            Text("Words: ${wordCount(s.text)}  ·  Characters: ${characterCount(s.text)}",fontSize=12.sp,color=Muted,modifier=Modifier.align(Alignment.End))
+        }
+        Panel("Typing preferences") {
+            Row(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
+                for((name,selected)in listOf("Timing" to false,"Humanise" to true)) {
+                    Surface(onClick={humanise=selected},shape=RoundedCornerShape(6.dp),color=if(humanise==selected)Teal else Pale) {
+                        Text(name,color=if(humanise==selected)Color.White else Ink,modifier=Modifier.padding(horizontal=14.dp,vertical=9.dp))
+                    }
+                }
+            }
+            val c=s.config
+            if(!humanise) {
+                NumberField("Words per minute · 1–400",c.wpm,!s.sending) { vm.config(c.copy(wpm=it)) }
+                NumberField("Start countdown · ms",c.countdown,!s.sending) { vm.config(c.copy(countdown=it)) }
+            } else {
+                NumberField("Pause interval · N chars (0 = off)",c.frequency,!s.sending) { vm.config(c.copy(frequency=it)) }
+                Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                    Box(Modifier.weight(1f)) { NumberField("Min pause · ms",c.pauseMin,!s.sending) { vm.config(c.copy(pauseMin=it)) } }
+                    Box(Modifier.weight(1f)) { NumberField("Max pause · ms",c.pauseMax,!s.sending) { vm.config(c.copy(pauseMax=it)) } }
+                }
+                Toggle("Random pause interval (1–N chars)",c.randomPauses,!s.sending) { vm.config(c.copy(randomPauses=it)) }
+                Toggle("Introduce typing mistakes",c.mistakes,!s.sending) { vm.config(c.copy(mistakes=it)) }
+                NumberField("Rate · % of letters",c.mistakeRate,!s.sending) { vm.config(c.copy(mistakeRate=it)) }
+            }
+        }
+        FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+            GButton("Start / Resume",vm::send,s.connected&&s.armed==true&&!s.busy&&(!s.sending||s.paused),primary=true)
+            GButton("Pause",vm::pause,s.sending&&!s.paused)
+            GButton("Stop",vm::stop,s.sending,danger=true)
+        }
+        Text(s.status,color=Muted,fontSize=12.sp)
+        Panel {
+            Text("Sender IP: ${s.senderIp}  ·  Receiver IP: ${s.config.host.ifBlank { "—" }}\nLocal Port: ${s.config.localPort}  ·  Receiver Port: ${s.config.receiverPort}  ·  SSH Port: ${s.config.sshPort}",fontSize=12.sp,color=Muted)
+            Text("Transferred: ${s.totals.words} words · ${s.totals.characters} characters · ${s.totals.bytes} bytes | ${s.speed} B/s",fontSize=12.sp,color=Muted)
+        }
+    }
+    if(settings)SettingsDialog(s,vm,onClose={settings=false})
+    if(about)AboutDialog(s,vm,onClose={about=false})
+    s.hostPrompt?.let { prompt -> AlertDialog(onDismissRequest={vm.hostAnswer(false)},title={Text("Trust SSH host?")},text={SelectionContainer { Text(prompt) }},
+        confirmButton={GButton("Trust host",{vm.hostAnswer(true)},primary=true)},dismissButton={GButton("Cancel",{vm.hostAnswer(false)})}) }
+}
+@Composable private fun NumberField(label:String,value:Int,enabled:Boolean=true,onChange:(Int)->Unit) {
+    var raw by remember(value) { mutableStateOf(value.toString()) }
+    OutlinedTextField(raw,{raw=it;it.toIntOrNull()?.let(onChange)},Modifier.fillMaxWidth(),enabled=enabled,label={Text(label,fontSize=12.sp)},singleLine=true,keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Number))
+}
+@Composable private fun Toggle(label:String,value:Boolean,enabled:Boolean=true,onChange:(Boolean)->Unit) {
+    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) { Checkbox(value,onChange,enabled=enabled);Text(label,fontSize=13.sp) }
+}
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable private fun SettingsDialog(s:ScreenState,vm:SenderViewModel,onClose:()->Unit) {
+    var host by remember { mutableStateOf(s.config.host) };var username by remember { mutableStateOf(s.config.username) }
+    var ssh by remember { mutableStateOf(s.config.sshPort.toString()) };var local by remember { mutableStateOf(s.config.localPort.toString()) }
+    var port by remember { mutableStateOf(s.config.receiverPort.toString()) };var password by remember { mutableStateOf(s.secrets.password) }
+    var token by remember { mutableStateOf(s.secrets.token) };var github by remember { mutableStateOf(s.secrets.githubToken) }
+    var key by remember { mutableStateOf(s.secrets.privateKey) };var rememberSecrets by remember { mutableStateOf(true) }
+    var error by remember { mutableStateOf("") }
+    val context=androidx.compose.ui.platform.LocalContext.current
+    val importKey=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if(uri!=null)try {
+        context.contentResolver.openInputStream(uri)?.use { input ->
+            val buffer=java.io.ByteArrayOutputStream();val chunk=ByteArray(4096);while(buffer.size()<=65536) { val n=input.read(chunk);if(n<0)break;buffer.write(chunk,0,n) };val bytes=buffer.toByteArray();require(bytes.size<=65536) { "Private key must be under 64 KB" };key=String(bytes,Charsets.UTF_8)
+        }
+    }catch(e:Exception){error=e.message ?: "Could not import key"} }
+    BasicAlertDialog(onDismissRequest=onClose) {
+        Surface(shape=RoundedCornerShape(12.dp),color=Backdrop) {
+            Column(Modifier.heightIn(max=660.dp).verticalScroll(rememberScrollState()).padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                Text("Connection settings",style=MaterialTheme.typography.titleMedium)
+                Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                    Field("Receiver IP",host,{host=it},Modifier.weight(2f));Field("SSH Port",ssh,{ssh=it},Modifier.weight(1f),numeric=true)
+                }
+                Field("SSH username",username,{username=it})
+                Field("Password / passphrase",password,{password=it},secret=true)
+                Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+                    Text(if(key.isBlank())"Private key: none" else "Private key: imported",fontSize=12.sp,modifier=Modifier.weight(1f))
+                    GButton("Import key",{importKey.launch(arrayOf("*/*"))});if(key.isNotBlank())GButton("Remove",{key=""})
+                }
+                Field("Receiver token",token,{token=it},secret=true)
+                Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                    Field("Local Port",local,{local=it},Modifier.weight(1f),numeric=true);Field("Receiver Port",port,{port=it},Modifier.weight(1f),numeric=true)
+                }
+                Field("GitHub token · private repository updates",github,{github=it},secret=true)
+                Text("Optional: fine-grained token with read-only Contents access to indipranisha/GhostKeys. Never share it with the receiver.",fontSize=11.sp,color=Muted)
+                Toggle("Remember secrets in Android Keystore",rememberSecrets,onChange={rememberSecrets=it})
+                if(error.isNotBlank())Text(error,color=Red,fontSize=12.sp)
+                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.End) {
+                    GButton("Cancel",onClose)
+                    Spacer(Modifier.width(8.dp))
+                    GButton("Save",{
+                        try {
+                            val c=s.config.copy(host=host.trim(),username=username.trim(),sshPort=ssh.toInt(),localPort=local.toInt(),receiverPort=port.toInt())
+                            c.validate(true)
+                            if(vm.save(c,Secrets(password,token,key,github.trim()),rememberSecrets))onClose()else error=vm.state.value.status
+                        }catch(e:Exception){error=e.message ?: "Check settings"}
+                    },primary=true)
+                }
+            }
+        }
+    }
+}
+@Composable private fun Field(label:String,value:String,change:(String)->Unit,modifier:Modifier=Modifier,secret:Boolean=false,numeric:Boolean=false) {
+    OutlinedTextField(value,change,modifier.fillMaxWidth(),label={Text(label,fontSize=12.sp)},singleLine=true,
+        visualTransformation=if(secret)PasswordVisualTransformation()else VisualTransformation.None,
+        keyboardOptions=KeyboardOptions(keyboardType=if(secret)KeyboardType.Password else if(numeric)KeyboardType.Number else KeyboardType.Text))
+}
+@Composable private fun AboutDialog(s:ScreenState,vm:SenderViewModel,onClose:()->Unit) {
+    val context=androidx.compose.ui.platform.LocalContext.current
+    AlertDialog(onDismissRequest=onClose,title={Row(verticalAlignment=Alignment.CenterVertically) {
+        Image(painterResource(R.drawable.ghostkeys_logo),"GhostKeys logo",Modifier.size(64.dp));Column(Modifier.padding(start=10.dp)) {Text("GhostKeys");Text("Version ${BuildConfig.VERSION_NAME}",fontSize=13.sp)}
+    }},text={Column(verticalArrangement=Arrangement.spacedBy(10.dp)) {
+        Text("GhostKeys - Send text over SSH. Watch it type.")
+        Text("Developer: Progressive Prateek (@indipranisha)",fontSize=12.sp,color=Muted)
+        Text(s.updateStatus,fontSize=12.sp,color=Muted)
+        Row(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+            GButton("Repository",{context.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://github.com/indipranisha/GhostKeys")))})
+            GButton(if(s.update!=null)"Update" else "Check updates",{if(s.update!=null)vm.installUpdate() else vm.checkUpdate(true)},!s.downloading)
+        }
+    }},confirmButton={GButton("Close",onClose)})
+}
