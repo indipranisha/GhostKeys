@@ -74,7 +74,11 @@ def show(root):
             background=transparent;splash.configure(background=background);splash.attributes('-transparentcolor',background)
         else:
             shape=XShape();background='#f0f5f5';splash.configure(background=background)
-        original=Image.open(Path(__file__).with_name('ghostkeys-logo.png')).convert('RGBA')
+        import base64
+        from io import BytesIO
+        from brand import LOGO_LARGE
+        original=Image.open(BytesIO(base64.b64decode(LOGO_LARGE))).convert('RGBA')
+        original=original.crop(original.getchannel('A').getbbox())
         width=round(LOGO_HEIGHT*original.width/original.height)
         size=(round(width*1.3),round(LOGO_HEIGHT*1.3))
         x=(root.winfo_screenwidth()-size[0])//2;y=(root.winfo_screenheight()-size[1])//2
