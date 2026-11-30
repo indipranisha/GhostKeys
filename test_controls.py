@@ -164,8 +164,9 @@ class SenderControlTests(unittest.TestCase):
   self.assertIn('Random pause interval (1–N chars)',text)
   self.assertIn('Pause interval · N chars (0 = off)',text)
   self.assertNotIn('Correct typing mistakes',text)
+  self.assertFalse(any('A wrong letter is corrected' in label for label in text))
 
- def test_settings_compact_rows_switch_and_cancel_preserve_credentials(self):
+ def test_settings_compact_rows_and_cancel_preserve_credentials(self):
   from tkinter import ttk
   self.app.client=None
   before=self.app.config.copy();password=self.app.password;token=self.app.token
@@ -175,19 +176,17 @@ class SenderControlTests(unittest.TestCase):
    widgets=dialog.field_widgets
    self.assertEqual(widgets['host'].grid_info()['row'],widgets['ssh_port'].grid_info()['row'])
    self.assertEqual(widgets['local_port'].grid_info()['row'],widgets['receiver_port'].grid_info()['row'])
-   self.assertEqual(dialog.ip_switch.grid_info()['row'],6)
-   self.assertEqual(dialog.family.get(),'IPv4')
-   dialog.ip_switch.control.invoke();self.assertEqual(dialog.family.get(),'IPv6')
-   dialog.fields['host'].set('::1');self.assertIn(':',dialog.sender_address.get())
-   dialog.ip_switch.control.invoke();self.assertEqual(dialog.family.get(),'IPv4')
-   self.assertEqual(dialog.sender_address.get(),'—')
-   self.assertFalse(any(isinstance(w,ttk.Combobox) for w in dialog.winfo_children()))
+   self.assertLess(widgets['token'].grid_info()['row'],widgets['local_port'].grid_info()['row'])
+   def descendants(widget):
+    return [child for node in widget.winfo_children() for child in [node,*descendants(node)]]
+   labels=[widget.cget('text') for widget in descendants(dialog) if isinstance(widget,ttk.Label)]
+   self.assertNotIn('IP version',labels);self.assertNotIn('Sender IP',labels)
+   self.assertFalse(hasattr(dialog,'ip_switch'))
+   self.assertEqual(set(widgets),{'host','ssh_port','username','password','key_file','token','local_port','receiver_port'})
    dialog.fields['host'].set('192.0.2.5');dialog.fields['password'].set('unsaved')
    def buttons(widget):
     return [child for node in widget.winfo_children() for child in ([node] if isinstance(node,ttk.Button) else buttons(node))]
-   photos=list(dialog.ip_switch.photos)
    next(w for w in buttons(dialog) if w.cget('text')=='Cancel').invoke()
-   self.assertTrue(all(photo.name is None for photo in photos))
    save.assert_not_called()
   self.assertEqual(self.app.config,before);self.assertEqual(self.app.password,password);self.assertEqual(self.app.token,token)
 
@@ -207,21 +206,19 @@ class SenderControlTests(unittest.TestCase):
  def test_repeated_settings_open_close_releases_dialog_resources(self):
   self.app.client=None
   for _ in range(20):
-   dialog=self.app.settings_dialog();photos=list(dialog.ip_switch.photos)
+   dialog=self.app.settings_dialog()
    dialog.destroy()
    self.assertIsNone(self.app._settings_dialog)
-   self.assertTrue(all(photo.name is None for photo in photos))
-   self.assertEqual(dialog.family.trace_info(),[])
    self.assertEqual(dialog.fields['host'].trace_info(),[])
 
- def test_settings_save_validates_ports_and_persists_ip_toggle(self):
+ def test_settings_save_validates_ports_and_uses_ipv4_only(self):
   from tkinter import ttk
   self.app.client=None
   def buttons(widget):
    return [child for node in widget.winfo_children() for child in ([node] if isinstance(node,ttk.Button) else buttons(node))]
   with patch('linux_sender.save_config') as save,patch('linux_sender.messagebox.showerror') as error:
    dialog=self.app.settings_dialog()
-   dialog.fields['host'].set('::1');dialog.family.set('IPv6')
+   dialog.fields['host'].set('192.0.2.10')
    dialog.fields['username'].set('fixture');dialog.fields['token'].set('fixture-token')
    dialog.fields['ssh_port'].set('0')
    button=next(w for w in buttons(dialog) if w.cget('text')=='Save')
@@ -229,7 +226,43 @@ class SenderControlTests(unittest.TestCase):
    dialog.fields['ssh_port'].set('2222');dialog.fields['local_port'].set('8877');dialog.fields['receiver_port'].set('9988')
    button.invoke();save.assert_called_once()
    config=save.call_args.args[0]
-   self.assertEqual((config['ip_family'],config['host'],config['ssh_port'],config['local_port'],config['receiver_port']),('IPv6','::1',2222,8877,9988))
+   self.assertEqual((config['host'],config['ssh_port'],config['local_port'],config['receiver_port']),('192.0.2.10',2222,8877,9988))
+   self.assertNotIn('ip_family',config);self.assertNotIn('sender_ip',config)
    self.assertFalse(dialog.winfo_exists())
+
+ def test_settings_rejects_ipv6_without_saving(self):
+  from tkinter import ttk
+  self.app.client=None
+  def buttons(widget):
+   return [child for node in widget.winfo_children() for child in ([node] if isinstance(node,ttk.Button) else buttons(node))]
+  with patch('linux_sender.save_config') as save,patch('linux_sender.messagebox.showerror') as error:
+   dialog=self.app.settings_dialog()
+   dialog.fields['host'].set('::1');dialog.fields['username'].set('fixture');dialog.fields['token'].set('fixture-token')
+   next(w for w in buttons(dialog) if w.cget('text')=='Save').invoke()
+   save.assert_not_called();error.assert_called_once()
+   self.assertIn('IPv4',error.call_args.args[1]);self.assertTrue(dialog.winfo_exists())
+
+ def test_connect_ignores_any_legacy_ip_family_setting(self):
+  self.app.client=None;self.app.config.update(host='192.0.2.10',username='fixture',ip_family='IPv6');self.app.token='fixture-token'
+  with patch('linux_sender.resolve_address',return_value='192.0.2.10') as resolve,patch('linux_sender.Tunnel') as tunnel:
+   tunnel.return_value.connect.side_effect=OSError('fixture connection stopped')
+   self.app.connect();self.pump(lambda:not self.app.connecting)
+   resolve.assert_called_once_with('192.0.2.10','IPv4')
+
+ def test_rounded_tabs_keyboard_navigation_retains_preferences(self):
+  from tkinter import ttk
+  self.root.deiconify();self.root.update()
+  tabs=self.app.preference_tabs;tabs.select(0);tabs.focus_force();self.root.update()
+  self.app.values['wpm'].set('123');self.app.values['frequency'].set('17')
+  tabs.event_generate('<Right>');self.root.update()
+  self.assertEqual(tabs.index(tabs.select()),1)
+  tabs.event_generate('<Left>');self.root.update()
+  self.assertEqual(tabs.index(tabs.select()),0)
+  self.assertEqual(self.app.values['wpm'].get(),'123');self.assertEqual(self.app.values['frequency'].get(),'17')
+  style=ttk.Style(self.root)
+  tabstyle=tabs.cget('style')+'.Tab'
+  self.assertEqual(str(style.lookup(tabstyle,'padding',('selected',))),str(style.lookup(tabstyle,'padding',('!selected',))))
+  photos=list(tabs.photos);tabs.destroy()
+  self.assertTrue(all(photo.name is None for photo in photos))
 
 if __name__=='__main__':unittest.main()

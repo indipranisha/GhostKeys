@@ -1,4 +1,4 @@
-# GhostKeys 1.2.0-beta verification
+# GhostKeys 1.2.1-beta verification
 
 A beta prerelease is published only after each exact role commit passes its native-OS Desktop verification workflow. Release notes and verification.json link those immutable runs. This beta is not a final stable 1.2.0 release.
 
@@ -38,3 +38,11 @@ Sender transport tests establish an authenticated localhost SSH tunnel and exerc
 Native Tk tests cover Humanise tab contents and combined pause/mistake settings; paired Settings rows; IPv4/IPv6 switching and persistence; invalid-port validation; Cancel preserving configuration/password/token; reuse of one Settings window; cleanup of switch images; and controls fitting the minimum main-window size. Existing branding/About tests cover logo dimensions and destruction. Existing receiver, tray, input and update suites run on the unchanged role-native CI matrix.
 
 On-screen developer review on the Mac used an isolated sender fixture with example credentials and addresses. Humanise, paired Settings rows, the switch, Cancel/Save and the subtle header logo shadow were visible and legible. Cancel returned to the editor without changes. This visual check supplements automated native Linux/Windows GUI tests; it does not claim a physical test on the user's Debian laptop or a participant usability study. All release evidence is pinned in the release's verification.json after exact role commits pass CI.
+
+## 1.2.1-beta simplified Settings and rounded tabs
+
+The current sender tests supersede the 1.2.0-beta IP-switch checks. They verify that legacy IP-family/sender-address settings are ignored and no longer saved, connection resolution explicitly uses IPv4 even with a legacy IPv6 preference, IPv6 Settings input is rejected, Receiver token precedes both port fields, removed controls are absent, and Cancel preserves the original configuration and credentials. Repeated Settings open/close tests remain active.
+
+Native Tk tab tests exercise Right/Left keyboard navigation and retained WPM/pause values, consistent selected/unselected padding, minimum-window control bounds, and image cleanup on destruction. Existing combined random-pause/mistake, exact-input/no-retry, SSH failure, heartbeat, tray, updater, token and receiver/input suites remain. Rounded tabs retain ttk focus and traversal rather than replacing the notebook with a mouse-only control.
+
+On-screen Mac developer review used an isolated sender fixture. It confirmed the shortened Settings layout, token-above-ports order, absent IP controls, readable rounded tabs, and removed explanatory paragraph. Escape returned from Settings without saving. Selected/unselected tab spacing was corrected during review. This supplements native platform regression tests; it is not a participant usability study, an unlimited soak test or a physical test of the user's Debian laptop. Exact five-role CI results are linked from the release verification.json.

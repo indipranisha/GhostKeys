@@ -2,6 +2,15 @@
 
 Versions use Semantic Versioning. Before 1.0, a minor release may change the network protocol; upgrade both endpoints together.
 
+## 1.2.1-beta
+
+- Make sender connections IPv4-only. Remove IP-version selection and the Sender IP field from Settings; ignore legacy IP-family/sender-address config keys while retaining other settings and protected credentials.
+- Move Receiver token immediately above the Local Port / Receiver Port row.
+- Replace square Timing/Humanise tabs with compact rounded tabs in the existing palette, retaining native ttk keyboard navigation, visible focus, value persistence and image cleanup.
+- Remove the explanatory mistake paragraph from the main sender page; corrected mistakes and random pauses continue to work together.
+- Add regression coverage for legacy-config migration, fixed IPv4 connection resolution, IPv6 rejection, simplified Settings/Cancel, tab navigation and lifecycle.
+- Advance all five role branches and documentation together as a tested beta prerelease.
+
 ## 1.2.0-beta
 
 - Handle Paramiko channel-open/transport failures inside the sender forwarder; show an actionable receiver-port/SSH-forwarding error and clear peer status through the existing health monitor, without replaying uncertain keys.
