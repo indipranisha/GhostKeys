@@ -33,29 +33,36 @@ class Playback:
             remaining -= time.monotonic() - started
         return not self.stopped.is_set()
 
-def transmit(client, text, config, playback, report, on_key=None):
+def transmit(client, text, config, playback, report, on_key=None, *, pause_rng=None, mistake_rng=None):
     session = None
+    # Independent streams: adding corrected mistakes must not shift pause positions.
+    pause_rng=random.Random() if pause_rng is None else pause_rng
+    mistake_rng=random.Random() if mistake_rng is None else mistake_rng
     try:
         if not playback.wait(config['countdown']/1000, lambda ms: report(f'Starts in {ms} ms — focus destination')): return
         session = client.request('begin')['session']
         timing = settings(config['wpm'], config['frequency'], config['pause_min']/1000, config['pause_max']/1000)
         wpm, frequency, low, high = timing
+        def interval():return pause_rng.randint(1,frequency) if config['random_pauses'] else frequency
+        next_pause=interval() if frequency else None
         for index, char in enumerate(text, 1):
             if not playback.wait(0): return
             if on_key:on_key('sending',index-1,index)
             # Advance only after acknowledgement; never retry an uncertain key automatically.
-            if config.get('mistakes') and char in string.ascii_letters and random.random()*100 < config.get('mistake_rate',2):
+            if config.get('mistakes') and char in string.ascii_letters and mistake_rng.random()*100 < config.get('mistake_rate',2):
                 alphabet=string.ascii_uppercase if char.isupper() else string.ascii_lowercase
-                wrong=random.choice(alphabet.replace(char,''))
+                wrong=mistake_rng.choice(alphabet.replace(char,''))
                 client.request('corrected_key', {'session':session,'char':char,'wrong':wrong})
             else:
                 client.request('key', {'session': session, 'char': char})
             if on_key:on_key('sent',index-1,index)
             report(f'Sent {index}/{len(text)} characters')
-            extra = 0
-            if frequency and (random.randrange(frequency) == 0 if config['random_pauses'] else index % frequency == 0):
-                extra = random.uniform(low, high)
-            if index < len(text) and not playback.wait(60/(5*wpm) + extra): return
+            if index < len(text):
+                if not playback.wait(60/(5*wpm)):return
+                if next_pause is not None and index==next_pause:
+                    extra=pause_rng.uniform(low,high)
+                    if not playback.wait(extra,lambda ms:report(f'Random pause · {ms} ms remaining' if config['random_pauses'] else f'Pause · {ms} ms remaining')):return
+                    next_pause=index+interval()
         report('Completed')
     finally:
         if session:
@@ -112,6 +119,10 @@ class Sender:
         scroll=ttk.Scrollbar(text_area,command=self.text.yview);self.text.configure(yscrollcommand=scroll.set)
         scroll.pack(side='right',fill='y');self.text.pack(fill='both',expand=True)
         bind_clipboard(self.text)
+        self.text_count=tk.StringVar(value='Words: 0  ·  Characters: 0')
+        ttk.Label(editor,textvariable=self.text_count,style='Muted.TLabel').pack(anchor='e',pady=(4,0))
+        self.text.bind('<<Modified>>',self.update_text_count)
+        self.text.edit_modified(False)
         self.text.tag_configure('sent',background='#dff4ec',foreground='#1c3260')
         self.text.tag_configure('current',background='#ffe4a3',foreground='#1c3260')
         self.text.tag_raise('current')
@@ -123,7 +134,7 @@ class Sender:
         tabs.add(timing_page,text='Timing');tabs.add(mistake_page,text='Mistakes')
         timing=timing_page
         self.values={}
-        labels={'wpm':'Words per minute · 1–400','frequency':'Pause interval · characters (0 = off)','pause_min':'Min pause · ms','pause_max':'Max pause · ms','countdown':'Start countdown · ms'}
+        labels={'wpm':'Words per minute · 1–400','frequency':'Pause interval · N chars (0 = off)','pause_min':'Min pause · ms','pause_max':'Max pause · ms','countdown':'Start countdown · ms'}
         for keys in [('wpm',),('frequency',),('pause_min','pause_max'),('countdown',)]:
             row=ttk.Frame(timing,style='Card.TFrame');row.pack(fill='x',pady=2)
             for key in keys:
@@ -132,7 +143,12 @@ class Sender:
                 self.values[key]=tk.StringVar(value=str(int(float(self.config[key]))) if key in ('pause_min','pause_max','countdown') else str(self.config[key]))
                 entry=ttk.Entry(field,textvariable=self.values[key],width=12);entry.pack(fill='x');bind_clipboard(entry)
         self.random_pauses=tk.BooleanVar(value=self.config['random_pauses'])
-        ttk.Checkbutton(timing,text='Randomize character intervals',variable=self.random_pauses).pack(anchor='w',pady=(6,0))
+        ttk.Checkbutton(timing,text='Random pause interval (1–N chars)',variable=self.random_pauses).pack(anchor='w',pady=(6,0))
+        self.pause_summary=tk.StringVar()
+        ttk.Label(timing,textvariable=self.pause_summary,style='Muted.TLabel',wraplength=220).pack(anchor='w',pady=(4,0))
+        for variable in [self.random_pauses,self.values['frequency'],self.values['pause_min'],self.values['pause_max']]:
+            variable.trace_add('write',self.update_pause_summary)
+        self.update_pause_summary()
         self.mistakes=tk.BooleanVar(value=self.config.get('mistakes',False))
         ttk.Checkbutton(mistake_page,text='Correct typing mistakes',variable=self.mistakes).pack(anchor='w',pady=(6,0))
         mistake_row=ttk.Frame(mistake_page,style='Card.TFrame');mistake_row.pack(fill='x')
@@ -160,6 +176,24 @@ class Sender:
         if self.tray:
             if not self.tray.minimize(self.root):self.status.set(self.tray.error)
         else:self.root.iconify()
+
+    def update_text_count(self,event=None):
+        if not self.text.edit_modified():return
+        text=self.text.get('1.0','end-1c')
+        self.text_count.set(f'Words: {len(text.split()):,}  ·  Characters: {len(text):,}')
+        self.text.edit_modified(False)
+
+    def update_pause_summary(self,*args):
+        try:
+            frequency=int(self.values['frequency'].get())
+            low=int(self.values['pause_min'].get());high=int(self.values['pause_max'].get())
+            if frequency<=0:self.pause_summary.set('Pauses off · set the interval above 0.')
+            elif high<=0:self.pause_summary.set('Pauses off · set a pause duration above 0 ms.')
+            elif not 0<=low<=high<=30000:self.pause_summary.set('Set valid whole-millisecond pause bounds.')
+            else:
+                interval=f'1–{frequency}' if self.random_pauses.get() else str(frequency)
+                self.pause_summary.set(f'Pause every {interval} characters\nDuration: {low}–{high} ms')
+        except ValueError:self.pause_summary.set('Enter whole numbers for pause settings.')
 
     def prepare_progress(self,text):
         self.snapshot_indices=['1.0'];line=1;column=0

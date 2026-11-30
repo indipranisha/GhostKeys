@@ -59,10 +59,67 @@ class MistakeTests(unittest.TestCase):
                 if path=='begin':return {'session':'test'}
                 calls.append((path,data));return {}
         config={**DEFAULTS,'countdown':0,'wpm':400,'frequency':0,'mistakes':True,'mistake_rate':100}
-        with patch('linux_sender.random.choice',return_value='x'):
-            transmit(Client(),'a \n',config,Playback(),lambda message:None)
+        import random
+        transmit(Client(),'a \n',config,Playback(),lambda message:None,mistake_rng=random.Random(3))
         self.assertEqual([call[0] for call in calls],['corrected_key','key','key','stop'])
-        self.assertEqual(calls[0][1]['char'],'a');self.assertEqual(calls[0][1]['wrong'],'x')
+        self.assertEqual(calls[0][1]['char'],'a');self.assertNotEqual(calls[0][1]['wrong'],'a')
+
+class CombinedTimingTests(unittest.TestCase):
+    def record(self,random_pauses,mistakes,frequency=4,text='ab cd\nefg hij klmn opqr'):
+        import random
+        output=[];pauses=[];operations=[]
+        class Client:
+            def request(self,path,data=None):
+                if path=='begin':return {'session':'fixture'}
+                if path in ('key','corrected_key'):
+                    operations.append(path);output.append(data['char'])
+                return {}
+        class Clock:
+            def wait(self,seconds,progress=None):
+                if progress and seconds>0:
+                    pauses.append((len(output),seconds));progress(round(seconds*1000))
+                return True
+        config={**DEFAULTS,'countdown':0,'frequency':frequency,'pause_min':1000,'pause_max':2000,'random_pauses':random_pauses,'mistakes':mistakes,'mistake_rate':100}
+        reports=[]
+        transmit(Client(),text,config,Clock(),reports.append,pause_rng=random.Random(29),mistake_rng=random.Random(7))
+        self.assertEqual(''.join(output),text)
+        return pauses,operations,reports
+
+    def test_random_pauses_are_bounded_and_independent_of_mistakes(self):
+        plain,_,_=self.record(True,False)
+        corrected,operations,reports=self.record(True,True)
+        self.assertEqual(plain,corrected)
+        self.assertGreater(len(corrected),0);self.assertIn('corrected_key',operations)
+        gaps=[b-a for a,b in zip([0]+[p[0] for p in corrected],[p[0] for p in corrected])]
+        self.assertTrue(all(1<=gap<=4 for gap in gaps));self.assertGreater(len(set(gaps)),1)
+        self.assertTrue(all(1<=duration<=2 for _,duration in corrected))
+        self.assertTrue(any('Random pause' in text for text in reports))
+
+    def test_fixed_frequency_and_disabled_pauses_with_mistakes(self):
+        pauses,_,_=self.record(False,True)
+        self.assertEqual([index for index,_ in pauses],[4,8,12,16,20])
+        pauses,_,_=self.record(True,True,frequency=0)
+        self.assertEqual(pauses,[])
+
+    def test_pause_resume_preserves_random_wait_and_corrected_character(self):
+        import random
+        playback=Playback();paused=threading.Event();output=[]
+        class Client:
+            def request(self,path,data=None):
+                if path=='begin':return {'session':'fixture'}
+                if path=='corrected_key':output.append(data['char'])
+                return {}
+        def report(message):
+            if message.startswith('Random pause') and not paused.is_set():
+                playback.paused.set();paused.set()
+        config={**DEFAULTS,'countdown':0,'frequency':1,'pause_min':80,'pause_max':80,'wpm':400,'random_pauses':True,'mistakes':True,'mistake_rate':100}
+        worker=threading.Thread(target=lambda:transmit(Client(),'ab',config,playback,report,pause_rng=random.Random(1)))
+        worker.start()
+        try:
+            self.assertTrue(paused.wait(1));time.sleep(.12);self.assertEqual(output,['a'])
+            playback.paused.clear();worker.join(2)
+            self.assertFalse(worker.is_alive());self.assertEqual(output,['a','b'])
+        finally:playback.stopped.set();worker.join(2)
 
 class ProgressTests(unittest.TestCase):
     def test_unacknowledged_character_is_not_marked_sent(self):
