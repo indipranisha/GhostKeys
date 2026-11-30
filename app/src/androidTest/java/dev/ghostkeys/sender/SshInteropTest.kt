@@ -32,7 +32,7 @@ class SshInteropTest {
             Assert.assertTrue(c.request("heartbeat").getBoolean("armed"))
             c.request("disconnect")
         } finally { c.close() }
-        val key=instrumentation.context.assets.open("ssh-fixture-key").bufferedReader().use { it.readText() }
+        val key=File(instrumentation.targetContext.filesDir,"ssh-fixture-key").readText()
         val authenticated=SshReceiver(dir,config,Secrets(password="fixture-passphrase",token=token,privateKey=key)) { error("Known host must not ask again") }
         try { Assert.assertTrue(authenticated.connect().getBoolean("armed"));authenticated.request("disarm");authenticated.request("disconnect") }
         finally { authenticated.close() }

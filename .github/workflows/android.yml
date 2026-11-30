@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
 concurrency:
   group: android-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -58,6 +58,10 @@ jobs:
         with:
           ref: receiver-linux
           path: receiver-source
+      - uses: actions/download-artifact@v7
+        with:
+          name: ghostkeys-android-build
+          path: ci-build
       - name: Start isolated OpenSSH and receiver protocol fixture
         run: bash tools/start-fixture.sh
       - uses: reactivecircus/android-emulator-runner@v2
@@ -68,9 +72,7 @@ jobs:
           disable-animations: false
           emulator-boot-timeout: 300
           script: |
-            ./gradlew --no-daemon -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true connectedDebugAndroidTest
-            mkdir -p app/build/outputs/screenshots
-            adb pull /sdcard/Android/data/dev.ghostkeys.sender/files/screenshots app/build/outputs/screenshots
+            bash tools/run-device-tests.sh
       - name: Verify exact native receiver input operations
         run: |
           python3 - <<'PYCODE'
@@ -86,5 +88,6 @@ jobs:
             app/build/reports/androidTests/
             app/build/outputs/androidTest-results/
             app/build/outputs/screenshots/
+            app/build/outputs/device-tests/
             /tmp/gk-ssh/receiver.log
             /tmp/gk-ssh/sshd.log
