@@ -7,9 +7,10 @@ class LaunchTests(unittest.TestCase):
     def test_launcher_releases_main_window(self):
         root=tk.Tk()
         try:
-            root.geometry('640x420');root.update()
+            root.geometry('640x420');root.withdraw();root.update()
             splash=launch.show(root)
             if splash is None:
+                root.update()
                 self.assertTrue(root.winfo_viewable());return
             self.assertTrue(splash.overrideredirect())
             deadline=time.monotonic()+3
