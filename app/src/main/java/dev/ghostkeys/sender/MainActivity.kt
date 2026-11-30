@@ -92,8 +92,11 @@ class MainActivity:ComponentActivity() {
         Image(painterResource(R.drawable.ghostkeys_logo),"GhostKeys",Modifier.height(height).aspectRatio(1f).scale(zoom.value))
     }
 }
-@Composable private fun GButton(label:String,onClick:()->Unit,enabled:Boolean=true,primary:Boolean=false,danger:Boolean=false) {
-    Button(onClick=onClick,enabled=enabled,shape=RoundedCornerShape(4.dp),contentPadding=PaddingValues(horizontal=10.dp,vertical=6.dp),
+@Composable private fun GButton(label:String,onClick:()->Unit,enabled:Boolean=true,primary:Boolean=false,danger:Boolean=false,
+    modifier:Modifier=Modifier,compact:Boolean=false,stacked:Boolean=false) {
+    Button(onClick=onClick,enabled=enabled,modifier=modifier.defaultMinSize(minWidth=if(compact)0.dp else 58.dp,minHeight=if(compact)32.dp else 40.dp),
+        shape=RoundedCornerShape(4.dp),contentPadding=if(stacked)PaddingValues(horizontal=3.dp,vertical=3.dp)
+            else if(compact)PaddingValues(horizontal=6.dp,vertical=3.dp)else PaddingValues(horizontal=10.dp,vertical=6.dp),
         colors=ButtonDefaults.buttonColors(containerColor=if(primary)Teal else if(danger)Color(0xfffff0ef) else Pale,
             contentColor=if(primary)Color.White else if(danger)Red else Ink,disabledContainerColor=Color(0xffe2e8ec),disabledContentColor=Color(0xff52616b))) {
         val icon=when(label) {
@@ -104,8 +107,15 @@ class MainActivity:ComponentActivity() {
             "Repository"->R.drawable.action_repository;"Update","Check updates"->R.drawable.action_update
             else->null
         }
-        if(icon!=null) { Image(painterResource(icon),null,Modifier.size(18.dp));Spacer(Modifier.width(5.dp)) }
-        Text(label,fontSize=13.sp)
+        if(stacked) {
+            Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(2.dp)) {
+                if(icon!=null)Image(painterResource(icon),null,Modifier.size(14.dp))
+                Text(label,fontSize=11.sp,lineHeight=14.sp,textAlign=androidx.compose.ui.text.style.TextAlign.Center)
+            }
+        } else {
+            if(icon!=null) { Image(painterResource(icon),null,Modifier.size(if(compact)14.dp else 18.dp));Spacer(Modifier.width(if(compact)3.dp else 5.dp)) }
+            Text(label,fontSize=if(compact)12.sp else 13.sp)
+        }
     }
 }
 @Composable private fun Panel(title:String?=null,content:@Composable ColumnScope.()->Unit) {
@@ -155,31 +165,32 @@ class MainActivity:ComponentActivity() {
                 Tag("SSH: ${if(s.connected)"Connected" else "Disconnected"}",s.connected)
                 Tag("Receiver: ${when(s.armed){true->"Armed";false->"Disarmed";null->"Unavailable"}}",s.armed,s.armed==null)
             }
-            FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-                GButton("Connect",vm::connect,!s.connected&&!s.busy&&!s.downloading,primary=true)
-                GButton("Arm",{vm.control("arm")},s.connected&&!s.busy&&s.armed!=true)
-                GButton("Disarm",{vm.control("disarm")},s.connected&&!s.busy&&s.armed==true,danger=true)
-                GButton("Disconnect",{vm.disconnect()},s.connected||s.busy)
+            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),horizontalArrangement=Arrangement.spacedBy(4.dp)) {
+                val button=Modifier.weight(1f).fillMaxHeight()
+                GButton("Connect",vm::connect,!s.connected&&!s.busy&&!s.downloading,primary=true,modifier=button,compact=true,stacked=true)
+                GButton("Arm",{vm.control("arm")},s.connected&&!s.busy&&s.armed!=true,modifier=button,compact=true,stacked=true)
+                GButton("Disarm",{vm.control("disarm")},s.connected&&!s.busy&&s.armed==true,danger=true,modifier=button,compact=true,stacked=true)
+                GButton("Disconnect",{vm.disconnect()},s.connected||s.busy,modifier=button,compact=true,stacked=true)
             }
         }
         Panel("Text to send") {
-            FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+            FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
                 GButton("Cut",{
                     val range=editorValue.selection
                     clipboard.setText(AnnotatedString(editorValue.text.substring(range.min,range.max)))
                     edit(TextFieldValue(editorValue.text.removeRange(range.min,range.max),TextRange(range.min)))
-                },!s.sending&&!editorValue.selection.collapsed)
+                },!s.sending&&!editorValue.selection.collapsed,compact=true)
                 GButton("Copy",{
                     val range=editorValue.selection
                     clipboard.setText(AnnotatedString(if(!s.sending&&!range.collapsed)editorValue.text.substring(range.min,range.max)else s.text))
-                },s.text.isNotEmpty())
+                },s.text.isNotEmpty(),compact=true)
                 GButton("Paste",{clipboard.getText()?.let { value ->
                     val range=editorValue.selection
                     edit(TextFieldValue(editorValue.text.replaceRange(range.min,range.max,value.text),TextRange(range.min+value.length)))
-                }},!s.sending)
-                GButton("Select all",{editorValue=editorValue.copy(selection=TextRange(0,editorValue.text.length))},!s.sending)
-                GButton("Undo",{if(history.isNotEmpty()){editorValue=history.removeAt(history.lastIndex);vm.text(editorValue.text)}},!s.sending&&history.isNotEmpty())
-                GButton("Clear",{edit(TextFieldValue(""))},!s.sending)
+                }},!s.sending,compact=true)
+                GButton("Select all",{editorValue=editorValue.copy(selection=TextRange(0,editorValue.text.length))},!s.sending,compact=true)
+                GButton("Undo",{if(history.isNotEmpty()){editorValue=history.removeAt(history.lastIndex);vm.text(editorValue.text)}},!s.sending&&history.isNotEmpty(),compact=true)
+                GButton("Clear",{edit(TextFieldValue(""))},!s.sending,compact=true)
             }
             if(s.sending) {
                 val scroll=rememberScrollState()

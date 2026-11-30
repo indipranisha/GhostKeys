@@ -3,6 +3,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.*
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import org.junit.*
@@ -21,13 +22,33 @@ class DeviceTest {
         compose.mainClock.advanceTimeBy(2500)
         compose.waitForIdle()
         compose.onAllNodesWithContentDescription("GhostKeys",useUnmergedTree=true).assertCountEquals(0)
+        // Connection actions must remain one visible row on the narrow CI phone.
+        val actions=listOf("Connect","Arm","Disarm","Disconnect")
+        val bounds=actions.map { compose.onNodeWithText(it).assertIsDisplayed().fetchSemanticsNode().boundsInRoot }
+        bounds.forEach { rect ->
+            Assert.assertEquals(bounds.first().top,rect.top,1f)
+            Assert.assertEquals(bounds.first().bottom,rect.bottom,1f)
+        }
+        bounds.zipWithNext().forEach { (left,right) -> Assert.assertTrue(left.right<=right.left) }
+        actions.forEach { label ->
+            compose.onNodeWithText(label,useUnmergedTree=true).performSemanticsAction(SemanticsActions.GetTextLayoutResult) { getLayout ->
+                val layouts=mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+                Assert.assertTrue(getLayout(layouts))
+                Assert.assertFalse("$label is clipped",layouts.single().hasVisualOverflow)
+            }
+        }
         capture("sender")
         compose.onNodeWithText("Paste text here…").performScrollTo().performTextInput("a  b\nc")
         compose.onNodeWithText("Words: 3  ·  Characters: 6").assertExists()
         compose.onNodeWithText("Select all").performScrollTo().performClick()
-        compose.onNodeWithText("Copy").performClick()
-        compose.onNodeWithText("Clear").performClick()
-        compose.onNodeWithText("Paste").performClick()
+        compose.onNodeWithText("Copy").performScrollTo().performClick()
+        compose.onNodeWithText("Clear").performScrollTo().performClick()
+        compose.onNodeWithText("Paste").performScrollTo().performClick()
+        compose.onNodeWithText("Words: 3  ·  Characters: 6").assertExists()
+        compose.onNodeWithText("Select all").performScrollTo().performClick()
+        compose.onNodeWithText("Cut").performScrollTo().performClick()
+        compose.onNodeWithText("Words: 0  ·  Characters: 0").assertExists()
+        compose.onNodeWithText("Undo").performScrollTo().performClick()
         compose.onNodeWithText("Words: 3  ·  Characters: 6").assertExists()
         hideKeyboard()
         compose.onNodeWithText("About").performScrollTo()
