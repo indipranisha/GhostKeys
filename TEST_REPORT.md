@@ -50,3 +50,5 @@ On-screen Mac developer review used an isolated sender fixture. It confirmed the
 ## Stable 1.2.1 acceptance
 
 The same reviewed interface and regression suites apply to the stable promotion. All five exact stable role commits must pass their native Linux, Windows or macOS workflow before publication. The release records commit and source-tree hashes for each role archive. Stable status does not expand the documented input, tray, permission or hardware-support matrix. The preceding beta visual/usability observations remain applicable to this unchanged interface.
+
+Stable-promotion validation exposed a Windows launcher-fixture cleanup race: the shortcut target wrote its marker before pythonw had exited, leaving its working directory briefly locked. The test now waits for the launched process to finish before removing the fixture, with a bounded launch timeout. This changes test synchronization only; product shortcut/runtime behavior is unchanged.

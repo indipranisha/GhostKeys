@@ -49,7 +49,7 @@ class LauncherTests(unittest.TestCase):
   desktop.install(self.app,'main.py','launcher-test',locations=self.locations)
   link=self.locations['desktop']/'GhostKeys Launcher-Test.lnk';self.assertTrue(link.exists())
   env={**os.environ,'HID_TEST_LINK':str(link)}
-  result=subprocess.run(['powershell.exe','-NoProfile','-Command','$s=(New-Object -ComObject WScript.Shell).CreateShortcut($env:HID_TEST_LINK); $s.TargetPath; Start-Process -FilePath $env:HID_TEST_LINK'],env=env,capture_output=True,text=True,check=True)
+  result=subprocess.run(['powershell.exe','-NoProfile','-Command','$s=(New-Object -ComObject WScript.Shell).CreateShortcut($env:HID_TEST_LINK); $s.TargetPath; Start-Process -FilePath $env:HID_TEST_LINK -Wait'],env=env,capture_output=True,text=True,check=True,timeout=20)
   self.assertIn('pythonw.exe',result.stdout.lower())
   deadline=time.monotonic()+10
   while not self.marker.exists() and time.monotonic()<deadline:time.sleep(.05)

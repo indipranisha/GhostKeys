@@ -5,6 +5,7 @@ Versions use Semantic Versioning. Before 1.0, a minor release may change the net
 ## 1.2.1 — Stable
 
 - Promote the reviewed 1.2.1-beta build to stable; remove the prerelease suffix from application and installer metadata.
+- Fix a Windows launcher-test cleanup race by waiting for the fixture process to exit before deleting its working directory; product launch behavior is unchanged.
 - Retain IPv4-only sender settings, token-above-ports layout, rounded Timing/Humanise tabs, exact input, SSH recovery, receiver controls and logo styling.
 - Advance all five role branches and documentation together. Publish v1.2.1 as the latest stable release with tested role source archives and exact verification records.
 - Preserve settings, OS credential-store identities, private visibility and branch names. No new runtime behavior or protocol changes are introduced.
