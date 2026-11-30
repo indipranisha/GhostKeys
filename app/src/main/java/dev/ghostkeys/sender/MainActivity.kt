@@ -198,7 +198,7 @@ class MainActivity:ComponentActivity() {
                 Box(Modifier.fillMaxWidth().height(180.dp).background(Color(0xfff7f9fc)).verticalScroll(scroll).padding(10.dp)) {
                     SelectionContainer { Text(highlighted,onTextLayout={layout=it}) }
                 }
-            } else OutlinedTextField(editorValue,{edit(it)},Modifier.fillMaxWidth().heightIn(min=180.dp),placeholder={Text("Paste text here…")})
+            } else OutlinedTextField(editorValue,{edit(it)},Modifier.fillMaxWidth().height(180.dp),placeholder={Text("Paste text here…")})
             Text("Words: ${wordCount(s.text)}  ·  Characters: ${characterCount(s.text)}",fontSize=12.sp,color=Muted,modifier=Modifier.align(Alignment.End))
         }
         Panel("Typing preferences") {
