@@ -49,6 +49,7 @@ No direct USB HID mode, BIOS/UEFI input, arbitrary control keys, silent updates 
 | Multi-step SSH MFA / hardware-backed SSH agent required | This release supports password, a single password-style keyboard-interactive prompt, or imported private keys. Multi-step MFA and external SSH-agent/security-key integrations are not supported. |
 | Host key changed | Verify the computer’s identity before replacing its trusted-host record. Reinstalling/clearing app data resets trust and saved settings; do not do this merely to bypass a warning. |
 | Paste unavailable in background | Open GhostKeys and paste there. Android restricts background clipboard reads. |
+| Android reclaims the background process / app is force-stopped | Unsent text and playback position are memory-only. Keep the source text elsewhere; reopen, reconnect and review the destination before a new send. Saved settings and remembered encrypted credentials remain. |
 | Very large text or emoji/layout differences | Start with a small sample in an ordinary destination editor. Unicode support depends on the receiver OS/layout; tabs/control characters are rejected rather than silently expanded. |
 | Actual speed lower than selected WPM | Round-trip acknowledgements, corrections and receiver input latency limit throughput. Use a low-latency network. |
 | Network loss near a character | Inspect the receiver and last acknowledged highlight before restarting. The app never retries an uncertain key automatically. |

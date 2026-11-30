@@ -29,7 +29,9 @@ class DeviceTest {
         compose.onNodeWithText("Version 1.3.0").assertExists()
         capture("about")
         compose.onNodeWithText("Close").performClick()
-        compose.onNodeWithText("Settings").performClick()
+        compose.waitUntil(5000) { compose.onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty() && compose.activity.hasWindowFocus() }
+        compose.onNodeWithText("Settings").performScrollTo().assertIsDisplayed().performClick()
+        compose.waitUntil(5000) { compose.onAllNodesWithText("Connection settings").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("Connection settings").assertExists()
         capture("settings")
         compose.onNodeWithText("Cancel").performScrollTo().performClick()

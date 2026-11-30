@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
-sudo apt-get update -qq
-sudo apt-get install -y openssh-server python3-tk
+sudo apt-get -o Acquire::Retries=3 update -qq
+sudo apt-get -o Acquire::Retries=3 install -y openssh-server python3-tk
 sudo useradd -m -s /bin/bash gk-fixture
 printf '%s\n' 'gk-fixture:ephemeral-fixture-password' | sudo chpasswd
 mkdir -p /tmp/gk-ssh
@@ -26,4 +26,5 @@ AllowUsers gk-fixture
 CONFIG
 sudo mkdir -p /run/sshd
 sudo /usr/sbin/sshd -f /tmp/gk-ssh/sshd_config -E /tmp/gk-ssh/sshd.log
+sudo chmod 644 /tmp/gk-ssh/sshd.log
 python3 tools/receiver_fixture.py > /tmp/gk-ssh/receiver.log 2>&1 &

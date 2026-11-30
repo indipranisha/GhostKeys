@@ -8,3 +8,6 @@ local.properties
 .idea/
 app/src/androidTest/assets/ssh-fixture-key
 receiver-source/
+*.class
+*.p12
+signing-password
