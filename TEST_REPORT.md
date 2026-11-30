@@ -1,6 +1,6 @@
-# GhostKeys 1.1.0-beta.1 verification
+# GhostKeys 1.2.0-beta verification
 
-A beta prerelease is published only after each exact role commit passes its native-OS Desktop verification workflow. Release notes and verification.json link those immutable runs. This beta is not a final stable 1.1.0 release.
+A beta prerelease is published only after each exact role commit passes its native-OS Desktop verification workflow. Release notes and verification.json link those immutable runs. This beta is not a final stable 1.2.0 release.
 
 ## Acceptance coverage
 
@@ -30,3 +30,11 @@ No runtime defects were found in this review. Tooltip creation/text/disposal and
 ## 1.1.0-beta.1 tooltip checks
 
 Native tests verify AppKit tooltip registration/owner lifetime and updated button rectangles after resizing, plus Windows tooltip creation, pointer-sized TOOLINFO layout and one registered control. Native help uses OS drawing and hover timing; no Tk tooltip toplevel is created on the native path. Fallback tests verify a thin, plain system-font box, no navy background, no keyboard-focus popup, and cleanup of windows/timers/widget references. These checks run alongside the existing UI, lifecycle, typing and update regressions on each role's native CI platform. Linux uses Tk/X resource styling rather than claiming a native GTK control.
+
+## 1.2.0-beta channel recovery and preferences
+
+Sender transport tests establish an authenticated localhost SSH tunnel and exercise HTTP requests through it. They reproduce `SSHException: Unable to open channel.` after a successful connection, close a live transport, verify no exception reaches socketserver's request-thread handler, preserve a receiver-port/forwarding diagnostic, and prevent requests from replaying on the failed tunnel. An initial-probe failure closes the SSH client without binding a listener. Existing heartbeat tests check cleared SSH/receiver tags and stopped playback after loss; exact-key/no-retry tests remain in place.
+
+Native Tk tests cover Humanise tab contents and combined pause/mistake settings; paired Settings rows; IPv4/IPv6 switching and persistence; invalid-port validation; Cancel preserving configuration/password/token; reuse of one Settings window; cleanup of switch images; and controls fitting the minimum main-window size. Existing branding/About tests cover logo dimensions and destruction. Existing receiver, tray, input and update suites run on the unchanged role-native CI matrix.
+
+On-screen developer review on the Mac used an isolated sender fixture with example credentials and addresses. Humanise, paired Settings rows, the switch, Cancel/Save and the subtle header logo shadow were visible and legible. Cancel returned to the editor without changes. This visual check supplements automated native Linux/Windows GUI tests; it does not claim a physical test on the user's Debian laptop or a participant usability study. All release evidence is pinned in the release's verification.json after exact role commits pass CI.

@@ -1,5 +1,6 @@
 """Shared desktop styling, explicit clipboard actions and product information."""
 import sys
+from itertools import count
 import tkinter as tk
 from tkinter import ttk, font
 from pathlib import Path
@@ -10,6 +11,7 @@ from brand import LOGO_SMALL
 REPOSITORY='https://github.com/indipranisha/GhostKeys'
 DEVELOPER='Progressive Prateek (@indipranisha)'
 
+_switch_ids=count()
 _Button=ttk.Button
 _ICON_NAMES={'Start / Resume':'start','Pause':'pause','Stop':'stop','Connect':'connect','Disconnect':'disconnect','Arm':'arm','Arm receiver':'arm','Disarm':'disarm','Quit':'quit','Quit sender':'quit','Quit receiver':'quit','Settings':'settings','About':'about','Copy':'copy','Copy Token':'copy','Cut':'cut','Paste':'paste','Select all':'select_all','Undo':'undo','Clear':'clear','Minimize to tray':'minimize','Check for updates':'update','Save':'save','Cancel':'cancel','Close':'cancel','Open repository':'repository'}
 
@@ -97,6 +99,59 @@ class ToolTip:
         if destroying:self.widget=None
 
 
+def logo_photo(master,size):
+    """Keep the mark unchanged; add a soft shadow at 10% opacity behind it."""
+    import base64
+    from io import BytesIO
+    from PIL import Image, ImageFilter
+    image=Image.open(BytesIO(base64.b64decode(LOGO_SMALL))).convert('RGBA')
+    image=image.resize((size,size),Image.Resampling.LANCZOS)
+    alpha=image.getchannel('A').filter(ImageFilter.GaussianBlur(max(1,size*.035)))
+    alpha=alpha.point(lambda value:round(value*.10))
+    shadow=Image.new('RGBA',image.size,(15,23,42,0));shadow.putalpha(alpha)
+    canvas=Image.new('RGBA',image.size)
+    canvas.alpha_composite(shadow,(0,max(1,round(size*.025))))
+    canvas.alpha_composite(image)
+    data=BytesIO();canvas.save(data,format='PNG')
+    return tk.PhotoImage(master=master,data=base64.b64encode(data.getvalue()))
+
+class IPVersionSwitch(ttk.Frame):
+    """Keyboard-accessible IPv4/IPv6 switch using a real ttk checkbutton."""
+    def __init__(self,parent,variable):
+        super().__init__(parent,style='Card.TFrame')
+        from PIL import Image,ImageDraw
+        from io import BytesIO
+        import base64
+        style=ttk.Style(self)
+        self.photos=[]
+        for selected in (False,True):
+            image=Image.new('RGBA',(80,44));draw=ImageDraw.Draw(image)
+            draw.rounded_rectangle((1,1,79,43),radius=21,fill='#087e74' if selected else '#697d8a')
+            left=39 if selected else 5
+            draw.ellipse((left,5,left+34,39),fill='white')
+            data=BytesIO();image.resize((40,22),Image.Resampling.LANCZOS).save(data,format='PNG')
+            self.photos.append(tk.PhotoImage(master=self,data=base64.b64encode(data.getvalue())))
+        # A unique element avoids sharing image owners between closed/reopened dialogs.
+        element='IPSwitch'+str(next(_switch_ids))
+        style.element_create(element,'image',self.photos[0],('selected',self.photos[1]),width=40,sticky='')
+        style.layout(element+'.TCheckbutton',[(element,{'side':'left','sticky':''}),('Checkbutton.focus',{'side':'left','children':[('Checkbutton.label',{'sticky':'nswe'})]})])
+        style.configure(element+'.TCheckbutton',background='white',foreground='#1c3260',padding=(5,2))
+        ttk.Label(self,text='IPv4',style='Muted.TLabel').pack(side='left')
+        self.control=ttk.Checkbutton(self,text='IPv6',variable=variable,onvalue='IPv6',offvalue='IPv4',style=element+'.TCheckbutton',takefocus=True)
+        self.control.pack(side='left')
+        self.control.bind('<Left>',lambda event:variable.set('IPv4'))
+        self.control.bind('<Right>',lambda event:variable.set('IPv6'))
+        self.tooltip=ToolTip(self.control,'Switch between IPv4 and IPv6')
+        def dispose(event):
+            if event.widget is not self:return
+            for photo in self.photos:
+                if photo.name:
+                    try:self.tk.call('image','delete',photo.name)
+                    except tk.TclError:pass
+                    photo.name=None
+        self.bind('<Destroy>',dispose,add='+')
+
+
 def theme(root):
     root.configure(background='#f0f5f5')
     root._window_icon=tk.PhotoImage(master=root,data=LOGO_SMALL)
@@ -145,7 +200,7 @@ def theme(root):
 
 def header(root,role,actions):
     bar=ttk.Frame(root,padding=(16,12,16,8));bar.pack(fill='x')
-    logo=tk.PhotoImage(master=root,data=LOGO_SMALL).zoom(5,5).subsample(16,16)
+    logo=logo_photo(root,40)
     root._brand_logo=logo
     ttk.Label(bar,image=logo,style='Subtitle.TLabel').pack(side='left',padx=(0,10))
     title=ttk.Frame(bar);title.pack(side='left')
@@ -168,7 +223,7 @@ def about(root,on_update=None):
     box=ttk.Frame(dialog,padding=18,style='Card.TFrame');box.pack(fill='both',expand=True)
     version=Path(__file__).with_name('VERSION').read_text().strip()
     identity=ttk.Frame(box,style='Card.TFrame');identity.pack(fill='x')
-    dialog._about_logo=tk.PhotoImage(master=dialog,data=LOGO_SMALL).subsample(2,2)
+    dialog._about_logo=logo_photo(dialog,64)
     ttk.Label(identity,image=dialog._about_logo).pack(side='left',padx=(0,12))
     copy=ttk.Frame(identity,style='Card.TFrame');copy.pack(side='left')
     ttk.Label(copy,text='GhostKeys',style='Heading.TLabel').pack(anchor='w')
