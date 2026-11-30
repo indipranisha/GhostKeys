@@ -32,7 +32,7 @@ If an old launcher is missing, pull this branch and rerun the installer once. Ev
 
 ## Update
 
-Use **About → Check for updates**, then quit and reopen. The first upgrade from an older installation without Update requires `git pull --ff-only` followed by this branch's installer. Upgrade both endpoints to 1.2.1-beta before using sender Arm/Disarm. The sender rejects an older receiver that lacks remote controls.
+Use **About → Check for updates**, then quit and reopen. The first upgrade from an older installation without Update requires `git pull --ff-only` followed by this branch's installer. Upgrade both endpoints to 1.2.1 before using sender Arm/Disarm. The sender rejects an older receiver that lacks remote controls.
 
 ## Configuration and troubleshooting
 
@@ -54,9 +54,9 @@ During playback the current character is highlighted amber while in flight and t
 
 Renaming preserves saved credentials/settings in the legacy `ssh-hid-keyboard` configuration directory. After updating, fully Quit the previous application, then reopen **GhostKeys** from the new Desktop/Application shortcut. See BRAND.md for the logo canvas and exact tagline.
 
-## 1.2.1-beta acceptance
+## 1.2.1 acceptance
 
-After updating, fully Quit old sender/receiver tray instances, then double-click the new GhostKeys launcher. Verify About shows **1.2.1-beta**. Test Minimize, tray Show, right-click/menu-bar actions and shortcut reopening. Quit one endpoint and confirm the peer turns red/disconnected within 4 seconds (receiver quit) or 5 seconds (silent sender loss). A receiver left running may correctly show **Receiver: Armed** until you Disarm it. If there is no usable tray host, use the taskbar/Dock or reopen the shortcut. Install/update from the original role Git checkout; configuration and credential-store identifiers are preserved.
+After updating, fully Quit old sender/receiver tray instances, then double-click the new GhostKeys launcher. Verify About shows **1.2.1**. Test Minimize, tray Show, right-click/menu-bar actions and shortcut reopening. Quit one endpoint and confirm the peer turns red/disconnected within 4 seconds (receiver quit) or 5 seconds (silent sender loss). A receiver left running may correctly show **Receiver: Armed** until you Disarm it. If there is no usable tray host, use the taskbar/Dock or reopen the shortcut. Install/update from the original role Git checkout; configuration and credential-store identifiers are preserved.
 
 ## Beta.1 fixes
 
@@ -66,7 +66,7 @@ The sender displays a live **Words / Characters** count below its textbox. Words
 
 For **Random pause interval (1–N chars)**, N is the maximum gap: each next pause is scheduled after a random 1 through N intended characters, with a duration inside the configured millisecond range. Fixed mode still pauses every N characters. Interval 0 disables pauses; the live timing summary also identifies a zero duration. Pauses happen between complete corrected-character operations, never between a wrong letter and its Backspace correction. Mistake decisions and pause scheduling use independent randomness. The sender shows a millisecond pause countdown; Pause/Resume preserves the remaining wait. No extra pause occurs after the final character.
 
-## 1.2.1-beta controls and transfer totals
+## 1.2.1 controls and transfer totals
 
 On the receiver, hover the icon buttons for **Copy token** or **Refresh token**. Refresh saves a new token and disconnects the current sender; old tokens immediately stop authenticating. Share the new token privately, update sender Settings and reconnect explicitly. Receiver **Disconnect** also ends input/ownership but preserves manual arming. The receiver never initiates a connection. Minimize to tray is at the bottom right.
 
@@ -82,12 +82,16 @@ Tooltips use native **AppKit** help on macOS and standard **Windows tooltip cont
 
 After About → Check for updates, fully Quit the app (including the tray) and reopen it to load the new tooltip implementation. Existing settings and tokens are retained.
 
-## Upgrade to 1.2.1-beta
+## Upgrade to 1.2.1
 
-On each machine choose **About → Check for updates**, then fully **Quit** its old app/tray instance and reopen the Desktop/Application shortcut. Confirm version **1.2.1-beta** in About. If upgrading manually, pull only that machine's existing role branch with `git pull --ff-only` and rerun its installer. Saved tokens, credentials and configuration paths are preserved.
+On each machine choose **About → Check for updates**, then fully **Quit** its old app/tray instance and reopen the Desktop/Application shortcut. Confirm version **1.2.1** in About. If upgrading manually, pull only that machine's existing role branch with `git pull --ff-only` and rerun its installer. Saved tokens, credentials and configuration paths are preserved.
 
 Sender SSH forwarding recovery: launch the receiver first, match Receiver Port in both Settings dialogs, and use the OS SSH service's actual SSH Port. If forwarding is refused, verify TCP forwarding is allowed for that SSH account. Reconnect after resolving the cause; inspect the destination before starting text again, since an input acknowledgement may have been lost. The update handles channel failure and cleanup, but cannot repair the remote SSH service or network automatically.
 
 ## IPv4-only sender settings
 
-Version **1.2.1-beta** always resolves/connects to the receiver over IPv4. Enter the receiver's IPv4 address in Settings. An old IPv6 destination must be replaced with the receiver's IPv4 address; old IP-family/sender-address preferences no longer control connections. Receiver token is above the Local Port / Receiver Port row. Save and Cancel retain their existing behavior. After updating, fully Quit/reopen and confirm **1.2.1-beta** in About.
+Version **1.2.1** always resolves/connects to the receiver over IPv4. Enter the receiver's IPv4 address in Settings. An old IPv6 destination must be replaced with the receiver's IPv4 address; old IP-family/sender-address preferences no longer control connections. Receiver token is above the Local Port / Receiver Port row. Save and Cancel retain their existing behavior. After updating, fully Quit/reopen and confirm **1.2.1** in About.
+
+## Stable 1.2.1
+
+Version 1.2.1 is the stable release of the reviewed 1.2.1-beta build. Update both endpoints, fully Quit/reopen, and confirm **1.2.1** in About. Saved settings, OS-protected credentials and role-specific installers are retained. The release includes a source archive for each role and verification.json with its exact tested commit and source tree.

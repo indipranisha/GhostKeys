@@ -1,6 +1,6 @@
-# GhostKeys 1.2.1-beta verification
+# GhostKeys 1.2.1 stable verification
 
-A beta prerelease is published only after each exact role commit passes its native-OS Desktop verification workflow. Release notes and verification.json link those immutable runs. This beta is not a final stable 1.2.0 release.
+Stable 1.2.1 is published only after each exact role commit passes its native-OS Desktop verification workflow. Release notes and verification.json link those immutable runs. It promotes the reviewed 1.2.1-beta runtime without protocol/behavior changes; only version/build metadata and release documentation change.
 
 ## Acceptance coverage
 
@@ -46,3 +46,7 @@ The current sender tests supersede the 1.2.0-beta IP-switch checks. They verify 
 Native Tk tab tests exercise Right/Left keyboard navigation and retained WPM/pause values, consistent selected/unselected padding, minimum-window control bounds, and image cleanup on destruction. Existing combined random-pause/mistake, exact-input/no-retry, SSH failure, heartbeat, tray, updater, token and receiver/input suites remain. Rounded tabs retain ttk focus and traversal rather than replacing the notebook with a mouse-only control.
 
 On-screen Mac developer review used an isolated sender fixture. It confirmed the shortened Settings layout, token-above-ports order, absent IP controls, readable rounded tabs, and removed explanatory paragraph. Escape returned from Settings without saving. Selected/unselected tab spacing was corrected during review. This supplements native platform regression tests; it is not a participant usability study, an unlimited soak test or a physical test of the user's Debian laptop. Exact five-role CI results are linked from the release verification.json.
+
+## Stable 1.2.1 acceptance
+
+The same reviewed interface and regression suites apply to the stable promotion. All five exact stable role commits must pass their native Linux, Windows or macOS workflow before publication. The release records commit and source-tree hashes for each role archive. Stable status does not expand the documented input, tray, permission or hardware-support matrix. The preceding beta visual/usability observations remain applicable to this unchanged interface.
