@@ -22,6 +22,7 @@ class DeviceTest {
         compose.mainClock.advanceTimeBy(2500)
         compose.waitForIdle()
         compose.onAllNodesWithContentDescription("GhostKeys",useUnmergedTree=true).assertCountEquals(0)
+        capture("sender")
         // Connection actions must remain one visible row on the narrow CI phone.
         val actions=listOf("Connect","Arm","Disarm","Disconnect")
         val bounds=actions.map { compose.onNodeWithText(it).assertIsDisplayed().fetchSemanticsNode().boundsInRoot }
@@ -34,10 +35,10 @@ class DeviceTest {
             compose.onNodeWithText(label,useUnmergedTree=true).performSemanticsAction(SemanticsActions.GetTextLayoutResult) { getLayout ->
                 val layouts=mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
                 Assert.assertTrue(getLayout(layouts))
-                Assert.assertFalse("$label is clipped",layouts.single().hasVisualOverflow)
+                val result=layouts.single()
+                Assert.assertFalse("$label is clipped: size=${result.size}, height=${result.multiParagraph.height}, width=${result.multiParagraph.width}",result.hasVisualOverflow)
             }
         }
-        capture("sender")
         compose.onNodeWithText("Paste text here…").performScrollTo().performTextInput("a  b\nc")
         compose.onNodeWithText("Words: 3  ·  Characters: 6").assertExists()
         compose.onNodeWithText("Select all").performScrollTo().performClick()

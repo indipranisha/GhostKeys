@@ -165,8 +165,8 @@ class MainActivity:ComponentActivity() {
                 Tag("SSH: ${if(s.connected)"Connected" else "Disconnected"}",s.connected)
                 Tag("Receiver: ${when(s.armed){true->"Armed";false->"Disarmed";null->"Unavailable"}}",s.armed,s.armed==null)
             }
-            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),horizontalArrangement=Arrangement.spacedBy(4.dp)) {
-                val button=Modifier.weight(1f).fillMaxHeight()
+            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(4.dp),verticalAlignment=Alignment.CenterVertically) {
+                val button=Modifier.weight(1f)
                 GButton("Connect",vm::connect,!s.connected&&!s.busy&&!s.downloading,primary=true,modifier=button,compact=true,stacked=true)
                 GButton("Arm",{vm.control("arm")},s.connected&&!s.busy&&s.armed!=true,modifier=button,compact=true,stacked=true)
                 GButton("Disarm",{vm.control("disarm")},s.connected&&!s.busy&&s.armed==true,danger=true,modifier=button,compact=true,stacked=true)

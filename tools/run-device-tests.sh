@@ -2,8 +2,8 @@
 set -euo pipefail
 # Test the exact APKs produced by the build job, without rebuilding them on each emulator.
 # Exercise a narrow 320dp phone so a wrapped or clipped connection toolbar fails CI.
-adb shell wm size 960x1920
-adb shell wm density 480
+adb shell wm size 320x640
+adb shell wm density 160
 apk_root=ci-build/app/build/outputs/apk
 adb install -r -t "$apk_root/debug/app-debug.apk"
 adb install -r -t "$apk_root/androidTest/debug/app-debug-androidTest.apk"
