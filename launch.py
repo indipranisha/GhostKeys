@@ -72,7 +72,8 @@ def supported(root):
     except (OSError,AttributeError,TypeError):return False
 
 def show(root):
-    if not supported(root):return None
+    if not supported(root):
+        root.deiconify();return None
     from PIL import Image,ImageTk
     splash=None;shape=None
     try:
