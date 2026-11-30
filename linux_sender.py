@@ -355,6 +355,8 @@ class Sender:
             except Exception as error: self.events.put(('lost',(client,str(error))))
 
     def poll(self):
+        if self.closing:return
+        if self.poll_after:self.root.after_cancel(self.poll_after);self.poll_after=None
         try:
             while True:
                 kind,value=self.events.get_nowait()
