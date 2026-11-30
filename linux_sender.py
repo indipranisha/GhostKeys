@@ -516,7 +516,7 @@ def main():
     events=queue.Queue();instance=Instance('sender',lambda:events.put(('window','show')))
     try:
         if not instance.acquire():return
-        root=tk.Tk();Sender(root,events=events,instance=instance,tray_enabled=True);root.mainloop()
+        root=tk.Tk();root.withdraw();Sender(root,events=events,instance=instance,tray_enabled=True);__import__('launch').show(root);root.mainloop()
     finally:instance.close()
 
 if __name__=='__main__':main()

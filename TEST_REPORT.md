@@ -56,3 +56,8 @@ Stable-promotion validation exposed a Windows launcher-fixture cleanup race: the
 ## 1.2.2 corner refinement
 
 Existing GUI checks continue to cover compact About actions, button text contrast in all states, icon/tooltips, receiver control placement, keyboard tab navigation, clipboard actions and minimum-window layout. Branding/image lifecycle checks now include the shared rounded-button backgrounds. On-screen developer review checks 6px tabs and 4px default/primary/danger/compact/icon button backgrounds against both card and header surfaces. Each exact released role commit must pass the existing native platform workflow; release notes pin those results.
+
+
+## 1.3.0 acceptance
+
+New checks verify stable-version discovery against an isolated private-origin Git fixture without source/install mutation, rejection of incompatible metadata, and native borderless splash lifetime/main-window restoration. Existing clipboard, status, tray, protocol, input, timing, connection, settings, updater and platform suites remain required. Five-role native CI results are recorded in release evidence after completion; no unperformed hardware or participant testing is claimed.

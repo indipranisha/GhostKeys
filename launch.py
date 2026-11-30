@@ -1,0 +1,121 @@
+"""Two-second, logo-only desktop splash; unsupported transparency skips the splash."""
+import sys
+import time
+import tkinter as tk
+from pathlib import Path
+
+DURATION=2.0
+LOGO_HEIGHT=300
+
+class XShape:
+    """X11 shaped window + compositor alpha; the desktop outside the logo stays visible."""
+    def __init__(self):
+        import ctypes as c
+        from ctypes.util import find_library
+        self.c=c;self.x=c.CDLL(find_library('X11'));self.ext=c.CDLL(find_library('Xext'))
+        self.x.XOpenDisplay.argtypes=[c.c_char_p];self.x.XOpenDisplay.restype=c.c_void_p
+        self.x.XDefaultScreen.argtypes=[c.c_void_p];self.x.XDefaultScreen.restype=c.c_int
+        self.x.XInternAtom.argtypes=[c.c_void_p,c.c_char_p,c.c_int];self.x.XInternAtom.restype=c.c_ulong
+        self.x.XGetSelectionOwner.argtypes=[c.c_void_p,c.c_ulong];self.x.XGetSelectionOwner.restype=c.c_ulong
+        self.x.XCreateBitmapFromData.argtypes=[c.c_void_p,c.c_ulong,c.c_char_p,c.c_uint,c.c_uint];self.x.XCreateBitmapFromData.restype=c.c_ulong
+        self.ext.XShapeCombineMask.argtypes=[c.c_void_p,c.c_ulong,c.c_int,c.c_int,c.c_int,c.c_ulong,c.c_int]
+        self.ext.XShapeQueryExtension.argtypes=[c.c_void_p,c.POINTER(c.c_int),c.POINTER(c.c_int)];self.ext.XShapeQueryExtension.restype=c.c_int
+        self.x.XFreePixmap.argtypes=[c.c_void_p,c.c_ulong];self.x.XFlush.argtypes=[c.c_void_p];self.x.XCloseDisplay.argtypes=[c.c_void_p]
+        self.x.XQueryTree.argtypes=[c.c_void_p,c.c_ulong,c.POINTER(c.c_ulong),c.POINTER(c.c_ulong),c.POINTER(c.POINTER(c.c_ulong)),c.POINTER(c.c_uint)]
+        self.x.XFree.argtypes=[c.c_void_p]
+        self.display=self.x.XOpenDisplay(None)
+        if not self.display:raise OSError('X11 display unavailable')
+        screen=self.x.XDefaultScreen(self.display)
+        atom=self.x.XInternAtom(self.display,('_NET_WM_CM_S'+str(screen)).encode(),False)
+        event,error=c.c_int(),c.c_int()
+        if not self.x.XGetSelectionOwner(self.display,atom) or not self.ext.XShapeQueryExtension(self.display,c.byref(event),c.byref(error)):
+            self.close();raise OSError('Desktop transparency unavailable')
+    def apply(self,window,image,size):
+        from PIL import Image
+        c=self.c;mask=Image.new('L',size)
+        mask.paste(image.getchannel('A'),((size[0]-image.width)//2,(size[1]-image.height)//2))
+        # X bitmap rows are byte-padded and least-significant bit first.
+        alpha=mask.tobytes();stride=(size[0]+7)//8;bits=bytearray(stride*size[1])
+        for y in range(size[1]):
+            for x in range(size[0]):
+                if alpha[y*size[0]+x]>=128:bits[y*stride+x//8]|=1<<(x%8)
+        pixmap=self.x.XCreateBitmapFromData(self.display,window,bytes(bits),*size)
+        if not pixmap:raise OSError('Could not create transparent logo mask')
+        root,parent=c.c_ulong(),c.c_ulong();children=c.POINTER(c.c_ulong)();count=c.c_uint()
+        try:
+            self.ext.XShapeCombineMask(self.display,window,0,0,0,pixmap,0)
+            if self.x.XQueryTree(self.display,window,c.byref(root),c.byref(parent),c.byref(children),c.byref(count)) and parent.value!=root.value:
+                self.ext.XShapeCombineMask(self.display,parent.value,0,0,0,pixmap,0)
+            if children:self.x.XFree(children)
+            self.x.XFlush(self.display)
+        finally:self.x.XFreePixmap(self.display,pixmap)
+    def close(self):
+        if getattr(self,'display',None):self.x.XCloseDisplay(self.display);self.display=None
+
+def supported(root):
+    if sys.platform in ('darwin','win32'):return True
+    try:
+        shape=XShape();shape.close();return True
+    except (OSError,AttributeError,TypeError):return False
+
+def show(root):
+    if not supported(root):return None
+    from PIL import Image,ImageTk
+    splash=None;shape=None
+    try:
+        root.withdraw()
+        splash=tk.Toplevel(root);splash.withdraw();splash.overrideredirect(True)
+        splash.attributes('-topmost',True)
+        transparent='#ff00ff'
+        if sys.platform=='darwin':
+            splash.configure(background='systemTransparent');splash.attributes('-transparent',True)
+            background='systemTransparent'
+        elif sys.platform=='win32':
+            background=transparent;splash.configure(background=background);splash.attributes('-transparentcolor',background)
+        else:
+            shape=XShape();background='#f0f5f5';splash.configure(background=background)
+        original=Image.open(Path(__file__).with_name('ghostkeys-logo.png')).convert('RGBA')
+        width=round(LOGO_HEIGHT*original.width/original.height)
+        size=(round(width*1.3),round(LOGO_HEIGHT*1.3))
+        x=(root.winfo_screenwidth()-size[0])//2;y=(root.winfo_screenheight()-size[1])//2
+        splash.geometry(f'{size[0]}x{size[1]}+{x}+{y}')
+        canvas=tk.Canvas(splash,width=size[0],height=size[1],highlightthickness=0,borderwidth=0,background=background)
+        canvas.pack();item=canvas.create_image(size[0]//2,size[1]//2)
+        start=time.monotonic();callback=None;ended=False
+        def finish():
+            nonlocal ended
+            if ended:return
+            ended=True
+            if callback:
+                try:root.after_cancel(callback)
+                except tk.TclError:pass
+            if shape:shape.close()
+            try:splash.destroy()
+            except tk.TclError:pass
+            try:root.deiconify()
+            except tk.TclError:pass
+        def frame():
+            nonlocal callback
+            try:
+                elapsed=time.monotonic()-start
+                if elapsed>=DURATION:finish();return
+                progress=max(0,min(1,(elapsed-1.5)/.5));ease=progress*progress*(3-2*progress)
+                scale=1+.25*ease
+                image=original.resize((round(width*scale),round(LOGO_HEIGHT*scale)),Image.Resampling.LANCZOS)
+                if shape:shape.apply(splash.winfo_id(),image,size)
+                if sys.platform=='win32':
+                    # Colorkey corners must be opaque before Windows applies window transparency.
+                    base=Image.new('RGBA',image.size,(255,0,255,255));base.alpha_composite(image);image=base.convert('RGB')
+                splash._logo=ImageTk.PhotoImage(image,master=splash);canvas.itemconfigure(item,image=splash._logo)
+                splash.attributes('-alpha',1-ease)
+                callback=root.after(16,frame)
+            except (tk.TclError,OSError):finish()
+        root.bind('<Destroy>',lambda event:finish() if event.widget is root else None,add='+')
+        splash.deiconify();frame()
+        return splash
+    except (tk.TclError,OSError,AttributeError,TypeError):
+        if shape:shape.close()
+        if splash:
+            try:splash.destroy()
+            except tk.TclError:pass
+        root.deiconify();return None

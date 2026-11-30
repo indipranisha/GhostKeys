@@ -250,7 +250,11 @@ def header(root,role,actions):
     title=ttk.Frame(bar);title.pack(side='left')
     ttk.Label(title,text='GhostKeys',style='Title.TLabel').pack(anchor='w')
     ttk.Label(title,text=role,style='Subtitle.TLabel').pack(anchor='w',pady=(4,0))
-    for label,command in reversed(actions):Button(bar,text=label,command=command).pack(side='right',padx=(8,0))
+    for label,command in reversed(actions):
+        button=Button(bar,text=label,command=command);button.pack(side='right',padx=(8,0))
+        if label=='About':
+            from update_check import attach
+            attach(root,button)
 
 def card(parent,title):
     box=ttk.Frame(parent,style='Card.TFrame',padding=10)
@@ -282,6 +286,8 @@ def about(root,on_update=None):
     dialog.bind('<Destroy>',dispose,add='+')
     ttk.Label(box,text='GhostKeys - Send text over SSH. Watch it type.').pack(anchor='w',pady=(12,6))
     ttk.Label(box,text=f'Developer: {DEVELOPER}',style='Muted.TLabel').pack(anchor='w',pady=(0,12))
+    status=getattr(root,'_update_status',None)
+    if status is not None:ttk.Label(box,textvariable=status,style='Muted.TLabel',wraplength=430).pack(anchor='w',pady=(0,10))
     actions=ttk.Frame(box,style='Card.TFrame');actions.pack(fill='x')
     Button(actions,text='Open repository',image='',style='Compact.TButton',command=lambda:webbrowser.open(REPOSITORY)).pack(side='left',padx=(0,6))
     if on_update:
