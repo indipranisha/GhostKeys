@@ -18,10 +18,10 @@ def run_process(*args,**kwargs):
     if os.name=='nt':kwargs.setdefault('creationflags',subprocess.CREATE_NO_WINDOW)
     return subprocess.run(*args,**kwargs)
 
-def git(source, *args):
+def git(source, *args, timeout=120):
     env={**os.environ,'GIT_TERMINAL_PROMPT':'0','GCM_INTERACTIVE':'never','GH_PROMPT_DISABLED':'1','GIT_SSH_COMMAND':'ssh -o BatchMode=yes'}
     try:
-        result=run_process(['git','-C',str(source),*args],env=env,capture_output=True,text=True,timeout=120)
+        result=run_process(['git','-C',str(source),*args],env=env,capture_output=True,text=True,timeout=timeout)
     except (OSError,subprocess.TimeoutExpired) as error:
         raise UpdateError('Git is unavailable or timed out. Check Git installation and network access.') from error
     if result.returncode:

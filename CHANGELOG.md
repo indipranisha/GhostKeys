@@ -2,6 +2,12 @@
 
 Versions use Semantic Versioning. Before 1.0, a minor release may change the network protocol; upgrade both endpoints together.
 
+## 1.3.0
+
+- Add non-blocking stable-release checks and an About update dot to every desktop role.
+- Add transparent borderless two-second logo launch with native fade and X11 compositor fallback.
+- Support the separately packaged Android sender through the existing SSH receiver protocol.
+
 ## 1.2.2 — Stable
 
 - Reduce Timing/Humanise tab corner radius to 6px.
