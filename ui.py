@@ -11,7 +11,7 @@ from brand import LOGO_SMALL
 REPOSITORY='https://github.com/indipranisha/GhostKeys'
 DEVELOPER='Progressive Prateek (@indipranisha)'
 
-_switch_ids=count()
+_tab_ids=count()
 _Button=ttk.Button
 _ICON_NAMES={'Start / Resume':'start','Pause':'pause','Stop':'stop','Connect':'connect','Disconnect':'disconnect','Arm':'arm','Arm receiver':'arm','Disarm':'disarm','Quit':'quit','Quit sender':'quit','Quit receiver':'quit','Settings':'settings','About':'about','Copy':'copy','Copy Token':'copy','Cut':'cut','Paste':'paste','Select all':'select_all','Undo':'undo','Clear':'clear','Minimize to tray':'minimize','Check for updates':'update','Save':'save','Cancel':'cancel','Close':'cancel','Open repository':'repository'}
 
@@ -115,33 +115,32 @@ def logo_photo(master,size):
     data=BytesIO();canvas.save(data,format='PNG')
     return tk.PhotoImage(master=master,data=base64.b64encode(data.getvalue()))
 
-class IPVersionSwitch(ttk.Frame):
-    """Keyboard-accessible IPv4/IPv6 switch using a real ttk checkbutton."""
-    def __init__(self,parent,variable):
-        super().__init__(parent,style='Card.TFrame')
+class RoundedNotebook(ttk.Notebook):
+    """Rounded tabs with native ttk selection, focus and keyboard behavior."""
+    def __init__(self,parent,**kwargs):
         from PIL import Image,ImageDraw
         from io import BytesIO
         import base64
-        style=ttk.Style(self)
+        style=ttk.Style(parent)
+        name='Rounded'+str(next(_tab_ids))+'.TNotebook'
+        element=name+'.pill'
         self.photos=[]
-        for selected in (False,True):
-            image=Image.new('RGBA',(80,44));draw=ImageDraw.Draw(image)
-            draw.rounded_rectangle((1,1,79,43),radius=21,fill='#087e74' if selected else '#697d8a')
-            left=39 if selected else 5
-            draw.ellipse((left,5,left+34,39),fill='white')
-            data=BytesIO();image.resize((40,22),Image.Resampling.LANCZOS).save(data,format='PNG')
-            self.photos.append(tk.PhotoImage(master=self,data=base64.b64encode(data.getvalue())))
-        # A unique element avoids sharing image owners between closed/reopened dialogs.
-        element='IPSwitch'+str(next(_switch_ids))
-        style.element_create(element,'image',self.photos[0],('selected',self.photos[1]),width=40,sticky='')
-        style.layout(element+'.TCheckbutton',[(element,{'side':'left','sticky':''}),('Checkbutton.focus',{'side':'left','children':[('Checkbutton.label',{'sticky':'nswe'})]})])
-        style.configure(element+'.TCheckbutton',background='white',foreground='#1c3260',padding=(5,2))
-        ttk.Label(self,text='IPv4',style='Muted.TLabel').pack(side='left')
-        self.control=ttk.Checkbutton(self,text='IPv6',variable=variable,onvalue='IPv6',offvalue='IPv4',style=element+'.TCheckbutton',takefocus=True)
-        self.control.pack(side='left')
-        self.control.bind('<Left>',lambda event:variable.set('IPv4'))
-        self.control.bind('<Right>',lambda event:variable.set('IPv6'))
-        self.tooltip=ToolTip(self.control,'Switch between IPv4 and IPv6')
+        for color in ('#e8f1f1','#d7eae7','#087e74'):
+            image=Image.new('RGBA',(128,128));draw=ImageDraw.Draw(image)
+            draw.rounded_rectangle((4,4,123,123),radius=40,fill=color)
+            data=BytesIO();image.resize((32,32),Image.Resampling.LANCZOS).save(data,format='PNG')
+            self.photos.append(tk.PhotoImage(master=parent,data=base64.b64encode(data.getvalue())))
+        style.element_create(element,'image',self.photos[0],('selected',self.photos[2]),('active',self.photos[1]),border=12,padding=0,sticky='nswe')
+        style.layout(name,[('Notebook.client',{'sticky':'nswe'})])
+        style.configure(name,background='white',borderwidth=0,bordercolor='white',lightcolor='white',darkcolor='white',tabmargins=(0,0,0,8))
+        style.layout(name+'.Tab',[(element,{'sticky':'nswe','children':[
+            ('Notebook.padding',{'sticky':'nswe','children':[
+                ('Notebook.focus',{'sticky':'nswe','children':[
+                    ('Notebook.label',{'sticky':''})]})]})]})])
+        style.configure(name+'.Tab',padding=(14,7),background='white',foreground='#1c3260',font=('TkDefaultFont',10),focuscolor='#1c3260')
+        style.map(name+'.Tab',foreground=[('selected','white'),('!selected','#1c3260')],padding=[('selected',(14,7)),('!selected',(14,7))],expand=[('selected',(0,0,0,0)),('!selected',(0,0,0,0))],focuscolor=[('selected','white')])
+        super().__init__(parent,style=name,**kwargs)
+        self.enable_traversal()
         def dispose(event):
             if event.widget is not self:return
             for photo in self.photos:
