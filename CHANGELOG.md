@@ -2,6 +2,15 @@
 
 Versions use Semantic Versioning. Before 1.0, a minor release may change the network protocol; upgrade both endpoints together.
 
+## 1.1.0-beta
+
+- Add atomic receiver token rotation, icon-only Copy/Refresh with tooltips and receiver-side Disconnect, preserving explicit arming.
+- Add authoritative intended word/character/UTF-8 transfer totals and rate on both endpoints; exclude corrected typo/backspace events.
+- Apply Superdesign green/red/grey status tags, compact receiver details, bottom-right tray minimization and readable disabled/pressed button colors.
+- Add hover/focus tooltips to all application buttons, including compact About actions.
+- Rename the private GitHub repository to GhostKeys, preserve branch/config identities and migrate trusted legacy update origins; display the existing logo in role READMEs.
+- Add native GUI, token/auth, transfer-order, tooltip/contrast and repository-migration regression coverage.
+
 ## 1.0.0-beta.1
 
 - Reuse and focus a single About dialog per application; clear its reference on Close or Update.

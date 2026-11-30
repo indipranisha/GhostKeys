@@ -96,4 +96,47 @@ class ReceiverTests(unittest.TestCase):
         self.assertTrue(self.gate.armed)
         with self.assertRaises(HTTPError):self.request('heartbeat')
 
+    def test_receiver_disconnect_revokes_owner_and_retains_arming_and_totals(self):
+        self.request('connect');self.request('arm');session=self.request('begin')['session']
+        self.request('key',{'session':session,'char':'a'})
+        self.gate.disconnect()
+        self.assertIsNone(self.gate.owner);self.assertTrue(self.gate.armed)
+        self.assertEqual(self.gate.transfer.snapshot(),{'words':1,'characters':1,'bytes':1})
+        with self.assertRaises(HTTPError):self.request('key',{'session':session,'char':'b'})
+        with self.assertRaises(HTTPError):self.request('heartbeat')
+        self.assertEqual(self.request('connect',owner='b'*32)['transfer']['characters'],0)
+
+    def test_token_rotation_invalidates_old_auth_and_persists_atomically(self):
+        import tempfile
+        from pathlib import Path
+        from receiver import save_token
+        self.request('connect');self.request('arm')
+        with tempfile.TemporaryDirectory() as directory:
+            path=Path(directory)/'receiver-token';save_token('secret',path)
+            token=self.gate.rotate_token(lambda value:save_token(value,path))
+            self.assertGreaterEqual(len(token),32);self.assertEqual(path.read_text().strip(),token)
+            self.assertEqual(list(path.parent.glob('.receiver-token-*')),[])
+        self.assertTrue(self.gate.armed);self.assertIsNone(self.gate.owner)
+        with self.assertRaises(HTTPError):self.request('connect',token='secret')
+        self.assertTrue(self.request('connect',token=token)['armed'])
+
+    def test_rotation_write_failure_preserves_previous_auth_and_owner(self):
+        self.request('connect')
+        def fail(value):raise OSError('read-only destination')
+        with self.assertRaises(OSError):self.gate.rotate_token(fail)
+        self.assertEqual(self.gate.token,'secret');self.assertTrue(self.request('heartbeat')['online'])
+
+    def test_transfer_counts_only_intended_text_and_reset_per_connection(self):
+        self.request('connect');self.request('arm');session=self.request('begin')['session']
+        text=' a  b\n🙂 '
+        for char in text:
+            if char=='a':reply=self.request('corrected_key',{'session':session,'char':'a','wrong':'x'})
+            else:reply=self.request('key',{'session':session,'char':char})
+        expected={'words':3,'characters':len(text),'bytes':len(text.encode())}
+        self.assertEqual(reply['transfer'],expected)
+        self.assertEqual(self.request('heartbeat')['transfer'],expected)
+        self.assertEqual(self.request('connect')['transfer'],expected)
+        self.request('disconnect')
+        self.assertEqual(self.request('connect',owner='b'*32)['transfer'],{'words':0,'characters':0,'bytes':0})
+
 if __name__=='__main__':unittest.main()

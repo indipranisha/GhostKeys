@@ -54,6 +54,10 @@ class UpdaterTests(unittest.TestCase):
     def test_wrong_origin_rejected(self):
         self.git('config','remote.origin.url','https://example.invalid/other.git')
         with self.assertRaisesRegex(updater.UpdateError,'official private'):self.run_update()
+    def test_renamed_repository_migrates_official_legacy_origin(self):
+        self.git('remote','set-url','origin','https://github.com/'+updater.LEGACY_REPOSITORY+'.git')
+        self.assertIn('99.0.0',self.run_update())
+        self.assertEqual(self.git('config','--get','remote.origin.url'),'https://github.com/'+updater.REPOSITORY+'.git')
     def test_local_commits_rejected(self):
         (self.source/'VERSION').write_text('local');self.git('add','.');self.git('commit','-m','local')
         with self.assertRaisesRegex(updater.UpdateError,'local commits'):self.run_update()
