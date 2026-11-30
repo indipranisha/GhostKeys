@@ -80,7 +80,12 @@ def card(parent,title):
     return box
 
 def about(root,on_update=None):
+    existing=getattr(root,'_about_dialog',None)
+    if existing is not None and existing.winfo_exists():
+        show_window(existing)
+        return existing
     dialog=tk.Toplevel(root);dialog.title('About GhostKeys');dialog.transient(root);dialog.resizable(False,False)
+    root._about_dialog=dialog
     box=ttk.Frame(dialog,padding=18,style='Card.TFrame');box.pack(fill='both',expand=True)
     version=Path(__file__).with_name('VERSION').read_text().strip()
     identity=ttk.Frame(box,style='Card.TFrame');identity.pack(fill='x')
@@ -90,7 +95,9 @@ def about(root,on_update=None):
     ttk.Label(copy,text='GhostKeys',style='Heading.TLabel').pack(anchor='w')
     ttk.Label(copy,text=f'Version {version}',style='Muted.TLabel').pack(anchor='w',pady=(4,0))
     def dispose(event):
-        if event.widget is dialog and dialog._about_logo.name:
+        if event.widget is not dialog:return
+        if getattr(root,'_about_dialog',None) is dialog:root._about_dialog=None
+        if dialog._about_logo.name:
             try:dialog.tk.call('image','delete',dialog._about_logo.name)
             except tk.TclError:pass
             dialog._about_logo.name=None
@@ -104,6 +111,7 @@ def about(root,on_update=None):
             dialog.destroy();on_update()
         _Button(actions,text='Check for updates',style='Compact.TButton',command=update).pack(side='left')
     _Button(box,text='Close',style='Compact.TButton',command=dialog.destroy).pack(anchor='e',pady=(12,0))
+    return dialog
 
 def clipboard(widget,action):
     text=isinstance(widget,tk.Text)

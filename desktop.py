@@ -12,7 +12,7 @@ def mac_versions(version):
     match=re.fullmatch(r'(\d+\.\d+\.\d+)(?:-beta(?:\.(\d+))?)?',version)
     if not match:raise ValueError('Unsupported application version: '+version)
     base=match.group(1)
-    return base,base+('b'+(match.group(2) or '1') if '-beta' in version else '')
+    return base,base+('b'+str(int(match.group(2) or '0')+1) if '-beta' in version else '')
 
 def install(app_dir, entry, role, *, locations=None):
     locations=locations or {}

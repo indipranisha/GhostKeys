@@ -1,6 +1,6 @@
 # GhostKeys — Windows Receiver
 
-Version **1.0.0-beta** · Private repository · Component tag `receiver-windows/v1.0.0-beta`
+Version **1.0.0-beta.1** · Private repository · Component tag `receiver-windows/v1.0.0-beta.1`
 
 This branch contains the Windows receiver only. Install a counterpart on the other computer: [sender-linux](https://github.com/indipranisha/ssh-hid-keyboard/tree/sender-linux) · [sender-windows](https://github.com/indipranisha/ssh-hid-keyboard/tree/sender-windows).
 
@@ -33,7 +33,7 @@ The selected Microsoft Fluent Color set is bundled offline. Some action glyphs u
 
 ## Verification and releases
 
-See [TEST_REPORT.md](TEST_REPORT.md), [CHANGELOG.md](CHANGELOG.md) and the **Desktop verification** GitHub Actions run for this branch. This beta prerelease/tag is published only after the checks pass; `v1.0.0-beta` identifies the default sender-linux build, with role tags and downloadable archives for all five branches.
+See [TEST_REPORT.md](TEST_REPORT.md), [CHANGELOG.md](CHANGELOG.md) and the **Desktop verification** GitHub Actions run for this branch. This beta prerelease/tag is published only after the checks pass; `v1.0.0-beta.1` identifies the default sender-linux build, with role tags and downloadable archives for all five branches.
 
 The tested scope is documented explicitly. Task-based developer usability review is not a human usability study or an unlimited-duration soak test.
 
@@ -51,10 +51,18 @@ During playback the current character is highlighted amber while in flight and t
 
 Renaming preserves saved credentials/settings in the legacy `ssh-hid-keyboard` configuration directory. After updating, fully Quit the previous application, then reopen **GhostKeys** from the new Desktop/Application shortcut. See BRAND.md for the logo canvas and exact tagline.
 
-## 1.0.0-beta status and tray behavior
+## 1.0.0-beta.1 status and tray behavior
 
 Application health is checked every **1 second**, independently of whether the OS SSH service is running. The sender clears stale connection/remote arming within **4 seconds** of its last acknowledgement; the receiver releases a silent sender within **5 seconds**. Graceful Quit/disconnect normally clears the peer sooner. The receiver's local arming remains enabled until manual Disarm or Quit; **Armed · no sender** explicitly distinguishes readiness from an active connection. After receiver Quit, the sender shows **Receiver: unavailable**.
 
 Left-click the Linux Xorg/Windows tray icon to restore. Right-click for **Show GhostKeys**, **Minimize to tray** and **Quit** (receiver also has Disarm). On macOS, click the menu-bar icon for these actions. Xorg uses an application popup because pystray has no native Xorg menus. If the tray host is unavailable, minimization uses the taskbar/Dock and reports that fallback; reopening the Desktop shortcut always provides another restore route.
 
 About now contains the app logo, developer, exact tagline and compact update/repository actions. Icon licensing is kept in THIRD_PARTY_NOTICES.md. This is a **beta prerelease**, not the final 1.0.0 release. Upgrade both endpoints and fully Quit/reopen old tray instances after updating.
+
+## Beta.1 fixes
+
+About is a single window per application: repeated clicks restore/focus it, and closing it allows it to be opened again. Update still closes About before starting the update.
+
+The sender displays a live **Words / Characters** count below its textbox. Words are whitespace-separated groups; characters include spaces and line breaks, exclude Tk's implicit final newline, and count Unicode code points. Counts follow typing, pasted text, cut, undo and clear.
+
+For **Random pause interval (1–N chars)**, N is the maximum gap: each next pause is scheduled after a random 1 through N intended characters, with a duration inside the configured millisecond range. Fixed mode still pauses every N characters. Interval 0 disables pauses; the live timing summary also identifies a zero duration. Pauses happen between complete corrected-character operations, never between a wrong letter and its Backspace correction. Mistake decisions and pause scheduling use independent randomness. The sender shows a millisecond pause countdown; Pause/Resume preserves the remaining wait. No extra pause occurs after the final character.
