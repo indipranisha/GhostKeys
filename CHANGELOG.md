@@ -2,6 +2,16 @@
 
 Versions use Semantic Versioning. Before 1.0, a minor release may change the network protocol; upgrade both endpoints together.
 
+## 1.2.0-beta
+
+- Handle Paramiko channel-open/transport failures inside the sender forwarder; show an actionable receiver-port/SSH-forwarding error and clear peer status through the existing health monitor, without replaying uncertain keys.
+- Close the SSH client when the initial forwarding probe fails; prevent further requests on a failed tunnel until explicit reconnection.
+- Rename Mistakes to Humanise and group fixed/random character pauses, pause durations and Introduce typing mistakes together; Timing retains WPM and start countdown.
+- Refresh sender Settings with paired Receiver IP/SSH Port and Local Port/Receiver Port rows, a keyboard-accessible IPv4/IPv6 switch beside Sender IP, and Save/Cancel actions.
+- Reuse an open Settings dialog; Cancel/Escape preserve saved settings and credentials. Keep the OS credential store and legacy config paths unchanged.
+- Add a subtle 10% opacity shadow behind header/About logos in both apps, preserving mark dimensions and image cleanup.
+- Add regressions for the reported SSH exception, dropped transports, initial-probe cleanup, Settings validation/cancellation, toggle persistence, compact layout and combined Humanise controls.
+
 ## 1.1.0-beta.1
 
 - Replace custom tooltip cards with native AppKit tooltip regions on macOS and standard Windows tooltip controls.
