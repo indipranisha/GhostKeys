@@ -1,6 +1,6 @@
-# GhostKeys 1.2.1 stable verification
+# GhostKeys 1.2.2 stable verification
 
-Stable 1.2.1 is published only after each exact role commit passes its native-OS Desktop verification workflow. Release notes and verification.json link those immutable runs. It promotes the reviewed 1.2.1-beta runtime without protocol/behavior changes; only version/build metadata and release documentation change.
+Stable 1.2.2 is published only after each exact role commit passes its native-OS Desktop verification workflow. Release notes and verification.json link those immutable runs. It refines the reviewed stable 1.2.1 interface with smaller tab/button corners; input, protocol and control behavior remain unchanged.
 
 ## Acceptance coverage
 
@@ -52,3 +52,7 @@ On-screen Mac developer review used an isolated sender fixture. It confirmed the
 The same reviewed interface and regression suites apply to the stable promotion. All five exact stable role commits must pass their native Linux, Windows or macOS workflow before publication. The release records commit and source-tree hashes for each role archive. Stable status does not expand the documented input, tray, permission or hardware-support matrix. The preceding beta visual/usability observations remain applicable to this unchanged interface.
 
 Stable-promotion validation exposed a Windows launcher-fixture cleanup race: the shortcut target wrote its marker before pythonw had exited, leaving its working directory briefly locked. The test now waits for the launched process to finish before removing the fixture, with a bounded launch timeout. This changes test synchronization only; product shortcut/runtime behavior is unchanged.
+
+## 1.2.2 corner refinement
+
+Existing GUI checks continue to cover compact About actions, button text contrast in all states, icon/tooltips, receiver control placement, keyboard tab navigation, clipboard actions and minimum-window layout. Branding/image lifecycle checks now include the shared rounded-button backgrounds. On-screen developer review checks 6px tabs and 4px default/primary/danger/compact/icon button backgrounds against both card and header surfaces. Each exact released role commit must pass the existing native platform workflow; release notes pin those results.
