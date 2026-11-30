@@ -61,11 +61,11 @@ class SshReceiver(private val dir: File, private val config: Config, private val
         val address = InetAddress.getByName(config.host);require(address is Inet4Address) { "IPv4 is required" }
         val socket = Socket();socket.connect(InetSocketAddress(address,config.sshPort),5000);senderIp = socket.localAddress.hostAddress ?: "—"
         // JSch's socket factory preserves the selected IPv4 connection.
-        s.socketFactory = object : SocketFactory {
+        s.setSocketFactory(object : SocketFactory {
             override fun createSocket(host:String?,port:Int) = socket
             override fun getInputStream(sock:Socket) = sock.getInputStream()
             override fun getOutputStream(sock:Socket) = sock.getOutputStream()
-        }
+        })
         try {
             s.connect(8000)
             s.setPortForwardingL("127.0.0.1",config.localPort,"127.0.0.1",config.receiverPort)
