@@ -15,7 +15,7 @@ A beta prerelease is published only after each exact role commit passes its nati
 
 ## Design and developer usability review
 
-The requested AI Graphic Design/Superdesign workflow produced a single 1200×800 status specimen in the existing GhostKeys brand canvas, using the original logo. Exact version/action copy was corrected in an editable revision. UI_DESIGN.md records the palette, placement and canvas link. Developer rendered-window walkthroughs cover tags, contrast, icon tooltips, disconnect/refresh, statistics and compact placement. This is not a participant-based usability study.
+The requested AI Graphic Design/Superdesign workflow produced a single 1200×800 status specimen in the existing GhostKeys brand canvas, using the original logo. Exact version/action copy was corrected in an editable revision. UI_DESIGN.md records the palette, placement and canvas link. Automated native GUI walkthroughs cover tags, contrast, icon tooltips, disconnect/refresh, statistics and compact placement. Direct on-screen visual review requires an unlocked desktop; it is separate from the recorded automated checks. This is not a participant-based usability study.
 
 ## Scope and limits
 
