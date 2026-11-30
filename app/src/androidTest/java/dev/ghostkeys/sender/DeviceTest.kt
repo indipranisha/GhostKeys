@@ -15,8 +15,10 @@ class DeviceTest {
     @Test fun launchSettingsAboutAndKeystore() {
         compose.waitUntil(10000) { compose.onAllNodesWithText("About").fetchSemanticsNodes().isNotEmpty() }
         // The real app uses wall time; Compose tests drive animations with a virtual clock.
+        Thread.sleep(2200)
         compose.mainClock.advanceTimeBy(2500)
         compose.waitForIdle()
+        compose.onAllNodesWithContentDescription("GhostKeys",useUnmergedTree=true).assertCountEquals(0)
         capture("sender")
         compose.onNodeWithText("Paste text here…").performScrollTo().performTextInput("a  b\nc")
         compose.onNodeWithText("Words: 3  ·  Characters: 6").assertExists()
