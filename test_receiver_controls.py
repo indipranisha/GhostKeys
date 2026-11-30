@@ -36,7 +36,7 @@ class ReceiverControlTests(unittest.TestCase):
    try:previous=root.clipboard_get()
    except tk.TclError:previous=None
    try:
-    root.update();widgets=descendants(root)
+    pump(lambda:root.winfo_viewable());root.update();widgets=descendants(root)
     buttons={w.tooltip.text:w for w in widgets if isinstance(w,ttk.Button)}
     self.assertNotIn('Connect',buttons)
     for name in ('Copy token','Refresh token'):
