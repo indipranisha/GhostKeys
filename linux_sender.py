@@ -80,7 +80,7 @@ class Sender:
         self.running = self.connecting = self.updating = False
         self.control_busy=False;self.receiver_armed=None;self.state_revision=-1;self.disconnecting=False
         self.cleanup_done=threading.Event();self.cleanup_done.set()
-        self.closing=False
+        self.closing=False;self.closed=False
         self.playback = Playback()
         self.quit = threading.Event()
         self.connect_cancel = threading.Event()
@@ -435,6 +435,7 @@ class Sender:
             if (self.cleanup_done.is_set() and not self.monitor_thread.is_alive()) or time.monotonic()>=deadline:
                 if self.tray:self.tray.close()
                 if self.instance:self.instance.close()
+                self.closed=True
                 self.root.destroy()
             else:self.root.after(50,finish)
         finish()

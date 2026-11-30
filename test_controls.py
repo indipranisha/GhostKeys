@@ -54,7 +54,7 @@ class SenderControlTests(unittest.TestCase):
   self.app.tunnel=Tunnel();self.app.close()
   self.assertTrue(completed.wait(1));self.assertIn('disconnect',self.client.calls)
   self.assertTrue(self.app.quit.is_set())
-  self.pump(lambda:self.app.cleanup_done.is_set())
+  self.pump(lambda:self.app.closed)
  def test_live_highlight_follows_acknowledged_unicode_text(self):
   sample='a🙂  b\nc'
   self.app.text.insert('1.0',sample);self.app.prepare_progress(sample)
