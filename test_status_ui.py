@@ -39,6 +39,7 @@ class StatusUITests(unittest.TestCase):
   self.assertIsNotNone(button.tooltip.window)
   self.assertEqual(button.tooltip.window.winfo_children()[0].cget('text'),'Copy token')
   button.destroy();self.assertIsNone(button.tooltip.window);self.assertIsNone(button.tooltip.after_id)
+  self.assertIsNone(button.tooltip.widget)
  def test_all_button_classes_have_tooltips(self):
   button=Button(self.root,text='Connect');self.assertEqual(button.tooltip.text,'Connect')
 
