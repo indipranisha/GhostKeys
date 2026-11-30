@@ -30,3 +30,8 @@ Timing/Humanise tabs use antialiased rounded shapes with compact padding, deep t
 ## 1.2.2 corner radii
 
 Use 6px radii for Timing/Humanise tabs and 4px radii for every application action button. Fixed corner regions preserve those radii as controls stretch. Button corner pixels match their parent surface, covering both white cards/dialogs and pale header/footer surfaces. Keep the existing palette, spacing, icons, tooltips and ttk focus/keyboard handling; share and dispose background images with their owning window.
+
+
+## 1.3.0 launch and update state
+
+Preserve the 6px preference tabs, 4px action buttons and existing palette. An About dot announces a confirmed newer stable release without adding a permanent alert banner. About shows non-blocking check results; automatic checks do not install files. A fresh process starts with only the high-resolution transparent logo, centered at 300px visible height; the final 500ms of a two-second sequence smoothly zooms/fades to the normal window. Native transparency errors skip to the usable main window. Restore does not replay startup. Android’s separate native Compose sender mirrors the same tokens with density-aware sizing and retains the native Android system splash.
