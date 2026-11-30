@@ -1,20 +1,20 @@
 # APK signing and release maintenance
 
-The runtime APK includes its third-party dependencies. JDK/Gradle/SDK tools are build-time requirements only.
+Build using JDK 17 and SDK 36: `./gradlew testDebugUnitTest lintDebug assembleRelease assembleDebug assembleDebugAndroidTest`. Runtime dependencies are bundled; Gradle/JDK/SDK are build-time tools. The `upgrade-check` module is a separate CI harness and is never part of the production APK.
 
-Use JDK 17 and the Android SDK to run `./gradlew testDebugUnitTest lintDebug assembleRelease`. The release APK is unsigned until the owner signs it. Never distribute the debug APK as the stable release.
+The persistent production key is outside Git at `~/.local/share/ghostkeys-release/ghostkeys-release.p12`, with its password in `signing-password` in that owner-only directory. Back up the protected directory. Neither file may be uploaded to CI or committed. The public fingerprint is in `certificate-sha256.txt`. Keep the application ID and signing key unchanged for upgrades.
 
-The first production key was created on the owner's Mac outside the repository at `~/.local/share/ghostkeys-release/ghostkeys-release.p12`. Its password is in `signing-password` in the same owner-only directory; its public fingerprint is in `certificate-sha256.txt`. Keep a protected backup of this directory. Losing/replacing the key prevents normal upgrades of installed APKs. Neither the key nor password is embedded in the app, committed, or uploaded to CI.
-
-The included `tools/SignApk.java` loads that persistent key and signs/verifies APK v1/v2/v3 using Google's `com.android.tools.build:apksig:8.13.0` library. With the library in `apksig.jar`:
+`tools/SignApk.java` loads that key and enables APK v1/v2/v3 signing with Google apksig 8.13.0. Verification applies the schemes required by supported API 26+ devices. Compile/run with the library in `apksig.jar`:
 
 ```sh
 javac -cp apksig.jar tools/SignApk.java
-java -cp apksig.jar:tools SignApk app/build/outputs/apk/release/app-release-unsigned.apk GhostKeys-1.3.0-android.apk
+java -cp apksig.jar:tools SignApk app/build/outputs/apk/release/app-release-unsigned.apk GhostKeys-1.3.1-android.apk
 ```
 
-On Windows, use `;` rather than `:` in the Java classpath. Signing must occur on the machine holding the owner's protected key. Public SHA256 signing-certificate digests can be shared; the private key/password cannot.
+Use `;` as the classpath separator on Windows. Signing stays on the machine holding the protected key. Compare every non-signature ZIP entry against the unsigned APK from the exact successful source CI run. Validate all ABI native-library ELF/ZIP alignments for 16 KB pages and record SHA256/size/certificate.
 
-Publication uses the committed `tools/stage_release.py` and release workflow. The owner supplies a `release-payload.json` containing signed APK blob-chunk SHAs, APK digest/size, public certificate digest, exact successful source/platform workflow runs, release notes and tag target. No private signing material is sent. The workflow verifies every Git object/digest, compares the signed APK's application entries with the unsigned APK from its exact tested build, verifies the certificate with Android's apksigner, and only then publishes the versioned APK, digest and verification/dependency reports to GitHub Releases. Published releases are never silently overwritten.
+Create a private **draft** GitHub release and upload the verified signed candidate. `upgrade-request.json` specifies version, previous_version, both APK SHA256 values, production certificate fingerprint, source_commit and source_run_id. Pushing that file triggers `.github/workflows/signed-upgrade.yml`. It verifies the candidate against the tested unsigned build, verifies both signatures, and runs the isolated upgrade harness on API 26/35/36. The old production APK saves an encrypted fixture profile and trusted host; after an actual signed package upgrade the new production APK must reconnect without new credentials or a trust prompt. No real desktop input is emitted.
 
-For subsequent versions, advance semantic versionName and monotonic versionCode (major × 1000000 + minor × 1000 + patch), retain the same application ID and signing key, update the release workflow/version metadata, rerun verification and publish a new release. The Android updater accepts a newer compatible stable release with the expected APK name/digest and matching certificate, then requests installation through Android.
+Publish the draft as stable/latest only after all six role CI gates and the signed-upgrade matrix pass. Attach role source archives, SHA256SUMS, native test evidence, dependency inventory and signature verification. Record exact tested runtime commits and any documentation-only archive follow-ups in verification.json. Never replace assets of an already published release. The old 1.3.0 blob-staging publisher has been retired; authenticated Git/gh now handles branch/release publishing directly.
+
+Advance semantic versionName and monotonic versionCode (major × 1000000 + minor × 1000 + patch) for subsequent builds. Updates require a compatible newer stable APK, digest and matching installed certificate, followed by native installer confirmation.

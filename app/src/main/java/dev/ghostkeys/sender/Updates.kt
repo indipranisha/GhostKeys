@@ -13,9 +13,12 @@ import java.security.MessageDigest
 import java.util.concurrent.TimeUnit
 
 data class Release(val version: String, val assetId: Long, val digest: String, val size: Long)
-class Updates(private val context: Context) {
+class Updates(
+    private val context: Context,
+    private val api: String = "https://api.github.com/repos/indipranisha/GhostKeys",
+    private val installedVersionCode: Long = BuildConfig.VERSION_CODE.toLong()
+) {
     private val client = OkHttpClient.Builder().connectTimeout(8,TimeUnit.SECONDS).readTimeout(30,TimeUnit.SECONDS).build()
-    private val api = "https://api.github.com/repos/indipranisha/GhostKeys"
     private fun request(url: String, token: String, accept: String = "application/vnd.github+json") = Request.Builder().url(url)
         .header("Authorization","Bearer $token").header("Accept",accept).header("X-GitHub-Api-Version","2022-11-28").build()
     fun check(token: String): Release? {
@@ -25,7 +28,7 @@ class Updates(private val context: Context) {
             val json = JSONObject(response.body?.string() ?: error("Empty release response"))
             if (json.optBoolean("draft") || json.optBoolean("prerelease")) return null
             val version = json.getString("tag_name").removePrefix("v")
-            if ((versionNumber(version) ?: return null) <= BuildConfig.VERSION_CODE) return null
+            if ((versionNumber(version) ?: return null) <= installedVersionCode) return null
             val assets = json.getJSONArray("assets")
             for (i in 0 until assets.length()) {
                 val asset = assets.getJSONObject(i)
@@ -62,7 +65,7 @@ class Updates(private val context: Context) {
             val installed = context.packageManager.getPackageInfo(context.packageName,flags)
             check(incoming.packageName == context.packageName) { "Wrong APK package" }
             val incomingCode = if(Build.VERSION.SDK_INT>=28) incoming.longVersionCode else incoming.versionCode.toLong()
-            check(incomingCode > BuildConfig.VERSION_CODE && incomingCode == versionNumber(release.version)) { "Wrong APK version" }
+            check(incomingCode > installedVersionCode && incomingCode == versionNumber(release.version)) { "Wrong APK version" }
             val a = if(Build.VERSION.SDK_INT>=28) incoming.signingInfo?.apkContentsSigners else incoming.signatures
             val b = if(Build.VERSION.SDK_INT>=28) installed.signingInfo?.apkContentsSigners else installed.signatures
             check(a != null && b != null && a.map { it.toCharsString() }.toSet() == b.map { it.toCharsString() }.toSet()) { "APK signing certificate does not match this installation" }

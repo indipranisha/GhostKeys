@@ -32,7 +32,7 @@ class DeviceTest {
         hideKeyboard()
         compose.onNodeWithText("About").performScrollTo()
         compose.onNodeWithText("About").performClick()
-        compose.onNodeWithText("Version 1.3.0").assertExists()
+        compose.onNodeWithText("Version ${BuildConfig.VERSION_NAME}").assertExists()
         capture("about")
         compose.onNodeWithText("Close").performClick()
         compose.waitUntil(5000) { compose.onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty() && compose.activity.hasWindowFocus() }
@@ -43,9 +43,23 @@ class DeviceTest {
         compose.waitUntil(5000) { compose.onAllNodesWithText("Connection settings").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("Connection settings").assertExists()
         capture("settings")
+        compose.onNodeWithTag("settings-Receiver IP").performScrollTo().performTextInput("192.0.2.10")
+        compose.onNodeWithTag("settings-SSH username").performScrollTo().performTextInput("fixture")
+        compose.onNodeWithTag("settings-Password / passphrase").performScrollTo().performTextInput("memory-only")
+        compose.onNodeWithTag("settings-Receiver token").performScrollTo().performTextInput("fixture-token")
+        hideKeyboard()
+        compose.onNode(isToggleable()).performScrollTo().assertIsOn().performClick()
+        hideKeyboard()
+        compose.onNodeWithText("Save").performScrollTo().performClick()
+        compose.waitUntil(5000) { compose.onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty() }
+        hideKeyboard()
+        compose.onNodeWithText("Settings").performScrollTo().performClick()
+        compose.onNode(isToggleable()).performScrollTo().assertIsOff()
         compose.onNodeWithText("Cancel").performScrollTo().performClick()
         val ctx=InstrumentationRegistry.getInstrumentation().targetContext
         val storage=Storage(ctx)
+        Assert.assertFalse(storage.remembersSecrets())
+        Assert.assertEquals(Secrets(),storage.secrets())
         storage.save(Config(host="192.0.2.10",username="fixture"),Secrets("secret","token","","github"),true)
         Assert.assertEquals("secret",storage.secrets().password)
         val raw=ctx.getSharedPreferences("ghostkeys",0).getString("secrets","")!!

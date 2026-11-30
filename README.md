@@ -6,7 +6,7 @@ Android 8.0 (API 26) or newer. This branch contains only the Android sender. Rec
 
 ## Install
 
-Download the signed [GhostKeys-1.3.0-android.apk](https://github.com/indipranisha/GhostKeys/releases/download/v1.3.0/GhostKeys-1.3.0-android.apk) from the private GitHub release. Open it on Android and allow installation from your browser/file manager when prompted. No Python, Termux, native SSH package or runtime dependency download is needed. Android itself, network access, the desktop receiver and SSH server are prerequisites. Keep the APK signing identity unchanged for upgrades.
+Download the signed [GhostKeys-1.3.1-android.apk](https://github.com/indipranisha/GhostKeys/releases/download/v1.3.1/GhostKeys-1.3.1-android.apk) from the private GitHub release. Open it on Android and allow installation from your browser/file manager when prompted. No Python, Termux, native SSH package or runtime dependency download is needed. Android itself, network access, the desktop receiver and SSH server are prerequisites. Keep the APK signing identity unchanged for upgrades.
 
 ## Connect and type
 
@@ -59,3 +59,9 @@ No direct USB HID mode, BIOS/UEFI input, arbitrary control keys, silent updates 
 | Saved credentials unavailable after device restore/key invalidation | Re-enter Settings credentials and save again. Cloud backup is disabled; vendor device-transfer behavior can vary, and encrypted secrets cannot be recovered without the original Keystore key. |
 
 The native Android system splash is retained. The app-controlled logo transition lasts two seconds; total cold-start time can be longer while Android starts the process. No physical USB HID, firmware input or silent installation is supported.
+
+## Upgrade from 1.3.0 to 1.3.1
+
+Install the official signed 1.3.1 APK over 1.3.0; do not uninstall first. The application ID and production certificate remain the same, so Android preserves the encrypted profile and trusted SSH host. The Remember secrets checkbox now retains your choice, including legacy profiles; choosing memory-only is never silently changed by reopening Settings. Valid Timing/Humanise preferences save automatically without changing whether secrets are remembered. Incomplete invalid numeric edits are not persisted. If a Keystore key is unavailable, connection settings remain visible while credentials must be re-entered.
+
+The release includes native update-validation and installer-confirmation tests and a separate signed-upgrade harness. The harness is test tooling; install only `GhostKeys-1.3.1-android.apk` on your phone. Native package upgrades, saved encrypted credentials and trusted-host reconnects are verified on emulators; physical Android devices and every vendor transfer policy are not certified.

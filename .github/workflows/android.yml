@@ -2,6 +2,7 @@ name: Android verification and APK
 on:
   push:
     branches: [sender-android]
+    paths-ignore: ['**/*.md', 'upgrade-request.json', 'release-payload.json']
   workflow_dispatch:
 concurrency:
   group: android-${{ github.ref }}
@@ -30,6 +31,7 @@ jobs:
             app/build/outputs/apk/
             app/build/reports/
             app/build/test-results/
+            upgrade-check/build/outputs/apk/
             dependencies.txt
   device:
     needs: build
@@ -64,6 +66,10 @@ jobs:
           path: ci-build
       - name: Start isolated OpenSSH and receiver protocol fixture
         run: bash tools/start-fixture.sh
+      - name: Download the signed previous release for negative signature checks
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download v1.3.0 --pattern 'GhostKeys-1.3.0-android.apk' --dir ci-fixtures
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}

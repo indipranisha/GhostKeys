@@ -11,3 +11,7 @@ receiver-source/
 *.class
 *.p12
 signing-password
+ci-build/
+ci-fixtures/
+ci-upgrade/
+upgrade-results/

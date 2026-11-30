@@ -19,7 +19,7 @@ import java.util.concurrent.TimeUnit
     val status: String = "Ready. Connect to a receiver to begin.", val totals: Totals = Totals(),
     val speed: Long = 0, val senderIp: String = "—", val hostPrompt: String? = null,
     val update: Release? = null, val updateStatus: String = "Checking for updates…", val downloading: Boolean = false,
-    val installFile: File? = null
+    val installFile: File? = null, val rememberSecrets: Boolean = true
  )
 class SenderViewModel(application: Application): AndroidViewModel(application) {
     private val storage = Storage(application)
@@ -40,16 +40,23 @@ class SenderViewModel(application: Application): AndroidViewModel(application) {
     private var approval: CountDownLatch? = null
     @Volatile private var approved = false
     init {
-        try { mutable.update { it.copy(config=storage.config(),secrets=storage.secrets()) } }
+        try { mutable.update { it.copy(config=storage.config(),rememberSecrets=storage.remembersSecrets()) } }
+        catch(e:Exception) { mutable.update { it.copy(status="Saved settings unavailable. Open Settings and enter them again.") } }
+        try { mutable.update { it.copy(secrets=storage.secrets()) } }
         catch(e:Exception) { mutable.update { it.copy(status="Saved credentials unavailable. Open Settings and enter them again.") } }
         viewModelScope.launch { while(isActive) { checkUpdate();delay(60000) } }
     }
     fun text(value:String) { if(!state.value.sending) mutable.update { it.copy(text=value,sentEnd=0,currentEnd=0) } }
-    fun config(value:Config) { if(!state.value.sending) mutable.update { it.copy(config=value) } }
+    fun config(value:Config) {
+        if(state.value.sending)return
+        mutable.update { it.copy(config=value) }
+        // Incomplete numeric edits stay editable; only valid preferences are persisted.
+        try { value.validate();storage.saveConfig(value) } catch(_:IllegalArgumentException) {}
+    }
     fun save(c:Config,s:Secrets,remember:Boolean):Boolean {
         return try {
             c.validate(true);require(s.token.isNotBlank()) { "Receiver token is required" }
-            storage.save(c,s,remember);mutable.update { it.copy(config=c,secrets=s,status="Settings saved") };nextCheck=0;checkUpdate();true
+            storage.save(c,s,remember);mutable.update { it.copy(config=c,secrets=s,rememberSecrets=remember,status="Settings saved") };nextCheck=0;checkUpdate();true
         } catch(e:Exception) { message(e.message ?: "Could not save Settings");false }
     }
     fun message(value:String) { mutable.update { it.copy(status=value) } }

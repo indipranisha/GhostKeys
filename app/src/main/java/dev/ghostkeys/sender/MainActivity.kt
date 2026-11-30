@@ -29,6 +29,7 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.TextFieldValue
@@ -253,7 +254,7 @@ class MainActivity:ComponentActivity() {
     var ssh by remember { mutableStateOf(s.config.sshPort.toString()) };var local by remember { mutableStateOf(s.config.localPort.toString()) }
     var port by remember { mutableStateOf(s.config.receiverPort.toString()) };var password by remember { mutableStateOf(s.secrets.password) }
     var token by remember { mutableStateOf(s.secrets.token) };var github by remember { mutableStateOf(s.secrets.githubToken) }
-    var key by remember { mutableStateOf(s.secrets.privateKey) };var rememberSecrets by remember { mutableStateOf(true) }
+    var key by remember { mutableStateOf(s.secrets.privateKey) };var rememberSecrets by remember { mutableStateOf(s.rememberSecrets) }
     var error by remember { mutableStateOf("") }
     val context=androidx.compose.ui.platform.LocalContext.current
     val importKey=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if(uri!=null)try {
@@ -298,7 +299,7 @@ class MainActivity:ComponentActivity() {
     }
 }
 @Composable private fun Field(label:String,value:String,change:(String)->Unit,modifier:Modifier=Modifier,secret:Boolean=false,numeric:Boolean=false) {
-    OutlinedTextField(value,change,modifier.fillMaxWidth(),label={Text(label,fontSize=12.sp)},singleLine=true,
+    OutlinedTextField(value,change,modifier.fillMaxWidth().testTag("settings-$label"),label={Text(label,fontSize=12.sp)},singleLine=true,
         visualTransformation=if(secret)PasswordVisualTransformation()else VisualTransformation.None,
         keyboardOptions=KeyboardOptions(keyboardType=if(secret)KeyboardType.Password else if(numeric)KeyboardType.Number else KeyboardType.Text))
 }

@@ -1,0 +1,20 @@
+"""Verify a signed private draft candidate before installing it on disposable emulators."""
+import hashlib,json,os,re,subprocess,zipfile
+from pathlib import Path
+p=json.loads(Path('upgrade-request.json').read_text())
+out=Path('ci-upgrade');out.mkdir(exist_ok=True)
+assert re.fullmatch(r'\d+\.\d+\.\d+',p['version']) and p['previous_version']=='1.3.0'
+signers=list(Path(os.environ['ANDROID_HOME'],'build-tools').glob('*/apksigner'))
+assert signers
+signer=sorted(signers,key=lambda f:f.parent.name)[-1]
+for version,digest in ((p['previous_version'],p['previous_sha256']),(p['version'],p['sha256'])):
+    name=f'GhostKeys-{version}-android.apk'
+    subprocess.run(['gh','release','download','v'+version,'--pattern',name,'--dir',str(out)],check=True)
+    apk=out/name;assert hashlib.sha256(apk.read_bytes()).hexdigest()==digest
+    result=subprocess.check_output([str(signer),'verify','--verbose','--print-certs',str(apk)],text=True)
+    (out/f'signature-{version}.txt').write_text(result)
+    assert {s.lower() for s in re.findall(r'certificate SHA-256 digest:\s*([0-9a-fA-F]{64})',result)}=={p['certificate_sha256']}
+def entries(apk):
+    with zipfile.ZipFile(apk) as z:return {n:hashlib.sha256(z.read(n)).hexdigest() for n in z.namelist() if not re.fullmatch(r'META-INF/(?:MANIFEST\.MF|[^/]+\.(?:SF|RSA|DSA|EC))',n,re.I)}
+assert entries(out/f'GhostKeys-{p["version"]}-android.apk')==entries('ci-build/app/build/outputs/apk/release/app-release-unsigned.apk')
+print('Previous and candidate APK digests/certificates verified; candidate matches the tested source artifact.')

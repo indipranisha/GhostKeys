@@ -36,14 +36,21 @@ class Storage(context: Context) {
         val j = JSONObject(String(cipher.doFinal(Base64.decode(envelope.getString("data"),Base64.NO_WRAP)),Charsets.UTF_8))
         return Secrets(j.optString("password"),j.optString("token"),j.optString("privateKey"),j.optString("githubToken"))
     }
-    fun save(c: Config, s: Secrets, remember: Boolean) {
+    fun remembersSecrets(): Boolean = prefs.getBoolean("rememberSecrets",!prefs.contains("config") || prefs.contains("secrets"))
+    private fun configJson(c: Config): JSONObject {
         c.validate()
-        val j = JSONObject().apply {
+        return JSONObject().apply {
             put("host",c.host);put("sshPort",c.sshPort);put("username",c.username);put("localPort",c.localPort);put("receiverPort",c.receiverPort)
             put("wpm",c.wpm);put("countdown",c.countdown);put("frequency",c.frequency);put("pauseMin",c.pauseMin);put("pauseMax",c.pauseMax)
             put("randomPauses",c.randomPauses);put("mistakes",c.mistakes);put("mistakeRate",c.mistakeRate)
         }
-        val edit = prefs.edit().putString("config",j.toString())
+    }
+    fun saveConfig(c: Config) {
+        // Ordinary typing preferences must never turn memory-only secrets into remembered secrets.
+        prefs.edit().putString("config",configJson(c).toString()).apply()
+    }
+    fun save(c: Config, s: Secrets, remember: Boolean) {
+        val edit = prefs.edit().putString("config",configJson(c).toString()).putBoolean("rememberSecrets",remember)
         if (remember) {
             val plain = JSONObject().apply { put("password",s.password);put("token",s.token);put("privateKey",s.privateKey);put("githubToken",s.githubToken) }
             val cipher = Cipher.getInstance("AES/GCM/NoPadding").apply { init(Cipher.ENCRYPT_MODE,key()) }
