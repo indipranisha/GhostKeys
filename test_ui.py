@@ -64,11 +64,16 @@ class ClipboardTests(unittest.TestCase):
 
     def test_about_reuses_window_and_reopens_after_close(self):
         root=tk.Toplevel(self.root);theme(root);self.addCleanup(root.destroy)
+        # Windows maps transient dialogs only after their owner is mapped.
+        root.deiconify();root.update();self.assertTrue(root.winfo_viewable())
         dialog=about(root)
+        root.update();self.assertTrue(dialog.winfo_viewable())
         for _ in range(25):self.assertIs(about(root),dialog)
         self.assertEqual(len([w for w in root.winfo_children() if isinstance(w,tk.Toplevel)]),1)
         dialog.withdraw();self.assertIs(about(root),dialog)
+        root.update()
         self.assertEqual(dialog.state(),'normal')
+        self.assertTrue(dialog.winfo_viewable())
         dialog.destroy();self.assertIsNone(root._about_dialog)
         replacement=about(root)
         self.assertIsNot(replacement,dialog);self.assertTrue(replacement.winfo_exists())
