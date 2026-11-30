@@ -27,3 +27,33 @@ Automatic checks run at startup, on connectivity availability and every six hour
 Use JDK 17, Android SDK 36 and `./gradlew testDebugUnitTest lintDebug assembleRelease`. The Gradle wrapper pins its distribution checksum. GitHub Actions builds the unsigned release APK, runs tests, inventories bundled dependencies and runs native emulator checks on API 26 and 35. Release signing is performed with the owner's protected persistent key outside Git. See `TEST_REPORT.md` for completed evidence and limits.
 
 No direct USB HID mode, BIOS/UEFI input, arbitrary control keys, silent updates or guaranteed background/network timing is claimed. Typing speed is subject to acknowledgement latency and receiver processing. UI uses Linux sender colors, bundled Fluent action images, compact cards, 6dp tabs and 4dp buttons. Native Android system splash is retained, followed by the two-second logo zoom/fade. About identifies Progressive Prateek (@indipranisha) and the repository.
+
+
+## Required permissions and first run
+
+- **Install APK:** download the signed APK from this private repository using your authorized GitHub account. Android may ask you to allow installation for the browser/file manager used to open it. Respect organization/device installation policies and verify the package origin. No root, Termux, Accessibility service or receiver-side input permission is required on Android.
+- **App updates:** About → Update uses Android’s installer. If prompted, allow **Install unknown apps → GhostKeys** and return to About to retry. Every installation still needs your system confirmation. Permission names/settings locations vary by Android vendor.
+- **Network:** connect to a Wi-Fi/LAN that can reach the receiver’s SSH Port; allow network/local-network access if your OS/vendor prompts. This build targets API 36; Android 17’s broad LAN permission requirement applies to apps targeting API 37+, so that permission is not requested by this build. Guest Wi-Fi client isolation can prevent access even on the same SSID.
+- **Secrets:** Remember encrypts SSH password/private key, receiver token and optional GitHub token using Android Keystore. Device backup of app data is disabled. Imported keys are read only from the file you explicitly select; broad storage access is not requested. No GitHub credential is bundled in the APK.
+- **Receiver:** separately enable the receiver computer’s documented SSH/input permissions. The phone does not grant those remotely. Verify the SSH fingerprint before first trust.
+
+## Known issues and resolutions
+
+| Symptom / known limitation | Resolution |
+| --- | --- |
+| Backgrounding, locking or switching apps pauses typing | Keep GhostKeys visible. It holds the screen awake while sending. Return and explicitly Resume if the connection is still healthy. Unattended screen-off sending is not supported in this release. |
+| Connection refused / forwarding rejected | Check the receiver IPv4/SSH Port and service, then start the receiver app and match Receiver Port. Ensure SSH TCP forwarding is allowed. |
+| No connection on shared Wi-Fi | Check firewall, VPN routing and guest-network/client isolation. Use a reachable private LAN; sharing an SSID alone does not guarantee reachability. |
+| Port in use / old sender still owns receiver | Disconnect the old sender or choose a free Local Port. One sender owns the receiver at a time. |
+| Token invalid | Refresh/copy the token on the receiver, enter the new value in Settings and reconnect. |
+| Host key changed | Verify the computer’s identity before replacing its trusted-host record. Reinstalling/clearing app data resets trust and saved settings; do not do this merely to bypass a warning. |
+| Paste unavailable in background | Open GhostKeys and paste there. Android restricts background clipboard reads. |
+| Very large text or emoji/layout differences | Start with a small sample in an ordinary destination editor. Unicode support depends on the receiver OS/layout; tabs/control characters are rejected rather than silently expanded. |
+| Actual speed lower than selected WPM | Round-trip acknowledgements, corrections and receiver input latency limit throughput. Use a low-latency network. |
+| Network loss near a character | Inspect the receiver and last acknowledged highlight before restarting. The app never retries an uncertain key automatically. |
+| No update dot / check unavailable | In Settings add a fine-grained GitHub token with Contents: read for this private repository. Check internet/repository access. A dot requires a newer stable release with a matching Android APK and SHA256 digest. |
+| Android refuses an APK upgrade | Use the official APK with the same package/signing identity and a higher version code; a debug build cannot be upgraded using the release certificate. Device policy may require administrator approval. |
+| APK checksum/signature mismatch | Installation is blocked. Retry from the official release and report the version; do not bypass verification. |
+| Saved credentials unavailable after device restore/key invalidation | Re-enter Settings credentials and save again. App backup is disabled, and encrypted secrets cannot be recovered without the original Keystore key. |
+
+The native Android system splash is retained. The app-controlled logo transition lasts two seconds; total cold-start time can be longer while Android starts the process. No physical USB HID, firmware input or silent installation is supported.
