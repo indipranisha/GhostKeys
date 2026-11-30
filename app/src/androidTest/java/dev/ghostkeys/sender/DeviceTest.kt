@@ -3,7 +3,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.*
-import androidx.compose.ui.graphics.asAndroidBitmap
 import org.junit.*
 import org.junit.runner.RunWith
 import java.security.Security
@@ -15,7 +14,9 @@ class DeviceTest {
     @get:Rule val compose=createAndroidComposeRule<MainActivity>()
     @Test fun launchSettingsAboutAndKeystore() {
         compose.waitUntil(10000) { compose.onAllNodesWithText("About").fetchSemanticsNodes().isNotEmpty() }
-        Thread.sleep(2200)
+        // The real app uses wall time; Compose tests drive animations with a virtual clock.
+        compose.mainClock.advanceTimeBy(2500)
+        compose.waitForIdle()
         capture("sender")
         compose.onNodeWithText("Paste text here…").performScrollTo().performTextInput("a  b\nc")
         compose.onNodeWithText("Words: 3  ·  Characters: 6").assertExists()
@@ -50,11 +51,19 @@ class DeviceTest {
         signature.initVerify(pair.public);signature.update("fixture".toByteArray());Assert.assertTrue(signature.verify(signed))
     }
     private fun capture(name:String) {
-        val ctx=InstrumentationRegistry.getInstrumentation().targetContext
+        compose.mainClock.advanceTimeBy(500)
+        compose.waitForIdle()
+        val instrumentation=InstrumentationRegistry.getInstrumentation()
+        instrumentation.waitForIdleSync()
+        // Native dialog/window redraws are outside Compose's virtual frame clock.
+        Thread.sleep(500)
+        val ctx=instrumentation.targetContext
         val dir=java.io.File(ctx.getExternalFilesDir(null),"screenshots").apply { mkdirs() }
+        val bitmap=checkNotNull(instrumentation.uiAutomation.takeScreenshot()) { "Native screenshot unavailable" }
         java.io.File(dir,"$name.png").outputStream().use { stream ->
-            compose.onAllNodes(isRoot()).onLast().captureToImage().asAndroidBitmap().compress(android.graphics.Bitmap.CompressFormat.PNG,100,stream)
+            check(bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG,100,stream))
         }
+        bitmap.recycle()
     }
 
 }
