@@ -70,28 +70,28 @@ class SenderControlTests(unittest.TestCase):
   self.app.health.seen(time.monotonic()-STATUS_TIMEOUT_SECONDS)
   self.app.poll()
   self.assertIsNone(self.app.client);self.assertIsNone(self.app.receiver_armed)
-  self.assertEqual(self.app.receiver_state.get(),'Receiver: unavailable')
-  self.assertIn('disconnected',self.app.ssh_light.label.cget('text'))
-  self.assertIn('Disconnected',self.app.connection.get())
+  self.assertEqual(self.app.receiver_state.get(),'Receiver: Unavailable')
+  self.assertEqual(self.app.ssh_light.label.cget('text'),'SSH: Disconnected')
+  self.assertNotIn('Disconnected',self.app.connection.get())
 
  def test_delayed_and_previous_connection_heartbeats_cannot_revive_status(self):
   self.app.active_config=DEFAULTS.copy()
   info=self.client.request('heartbeat');info['armed']=True
   old=object()
-  self.app.events.put(('heartbeat',(old,time.monotonic(),info,'stale peer')))
+  self.app.events.put(('heartbeat',(old,time.monotonic(),info)))
   self.app.poll();self.assertIsNone(self.app.receiver_armed)
-  self.app.events.put(('heartbeat',(self.client,time.monotonic()-STATUS_TIMEOUT_SECONDS,info,'delayed reply')))
+  self.app.events.put(('heartbeat',(self.client,time.monotonic()-STATUS_TIMEOUT_SECONDS,info)))
   self.app.poll();self.assertIsNone(self.app.client)
-  self.app.events.put(('heartbeat',(self.client,time.monotonic(),info,'orphan reply')))
+  self.app.events.put(('heartbeat',(self.client,time.monotonic(),info)))
   self.app.poll();self.assertIsNone(self.app.receiver_armed)
 
  def test_fresh_heartbeat_updates_arm_and_green_light(self):
   info=self.client.request('heartbeat');info['armed']=True;info['state_revision']=2
-  self.app.events.put(('heartbeat',(self.client,time.monotonic(),info,'live peer')))
+  self.app.events.put(('heartbeat',(self.client,time.monotonic(),info)))
   self.app.poll()
   self.assertTrue(self.app.receiver_armed);self.assertTrue(self.app.health.fresh(time.monotonic()))
-  self.assertIn('connected',self.app.ssh_light.label.cget('text'))
-  self.assertEqual(self.app.connection.get(),'live peer')
+  self.assertEqual(self.app.ssh_light.label.cget('text'),'SSH: Connected')
+  self.assertIn('Transferred:',self.app.connection.get())
 
  def test_monitor_polls_live_application_then_detects_quit(self):
   times=[];dead=threading.Event();client=self.client;request=client.request
@@ -106,7 +106,21 @@ class SenderControlTests(unittest.TestCase):
   dead.set();self.pump(lambda:self.app.client is None)
   self.assertGreaterEqual(len(times),2)
   self.assertLess(times[1]-times[0],1.8)
-  self.assertIn('disconnected',self.app.ssh_light.label.cget('text'))
+  self.assertEqual(self.app.ssh_light.label.cget('text'),'SSH: Disconnected')
+
+ def test_transfer_totals_ignore_stale_peers_and_old_heartbeats(self):
+  current={'words':2,'characters':8,'bytes':11}
+  self.app.events.put(('transfer',(self.client,current)));self.app.poll()
+  self.assertIn('2 words · 8 characters · 11 bytes',self.app.connection.get())
+  self.app.events.put(('transfer',(object(),{'words':5,'characters':20,'bytes':20})));self.app.poll()
+  self.app.update_transfer({'words':1,'characters':4,'bytes':4})
+  self.assertEqual(self.app.transferred,current)
+  self.app.update_transfer({'words':-1,'characters':'bad','bytes':0})
+  self.assertEqual(self.app.transferred,current)
+  self.app.disconnect()
+  self.assertIn('2 words · 8 characters · 11 bytes',self.app.connection.get())
+  self.assertNotIn('Disconnected',self.app.connection.get())
+  self.assertEqual(self.app.receiver_badge.cget('style'),'Tag.Grey.TLabel')
 
  def test_live_counts_cover_edits_paste_undo_clear_and_unicode(self):
   from ui import clipboard

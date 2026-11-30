@@ -1,8 +1,10 @@
+<p align="center"><img src="ghostkeys-logo.svg" width="96" height="96" alt="GhostKeys logo"></p>
+
 # GhostKeys — Debian/Ubuntu Linux Sender
 
-Version **1.0.0-beta.1** · Private repository · Component tag `sender-linux/v1.0.0-beta.1`
+Version **1.1.0-beta** · Private repository · Component tag `sender-linux/v1.1.0-beta`
 
-This branch contains the Debian/Ubuntu Linux sender only. Install a counterpart on the other computer: [receiver-macos](https://github.com/indipranisha/ssh-hid-keyboard/tree/receiver-macos) · [receiver-linux](https://github.com/indipranisha/ssh-hid-keyboard/tree/receiver-linux) · [receiver-windows](https://github.com/indipranisha/ssh-hid-keyboard/tree/receiver-windows).
+This branch contains the Debian/Ubuntu Linux sender only. Install a counterpart on the other computer: [receiver-macos](https://github.com/indipranisha/GhostKeys/tree/receiver-macos) · [receiver-linux](https://github.com/indipranisha/GhostKeys/tree/receiver-linux) · [receiver-windows](https://github.com/indipranisha/GhostKeys/tree/receiver-windows).
 
 ## Install and launch
 
@@ -19,7 +21,7 @@ Follow [INSTALLATION.md](INSTALLATION.md). Installation is a single installer co
 
 ## Controls and settings
 
-- Green/red dots show authenticated GhostKeys application connectivity over SSH; a separate labeled tag shows receiver Armed/Disarmed state. State revisions prevent delayed heartbeats from reversing newer arm/disarm acknowledgements.
+- Green/red SSH tags show authenticated application connectivity; green Armed, red Disarmed and grey Unavailable receiver tags show input readiness. State revisions prevent delayed heartbeats from reversing newer arm/disarm acknowledgements.
 - IP-only summaries show Sender IP, Receiver IP, Local Port, Receiver Port and SSH Port. Choose IPv4/IPv6 in sender Settings; saved hostnames resolve to the chosen IP version.
 - Speed: 1–400 WPM, five characters per word. Pause bounds/countdown: whole milliseconds. Fixed every-N or random character intervals; optional ASCII-letter mistakes are corrected with real Backspace events. Actual speed depends on network and OS input latency.
 - Clipboard toolbar, right-click menus and keyboard shortcuts work in text/settings fields. The editor is locked against changes during playback; copying remains available.
@@ -33,13 +35,13 @@ The selected Microsoft Fluent Color set is bundled offline. Some action glyphs u
 
 ## Verification and releases
 
-See [TEST_REPORT.md](TEST_REPORT.md), [CHANGELOG.md](CHANGELOG.md) and the **Desktop verification** GitHub Actions run for this branch. This beta prerelease/tag is published only after the checks pass; `v1.0.0-beta.1` identifies the default sender-linux build, with role tags and downloadable archives for all five branches.
+See [TEST_REPORT.md](TEST_REPORT.md), [CHANGELOG.md](CHANGELOG.md) and the **Desktop verification** GitHub Actions run for this branch. This beta prerelease/tag is published only after the checks pass; `v1.1.0-beta` identifies the default sender-linux build, with role tags and downloadable archives for all five branches.
 
 The tested scope is documented explicitly. Task-based developer usability review is not a human usability study or an unlimited-duration soak test.
 
 This software injects OS keyboard events over an authenticated, encrypted SSH tunnel; it is not a physical USB HID peripheral. Connector shape (USB-B/USB-C) does not establish USB device-mode support. It cannot operate in firmware/UEFI or secure login desktops.
 
-Developer: **Progressive Prateek (@indipranisha)**. Repository: [GhostKeys](https://github.com/indipranisha/ssh-hid-keyboard).
+Developer: **Progressive Prateek (@indipranisha)**. Repository: [GhostKeys](https://github.com/indipranisha/GhostKeys).
 
 ## GhostKeys 0.16.0 desktop changes
 
@@ -49,9 +51,9 @@ During playback the current character is highlighted amber while in flight and t
 
 Renaming preserves saved credentials/settings in the legacy `ssh-hid-keyboard` configuration directory. After updating, fully Quit the previous application, then reopen **GhostKeys** from the new Desktop/Application shortcut. See BRAND.md for the logo canvas and exact tagline.
 
-## 1.0.0-beta.1 status and tray behavior
+## 1.1.0-beta status and tray behavior
 
-Application health is checked every **1 second**, independently of whether the OS SSH service is running. The sender clears stale connection/remote arming within **4 seconds** of its last acknowledgement; the receiver releases a silent sender within **5 seconds**. Graceful Quit/disconnect normally clears the peer sooner. The receiver's local arming remains enabled until manual Disarm or Quit; **Armed · no sender** explicitly distinguishes readiness from an active connection. After receiver Quit, the sender shows **Receiver: unavailable**.
+Application health is checked every **1 second**, independently of whether the OS SSH service is running. The sender clears stale connection/remote arming within **4 seconds** of its last acknowledgement; the receiver releases a silent sender within **5 seconds**. Graceful Quit/disconnect normally clears the peer sooner. The receiver's local arming remains enabled until manual Disarm or Quit; **Receiver: Armed** explicitly distinguishes readiness from an active connection. After receiver Quit, the sender shows **Receiver: Unavailable**.
 
 Left-click the Linux Xorg/Windows tray icon to restore. Right-click for **Show GhostKeys**, **Minimize to tray** and **Quit** (receiver also has Disarm). On macOS, click the menu-bar icon for these actions. Xorg uses an application popup because pystray has no native Xorg menus. If the tray host is unavailable, minimization uses the taskbar/Dock and reports that fallback; reopening the Desktop shortcut always provides another restore route.
 
@@ -64,3 +66,13 @@ About is a single window per application: repeated clicks restore/focus it, and 
 The sender displays a live **Words / Characters** count below its textbox. Words are whitespace-separated groups; characters include spaces and line breaks, exclude Tk's implicit final newline, and count Unicode code points. Counts follow typing, pasted text, cut, undo and clear.
 
 For **Random pause interval (1–N chars)**, N is the maximum gap: each next pause is scheduled after a random 1 through N intended characters, with a duration inside the configured millisecond range. Fixed mode still pauses every N characters. Interval 0 disables pauses; the live timing summary also identifies a zero duration. Pauses happen between complete corrected-character operations, never between a wrong letter and its Backspace correction. Mistake decisions and pause scheduling use independent randomness. The sender shows a millisecond pause countdown; Pause/Resume preserves the remaining wait. No extra pause occurs after the final character.
+
+## 1.1.0-beta controls and transfer totals
+
+On the receiver, hover the icon buttons for **Copy token** or **Refresh token**. Refresh saves a new token and disconnects the current sender; old tokens immediately stop authenticating. Share the new token privately, update sender Settings and reconnect explicitly. Receiver **Disconnect** also ends input/ownership but preserves manual arming. The receiver never initiates a connection. Minimize to tray is at the bottom right.
+
+Status appears only in the top connection row: green **SSH: Connected / Receiver: Armed**, red **SSH: Disconnected / Receiver: Disarmed**, or grey **Receiver: Unavailable** when the sender cannot verify the receiver. A receiver left running can remain Armed while SSH is Disconnected. Every application button has a tooltip and readable disabled/pressed colors. IP/port details below contain no duplicate connection-state text.
+
+Both endpoints show transferred **words, characters, UTF-8 bytes and bytes/second** with the connection details. These are receiver-applied intended characters: a corrected letter counts once, spaces/Returns count as characters, and temporary mistake/Backspace keystrokes are excluded. Words are separated by whitespace, including across multiple sends in the same connection. Last totals remain after disconnect, reset on a new sender connection or app restart, and are not stored to disk. The sender requires the 1.1 receiver's transfer-statistics capability; upgrade both endpoints.
+
+The private repository is now **indipranisha/GhostKeys**, with the same five role branches and GhostKeys logo in the README. Original official URLs redirect on GitHub; the new updater accepts and migrates old official origins while preserving config/credential directories. Existing in-app updates can fetch through the redirect; fully Quit/reopen afterward. For a manual checkout update, use `git remote set-url origin https://github.com/indipranisha/GhostKeys.git`, `git pull --ff-only`, then rerun this branch's installer. See UI_DESIGN.md for the status design canvas.

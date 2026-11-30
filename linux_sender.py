@@ -10,9 +10,9 @@ import time
 import tkinter as tk
 from pathlib import Path
 from tkinter import ttk, messagebox
-from ui import theme, header, card, about, clipboard, bind_clipboard, ConnectionLight, Button, show_window
-from network import resolve_address, details, local_address
-from common import settings, normalize, PeerHealth, HEARTBEAT_SECONDS, STATUS_TIMEOUT_SECONDS
+from ui import theme, header, card, about, clipboard, bind_clipboard, ConnectionLight, StatusTag, Button, show_window
+from network import resolve_address, details, local_address, transfer_details
+from common import settings, normalize, PeerHealth, HEARTBEAT_SECONDS, STATUS_TIMEOUT_SECONDS, TransferStats, valid_transfer
 from connection import (Tunnel, ReceiverClient, load_config, save_config, secrets_for, machine_info, CONFIG_DIR)
 
 class Playback:
@@ -33,7 +33,7 @@ class Playback:
             remaining -= time.monotonic() - started
         return not self.stopped.is_set()
 
-def transmit(client, text, config, playback, report, on_key=None, *, pause_rng=None, mistake_rng=None):
+def transmit(client, text, config, playback, report, on_key=None, *, pause_rng=None, mistake_rng=None, on_transfer=None):
     session = None
     # Independent streams: adding corrected mistakes must not shift pause positions.
     pause_rng=random.Random() if pause_rng is None else pause_rng
@@ -52,9 +52,10 @@ def transmit(client, text, config, playback, report, on_key=None, *, pause_rng=N
             if config.get('mistakes') and char in string.ascii_letters and mistake_rng.random()*100 < config.get('mistake_rate',2):
                 alphabet=string.ascii_uppercase if char.isupper() else string.ascii_lowercase
                 wrong=mistake_rng.choice(alphabet.replace(char,''))
-                client.request('corrected_key', {'session':session,'char':char,'wrong':wrong})
+                reply=client.request('corrected_key', {'session':session,'char':char,'wrong':wrong})
             else:
-                client.request('key', {'session': session, 'char': char})
+                reply=client.request('key', {'session': session, 'char': char})
+            if on_transfer and isinstance(reply,dict) and valid_transfer(reply.get('transfer')):on_transfer(reply['transfer'])
             if on_key:on_key('sent',index-1,index)
             report(f'Sent {index}/{len(text)} characters')
             if index < len(text):
@@ -84,6 +85,7 @@ class Sender:
         except Exception as error: self.credential_error = str(error)
         self.tunnel = self.client = None
         self.health=PeerHealth();self.last_tray_check=0
+        self.transferred=TransferStats().snapshot();self.transfer_speed=0;self.receiver_version=None
         self.running = self.connecting = self.updating = False
         self.control_busy=False;self.receiver_armed=None;self.state_revision=-1;self.disconnecting=False
         self.cleanup_done=threading.Event();self.cleanup_done.set()
@@ -106,8 +108,8 @@ class Sender:
         self.disconnect_button=Button(network_actions,text='Disconnect',command=self.disconnect);self.disconnect_button.pack(side='left',padx=4)
         indicators=ttk.Frame(network,style='Card.TFrame');indicators.pack(anchor='w')
         self.ssh_light=ConnectionLight(indicators,peer='SSH / Receiver');self.ssh_light.pack(side='left')
-        self.receiver_state=tk.StringVar(value='Receiver: unavailable')
-        self.receiver_badge=ttk.Label(indicators,textvariable=self.receiver_state,style='Inactive.TLabel');self.receiver_badge.pack(side='left',padx=14)
+        self.receiver_state=tk.StringVar(value='Receiver: Unavailable')
+        self.receiver_badge=StatusTag(indicators,textvariable=self.receiver_state);self.receiver_badge.pack(side='left',padx=10)
         body=ttk.Frame(root);body.pack(fill='both',expand=True,padx=16)
         body.columnconfigure(0,weight=1);body.rowconfigure(0,weight=1)
         editor=card(body,'Text to send');editor.grid(row=0,column=0,sticky='nsew',padx=(0,10))
@@ -163,7 +165,7 @@ class Sender:
         self.status=tk.StringVar(value='Ready. Connect to a receiver to begin.')
         ttk.Label(playback,textvariable=self.status,style='Subtitle.TLabel',wraplength=500).pack(side='left',padx=12)
         footer=ttk.Frame(root,style='Card.TFrame',padding=(10,8));footer.pack(side='bottom',fill='x',padx=16,pady=(0,12),before=playback)
-        self.connection=tk.StringVar(value=details(local_address(self.config['host']),self.config['host'],self.config['local_port'],self.config['receiver_port'],self.config['ssh_port']))
+        self.connection=tk.StringVar();self.render_connection()
         Button(footer,text='Minimize to tray',command=self.hide).pack(side='right',padx=(10,0))
         ttk.Label(footer,textvariable=self.connection,style='Muted.TLabel',wraplength=680).pack(side='left',fill='x',expand=True)
         root.bind('<Escape>',lambda e:self.stop())
@@ -176,6 +178,17 @@ class Sender:
         if self.tray:
             if not self.tray.minimize(self.root):self.status.set(self.tray.error)
         else:self.root.iconify()
+
+    def render_connection(self,port=None):
+        config=self.active_config or self.config
+        text=details(config.get('sender_ip') or local_address(config['host']),config['host'],config['local_port'],port or config['receiver_port'],config['ssh_port'])
+        text+='\n'+transfer_details(self.transferred,self.transfer_speed if self.client else 0)
+        if self.client and self.receiver_version:text+='  ·  v'+str(self.receiver_version)
+        self.connection.set(text)
+
+    def update_transfer(self,stats):
+        if valid_transfer(stats) and stats['characters']>=self.transferred['characters']:
+            self.transferred={key:stats[key] for key in ('words','characters','bytes')}
 
     def update_text_count(self,event=None):
         if not self.text.edit_modified():return
@@ -262,7 +275,7 @@ class Sender:
                 fields['host'].set(config['host'])
                 config['sender_ip']=local_address(config['host']);sender_address.set(config['sender_ip'])
                 save_config(config,fields['password'].get(),fields['token'].get(),remember.get())
-                self.config=config;self.password=fields['password'].get();self.token=fields['token'].get()
+                self.config=config;self.password=fields['password'].get();self.token=fields['token'].get();self.render_connection()
                 dialog.destroy()
             except Exception as error: messagebox.showerror('Settings',str(error),parent=dialog)
         Button(dialog,text='Save',command=save).grid(row=12,columnspan=2,pady=8)
@@ -300,7 +313,7 @@ class Sender:
                 info={'ip':tunnel.sender_ip}
                 info.update(ssh_username=config['username'],ssh_port=config['ssh_port'],local_port=config['local_port'],receiver_host=tunnel.receiver_ip)
                 reply=client.request('connect',{'peer':info})
-                if not {'persistent_arming_v2','remote_arm'}.issubset(reply.get('features',[])):
+                if not {'persistent_arming_v2','remote_arm','transfer_stats_v1'}.issubset(reply.get('features',[])):
                     raise ValueError('Receiver is running an older version. Update it, Quit receiver (including tray), and reopen it before connecting.')
                 config['sender_ip']=tunnel.sender_ip
                 if self.quit.is_set() or cancel.is_set(): raise ValueError('Connection cancelled')
@@ -328,8 +341,9 @@ class Sender:
         self.connect_cancel.set();self.stop()
         client,tunnel=self.client,self.tunnel
         self.client=self.tunnel=None;self.receiver_armed=None;self.control_busy=False;self.state_revision=-1
-        self.health.clear();self.receiver_state.set('Receiver: unavailable');self.ssh_light.set(False)
-        self.connection.set('Disconnected  ·  '+details(local_address(self.config['host']),self.config['host'],self.config['local_port'],self.config['receiver_port'],self.config['ssh_port']))
+        self.active_config=None
+        self.health.clear();self.receiver_state.set('Receiver: Unavailable');self.ssh_light.set(False)
+        self.receiver_badge.configure(style='Tag.Grey.TLabel');self.transfer_speed=0;self.render_connection()
         if not client and not tunnel:return
         self.disconnecting=True;done=threading.Event();self.cleanup_done=done
         def worker():
@@ -358,7 +372,7 @@ class Sender:
         def worker():
             result='Stopped'
             try:
-                transmit(client,text,config,playback,lambda text:self.events.put(('status',text)),lambda kind,start,end:self.events.put(('progress',(kind,start,end))))
+                transmit(client,text,config,playback,lambda text:self.events.put(('status',text)),lambda kind,start,end:self.events.put(('progress',(kind,start,end))),on_transfer=lambda stats:self.events.put(('transfer',(client,stats))))
                 result='Stopped' if playback.stopped.is_set() else 'Completed'
             except Exception as error: result=f'Stopped: {error}. Inspect destination before restarting; no automatic retry.'
             self.events.put(('done',result))
@@ -380,13 +394,13 @@ class Sender:
                 info=client.request('heartbeat')
                 if not info.get('online',True):raise ValueError('Receiver has quit')
                 now=time.monotonic()
-                if client is not previous: last_bytes=info['bytes'];last_time=now;previous=client
-                speed=max(0,info['bytes']-last_bytes)/max(.001,now-last_time)
-                last_bytes=info['bytes'];last_time=now
+                byte_count=info.get('transfer',{}).get('bytes',info['bytes'])
+                if client is not previous: last_bytes=byte_count;last_time=now;previous=client
+                speed=max(0,byte_count-last_bytes)/max(.001,now-last_time)
+                last_bytes=byte_count;last_time=now
                 config=self.active_config
                 if config:
-                    text=details(config.get('sender_ip'),config['host'],config['local_port'],info['port'],config['ssh_port'])+f"  ·  {speed:.0f} B/s  ·  v{info.get('version','?')}"
-                    self.events.put(('heartbeat',(client,now,info,text)))
+                    self.events.put(('heartbeat',(client,now,{**info,'rate':speed})))
             except Exception as error: self.events.put(('lost',(client,str(error))))
 
     def poll(self):
@@ -415,7 +429,8 @@ class Sender:
                     self.tunnel,self.client,self.active_config=value;self.connecting=False
                     if self.connect_cancel.is_set(): self.disconnect();continue
                     self.health.seen(time.monotonic())
-                    self.connection.set('Connected | 0 text bytes/s');self.status.set('Connected. Arm receiver, focus destination, then Start.')
+                    self.transferred=TransferStats().snapshot();self.transfer_speed=0;self.receiver_version=None;self.render_connection()
+                    self.status.set('Connected. Arm receiver, focus destination, then Start.')
                 elif kind=='connect_error': self.connecting=False;self.status.set(value)
                 elif kind=='disconnected':self.disconnecting=False
                 elif kind=='control_done':
@@ -428,13 +443,17 @@ class Sender:
                         self.state_revision=value[2];self.receiver_armed=value[1];self.receiver_state.set('Receiver: Armed' if value[1] else 'Receiver: Disarmed')
                 elif kind=='connection':
                     if value[0] is self.client: self.connection.set(value[1])
+                elif kind=='transfer':
+                    if value[0] is self.client:
+                        self.update_transfer(value[1]);self.render_connection()
                 elif kind=='heartbeat':
-                    client,received,info,text=value
+                    client,received,info=value
                     if client is not None and client is self.client:
                         if time.monotonic()-received>=STATUS_TIMEOUT_SECONDS:
                             self.disconnect();self.status.set('Disconnected: receiver heartbeat expired')
                         else:
-                            self.health.seen(received);self.connection.set(text)
+                            self.health.seen(received);self.update_transfer(info.get('transfer'))
+                            self.transfer_speed=info.get('rate',0);self.receiver_version=info.get('version','?');self.render_connection(info.get('port'))
                             revision=info.get('state_revision',0)
                             if revision>=self.state_revision:
                                 self.state_revision=revision;self.receiver_armed=info['armed']
@@ -450,8 +469,8 @@ class Sender:
         if self.tray and now-self.last_tray_check>=HEARTBEAT_SECONDS:
             self.last_tray_check=now;self.tray.check(self.root)
         self.ssh_light.set(bool(self.client))
-        if not self.client:self.receiver_state.set('Receiver: unavailable')
-        self.receiver_badge.configure(style='Tag.TLabel' if self.client and self.receiver_armed is not None else 'Inactive.TLabel')
+        if not self.client:self.receiver_state.set('Receiver: Unavailable')
+        self.receiver_badge.configure(style='Tag.'+('Grey' if not self.client or self.receiver_armed is None else ('Green' if self.receiver_armed else 'Red'))+'.TLabel')
         for button,enabled in [(self.connect_button,not(self.client or self.connecting or self.disconnecting or self.updating)),(self.disconnect_button,bool(self.client or self.connecting)),(self.start_button,bool(self.client) and not self.updating and (not self.running or not self.playback.stopped.is_set())),(self.pause_button,self.running and not self.playback.paused.is_set()),(self.stop_button,self.running),(self.arm_button,bool(self.client) and self.receiver_armed is False and not self.control_busy and not self.running),(self.disarm_button,bool(self.client) and self.receiver_armed is True and not self.control_busy)]:
             button.state(['!disabled'] if enabled else ['disabled'])
         if not self.quit.is_set(): self.poll_after=self.root.after(50,self.poll)

@@ -10,4 +10,6 @@ Design canvas: https://superdesign.dev/teams/1b3e3ec2-3273-41d6-8bea-3557b493c8f
 
 Design draft: abd9d482-0fbc-45ac-ae1b-974277c16fad. The artwork and editable wordmark/tagline are preserved on that canvas. Microsoft Fluent action images remain separately credited under THIRD_PARTY_NOTICES.md.
 
-The repository URL, configuration directory, credential-store identifiers and bundle IDs retain their legacy identifiers for compatibility; the visible application and launcher names are GhostKeys.
+The repository is now https://github.com/indipranisha/GhostKeys. Configuration directories, credential-store identifiers and bundle IDs retain legacy identifiers for compatibility. The visible application/launchers are GhostKeys.
+
+See UI_DESIGN.md for the 1.1 status tag specimen and colors.

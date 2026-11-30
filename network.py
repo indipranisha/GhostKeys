@@ -30,6 +30,9 @@ def details(sender_ip,receiver_ip,local_port,receiver_port,ssh_port=None):
     if ssh_port is not None:text+=f'  ·  SSH Port: {ssh_port}'
     return text
 
+def transfer_details(stats,speed=0):
+    return f'Transferred: {stats["words"]:,} words · {stats["characters"]:,} characters · {stats["bytes"]:,} bytes  |  {max(0,speed):.0f} B/s'
+
 def local_address(receiver_ip):
     try:
         family=socket.AF_INET6 if ipaddress.ip_address(receiver_ip).version==6 else socket.AF_INET

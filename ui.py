@@ -7,7 +7,7 @@ import webbrowser
 from button_icons import image as button_image
 from brand import LOGO_SMALL
 
-REPOSITORY='https://github.com/indipranisha/ssh-hid-keyboard'
+REPOSITORY='https://github.com/indipranisha/GhostKeys'
 DEVELOPER='Progressive Prateek (@indipranisha)'
 
 _Button=ttk.Button
@@ -15,10 +15,44 @@ _ICON_NAMES={'Start / Resume':'start','Pause':'pause','Stop':'stop','Connect':'c
 
 class Button(_Button):
     def __init__(self,master=None,**kwargs):
+        tooltip=kwargs.pop('tooltip',None) or kwargs.get('text','')
+        icon=kwargs.pop('icon',None)
+        if icon:kwargs['image']=button_image(master,icon)
         name=_ICON_NAMES.get(kwargs.get('text'))
         if name and 'image' not in kwargs:
             kwargs['image']=button_image(master,name);kwargs['compound']='left'
         super().__init__(master,**kwargs)
+        self.tooltip=ToolTip(self,tooltip)
+
+class ToolTip:
+    def __init__(self,widget,text):
+        self.widget,self.text=widget,text;self.after_id=None;self.window=None
+        widget.bind('<Enter>',self.schedule,add='+');widget.bind('<Leave>',self.hide,add='+')
+        widget.bind('<FocusIn>',self.schedule,add='+');widget.bind('<FocusOut>',self.hide,add='+')
+        widget.bind('<ButtonPress>',self.hide,add='+');widget.bind('<Destroy>',self.hide,add='+')
+    def schedule(self,event=None):
+        self.hide()
+        if self.text:self.after_id=self.widget.after(450,self.show)
+    def show(self):
+        self.after_id=None
+        if not self.widget.winfo_exists() or not self.widget.winfo_viewable():return
+        self.window=tk.Toplevel(self.widget);self.window.wm_overrideredirect(True)
+        tk.Label(self.window,text=self.text,background='#18283f',foreground='white',padx=8,pady=5,wraplength=300,justify='left').pack()
+        self.window.update_idletasks()
+        x=min(self.widget.winfo_rootx()+8,self.widget.winfo_screenwidth()-self.window.winfo_reqwidth()-8)
+        y=self.widget.winfo_rooty()+self.widget.winfo_height()+6
+        if y+self.window.winfo_reqheight()>self.widget.winfo_screenheight():y=self.widget.winfo_rooty()-self.window.winfo_reqheight()-6
+        self.window.geometry(f'+{max(0,x)}+{max(0,y)}')
+        self.window.lift()
+    def hide(self,event=None):
+        if self.after_id:
+            try:self.widget.after_cancel(self.after_id)
+            except tk.TclError:pass
+            self.after_id=None
+        if self.window:
+            window,self.window=self.window,None
+            try:window.destroy()
+            except tk.TclError:pass
 
 
 def theme(root):
@@ -51,11 +85,14 @@ def theme(root):
     style.configure('Inactive.TLabel',foreground='#697d8a',font=('TkDefaultFont',10,'bold'),background='#ffffff')
     style.map('TEntry',fieldbackground=[('readonly','#f7f9fc')])
     style.configure('TButton',padding=(10,5),width=0,background='#e8f1f1',borderwidth=0)
-    style.map('TButton',background=[('active','#d7eae7')])
-    style.configure('Primary.TButton',background='#12a79b',foreground='white')
-    style.map('Primary.TButton',background=[('active','#0d8a81'),('disabled','#8799b5')])
+    style.map('TButton',background=[('disabled','#e2e8ec'),('pressed','#c7e1dc'),('active','#d7eae7')],foreground=[('disabled','#52616b'),('!disabled','#1c3260')])
+    style.configure('Primary.TButton',background='#087e74',foreground='white')
+    style.map('Primary.TButton',background=[('disabled','#e2e8ec'),('pressed','#056359'),('active','#076d64')],foreground=[('disabled','#52616b'),('!disabled','white')])
     style.configure('Danger.TButton',foreground='#a02332',background='#fff0ef')
     style.configure('Compact.TButton',padding=(7,3),font=('TkDefaultFont',9),width=0)
+    style.configure('Icon.TButton',padding=(5,4),width=0)
+    for name,foreground,background in [('Green','#11633f','#e4f4e9'),('Red','#9d2434','#fdecef'),('Grey','#52616b','#e9eef1')]:
+        style.configure(f'Tag.{name}.TLabel',foreground=foreground,background=background,padding=(8,4),font=('TkDefaultFont',10,'bold'))
     style.configure('TEntry',padding=3,fieldbackground='white')
     style.configure('TCheckbutton',background='white',padding=2)
     style.configure('TButton',compound='left')
@@ -105,12 +142,12 @@ def about(root,on_update=None):
     ttk.Label(box,text='GhostKeys - Send text over SSH. Watch it type.').pack(anchor='w',pady=(12,6))
     ttk.Label(box,text=f'Developer: {DEVELOPER}',style='Muted.TLabel').pack(anchor='w',pady=(0,12))
     actions=ttk.Frame(box,style='Card.TFrame');actions.pack(fill='x')
-    _Button(actions,text='Open repository',style='Compact.TButton',command=lambda:webbrowser.open(REPOSITORY)).pack(side='left',padx=(0,6))
+    Button(actions,text='Open repository',image='',style='Compact.TButton',command=lambda:webbrowser.open(REPOSITORY)).pack(side='left',padx=(0,6))
     if on_update:
         def update():
             dialog.destroy();on_update()
-        _Button(actions,text='Check for updates',style='Compact.TButton',command=update).pack(side='left')
-    _Button(box,text='Close',style='Compact.TButton',command=dialog.destroy).pack(anchor='e',pady=(12,0))
+        Button(actions,text='Check for updates',image='',style='Compact.TButton',command=update).pack(side='left')
+    Button(box,text='Close',image='',style='Compact.TButton',command=dialog.destroy).pack(anchor='e',pady=(12,0))
     return dialog
 
 def clipboard(widget,action):
@@ -163,17 +200,20 @@ def bind_clipboard(widget):
     widget.bind('<Button-3>',popup)
     if sys.platform=='darwin':widget.bind('<Button-2>',popup)
 
+class StatusTag(ttk.Label):
+    def __init__(self,parent,**kwargs):
+        kwargs.setdefault('style','Tag.Grey.TLabel')
+        super().__init__(parent,**kwargs)
+    def receiver(self,armed):
+        state='Unavailable' if armed is None else ('Armed' if armed else 'Disarmed')
+        self.configure(text='Receiver: '+state,style='Tag.'+('Grey' if armed is None else ('Green' if armed else 'Red'))+'.TLabel')
+
 class ConnectionLight(ttk.Frame):
     def __init__(self,parent,peer='SSH'):
         super().__init__(parent,style='Card.TFrame')
-        self.peer=peer
-        self.canvas=tk.Canvas(self,width=16,height=16,highlightthickness=0,background='white')
-        self.dot=self.canvas.create_oval(3,3,13,13,fill='#c63232',outline='')
-        self.canvas.pack(side='left',padx=(0,5))
-        self.label=ttk.Label(self,text=peer+' disconnected',style='Muted.TLabel');self.label.pack(side='left')
+        self.label=StatusTag(self,text='SSH: Disconnected',style='Tag.Red.TLabel');self.label.pack(side='left')
     def set(self,connected):
-        self.canvas.itemconfigure(self.dot,fill='#16834a' if connected else '#c63232')
-        self.label.configure(text=self.peer+(' connected' if connected else ' disconnected'))
+        self.label.configure(text='SSH: '+('Connected' if connected else 'Disconnected'),style='Tag.'+('Green' if connected else 'Red')+'.TLabel')
 
 def show_window(root):
     root.deiconify();root.state('normal');root.lift()
