@@ -2,6 +2,13 @@
 
 Versions use Semantic Versioning. Before 1.0, a minor release may change the network protocol; upgrade both endpoints together.
 
+## 1.2.1 — Stable
+
+- Promote the reviewed 1.2.1-beta build to stable; remove the prerelease suffix from application and installer metadata.
+- Retain IPv4-only sender settings, token-above-ports layout, rounded Timing/Humanise tabs, exact input, SSH recovery, receiver controls and logo styling.
+- Advance all five role branches and documentation together. Publish v1.2.1 as the latest stable release with tested role source archives and exact verification records.
+- Preserve settings, OS credential-store identities, private visibility and branch names. No new runtime behavior or protocol changes are introduced.
+
 ## 1.2.1-beta
 
 - Make sender connections IPv4-only. Remove IP-version selection and the Sender IP field from Settings; ignore legacy IP-family/sender-address config keys while retaining other settings and protected credentials.
