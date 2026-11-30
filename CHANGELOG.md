@@ -2,6 +2,14 @@
 
 Versions use Semantic Versioning. Before 1.0, a minor release may change the network protocol; upgrade both endpoints together.
 
+## 1.0.0-beta
+
+- Add fixed application-health polling, bounded status expiry and shutdown-state handling; clear stale remote arming and distinguish local readiness from peer connectivity.
+- Add functional Xorg right-click menus and left-click restore, current Pillow rendering, tray host loss recovery and Show/Minimize/Quit across role menus.
+- Compact About actions, add its logo, remove dialog icon credits; enlarge header mark 25% and reduce title to 13 points.
+- Add native X11 tray-event, heartbeat/shutdown, branding/layout and beta-bundle metadata regression coverage; update all role guides.
+- Publish as a tested beta prerelease with SemVer tag 1.0.0-beta.
+
 ## 0.16.0
 
 - Rename visible app/launchers to GhostKeys; add original ghost-and-keyboard logo and exact tagline.

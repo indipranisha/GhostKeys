@@ -1,6 +1,6 @@
 # GhostKeys — Debian/Ubuntu Linux Receiver
 
-Version **0.16.0** · Private repository · Component tag `receiver-linux/v0.16.0`
+Version **1.0.0-beta** · Private repository · Component tag `receiver-linux/v1.0.0-beta`
 
 This branch contains the Debian/Ubuntu Linux receiver only. Install a counterpart on the other computer: [sender-linux](https://github.com/indipranisha/ssh-hid-keyboard/tree/sender-linux) · [sender-windows](https://github.com/indipranisha/ssh-hid-keyboard/tree/sender-windows).
 
@@ -19,7 +19,7 @@ Follow [INSTALLATION.md](INSTALLATION.md). Installation is a single installer co
 
 ## Controls and settings
 
-- Green/red dots show authenticated SSH connectivity; a separate labeled tag shows receiver Armed/Disarmed state. State revisions prevent delayed heartbeats from reversing newer arm/disarm acknowledgements.
+- Green/red dots show authenticated GhostKeys application connectivity over SSH; a separate labeled tag shows receiver Armed/Disarmed state. State revisions prevent delayed heartbeats from reversing newer arm/disarm acknowledgements.
 - IP-only summaries show Sender IP, Receiver IP, Local Port, Receiver Port and SSH Port. Choose IPv4/IPv6 in sender Settings; saved hostnames resolve to the chosen IP version.
 - Speed: 1–400 WPM, five characters per word. Pause bounds/countdown: whole milliseconds. Fixed every-N or random character intervals; optional ASCII-letter mistakes are corrected with real Backspace events. Actual speed depends on network and OS input latency.
 - Clipboard toolbar, right-click menus and keyboard shortcuts work in text/settings fields. The editor is locked against changes during playback; copying remains available.
@@ -33,7 +33,7 @@ The selected Microsoft Fluent Color set is bundled offline. Some action glyphs u
 
 ## Verification and releases
 
-See [TEST_REPORT.md](TEST_REPORT.md), [CHANGELOG.md](CHANGELOG.md) and the **Desktop verification** GitHub Actions run for this branch. A stable release/tag is published only after the checks pass; `v0.16.0` identifies the default sender-linux build, with role tags and downloadable archives for all five branches.
+See [TEST_REPORT.md](TEST_REPORT.md), [CHANGELOG.md](CHANGELOG.md) and the **Desktop verification** GitHub Actions run for this branch. This beta prerelease/tag is published only after the checks pass; `v1.0.0-beta` identifies the default sender-linux build, with role tags and downloadable archives for all five branches.
 
 The tested scope is documented explicitly. Task-based developer usability review is not a human usability study or an unlimited-duration soak test.
 
@@ -50,3 +50,11 @@ Quit sender/receiver is immediately to the right of About. Sender Minimize to tr
 During playback the current character is highlighted amber while in flight and teal after acknowledgement; previously acknowledged text stays pale green and the editor scrolls to follow it. Pausing retains that position. Highlights track the submitted text, including spaces, line breaks and Unicode; temporary typo/backspace events are represented by their intended character. Input errors do not mark uncertain characters as acknowledged.
 
 Renaming preserves saved credentials/settings in the legacy `ssh-hid-keyboard` configuration directory. After updating, fully Quit the previous application, then reopen **GhostKeys** from the new Desktop/Application shortcut. See BRAND.md for the logo canvas and exact tagline.
+
+## 1.0.0-beta status and tray behavior
+
+Application health is checked every **1 second**, independently of whether the OS SSH service is running. The sender clears stale connection/remote arming within **4 seconds** of its last acknowledgement; the receiver releases a silent sender within **5 seconds**. Graceful Quit/disconnect normally clears the peer sooner. The receiver's local arming remains enabled until manual Disarm or Quit; **Armed · no sender** explicitly distinguishes readiness from an active connection. After receiver Quit, the sender shows **Receiver: unavailable**.
+
+Left-click the Linux Xorg/Windows tray icon to restore. Right-click for **Show GhostKeys**, **Minimize to tray** and **Quit** (receiver also has Disarm). On macOS, click the menu-bar icon for these actions. Xorg uses an application popup because pystray has no native Xorg menus. If the tray host is unavailable, minimization uses the taskbar/Dock and reports that fallback; reopening the Desktop shortcut always provides another restore route.
+
+About now contains the app logo, developer, exact tagline and compact update/repository actions. Icon licensing is kept in THIRD_PARTY_NOTICES.md. This is a **beta prerelease**, not the final 1.0.0 release. Upgrade both endpoints and fully Quit/reopen old tray instances after updating.

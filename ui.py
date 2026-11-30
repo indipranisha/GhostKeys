@@ -43,7 +43,7 @@ def theme(root):
     style.configure('Card.TFrame',background='#ffffff')
     style.configure('TLabel',background='#ffffff')
     style.configure('Muted.TLabel',foreground='#697d8a',background='#ffffff')
-    style.configure('Title.TLabel',font=('TkDefaultFont',18,'bold'),background='#f0f5f5')
+    style.configure('Title.TLabel',font=('TkDefaultFont',13,'bold'),background='#f0f5f5')
     style.configure('Subtitle.TLabel',foreground='#697d8a',background='#f0f5f5')
     style.configure('Heading.TLabel',font=('TkDefaultFont',10,'bold'),background='#ffffff')
     style.configure('Badge.TLabel',foreground='#166344',font=('TkDefaultFont',10,'bold'),background='#ffffff')
@@ -55,6 +55,7 @@ def theme(root):
     style.configure('Primary.TButton',background='#12a79b',foreground='white')
     style.map('Primary.TButton',background=[('active','#0d8a81'),('disabled','#8799b5')])
     style.configure('Danger.TButton',foreground='#a02332',background='#fff0ef')
+    style.configure('Compact.TButton',padding=(7,3),font=('TkDefaultFont',9),width=0)
     style.configure('TEntry',padding=3,fieldbackground='white')
     style.configure('TCheckbutton',background='white',padding=2)
     style.configure('TButton',compound='left')
@@ -65,7 +66,7 @@ def theme(root):
 
 def header(root,role,actions):
     bar=ttk.Frame(root,padding=(16,12,16,8));bar.pack(fill='x')
-    logo=tk.PhotoImage(master=root,data=LOGO_SMALL).subsample(4,4)
+    logo=tk.PhotoImage(master=root,data=LOGO_SMALL).zoom(5,5).subsample(16,16)
     root._brand_logo=logo
     ttk.Label(bar,image=logo,style='Subtitle.TLabel').pack(side='left',padx=(0,10))
     title=ttk.Frame(bar);title.pack(side='left')
@@ -80,18 +81,29 @@ def card(parent,title):
 
 def about(root,on_update=None):
     dialog=tk.Toplevel(root);dialog.title('About GhostKeys');dialog.transient(root);dialog.resizable(False,False)
-    box=ttk.Frame(dialog,padding=24,style='Card.TFrame');box.pack(fill='both',expand=True)
+    box=ttk.Frame(dialog,padding=18,style='Card.TFrame');box.pack(fill='both',expand=True)
     version=Path(__file__).with_name('VERSION').read_text().strip()
-    ttk.Label(box,text='GhostKeys',style='Heading.TLabel').pack(anchor='w')
-    ttk.Label(box,text=f'Version {version}\n\nDeveloper: {DEVELOPER}\n\nGhostKeys - Send text over SSH. Watch it type.',justify='left').pack(anchor='w',pady=14)
-    ttk.Label(box,text='Icons: Microsoft Fluent UI System Icons (MIT)',style='Muted.TLabel').pack(anchor='w',pady=4)
-    ttk.Label(box,text=REPOSITORY).pack(anchor='w',pady=5)
-    Button(box,text='Open repository',command=lambda:webbrowser.open(REPOSITORY)).pack(anchor='w',pady=5)
+    identity=ttk.Frame(box,style='Card.TFrame');identity.pack(fill='x')
+    dialog._about_logo=tk.PhotoImage(master=dialog,data=LOGO_SMALL).subsample(2,2)
+    ttk.Label(identity,image=dialog._about_logo).pack(side='left',padx=(0,12))
+    copy=ttk.Frame(identity,style='Card.TFrame');copy.pack(side='left')
+    ttk.Label(copy,text='GhostKeys',style='Heading.TLabel').pack(anchor='w')
+    ttk.Label(copy,text=f'Version {version}',style='Muted.TLabel').pack(anchor='w',pady=(4,0))
+    def dispose(event):
+        if event.widget is dialog and dialog._about_logo.name:
+            try:dialog.tk.call('image','delete',dialog._about_logo.name)
+            except tk.TclError:pass
+            dialog._about_logo.name=None
+    dialog.bind('<Destroy>',dispose,add='+')
+    ttk.Label(box,text='GhostKeys - Send text over SSH. Watch it type.').pack(anchor='w',pady=(12,6))
+    ttk.Label(box,text=f'Developer: {DEVELOPER}',style='Muted.TLabel').pack(anchor='w',pady=(0,12))
+    actions=ttk.Frame(box,style='Card.TFrame');actions.pack(fill='x')
+    _Button(actions,text='Open repository',style='Compact.TButton',command=lambda:webbrowser.open(REPOSITORY)).pack(side='left',padx=(0,6))
     if on_update:
         def update():
             dialog.destroy();on_update()
-        Button(box,text='Check for updates',style='Primary.TButton',command=update).pack(anchor='w',pady=5)
-    Button(box,text='Close',command=dialog.destroy).pack(anchor='e',pady=(15,0))
+        _Button(actions,text='Check for updates',style='Compact.TButton',command=update).pack(side='left')
+    _Button(box,text='Close',style='Compact.TButton',command=dialog.destroy).pack(anchor='e',pady=(12,0))
 
 def clipboard(widget,action):
     text=isinstance(widget,tk.Text)
@@ -144,15 +156,16 @@ def bind_clipboard(widget):
     if sys.platform=='darwin':widget.bind('<Button-2>',popup)
 
 class ConnectionLight(ttk.Frame):
-    def __init__(self,parent):
+    def __init__(self,parent,peer='SSH'):
         super().__init__(parent,style='Card.TFrame')
+        self.peer=peer
         self.canvas=tk.Canvas(self,width=16,height=16,highlightthickness=0,background='white')
         self.dot=self.canvas.create_oval(3,3,13,13,fill='#c63232',outline='')
         self.canvas.pack(side='left',padx=(0,5))
-        self.label=ttk.Label(self,text='SSH disconnected',style='Muted.TLabel');self.label.pack(side='left')
+        self.label=ttk.Label(self,text=peer+' disconnected',style='Muted.TLabel');self.label.pack(side='left')
     def set(self,connected):
         self.canvas.itemconfigure(self.dot,fill='#16834a' if connected else '#c63232')
-        self.label.configure(text='SSH connected' if connected else 'SSH disconnected')
+        self.label.configure(text=self.peer+(' connected' if connected else ' disconnected'))
 
 def show_window(root):
     root.deiconify();root.state('normal');root.lift()

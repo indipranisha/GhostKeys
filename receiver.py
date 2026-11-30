@@ -16,15 +16,13 @@ from tkinter import ttk
 from ui import theme, header, card, about, bind_clipboard, ConnectionLight, Button, show_window
 from network import machine_info, details
 from receiver_settings import Listener, load as load_preferences, validate as validate_preferences, config_path as preferences_path
-from common import normalize
+from common import normalize, LEASE_SECONDS, HEARTBEAT_SECONDS
 APP_VERSION=Path(__file__).with_name("VERSION").read_text().strip()
-
-LEASE_SECONDS=8
 
 class Gate:
     def __init__(self,backend):
         self.backend=backend;self.lock=threading.RLock()
-        self.owner=None;self.peer={};self.last_seen=0;self.bytes=0;self.maintenance=False
+        self.owner=None;self.peer={};self.last_seen=0;self.bytes=0;self.maintenance=False;self.online=True
         self.state_revision=0;self.armed=False;self.end_session()
     def disarm(self):
         with self.lock:
@@ -39,10 +37,12 @@ class Gate:
                 self.end_session();self.owner=None;self.peer={}
     def touch(self,owner):
         self.expire()
+        if not self.online:raise ValueError('Receiver has quit')
         if not owner or owner != self.owner: raise ValueError('Sender disconnected; reconnect to continue')
         self.last_seen=time.monotonic()
     def connect(self,owner,peer):
         with self.lock:
+            if not self.online:raise ValueError('Receiver has quit')
             if self.maintenance: raise ValueError('Receiver is updating; reconnect after restart')
             self.expire()
             if not isinstance(owner,str) or not 16 <= len(owner) <= 128: raise ValueError('Invalid sender identity')
@@ -52,7 +52,10 @@ class Gate:
             self.owner=owner;self.last_seen=time.monotonic()
     def arm(self):
         with self.lock:
-            if not self.maintenance and not self.armed:self.armed=True;self.state_revision+=1
+            if self.online and not self.maintenance and not self.armed:self.armed=True;self.state_revision+=1
+    def shutdown(self):
+        with self.lock:
+            self.online=False;self.disarm();self.owner=None;self.peer={}
     def begin(self):
         with self.lock:
             if not self.armed: raise ValueError('Receiver is Disarmed. Click Arm receiver to accept input.')
@@ -106,7 +109,7 @@ def handler(gate,token):
                         elif self.path=='/disconnect': gate.end_session();gate.owner=None;gate.peer={}
                         else: raise ValueError('Unknown operation')
                     if self.path in ('/connect','/heartbeat'):
-                        reply={**self.server.info,'port':self.server.server_port,'bytes':gate.bytes,'armed':gate.armed,'state_revision':gate.state_revision,'version':APP_VERSION,'features':['persistent_arming_v2','corrected_key','remote_arm']}
+                        reply={**self.server.info,'port':self.server.server_port,'bytes':gate.bytes,'armed':gate.armed,'online':gate.online,'state_revision':gate.state_revision,'version':APP_VERSION,'features':['persistent_arming_v2','corrected_key','remote_arm']}
                         reply['ip']=gate.peer.get('receiver_host') or self.server.info.get('ip','—')
             except Exception as error: status,reply=400,{'error':str(error)}
             body=json.dumps(reply).encode()
@@ -166,7 +169,7 @@ def run_receiver(commands,instance):
     # Clipboard feedback appears beside the token without reserving a blank row.
     ttk.Label(token_row,textvariable=copy_status,style='Muted.TLabel').pack(side='right',padx=6)
     network=ttk.Frame(root,style='Card.TFrame',padding=10);network.pack(fill='both',expand=True,padx=16,pady=(0,8))
-    ssh_light=ConnectionLight(network);ssh_light.pack(anchor='w',pady=(0,6))
+    ssh_light=ConnectionLight(network,peer='SSH / Sender');ssh_light.pack(anchor='w',pady=(0,6))
     ttk.Label(network,textvariable=connection,style='Muted.TLabel',wraplength=650,justify='left').pack(anchor='w')
 
     footer=ttk.Frame(root,padding=(16,0,16,12));footer.pack(fill='x')
@@ -197,7 +200,7 @@ def run_receiver(commands,instance):
             messagebox.showinfo('Update','Wait for the update to finish before quitting.');return
         closing=True;instance.begin_close()
         if poll_after:root.after_cancel(poll_after);poll_after=None
-        gate.disarm();tray.close();listener.close();root.destroy()
+        gate.shutdown();tray.close();listener.close();root.destroy()
     def settings_dialog():
         from tkinter import messagebox
         dialog=tk.Toplevel(root);dialog.title('Receiver settings');dialog.transient(root);dialog.resizable(False,False)
@@ -247,6 +250,8 @@ def run_receiver(commands,instance):
                         (messagebox.showinfo if kind=='update_done' else messagebox.showerror)('Update',value)
                     continue
                 if command=='show': show_window(root)
+                elif command=='hide':hide()
+                elif command=='menu':tray.popup(root)
                 elif command=='disarm': gate.disarm()
                 elif command=='quit':
                     close()
@@ -255,17 +260,18 @@ def run_receiver(commands,instance):
         with gate.lock:
             gate.expire()
 
-            status.set('Updating…' if updating else ('Armed' if gate.armed else 'Disarmed'))
+            status.set('Updating…' if updating else (('Armed' if gate.armed else 'Disarmed')+(' · no sender' if not gate.owner else '')))
             state_label.configure(style='Tag.TLabel')
             ssh_light.set(bool(gate.owner))
             arm_button.state(['disabled'] if gate.armed or updating else ['!disabled'])
             disarm_button.state(['!disabled'] if gate.armed and not updating else ['disabled'])
             now=time.monotonic()
-            if not updating and now-last_time>=1:
+            if not updating and now-last_time>=HEARTBEAT_SECONDS:
                 speed=max(0,gate.bytes-last_bytes)/(now-last_time);last_bytes=gate.bytes;last_time=now
                 peer=gate.peer
                 receiver_ip=peer.get('receiver_host') or listener.server.info.get('ip','—')
-                connection.set(details(peer.get('ip'),receiver_ip,peer.get('local_port','—'),listener.port,peer.get('ssh_port',preferences['ssh_port']))+f'  ·  {speed:.0f} B/s')
+                connection.set(('Connected' if gate.owner else 'Disconnected')+'  ·  '+details(peer.get('ip'),receiver_ip,peer.get('local_port','—'),listener.port,peer.get('ssh_port',preferences['ssh_port']))+f'  ·  {speed:.0f} B/s')
+                tray.check(root)
 
         if not closing: poll_after=root.after(50,poll)
     root.protocol('WM_DELETE_WINDOW',hide)
