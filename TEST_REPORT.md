@@ -1,4 +1,4 @@
-# GhostKeys 1.1.0-beta verification
+# GhostKeys 1.1.0-beta.1 verification
 
 A beta prerelease is published only after each exact role commit passes its native-OS Desktop verification workflow. Release notes and verification.json link those immutable runs. This beta is not a final stable 1.1.0 release.
 
@@ -26,3 +26,7 @@ Native Windows tray-panel interaction and particular Linux panel policies still 
 Direct Computer Use review of both 1.1.0-beta UI variants on the development Mac is complete. Isolated fixtures used the released Python runtime, temporary tokens and example peer addresses. The receiver's compact details, icon actions and bottom-right Minimize placement were inspected. Armed/disarmed and connected/disconnected tags, readable disabled Arm/Connect buttons, and the sender's grey Receiver: Unavailable state were confirmed on screen. Keyboard navigation reached the token icons and connection controls. Sender totals of 6 words / 46 characters matched 46 received UTF-8 bytes; disconnect retained these totals and cleared peer status. A receiver sample showed 3 words / 28 characters / 28 bytes. Temporary token-refresh feedback and persistent arming were also observed.
 
 No runtime defects were found in this review. Tooltip creation/text/disposal and native keyboard injection retain the automated tests recorded above. Fixtures used the local authenticated application protocol with a simulated keyboard backend; this additional visual check does not replace native platform input tests or destination-machine acceptance. The user's live receiver token was unchanged. Release asset visual-review.json records this completion and supersedes the original pending visual-review note; published release tags and source archives remain unchanged.
+
+## 1.1.0-beta.1 tooltip checks
+
+Native tests verify AppKit tooltip registration/owner lifetime and updated button rectangles after resizing, plus Windows tooltip creation, pointer-sized TOOLINFO layout and one registered control. Native help uses OS drawing and hover timing; no Tk tooltip toplevel is created on the native path. Fallback tests verify a thin, plain system-font box, no navy background, no keyboard-focus popup, and cleanup of windows/timers/widget references. These checks run alongside the existing UI, lifecycle, typing and update regressions on each role's native CI platform. Linux uses Tk/X resource styling rather than claiming a native GTK control.
