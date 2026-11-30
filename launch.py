@@ -23,6 +23,9 @@ class XShape:
         self.x.XFreePixmap.argtypes=[c.c_void_p,c.c_ulong];self.x.XFlush.argtypes=[c.c_void_p];self.x.XCloseDisplay.argtypes=[c.c_void_p]
         self.x.XQueryTree.argtypes=[c.c_void_p,c.c_ulong,c.POINTER(c.c_ulong),c.POINTER(c.c_ulong),c.POINTER(c.POINTER(c.c_ulong)),c.POINTER(c.c_uint)]
         self.x.XFree.argtypes=[c.c_void_p]
+        self.x.XDefaultRootWindow.argtypes=[c.c_void_p];self.x.XDefaultRootWindow.restype=c.c_ulong
+        self.x.XSetErrorHandler.argtypes=[c.c_void_p];self.x.XSetErrorHandler.restype=c.c_void_p
+        self.x.XSync.argtypes=[c.c_void_p,c.c_int]
         self.display=self.x.XOpenDisplay(None)
         if not self.display:raise OSError('X11 display unavailable')
         screen=self.x.XDefaultScreen(self.display)
@@ -39,16 +42,26 @@ class XShape:
         for y in range(size[1]):
             for x in range(size[0]):
                 if alpha[y*size[0]+x]>=128:bits[y*stride+x//8]|=1<<(x%8)
-        pixmap=self.x.XCreateBitmapFromData(self.display,window,bytes(bits),*size)
+        pixmap=self.x.XCreateBitmapFromData(self.display,self.x.XDefaultRootWindow(self.display),bytes(bits),*size)
         if not pixmap:raise OSError('Could not create transparent logo mask')
         root,parent=c.c_ulong(),c.c_ulong();children=c.POINTER(c.c_ulong)();count=c.c_uint()
+        errors=[];callback_type=c.CFUNCTYPE(c.c_int,c.c_void_p,c.c_void_p)
+        previous=None
+        def handle(display,event):
+            if display==self.display:errors.append(True);return 0
+            return callback_type(previous)(display,event) if previous else 0
+        callback=callback_type(handle)
+        previous=self.x.XSetErrorHandler(c.cast(callback,c.c_void_p))
         try:
             self.ext.XShapeCombineMask(self.display,window,0,0,0,pixmap,0)
             if self.x.XQueryTree(self.display,window,c.byref(root),c.byref(parent),c.byref(children),c.byref(count)) and parent.value!=root.value:
                 self.ext.XShapeCombineMask(self.display,parent.value,0,0,0,pixmap,0)
             if children:self.x.XFree(children)
-            self.x.XFlush(self.display)
-        finally:self.x.XFreePixmap(self.display,pixmap)
+            self.x.XSync(self.display,False)
+            if errors:raise OSError('Native transparency window is unavailable')
+        finally:
+            self.x.XSetErrorHandler(previous)
+            self.x.XFreePixmap(self.display,pixmap)
     def close(self):
         if getattr(self,'display',None):self.x.XCloseDisplay(self.display);self.display=None
 
@@ -115,6 +128,9 @@ def show(root):
                 callback=root.after(16,frame)
             except (tk.TclError,OSError):finish()
         root.bind('<Destroy>',lambda event:finish() if event.widget is root else None,add='+')
+        # Realize/flush the Tk native window before the separate XShape connection uses its XID.
+        splash.winfo_id();splash.update_idletasks();splash.update()
+        if shape:splash.winfo_pointerxy()
         splash.deiconify();frame()
         return splash
     except (tk.TclError,OSError,AttributeError,TypeError):
