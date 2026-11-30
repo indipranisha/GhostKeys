@@ -29,3 +29,8 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
+
+
+## Android packaged libraries
+
+Kotlin, AndroidX Compose/Activity/Lifecycle/Core, kotlinx.coroutines and OkHttp use Apache License 2.0. JSch (mwiede fork) uses its BSD-style license and bundled component notices; Bouncy Castle uses its permissive license. Full upstream license texts are bundled under APK assets/licenses. Fluent action icon attribution above applies to the Android PNGs as well. The build artifact/release dependencies.txt inventories the exact resolved runtime dependency graph. Android supplies its framework/runtime; all third-party application runtime libraries are packaged inside the APK.

@@ -3,6 +3,9 @@ on:
   push:
     branches: [sender-android]
   workflow_dispatch:
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
