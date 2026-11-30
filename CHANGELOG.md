@@ -2,6 +2,13 @@
 
 Versions use Semantic Versioning. Before 1.0, a minor release may change the network protocol; upgrade both endpoints together.
 
+## 1.1.0-beta.1
+
+- Replace custom tooltip cards with native AppKit tooltip regions on macOS and standard Windows tooltip controls.
+- Use a small system-font/resource fallback on Linux or when native integration is unavailable.
+- Remove keyboard-focus popups; keep hover help and clean up native registrations/timers when controls close.
+- Include the new native adapter in all platform installers and verify registration, resizing, ABI and fallback cleanup.
+
 ## 1.1.0-beta
 
 - Add atomic receiver token rotation, icon-only Copy/Refresh with tooltips and receiver-side Disconnect, preserving explicit arming.
