@@ -100,7 +100,7 @@ class Sender:
         indicators=ttk.Frame(network,style='Card.TFrame');indicators.pack(anchor='w')
         self.ssh_light=ConnectionLight(indicators,peer='SSH / Receiver');self.ssh_light.pack(side='left')
         self.receiver_state=tk.StringVar(value='Receiver: unavailable')
-        ttk.Label(indicators,textvariable=self.receiver_state,style='Tag.TLabel').pack(side='left',padx=14)
+        self.receiver_badge=ttk.Label(indicators,textvariable=self.receiver_state,style='Inactive.TLabel');self.receiver_badge.pack(side='left',padx=14)
         body=ttk.Frame(root);body.pack(fill='both',expand=True,padx=16)
         body.columnconfigure(0,weight=1);body.rowconfigure(0,weight=1)
         editor=card(body,'Text to send');editor.grid(row=0,column=0,sticky='nsew',padx=(0,10))
@@ -414,6 +414,7 @@ class Sender:
             self.last_tray_check=now;self.tray.check(self.root)
         self.ssh_light.set(bool(self.client))
         if not self.client:self.receiver_state.set('Receiver: unavailable')
+        self.receiver_badge.configure(style='Tag.TLabel' if self.client and self.receiver_armed is not None else 'Inactive.TLabel')
         for button,enabled in [(self.connect_button,not(self.client or self.connecting or self.disconnecting or self.updating)),(self.disconnect_button,bool(self.client or self.connecting)),(self.start_button,bool(self.client) and not self.updating and (not self.running or not self.playback.stopped.is_set())),(self.pause_button,self.running and not self.playback.paused.is_set()),(self.stop_button,self.running),(self.arm_button,bool(self.client) and self.receiver_armed is False and not self.control_busy and not self.running),(self.disarm_button,bool(self.client) and self.receiver_armed is True and not self.control_busy)]:
             button.state(['!disabled'] if enabled else ['disabled'])
         if not self.quit.is_set(): self.poll_after=self.root.after(50,self.poll)
