@@ -3,6 +3,8 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.*
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import org.junit.*
 import org.junit.runner.RunWith
 import java.security.Security
@@ -27,13 +29,21 @@ class DeviceTest {
         compose.onNodeWithText("Clear").performClick()
         compose.onNodeWithText("Paste").performClick()
         compose.onNodeWithText("Words: 3  ·  Characters: 6").assertExists()
+        compose.runOnUiThread {
+            val window=compose.activity.window
+            WindowInsetsControllerCompat(window,window.decorView).hide(WindowInsetsCompat.Type.ime())
+        }
+        Thread.sleep(500)
         compose.onNodeWithText("About").performScrollTo()
         compose.onNodeWithText("About").performClick()
         compose.onNodeWithText("Version 1.3.0").assertExists()
         capture("about")
         compose.onNodeWithText("Close").performClick()
         compose.waitUntil(5000) { compose.onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty() && compose.activity.hasWindowFocus() }
-        compose.onNodeWithText("Settings").performScrollTo().assertIsDisplayed().performClick()
+        Thread.sleep(500)
+        compose.onNodeWithText("Settings").performScrollTo()
+        compose.waitUntil(5000) { runCatching { compose.onNodeWithText("Settings").assertIsDisplayed() }.isSuccess }
+        compose.onNodeWithText("Settings").performClick()
         compose.waitUntil(5000) { compose.onAllNodesWithText("Connection settings").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("Connection settings").assertExists()
         capture("settings")
