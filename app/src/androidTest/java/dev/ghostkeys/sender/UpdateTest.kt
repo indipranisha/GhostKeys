@@ -120,19 +120,25 @@ class UpdateTest {
         val initial=findSwitch()
         // Use the documented OS UI approval, not only a shell app-op override.
         if(initial.isChecked) { clickNative(initial);findSwitch(false) }
-        clickNative(findSwitch(false));findSwitch(true)
+        clickNative(findSwitch(false))
+        // Some releases immediately return to PackageInstaller after granting permission.
+        // The OS permission is authoritative even when its Settings switch has disappeared.
+        val permissionDeadline=System.currentTimeMillis()+20000
+        while(!context.packageManager.canRequestPackageInstalls() && System.currentTimeMillis()<permissionDeadline)Thread.sleep(150)
         Assert.assertTrue("GhostKeys must have the documented install-source permission",context.packageManager.canRequestPackageInstalls())
         val dir=File(context.getExternalFilesDir(null),"screenshots").apply { mkdirs() }
         instrumentation.uiAutomation.takeScreenshot()?.let { bitmap ->
             File(dir,"update-permission.png").outputStream().use { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it) };bitmap.recycle()
         }
-        val up=focusedRoots().filter { it.packageName?.toString()=="com.android.settings" }
-            .flatMap(::descendants).firstOrNull { "navigate up" in labels(it) }
-        Assert.assertNotNull("Install permission Settings must provide native Up navigation",up)
-        clickNative(up!!)
-        val deadline=System.currentTimeMillis()+15000
-        while(focusedRoots().any { it.packageName?.toString()=="com.android.settings" } && System.currentTimeMillis()<deadline)Thread.sleep(150)
-        Assert.assertFalse("Settings must return to the installer/app",focusedRoots().any { it.packageName?.toString()=="com.android.settings" })
+        val settingsRoots=focusedRoots().filter { it.packageName?.toString()=="com.android.settings" }
+        if(settingsRoots.isNotEmpty()) {
+            val up=settingsRoots.flatMap(::descendants).firstOrNull { "navigate up" in labels(it) }
+            Assert.assertNotNull("Install permission Settings must provide native Up navigation",up)
+            clickNative(up!!)
+            val deadline=System.currentTimeMillis()+15000
+            while(focusedRoots().any { it.packageName?.toString()=="com.android.settings" } && System.currentTimeMillis()<deadline)Thread.sleep(150)
+            Assert.assertFalse("Settings must return to the installer/app",focusedRoots().any { it.packageName?.toString()=="com.android.settings" })
+        }
     }
     @Test fun verifiedApkRequiresNativeInstallerConfirmation() {
         // Open from the foreground Activity, as the production About updater does.
