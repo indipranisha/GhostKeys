@@ -10,8 +10,14 @@ $AppDir = Join-Path $env:LOCALAPPDATA 'Programs\SSH HID Keyboard'
 $BinDir = Join-Path $env:LOCALAPPDATA 'Programs\SSH HID Keyboard\bin'
 New-Item -ItemType Directory -Force -Path $AppDir, $BinDir | Out-Null
 
+$existingRuntime = Join-Path $AppDir '.venv\Scripts\python.exe'
+if (Test-Path $existingRuntime) {
+    & $existingRuntime -c 'import sys; assert sys.version_info >= (3,11)'
+    if ($LASTEXITCODE -ne 0) { throw 'Existing app virtual environment requires Python 3.11+. Quit GhostKeys, back up and rename only .venv, then rerun this installer; keep app settings and credential storage.' }
+}
+
 $files = @(
-    'common.py', 'linux_sender.py', 'tray.py', 'connection.py', 'desktop.py', 'ui.py','launch.py','update_check.py', 'native_tooltip.py', 'brand.py', 'app_instance.py', 'ghostkeys-logo.png', 'ghostkeys-logo.svg', 'network.py', 'updater.py', 'button_icons.py', 'app-icon.ico', 'THIRD_PARTY_NOTICES.md', 'ICON_SOURCES.json', 'requirements-app.txt', 'README.md', 'INSTALLATION.md', 'TEST_REPORT.md', 'CHANGELOG.md', 'VERSION',
+    'common.py', 'linux_sender.py', 'tray.py', 'connection.py', 'desktop.py', 'ui.py','launch.py','update_check.py', 'native_tooltip.py', 'brand.py', 'app_instance.py', 'ghostkeys-logo.png', 'ghostkeys-logo.svg', 'network.py', 'updater.py', 'button_icons.py', 'app-icon.ico', 'THIRD_PARTY_NOTICES.md', 'ICON_SOURCES.json', 'requirements-app.txt', 'requirements-constraints.txt', 'README.md', 'INSTALLATION.md', 'TEST_REPORT.md', 'CHANGELOG.md', 'VERSION',
     'requirements-windows.txt', 'setup.ps1'
 )
 foreach ($file in $files) {
@@ -43,7 +49,7 @@ Write-Host "`nInstalled. Launch now with:`n  `"$launcher`"" -ForegroundColor Gre
 Write-Host 'New terminals can launch it with: ssh-hid-keyboard'
 
 
-& $venvPython -m pip install -r (Join-Path $AppDir 'requirements-app.txt')
+& $venvPython -m pip install --upgrade --upgrade-strategy eager -r (Join-Path $AppDir 'requirements-app.txt')
 if ($LASTEXITCODE -ne 0) { throw 'Application dependency installation failed.' }
 & $venvPython (Join-Path $AppDir 'desktop.py') $AppDir linux_sender.py sender
 if ($LASTEXITCODE -ne 0) { throw 'Desktop shortcut installation failed.' }

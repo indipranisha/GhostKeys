@@ -10,14 +10,32 @@ jobs:
   verify:
     runs-on: windows-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.11', '3.13']
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
-          python-version: '3.13'
+          python-version: ${{ matrix.python }}
       - name: Install application dependencies
         shell: bash
         run: python -m pip install -r requirements-app.txt
+      - name: Verify resolved dependencies
+        shell: bash
+        run: |
+          python -m pip check
+          python -m pip list --format=json > python-environment.json
+      - name: Parse installer PowerShell scripts
+        shell: pwsh
+        run: |
+          Get-ChildItem *.ps1 | ForEach-Object {
+            $tokens = $null
+            $parseErrors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$tokens, [ref]$parseErrors) | Out-Null
+            if ($parseErrors.Count) { throw ($parseErrors | Out-String) }
+          }
       - name: Verify Python syntax
         shell: bash
         run: python -m compileall -q .
@@ -29,5 +47,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: sender-windows-test-results
-          path: test-results.txt
+          name: sender-windows-test-results-${{ matrix.python }}
+          path: |
+            test-results.txt
+            python-environment.json

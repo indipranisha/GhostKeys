@@ -35,7 +35,7 @@ function Invoke-Python([string[]]$Arguments) {
 
 function Test-PythonRuntime {
     try {
-        Invoke-Python @('-c', 'import sys, tkinter, venv; assert sys.version_info >= (3, 10)')
+        Invoke-Python @('-c', 'import sys, tkinter, venv; assert sys.version_info >= (3, 11)')
         return $true
     } catch { return $false }
 }
@@ -69,7 +69,7 @@ if ($problemDevices.Count -gt 0) {
 if ($Mode -eq 'Check') {
     Write-Section 'Dependency check'
     $failed = $false
-    if (Test-PythonRuntime) { Write-Host 'PASS: Python 3.10+, Tk and venv' } else { Write-Host 'FAIL: Python 3.10+, Tk or venv'; $failed = $true }
+    if (Test-PythonRuntime) { Write-Host 'PASS: Python 3.11+, Tk and venv' } else { Write-Host 'FAIL: Python 3.11+, Tk or venv'; $failed = $true }
     if (Get-Command ssh.exe -ErrorAction SilentlyContinue) { Write-Host 'PASS: OpenSSH Client' } else { Write-Host 'FAIL: OpenSSH Client'; $failed = $true }
     if (Test-NetworkReady) { Write-Host 'PASS: adapter, route and DNS' } else { Write-Host 'FAIL: adapter, route or DNS'; $failed = $true }
     try { Invoke-WebRequest -Uri 'https://github.com/' -Method Head -TimeoutSec 10 -UseBasicParsing | Out-Null; Write-Host 'PASS: HTTPS to GitHub' } catch { Write-Host 'FAIL: HTTPS to GitHub'; $failed = $true }
@@ -98,7 +98,7 @@ if ($sshCapability.State -ne 'Installed') {
 Write-Section 'Python and Tk'
 if (-not (Test-PythonRuntime)) {
     if (-not (Get-Command winget.exe -ErrorAction SilentlyContinue)) {
-        throw 'Python 3.10+ with Tk is missing and WinGet is unavailable. Install the current 64-bit Python from python.org, then rerun.'
+        throw 'Python 3.11+ with Tk is missing and WinGet is unavailable. Install the current 64-bit Python from python.org, then rerun.'
     }
     & winget.exe install --exact --id Python.Python.3.14 --accept-package-agreements --accept-source-agreements
     if ($LASTEXITCODE -ne 0) { throw 'WinGet could not install Python.' }

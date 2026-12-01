@@ -1,5 +1,5 @@
 # Installed/validated by setup.ps1
-Python 3.10 or newer (python.org distribution with Tcl/Tk)
+Python 3.11 or newer (python.org distribution with Tcl/Tk)
 OpenSSH Client Windows capability
 Active IPv4 or IPv6 network adapter
 Working default route, DNS and HTTPS
