@@ -210,6 +210,15 @@ class UpdateTest {
                 clickNative(cancel!!)
             }
         } finally {
+            val diagnostics=File(context.getExternalFilesDir(null),"screenshots").apply { mkdirs() }
+            File(diagnostics,"update-final-window.txt").writeText(focusedRoots().joinToString("\n") { root ->
+                "package="+root.packageName+"; permission="+context.packageManager.canRequestPackageInstalls()+"; "+descendants(root).joinToString(" | ") { node ->
+                    "${node.className}:${labels(node)} id=${node.viewIdResourceName} checkable=${node.isCheckable} checked=${node.isChecked} clickable=${node.isClickable} enabled=${node.isEnabled}"
+                }
+            })
+            automation.takeScreenshot()?.let { bitmap ->
+                File(diagnostics,"update-final-window.png").outputStream().use { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it) };bitmap.recycle()
+            }
             if(focusedRoots().any { it.packageName?.toString()?.contains("packageinstaller")==true })automation.executeShellCommand("input keyevent 4").close()
             automation.serviceInfo=automation.serviceInfo.apply { flags=originalFlags }
         }
