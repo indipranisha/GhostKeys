@@ -66,10 +66,11 @@ class SignedUpgradeTest {
     }
     private fun AccessibilityNodeInfo.boundsInScreen()=android.graphics.Rect().also { getBoundsInScreen(it) }
     private fun launch() {
-        shell("am start -n $app/.MainActivity")
-        waitNode { it.text?.toString()=="Settings" };Thread.sleep(2500)
+        val launched=shell("am start -W -n $app/.MainActivity")
+        assertFalse("Could not launch signed GhostKeys: $launched",launched.contains("Error:"))
+        waitNode(30000) { it.text?.toString()=="Settings" };Thread.sleep(2500)
     }
-    private fun connected() { waitNode(20000) { it.text?.toString()=="SSH: Connected" } }
+    private fun connected() { waitNode(20000) { text(it)=="SSH: Connected" } }
     private fun capture(name:String) {
         val dir=File(instrumentation.targetContext.getExternalFilesDir(null),"screenshots").apply { mkdirs() }
         val bitmap=checkNotNull(instrumentation.uiAutomation.takeScreenshot())
@@ -89,14 +90,14 @@ class SignedUpgradeTest {
         waitNode { text(it).contains(args.getString("fingerprint")!!) }
         click("Trust host");connected()
         capture("upgrade-before")
-        click("Disconnect");waitNode { it.text?.toString()=="SSH: Disconnected" }
+        click("Disconnect");waitNode { text(it)=="SSH: Disconnected" }
         shell("am force-stop $app")
         val installed=shell("pm install -r /data/local/tmp/ghostkeys-candidate.apk")
         assertTrue("Signed package upgrade failed: $installed",installed.contains("Success"))
         assertEquals(newCode,version())
         launch();click("Connect");connected() // No new trust prompt or credential entry is allowed here.
         capture("upgrade-after")
-        click("Disconnect");waitNode { it.text?.toString()=="SSH: Disconnected" }
+        click("Disconnect");waitNode { text(it)=="SSH: Disconnected" }
         click("About");waitNode { it.text?.toString()=="Version "+args.getString("version") };capture("upgrade-about")
         click("Close");click("Quit")
     }
