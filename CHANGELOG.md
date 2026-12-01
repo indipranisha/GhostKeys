@@ -7,6 +7,7 @@
 - Reduce Timing/Humanise text by 20% and keep their 6dp corners; tabs remain text-only.
 - Use 33.6dp minimum input frames (40% below 56dp) for Humanise and Settings, with external labels and room to grow for accessibility fonts.
 - Reduce the gap between the two Humanise option rows by 70% and Remember secrets text by 40%.
+- Verified the refined controls, editable compact inputs and system-navigation contrast on Android 8, 15 and 16: five unit tests and eight native checks per emulator passed ([CI](https://github.com/indipranisha/GhostKeys/actions/runs/46589844778)).
 
 - Keep compact Connect, Arm, Disarm and Disconnect actions in one row on Android.
 - Reduce clipboard button padding, labels and icon sizes while retaining Android touch targets.
