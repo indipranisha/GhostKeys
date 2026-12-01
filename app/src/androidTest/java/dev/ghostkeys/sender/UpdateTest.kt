@@ -96,7 +96,22 @@ class UpdateTest {
             for(current in candidates) {
                 var target=current
                 while(!target.isClickable && target.parent!=null)target=target.parent
-                if(target.isEnabled && target.isClickable && target.performAction(AccessibilityNodeInfo.ACTION_CLICK))return
+                if(target.isEnabled && target.isClickable && target.isVisibleToUser) {
+                    target.refresh()
+                    val bounds=android.graphics.Rect();target.getBoundsInScreen(bounds)
+                    if(bounds.isEmpty)continue
+                    // Framework Settings/installer actions do not consistently report ACTION_CLICK.
+                    // Dispatch one real touch, then let the caller verify the resulting OS state.
+                    val downTime=android.os.SystemClock.uptimeMillis()
+                    val down=android.view.MotionEvent.obtain(downTime,downTime,android.view.MotionEvent.ACTION_DOWN,bounds.exactCenterX(),bounds.exactCenterY(),0)
+                    down.source=android.view.InputDevice.SOURCE_TOUCHSCREEN
+                    try { Assert.assertTrue(instrumentation.uiAutomation.injectInputEvent(down,true)) } finally { down.recycle() }
+                    Thread.sleep(60)
+                    val up=android.view.MotionEvent.obtain(downTime,android.os.SystemClock.uptimeMillis(),android.view.MotionEvent.ACTION_UP,bounds.exactCenterX(),bounds.exactCenterY(),0)
+                    up.source=android.view.InputDevice.SOURCE_TOUCHSCREEN
+                    try { Assert.assertTrue(instrumentation.uiAutomation.injectInputEvent(up,true)) } finally { up.recycle() }
+                    return
+                }
             }
             Thread.sleep(150)
         }
@@ -115,7 +130,7 @@ class UpdateTest {
                 }
                 Thread.sleep(150)
             }
-            error("Android's Allow from this source setting was unavailable")
+            error("Android's Allow from this source setting was unavailable; permission="+context.packageManager.canRequestPackageInstalls()+"; "+focusedRoots().joinToString { root -> "package="+root.packageName+"; "+descendants(root).joinToString { n -> "${n.className}:${labels(n)} checkable=${n.isCheckable} checked=${n.isChecked} enabled=${n.isEnabled}" } })
         }
         val initial=findSwitch()
         // Use the documented OS UI approval, not only a shell app-op override.
