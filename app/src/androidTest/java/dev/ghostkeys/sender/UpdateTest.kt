@@ -64,6 +64,51 @@ class UpdateTest {
             Updates(context,api,1002000).download(Release("1.3.0",123,sha(production),production.size.toLong()),"fixture-token")
         }
     }
+    private fun focusedRoots():List<AccessibilityNodeInfo> {
+        val automation=instrumentation.uiAutomation
+        return automation.windows.filter { it.isFocused }.mapNotNull { it.root }
+            .ifEmpty { listOfNotNull(automation.rootInActiveWindow) }
+    }
+    private fun descendants(root:AccessibilityNodeInfo):List<AccessibilityNodeInfo> {
+        val nodes=mutableListOf<AccessibilityNodeInfo>()
+        fun walk(n:AccessibilityNodeInfo) { nodes.add(n);for(i in 0 until n.childCount)n.getChild(i)?.let(::walk) }
+        root.refresh();walk(root);return nodes
+    }
+    private fun labels(node:AccessibilityNodeInfo)=listOfNotNull(node.text,node.contentDescription)
+        .map { it.toString().trim().lowercase(java.util.Locale.ROOT) }
+    private fun clickNative(node:AccessibilityNodeInfo) {
+        var target=node
+        while(!target.isClickable && target.parent!=null)target=target.parent
+        Assert.assertTrue(target.performAction(AccessibilityNodeInfo.ACTION_CLICK))
+    }
+    private fun grantInstallSourceThroughSettings(settings:AccessibilityNodeInfo) {
+        clickNative(settings)
+        fun findSwitch(expected:Boolean?=null):AccessibilityNodeInfo {
+            val deadline=System.currentTimeMillis()+20000
+            while(System.currentTimeMillis()<deadline) {
+                val root=focusedRoots().firstOrNull { it.packageName?.toString()=="com.android.settings" }
+                if(root!=null) {
+                    val nodes=descendants(root)
+                    val toggle=nodes.firstOrNull { it.isCheckable && it.isEnabled && (expected==null || it.isChecked==expected) }
+                    if(toggle!=null)return toggle
+                }
+                Thread.sleep(150)
+            }
+            error("Android's Allow from this source setting was unavailable")
+        }
+        val initial=findSwitch()
+        // Use the documented OS UI approval, not only a shell app-op override.
+        if(initial.isChecked) { clickNative(initial);findSwitch(false) }
+        clickNative(findSwitch(false));findSwitch(true)
+        Assert.assertTrue("GhostKeys must have the documented install-source permission",context.packageManager.canRequestPackageInstalls())
+        val dir=File(context.getExternalFilesDir(null),"screenshots").apply { mkdirs() }
+        instrumentation.uiAutomation.takeScreenshot()?.let { bitmap ->
+            File(dir,"update-permission.png").outputStream().use { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it) };bitmap.recycle()
+        }
+        instrumentation.uiAutomation.executeShellCommand("input keyevent 4").close()
+        val deadline=System.currentTimeMillis()+10000
+        while(focusedRoots().any { it.packageName?.toString()=="com.android.settings" } && System.currentTimeMillis()<deadline)Thread.sleep(150)
+    }
     @Test fun verifiedApkRequiresNativeInstallerConfirmation() {
         // Open from the foreground Activity, as the production About updater does.
         val automation=instrumentation.uiAutomation
@@ -88,22 +133,25 @@ class UpdateTest {
                 scenario.onActivity { it.startActivity(intent) }
                 var cancel:AccessibilityNodeInfo?=null
                 val visible=mutableListOf<String>()
-                val deadline=System.currentTimeMillis()+30000
-                fun labels(node:AccessibilityNodeInfo)=listOfNotNull(node.text,node.contentDescription).map { it.toString().trim().lowercase(java.util.Locale.ROOT) }
+                val deadline=System.currentTimeMillis()+60000
+                var grantedThroughSettings=false
                 while(System.currentTimeMillis()<deadline && cancel==null) {
                     // Accessibility's active root can lag focus during a native task transition.
-                    val focused=automation.windows.filter { it.isFocused }.mapNotNull { it.root }
-                    val roots=focused.ifEmpty { listOfNotNull(automation.rootInActiveWindow) }
+                    val roots=focusedRoots()
                     visible.clear()
                     for(root in roots) {
-                        root.refresh()
-                        val nodes=mutableListOf<AccessibilityNodeInfo>()
-                        fun walk(n:AccessibilityNodeInfo) { nodes.add(n);for(i in 0 until n.childCount)n.getChild(i)?.let(::walk) }
-                        walk(root)
+                        val nodes=descendants(root)
                         visible.add("package="+root.packageName+"; "+nodes.joinToString(" | ") { labels(it).joinToString(" / ") })
                         if(root.packageName?.toString()?.contains("packageinstaller")!=true)continue
                         val asksToInstall=nodes.any { n -> labels(n).any { it in setOf("install","update","reinstall") } }
                         if(asksToInstall)cancel=nodes.firstOrNull { "cancel" in labels(it) }
+                        else if(!grantedThroughSettings && nodes.any { n -> labels(n).any { it.contains("unknown apps from this source") } }) {
+                            val settings=nodes.firstOrNull { "settings" in labels(it) }
+                            Assert.assertNotNull("Unknown-source warning must offer Settings",settings)
+                            grantInstallSourceThroughSettings(settings!!)
+                            grantedThroughSettings=true
+                            if(focusedRoots().any { it.packageName?.toString()==context.packageName })scenario.onActivity { it.startActivity(intent) }
+                        }
                     }
                     if(cancel==null)Thread.sleep(200)
                 }
@@ -113,11 +161,10 @@ class UpdateTest {
                     File(dir,"update-installer.png").outputStream().use { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it) };bitmap.recycle()
                 }
                 Assert.assertNotNull("Android must show explicit Install/Update/Reinstall and Cancel confirmation. "+visible.joinToString("; "),cancel)
-                var button=cancel!!
-                while(!button.isClickable && button.parent!=null)button=button.parent
-                Assert.assertTrue(button.performAction(AccessibilityNodeInfo.ACTION_CLICK))
+                clickNative(cancel!!)
             }
         } finally {
+            if(focusedRoots().any { it.packageName?.toString()?.contains("packageinstaller")==true })automation.executeShellCommand("input keyevent 4").close()
             automation.serviceInfo=automation.serviceInfo.apply { flags=originalFlags }
         }
     }
