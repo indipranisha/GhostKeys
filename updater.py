@@ -43,6 +43,8 @@ def register(source, app_dir=None):
     (app/'update-source.json').write_text(json.dumps({'source':str(source),'branch':BRANCH},indent=2)+'\n')
 
 def run(app_dir, report):
+    if sys.version_info < (3,11):
+        raise UpdateError('GhostKeys 2 requires Python 3.11+ with Tk. Upgrade Python and rerun the role installer; existing application files and settings are unchanged.')
     app=Path(app_dir).resolve()
     try: metadata=json.loads((app/'update-source.json').read_text())
     except (OSError,ValueError): raise UpdateError('Update source is missing. Pull and rerun this branch’s installer once to enable in-app updates.')
@@ -76,7 +78,7 @@ def run(app_dir, report):
     for requirement in ('requirements-app.txt','requirements-mac.txt'):
         if requirement not in runtime: continue
         try:
-            result=run_process([sys.executable,'-m','pip','install','--disable-pip-version-check','-r',str(source/requirement)],capture_output=True,text=True,timeout=300)
+            result=run_process([sys.executable,'-m','pip','install','--disable-pip-version-check','--upgrade','--upgrade-strategy','eager','-r',str(source/requirement)],capture_output=True,text=True,timeout=300)
         except (OSError,subprocess.TimeoutExpired) as error: raise UpdateError('Dependency installation failed or timed out. Restart the app before retrying.') from error
         if result.returncode: raise UpdateError('Dependency installation failed. Check internet access and rerun the installer if system packages are needed.')
     report('Installing files…')
