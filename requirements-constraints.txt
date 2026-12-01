@@ -3,3 +3,6 @@ pillow==13.0.0
 pystray==0.19.5
 python-xlib==0.33
 six==1.17.0
+setuptools==84.2.1
+certifi==2026.11.20
+pip==26.3
