@@ -1,6 +1,7 @@
 package dev.ghostkeys.sender
 
 import android.view.accessibility.AccessibilityNodeInfo
+import android.accessibilityservice.AccessibilityServiceInfo
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -64,42 +65,60 @@ class UpdateTest {
         }
     }
     @Test fun verifiedApkRequiresNativeInstallerConfirmation() {
-        // The real updater opens from a visible app. Do not depend on a previous test's window.
-        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
-            instrumentation.waitForIdleSync()
-            val foregroundDeadline=System.currentTimeMillis()+15000
-            while(instrumentation.uiAutomation.rootInActiveWindow?.packageName?.toString()!=context.packageName && System.currentTimeMillis()<foregroundDeadline)Thread.sleep(100)
-            Assert.assertEquals(context.packageName,instrumentation.uiAutomation.rootInActiveWindow?.packageName?.toString())
-        val bytes=File(context.applicationInfo.sourceDir).readBytes()
-        val update=Updates(context,api,BuildConfig.VERSION_CODE-1L)
-        body(bytes)
-        val staged=update.download(Release(BuildConfig.VERSION_NAME,123,sha(bytes),bytes.size.toLong()),"fixture-token")
-        Assert.assertEquals(sha(bytes),sha(staged.readBytes()))
-        val intent=update.install(staged)
-        Assert.assertEquals("content",intent.data!!.scheme)
-        Assert.assertTrue(intent.flags and android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION != 0)
-        context.startActivity(intent)
-        var cancel:AccessibilityNodeInfo?=null
-        val deadline=System.currentTimeMillis()+20000
-        while(System.currentTimeMillis()<deadline) {
-            val root=instrumentation.uiAutomation.rootInActiveWindow
-            if(root!=null && root.packageName?.toString()!=context.packageName) {
-                val nodes=mutableListOf<AccessibilityNodeInfo>()
-                fun walk(n:AccessibilityNodeInfo) { nodes.add(n);for(i in 0 until n.childCount)n.getChild(i)?.let(::walk) }
-                walk(root)
-                val asksToInstall=nodes.any { it.text?.toString()?.lowercase() in setOf("install","update") }
-                if(asksToInstall)cancel=nodes.firstOrNull { it.text?.toString()?.equals("cancel",true)==true }
-                if(cancel!=null)break
-            }
-            Thread.sleep(200)
+        // Open from the foreground Activity, as the production About updater does.
+        val automation=instrumentation.uiAutomation
+        val originalFlags=automation.serviceInfo.flags
+        automation.serviceInfo=automation.serviceInfo.apply {
+            flags=flags or AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS or AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS
         }
-        Assert.assertNotNull("Android must show Install/Cancel confirmation",cancel)
-        val dir=File(context.getExternalFilesDir(null),"screenshots").apply { mkdirs() }
-        val bitmap=checkNotNull(instrumentation.uiAutomation.takeScreenshot())
-        File(dir,"update-installer.png").outputStream().use { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it) };bitmap.recycle()
-        var button=cancel!!
-        while(!button.isClickable && button.parent!=null)button=button.parent
-        Assert.assertTrue(button.performAction(AccessibilityNodeInfo.ACTION_CLICK))
+        try {
+            ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+                instrumentation.waitForIdleSync()
+                val foregroundDeadline=System.currentTimeMillis()+15000
+                while(automation.rootInActiveWindow?.packageName?.toString()!=context.packageName && System.currentTimeMillis()<foregroundDeadline)Thread.sleep(100)
+                Assert.assertEquals(context.packageName,automation.rootInActiveWindow?.packageName?.toString())
+                val bytes=File(context.applicationInfo.sourceDir).readBytes()
+                val update=Updates(context,api,BuildConfig.VERSION_CODE-1L)
+                body(bytes)
+                val staged=update.download(Release(BuildConfig.VERSION_NAME,123,sha(bytes),bytes.size.toLong()),"fixture-token")
+                Assert.assertEquals(sha(bytes),sha(staged.readBytes()))
+                val intent=update.install(staged)
+                Assert.assertEquals("content",intent.data!!.scheme)
+                Assert.assertTrue(intent.flags and android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION != 0)
+                scenario.onActivity { it.startActivity(intent) }
+                var cancel:AccessibilityNodeInfo?=null
+                val visible=mutableListOf<String>()
+                val deadline=System.currentTimeMillis()+30000
+                fun labels(node:AccessibilityNodeInfo)=listOfNotNull(node.text,node.contentDescription).map { it.toString().trim().lowercase(java.util.Locale.ROOT) }
+                while(System.currentTimeMillis()<deadline && cancel==null) {
+                    // Accessibility's active root can lag focus during a native task transition.
+                    val focused=automation.windows.filter { it.isFocused }.mapNotNull { it.root }
+                    val roots=focused.ifEmpty { listOfNotNull(automation.rootInActiveWindow) }
+                    visible.clear()
+                    for(root in roots) {
+                        root.refresh()
+                        val nodes=mutableListOf<AccessibilityNodeInfo>()
+                        fun walk(n:AccessibilityNodeInfo) { nodes.add(n);for(i in 0 until n.childCount)n.getChild(i)?.let(::walk) }
+                        walk(root)
+                        visible.add("package="+root.packageName+"; "+nodes.joinToString(" | ") { labels(it).joinToString(" / ") })
+                        if(root.packageName?.toString()?.contains("packageinstaller")!=true)continue
+                        val asksToInstall=nodes.any { n -> labels(n).any { it in setOf("install","update","reinstall") } }
+                        if(asksToInstall)cancel=nodes.firstOrNull { "cancel" in labels(it) }
+                    }
+                    if(cancel==null)Thread.sleep(200)
+                }
+                val dir=File(context.getExternalFilesDir(null),"screenshots").apply { mkdirs() }
+                File(dir,"update-installer-window.txt").writeText(visible.joinToString("\n"))
+                automation.takeScreenshot()?.let { bitmap ->
+                    File(dir,"update-installer.png").outputStream().use { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it) };bitmap.recycle()
+                }
+                Assert.assertNotNull("Android must show explicit Install/Update/Reinstall and Cancel confirmation. "+visible.joinToString("; "),cancel)
+                var button=cancel!!
+                while(!button.isClickable && button.parent!=null)button=button.parent
+                Assert.assertTrue(button.performAction(AccessibilityNodeInfo.ACTION_CLICK))
+            }
+        } finally {
+            automation.serviceInfo=automation.serviceInfo.apply { flags=originalFlags }
         }
     }
 }

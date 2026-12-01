@@ -27,10 +27,13 @@ def main():
         run=max(matches,key=lambda r:r['id']) if matches else None
         if run and run['status']=='completed' and run['conclusion']!='success':
             raise RuntimeError('Exact-commit Android source gate did not pass: '+str(run['conclusion']))
-        release=api(f'repos/{repo}/releases/tags/{p["candidate_tag"]}')
+        # The by-tag endpoint only returns published releases; private drafts are listed here.
+        releases=api(f'repos/{repo}/releases?per_page=100')
+        release=next((r for r in (releases or []) if r['tag_name']==p['candidate_tag']),None)
         asset=next((a for a in (release or {}).get('assets',[]) if a['name']==f'GhostKeys-{p["version"]}-android.apk'),None)
         if run and run['conclusion']=='success' and release and asset:
             assert release['draft'] and not release['prerelease'],'Candidate must remain a private draft'
+            assert release['target_commitish']==head,'Candidate must target the exact source commit'
             digest=asset.get('digest') or ''
             assert re.fullmatch(r'sha256:[0-9a-f]{64}',digest),'Candidate has no verified SHA256'
             assert 0<asset['size']<=100_000_000
