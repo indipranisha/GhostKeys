@@ -10,7 +10,7 @@ jobs:
   upgrade:
     if: github.ref == 'refs/heads/sender-android'
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
@@ -23,18 +23,9 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: Validate request and source test gate
+      - name: Wait for exact source gate and signed private candidate
         id: request
-        run: |
-          python3 - <<'PY'
-          import json,os,re,subprocess
-          p=json.load(open('upgrade-request.json'))
-          assert re.fullmatch(r'\d+\.\d+\.\d+',p['version'])
-          assert p['previous_version']=='1.3.0'
-          run=json.loads(subprocess.check_output(['gh','api',f'repos/{os.environ["GITHUB_REPOSITORY"]}/actions/runs/{p["source_run_id"]}']))
-          assert run['conclusion']=='success' and run['head_sha']==p['source_commit']
-          with open(os.environ['GITHUB_OUTPUT'],'a') as out:out.write(f'run_id={p["source_run_id"]}\n')
-          PY
+        run: python3 tools/wait-upgrade.py
       - uses: actions/download-artifact@v7
         with:
           name: ghostkeys-android-build

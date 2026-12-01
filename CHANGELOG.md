@@ -1,6 +1,11 @@
 # Changelog
 
-## Unreleased
+## 2.0.0 — Stable
+
+- Update bundled Bouncy Castle from 1.83 to 1.85.2 to address published component advisories.
+- Align all six roles at 2.0.0. Desktop security updates require Python 3.11+, Pillow 13 and modern Paramiko 5.1 SSH signatures; Android API 26 support, wire protocol, app ID, signing identity and saved profile format are unchanged.
+- Verify the exact final source commit and a real signed production 1.3.1 → 2.0.0 package upgrade before stable publication.
+- Include RELEASE_WORKFLOW.md, migration guidance and exact release/audit evidence.
 
 - Use dark system navigation controls on a light background in the app and its dialogs.
 - Reduce the requested action text by 20% and icon height by 25%, with 2% horizontal padding per side and content-sized visible buttons.

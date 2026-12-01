@@ -3,7 +3,9 @@ import hashlib,json,os,re,subprocess,zipfile
 from pathlib import Path
 p=json.loads(Path('upgrade-request.json').read_text())
 out=Path('ci-upgrade');out.mkdir(exist_ok=True)
-assert re.fullmatch(r'\d+\.\d+\.\d+',p['version']) and p['previous_version']=='1.3.0'
+assert re.fullmatch(r'\d+\.\d+\.\d+',p['version']) and re.fullmatch(r'\d+\.\d+\.\d+',p['previous_version'])
+assert p['source_commit']==os.environ['GITHUB_SHA']
+assert p['certificate_sha256']=='418c3e9186b55f3122cc559bdaa4d0610f65cd020a061987e0345625557441c3'
 assert p['candidate_tag']=='candidate-'+p['version']
 signers=list(Path(os.environ['ANDROID_HOME'],'build-tools').glob('*/apksigner'))
 assert signers
@@ -13,6 +15,7 @@ for version,digest in ((p['previous_version'],p['previous_sha256']),(p['version'
     tag='v'+version if version==p['previous_version'] else p['candidate_tag']
     subprocess.run(['gh','release','download',tag,'--pattern',name,'--dir',str(out)],check=True)
     apk=out/name;assert hashlib.sha256(apk.read_bytes()).hexdigest()==digest
+    if version==p['version']:assert apk.stat().st_size==p['size']
     result=subprocess.check_output([str(signer),'verify','--verbose','--print-certs',str(apk)],text=True)
     (out/f'signature-{version}.txt').write_text(result)
     assert {s.lower() for s in re.findall(r'certificate SHA-256 digest:\s*([0-9a-fA-F]{64})',result)}=={p['certificate_sha256']}

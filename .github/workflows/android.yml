@@ -2,7 +2,7 @@ name: Android verification and APK
 on:
   push:
     branches: [sender-android]
-    paths-ignore: ['**/*.md', 'upgrade-request.json', 'release-payload.json']
+    paths-ignore: ['**/*.md', 'release-payload.json']
   workflow_dispatch:
 concurrency:
   group: android-${{ github.ref }}

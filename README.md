@@ -6,7 +6,7 @@ Android 8.0 (API 26) or newer. This branch contains only the Android sender. Rec
 
 ## Install
 
-Download the signed [GhostKeys-1.3.1-android.apk](https://github.com/indipranisha/GhostKeys/releases/download/v1.3.1/GhostKeys-1.3.1-android.apk) from the private GitHub release. Open it on Android and allow installation from your browser/file manager when prompted. No Python, Termux, native SSH package or runtime dependency download is needed. Android itself, network access, the desktop receiver and SSH server are prerequisites. Keep the APK signing identity unchanged for upgrades.
+Download the signed [GhostKeys-2.0.0-android.apk](https://github.com/indipranisha/GhostKeys/releases/download/v2.0.0/GhostKeys-2.0.0-android.apk) from the private GitHub release. Open it on Android and allow installation from your browser/file manager when prompted. No Python, Termux, native SSH package or runtime dependency download is needed. Android itself, network access, the desktop receiver and SSH server are prerequisites. Keep the APK signing identity unchanged for upgrades.
 
 ## Connect and type
 
@@ -60,8 +60,12 @@ No direct USB HID mode, BIOS/UEFI input, arbitrary control keys, silent updates 
 
 The native Android system splash is retained. The app-controlled logo transition lasts two seconds; total cold-start time can be longer while Android starts the process. No physical USB HID, firmware input or silent installation is supported.
 
-## Upgrade from 1.3.0 to 1.3.1
+## Upgrade to 2.0.0
 
-Install the official signed 1.3.1 APK over 1.3.0; do not uninstall first. The application ID and production certificate remain the same, so Android preserves the encrypted profile and trusted SSH host. The Remember secrets checkbox now retains your choice, including legacy profiles; choosing memory-only is never silently changed by reopening Settings. Valid Timing/Humanise preferences save automatically without changing whether secrets are remembered. Incomplete invalid numeric edits are not persisted. If a Keystore key is unavailable, connection settings remain visible while credentials must be re-entered.
+Install the official signed 2.0.0 APK over 1.3.1; **do not uninstall first**. The application ID and production certificate remain unchanged, preserving the encrypted profile and trusted SSH host. Android 8.0+ (API 26) remains supported. The separate upgrade harness verifies real production package upgrades and reconnection on API 26/35/36; final results and exact commits are attached to the stable release as verification.json.
 
-The release includes native update-validation and installer-confirmation tests and a separate signed-upgrade harness. The harness is test tooling; install only `GhostKeys-1.3.1-android.apk` on your phone. Native package upgrades, saved encrypted credentials and trusted-host reconnects are verified on emulators; physical Android devices and every vendor transfer policy are not certified.
+This release publishes the compact connection/clipboard controls, Timing/Humanise tabs, compact settings/preference input frames and dark grey system navigation foreground. Visible action backgrounds fit their content with 2% padding per side, captions are 20% smaller and existing images 25% smaller. Android's minimum touch layout remains independent of the small background. Humanise option-row gaps are 70% smaller and Remember secrets text is 40% smaller. Input labels are outside their 33.6dp minimum frames so values can remain readable and accessibility text can grow.
+
+Bundled Bouncy Castle is updated to 1.85.2 for published dependency advisories. Desktop 2.0.0 roles require Python 3.11+ with Tk, Pillow 13 and (senders) Paramiko 5.1+, which is the reason for the major version. The receiver wire protocol is unchanged: 1.3.1 peers remain compatible. Modern SSH signatures are required for desktop senders; upgrade a legacy RSA/SHA-1-only SSH server.
+
+The previously verified 1.3.0 → 1.3.1 upgrade remains available in the older stable release. For an older installation, follow that verified path first, then install 2.0.0. Physical Android devices, every OEM policy and indefinite soak are outside the emulator acceptance matrix. The upgrade-check module is test tooling, not part of the production APK. The shared RELEASE_WORKFLOW.md defines release gates.
