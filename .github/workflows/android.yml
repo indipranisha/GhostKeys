@@ -40,7 +40,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [26, 35, 36]
+        api: [31, 35, 36]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v4
@@ -81,11 +81,7 @@ jobs:
             bash tools/run-device-tests.sh
       - name: Verify exact native receiver input operations
         run: |
-          python3 - <<'PYCODE'
-          import json
-          events=[json.loads(line) for line in open('/tmp/ghostkeys-keys.jsonl')]
-          assert events == ['x','\b','a',' ',' ','b','\n','😀'], events
-          PYCODE
+          python3 tools/qa_events.py /tmp
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -97,3 +93,4 @@ jobs:
             app/build/outputs/device-tests/
             /tmp/gk-ssh/receiver.log
             /tmp/gk-ssh/sshd.log
+            /tmp/ghostkeys-sessions.jsonl

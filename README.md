@@ -2,11 +2,15 @@
 
 GhostKeys - Send text over SSH. Watch it type.
 
-Android 8.0 (API 26) or newer. This branch contains only the Android sender. Receiver branches: `receiver-macos`, `receiver-windows`, `receiver-linux`; desktop senders: `sender-linux`, `sender-windows`. The repository remains private.
+Android 12 (API 31) or newer. This branch contains only the Android sender. Receiver branches: `receiver-macos`, `receiver-windows`, `receiver-linux`; desktop senders: `sender-linux`, `sender-windows`. The repository remains private.
 
-## Install
+## Android Sender redesign
 
-Download the signed [GhostKeys-2.0.0-android.apk](https://github.com/indipranisha/GhostKeys/releases/download/v2.0.0/GhostKeys-2.0.0-android.apk) from the private GitHub release. Open it on Android and allow installation from your browser/file manager when prompted. No Python, Termux, native SSH package or runtime dependency download is needed. Android itself, network access, the desktop receiver and SSH server are prerequisites. Keep the APK signing identity unchanged for upgrades.
+Version **2.0.1** implements the Screen 2 redesign and Android 12+ support floor. See [implementation and QA results](REDESIGN_QA.md). The published 2.0.0 APK is the previous UI baseline. Debug APKs use a development certificate and cannot upgrade the official production installation.
+
+## Install or update
+
+In the installed 2.0.0 app, open **About → Check updates → Update**, then confirm Android’s installer prompt. A read-only GitHub token for this private repository must be saved in Settings. The new stable release contains `GhostKeys-2.0.1-android.apk` signed by the same production certificate. Open it on Android and allow installation from your browser/file manager when prompted. No Python, Termux, native SSH package or runtime dependency download is needed. Android itself, network access, the desktop receiver and SSH server are prerequisites. Keep the APK signing identity unchanged for upgrades.
 
 ## Connect and type
 
@@ -24,9 +28,23 @@ Automatic checks run at startup, on connectivity availability and every six hour
 
 ## Build and verify
 
-Use JDK 17, Android SDK 36 and `./gradlew testDebugUnitTest lintDebug assembleRelease`. The Gradle wrapper pins its distribution checksum. GitHub Actions builds the unsigned release APK, runs tests, inventories bundled dependencies and runs native emulator checks on API 26, 35 and 36. Release signing is performed with the owner's protected persistent key outside Git. See `TEST_REPORT.md` for completed evidence and limits.
+Use JDK 17, Android SDK 36 and `./gradlew testDebugUnitTest lintDebug assembleRelease`. The Gradle wrapper pins its distribution checksum. GitHub Actions builds the unsigned release APK, runs tests, inventories bundled dependencies and runs native emulator checks on API 31, 35 and 36. Release signing is performed with the owner's protected persistent key outside Git. See `TEST_REPORT.md` for completed evidence and limits.
 
-No direct USB HID mode, BIOS/UEFI input, arbitrary control keys, silent updates or guaranteed background/network timing is claimed. Typing speed is subject to acknowledgement latency and receiver processing. UI uses Linux sender colors, bundled Fluent action images, compact cards, 6dp tabs and 4dp buttons. Connect, Arm, Disarm and Disconnect share one compact row; clipboard actions use smaller icons, labels and padding while preserving Android touch targets. Visible action backgrounds fit their content with 2% padding per side; the requested captions and existing icons are reduced by 20% and 25%. Humanise and Settings inputs use 33.6dp minimum frames with labels above them, and grow with accessibility text scaling. System navigation uses dark controls on the light application background, including dialogs. Native Android system splash is retained, followed by the two-second logo zoom/fade. About identifies Progressive Prateek (@indipranisha) and the repository.
+No direct USB HID mode, BIOS/UEFI input, arbitrary control keys, silent updates or guaranteed background/network timing is claimed. Typing speed is subject to acknowledgement latency and receiver processing.
+
+## Sender design and accessibility
+
+The Sender uses Material 3 Compose with the GhostKeys palette: brand accent `#1A9E8F`, page `#F0F4F3`, white cards, 0.5dp `#E0E0E0` borders, 14dp corners/padding and 10dp card gaps. Equal status chips expose the full SSH/receiver status to accessibility services and display both labels and state captions. Four equal connection buttons preserve their original dynamic enablement and handlers.
+
+The attached outline-icon toolbar and editor share one 8dp outline with no seam border. All editing actions retain 48dp touch targets and accessible names. On narrow phones, groups wrap into two rows rather than hiding actions or shrinking hit areas. The 11sp word/Unicode character count occupies its own bottom-right row inside the editor, outside the editable/live-highlight viewport. Counts are cached by text value, avoiding rescans on transfer-only updates.
+
+Timing and Humanise are mutually exclusive **views**, not mutually exclusive typing behaviours. Both groups of saved settings continue to apply together. Timing fields share an equal-width row; all Sender numeric fields use numeric input, 8dp corners and grow with text scaling. The original defaults, validation, incomplete-edit handling and saved values remain unchanged. The screen scrolls with keyboard/safe-area insets and caps its readable width at 840dp. The existing app is light-themed; this change preserves that behaviour rather than introducing a separate dark theme. Settings retains its previous style. A targeted Sender cleanup fix ensures Stop restores the non-sending UI even when its coroutine is cancelled; timing, cursor/ACK handling and transmitted data are unchanged.
+
+Accessibility adjustments: white small captions use `#148476` fills (4.57:1 contrast) while the exact brand teal remains the accent. Counter text uses `#767676` (4.54:1 on white) and unavailable/secondary text is darkened from the suggested pale greys. Disabled icons use approximately 50% opacity while captions remain readable. No new runtime library or animation was added. Selected Tabler outline paths are bundled as small native vectors with MIT attribution.
+
+About retains the existing logo, tagline, developer, repository and update controls and adds [Developer on LinkedIn](https://www.linkedin.com/in/progressiveprateek/), using the owner-supplied URL. It opens through a browsable HTTPS intent and gives a native message if no browser/LinkedIn handler exists or device policy blocks it. No app credentials or extra data accompany the intent. About content scrolls when required by large fonts or a small window.
+
+See `REDESIGN_QA.md` for actual local test results, before/after evidence, measurements and limits. Figma was unnecessary because the supplied values could be implemented directly using native Compose components.
 
 
 ## Required permissions and first run
@@ -60,9 +78,9 @@ No direct USB HID mode, BIOS/UEFI input, arbitrary control keys, silent updates 
 
 The native Android system splash is retained. The app-controlled logo transition lasts two seconds; total cold-start time can be longer while Android starts the process. No physical USB HID, firmware input or silent installation is supported.
 
-## Upgrade to 2.0.0
+## Historical published 2.0.0 baseline (previous UI)
 
-Install the official signed 2.0.0 APK over 1.3.1; **do not uninstall first**. The application ID and production certificate remain unchanged, preserving the encrypted profile and trusted SSH host. Android 8.0+ (API 26) remains supported. The separate upgrade harness verifies real production package upgrades and reconnection on API 26/35/36; final results and exact commits are attached to the stable release as verification.json.
+Install the official signed 2.0.0 APK over 1.3.1; **do not uninstall first**. The application ID and production certificate remain unchanged, preserving the encrypted profile and trusted SSH host. That published artifact supports Android 8.0+ (API 26); the **current unreleased source requires Android 12+ (API 31)**. The separate upgrade harness verifies real production package upgrades and reconnection on API 26/35/36; final results and exact commits are attached to the stable release as verification.json.
 
 This release publishes the compact connection/clipboard controls, Timing/Humanise tabs, compact settings/preference input frames and dark grey system navigation foreground. Visible action backgrounds fit their content with 2% padding per side, captions are 20% smaller and existing images 25% smaller. Android's minimum touch layout remains independent of the small background. Humanise option-row gaps are 70% smaller and Remember secrets text is 40% smaller. Input labels are outside their 33.6dp minimum frames so values can remain readable and accessibility text can grow.
 

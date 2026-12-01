@@ -11,6 +11,10 @@
         <item name="windowSplashScreenAnimatedIcon">@drawable/splash_logo</item>
         <item name="postSplashScreenTheme">@style/Theme.GhostKeys</item>
     </style>
-    <style name="Theme.GhostKeys" parent="Theme.GhostKeys.Base"/>
-    <style name="Theme.GhostKeys.Starting" parent="Theme.GhostKeys.Starting.Base"/>
+    <style name="Theme.GhostKeys" parent="Theme.GhostKeys.Base">
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+    <style name="Theme.GhostKeys.Starting" parent="Theme.GhostKeys.Starting.Base">
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
 </resources>

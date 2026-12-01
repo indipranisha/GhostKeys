@@ -25,6 +25,8 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
@@ -44,6 +46,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.buildAnnotatedString
@@ -72,6 +75,7 @@ class MainActivity:ComponentActivity() {
     override fun onCreate(savedInstanceState:Bundle?) {
         installSplashScreen();super.onCreate(savedInstanceState)
         WindowCompat.getInsetsController(window,window.decorView).isAppearanceLightNavigationBars=true
+        WindowCompat.getInsetsController(window,window.decorView).isAppearanceLightStatusBars=true
         connectivity=getSystemService(ConnectivityManager::class.java)
         connectivity.registerDefaultNetworkCallback(callback)
         setContent { MaterialTheme(colorScheme=lightColorScheme(primary=Teal,onPrimary=Color.White,surface=Color.White,background=Backdrop,onSurface=Ink,onBackground=Ink)) {
@@ -160,15 +164,11 @@ class MainActivity:ComponentActivity() {
     }
 }
 @Composable private fun Panel(title:String?=null,content:@Composable ColumnScope.()->Unit) {
-    Column(Modifier.fillMaxWidth().background(Color.White).padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.fillMaxWidth().background(Color.White,RoundedCornerShape(14.dp))
+        .border(.5.dp,SenderDesign.Border,RoundedCornerShape(14.dp)).padding(14.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
         if(title!=null)Text(title,color=Ink,style=MaterialTheme.typography.titleSmall)
         content()
     }
-}
-@Composable private fun Tag(text:String,positive:Boolean?=false,unavailable:Boolean=false) {
-    val bg=if(unavailable)Color(0xffe9eef1)else if(positive==true)Color(0xffe4f4e9)else Color(0xfffdecef)
-    val fg=if(unavailable)Color(0xff52616b)else if(positive==true)Color(0xff11633f)else Red
-    Text(text,color=fg,fontSize=12.sp,modifier=Modifier.background(bg,RoundedCornerShape(4.dp)).padding(horizontal=7.dp,vertical=5.dp))
 }
 @OptIn(ExperimentalLayoutApi::class)
 @Composable fun GhostKeysScreen(s:ScreenState,vm:SenderViewModel,onQuit:()->Unit) {
@@ -179,6 +179,8 @@ class MainActivity:ComponentActivity() {
     val focusManager=LocalFocusManager.current
     var editorValue by remember { mutableStateOf(TextFieldValue(s.text)) }
     val history=remember { mutableStateListOf<TextFieldValue>() }
+    val words=remember(s.text) { wordCount(s.text) }
+    val characters=remember(s.text) { characterCount(s.text) }
     fun edit(next:TextFieldValue) {
         if(next.text!=editorValue.text) {
             history.add(editorValue)
@@ -189,51 +191,48 @@ class MainActivity:ComponentActivity() {
     LaunchedEffect(s.text) {
         if(editorValue.text!=s.text)editorValue=TextFieldValue(s.text,TextRange(s.sentEnd.coerceIn(0,s.text.length)))
     }
-    Column(Modifier.fillMaxSize().safeDrawingPadding().imePadding().verticalScroll(rememberScrollState()).padding(12.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+    Box(Modifier.fillMaxSize().background(SenderDesign.Page).safeDrawingPadding().imePadding()) {
+      Column(Modifier.align(Alignment.TopCenter).widthIn(max=840.dp).fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
         Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
             Image(painterResource(R.drawable.ghostkeys_logo),"GhostKeys logo",Modifier.size(40.dp))
-            Column(Modifier.weight(1f).padding(start=8.dp)) { Text("GhostKeys",style=MaterialTheme.typography.titleLarge);Text("Sender / Compose and send",fontSize=11.sp,color=Muted) }
+            Column(Modifier.weight(1f).padding(start=8.dp)) { Text("GhostKeys",style=MaterialTheme.typography.titleLarge);Text("Sender / Compose and send",fontSize=11.sp,color=SenderDesign.Secondary) }
         }
-        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+        FlowRow(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(6.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
             GButton("Settings",{focusManager.clearFocus();settings=true},enabled=!s.connected&&!s.busy&&!s.sending&&!s.downloading)
             Box {
                 GButton("About",{focusManager.clearFocus();about=true})
-                if(s.update!=null)Box(Modifier.align(Alignment.TopEnd).padding(3.dp).size(8.dp).background(Teal,RoundedCornerShape(50)))
+                if(s.update!=null)Box(Modifier.align(Alignment.TopEnd).padding(3.dp).size(8.dp).background(SenderDesign.Primary,RoundedCornerShape(50)))
             }
             GButton("Quit",onQuit,enabled=!s.downloading)
         }
         Panel("Connection") {
-            FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
-                Tag("SSH: ${if(s.connected)"Connected" else "Disconnected"}",s.connected)
-                Tag("Receiver: ${when(s.armed){true->"Armed";false->"Disarmed";null->"Unavailable"}}",s.armed,s.armed==null)
-            }
-            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(4.dp),verticalAlignment=Alignment.CenterVertically) {
-                val button=Modifier
-                GButton("Connect",vm::connect,!s.connected&&!s.busy&&!s.downloading,primary=true,modifier=button,compact=true,stacked=true)
-                GButton("Arm",{vm.control("arm")},s.connected&&!s.busy&&s.armed!=true,modifier=button,compact=true,stacked=true)
-                GButton("Disarm",{vm.control("disarm")},s.connected&&!s.busy&&s.armed==true,danger=true,modifier=button,compact=true,stacked=true)
-                GButton("Disconnect",{vm.disconnect()},s.connected||s.busy,modifier=button,compact=true,stacked=true)
-            }
+            SenderConnectionCard(s,vm::connect,{vm.control("arm")},{vm.control("disarm")},{vm.disconnect()})
         }
         Panel("Text to send") {
-            FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
-                GButton("Cut",{
+            Column(Modifier.fillMaxWidth().border(.5.dp,SenderDesign.Border,RoundedCornerShape(8.dp))
+                .background(Color.White,RoundedCornerShape(8.dp)).clip(RoundedCornerShape(8.dp))) {
+              EditorToolbar(
+                cut={EditorAction("Cut",R.drawable.sender_cut,!s.sending&&!editorValue.selection.collapsed) {
                     val range=editorValue.selection
                     clipboard.setText(AnnotatedString(editorValue.text.substring(range.min,range.max)))
                     edit(TextFieldValue(editorValue.text.removeRange(range.min,range.max),TextRange(range.min)))
-                },!s.sending&&!editorValue.selection.collapsed,compact=true)
-                GButton("Copy",{
+                }},
+                copy={EditorAction("Copy",R.drawable.sender_copy,s.text.isNotEmpty()) {
                     val range=editorValue.selection
                     clipboard.setText(AnnotatedString(if(!s.sending&&!range.collapsed)editorValue.text.substring(range.min,range.max)else s.text))
-                },s.text.isNotEmpty(),compact=true)
-                GButton("Paste",{clipboard.getText()?.let { value ->
+                }},
+                paste={EditorAction("Paste",R.drawable.sender_clipboard,!s.sending) { clipboard.getText()?.let { value ->
                     val range=editorValue.selection
                     edit(TextFieldValue(editorValue.text.replaceRange(range.min,range.max,value.text),TextRange(range.min+value.length)))
-                }},!s.sending,compact=true)
-                GButton("Select all",{editorValue=editorValue.copy(selection=TextRange(0,editorValue.text.length))},!s.sending,compact=true)
-                GButton("Undo",{if(history.isNotEmpty()){editorValue=history.removeAt(history.lastIndex);vm.text(editorValue.text)}},!s.sending&&history.isNotEmpty(),compact=true)
-                GButton("Clear",{edit(TextFieldValue(""))},!s.sending,compact=true)
-            }
+                }}},
+                selectAll={EditorAction("Select all",R.drawable.sender_select_all,!s.sending) {
+                    // Keep the custom toolbar clear of the IME's floating selection menu.
+                    focusManager.clearFocus()
+                    editorValue=editorValue.copy(selection=TextRange(0,editorValue.text.length))
+                }},
+                undo={EditorAction("Undo",R.drawable.sender_arrow_back_up,!s.sending&&history.isNotEmpty()) {if(history.isNotEmpty()){editorValue=history.removeAt(history.lastIndex);vm.text(editorValue.text)}}},
+                clear={EditorAction("Clear",R.drawable.sender_trash,!s.sending) {edit(TextFieldValue(""))}}
+              )
             if(s.sending) {
                 val scroll=rememberScrollState()
                 var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
@@ -249,35 +248,39 @@ class MainActivity:ComponentActivity() {
                     if(s.sentEnd>0)addStyle(SpanStyle(background=Color(0xffdff4ec)),0,s.sentEnd.coerceAtMost(s.text.length))
                     if(s.currentEnd>s.currentStart)addStyle(SpanStyle(background=if(s.currentAcknowledged)Teal else Color(0xffffe4a3),color=if(s.currentAcknowledged)Color.White else Ink),s.currentStart,s.currentEnd.coerceAtMost(s.text.length))
                 } }
-                Box(Modifier.fillMaxWidth().height(180.dp).background(Color(0xfff7f9fc)).verticalScroll(scroll).padding(10.dp)) {
+                Box(Modifier.fillMaxWidth().height(180.dp).testTag("sender-live-text").background(Color.White).verticalScroll(scroll).padding(12.dp)) {
                     SelectionContainer { Text(highlighted,onTextLayout={layout=it}) }
                 }
-            } else OutlinedTextField(editorValue,{edit(it)},Modifier.fillMaxWidth().height(180.dp),placeholder={Text("Paste text here…")})
-            Text("Words: ${wordCount(s.text)}  ·  Characters: ${characterCount(s.text)}",fontSize=12.sp,color=Muted,modifier=Modifier.align(Alignment.End))
+            } else BasicTextField(editorValue,{edit(it)},Modifier.fillMaxWidth().height(180.dp).clipToBounds().testTag("sender-editor")
+                .semantics { contentDescription="Text to send" }.padding(12.dp),
+                textStyle=MaterialTheme.typography.bodyLarge.copy(color=SenderDesign.Ink,lineHeight=24.sp),cursorBrush=SolidColor(SenderDesign.AccessiblePrimary),
+                decorationBox={inner -> Box {
+                    if(editorValue.text.isEmpty())Text("Paste text here…",color=SenderDesign.Secondary)
+                    inner()
+                }})
+            Text("Words: $words  ·  Characters: $characters",fontSize=11.sp,lineHeight=16.sp,color=SenderDesign.Count,
+                modifier=Modifier.fillMaxWidth().testTag("sender-counts").padding(start=10.dp,end=10.dp,bottom=8.dp,top=4.dp),textAlign=TextAlign.End)
+            }
         }
         Panel("Typing preferences") {
-            Row(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
-                for((name,selected)in listOf("Timing" to false,"Humanise" to true)) {
-                    Surface(onClick={focusManager.clearFocus();humanise=selected},modifier=Modifier.semantics { role=Role.Tab },shape=RoundedCornerShape(6.dp),color=if(humanise==selected)Teal else Pale) {
-                        TightPadding { Text(name,Modifier.width(IntrinsicSize.Max),fontSize=12.8.sp,lineHeight=16.sp,color=if(humanise==selected)Color.White else Ink) }
-                    }
-                }
-            }
+            SenderPreferenceSegments(humanise) { focusManager.clearFocus();humanise=it }
             val c=s.config
             if(!humanise) {
-                NumberField("Words per minute · 1–400",c.wpm,!s.sending) { vm.config(c.copy(wpm=it)) }
-                NumberField("Start countdown · ms",c.countdown,!s.sending) { vm.config(c.copy(countdown=it)) }
+                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                    Box(Modifier.weight(1f)) { NumberField("Words per minute",c.wpm,!s.sending) { vm.config(c.copy(wpm=it)) } }
+                    Box(Modifier.weight(1f)) { NumberField("Start countdown (ms)",c.countdown,!s.sending) { vm.config(c.copy(countdown=it)) } }
+                }
             } else {
-                NumberField("Pause interval · N chars (0 = off)",c.frequency,!s.sending,compact=true) { vm.config(c.copy(frequency=it)) }
+                NumberField("Pause interval · N chars (0 = off)",c.frequency,!s.sending) { vm.config(c.copy(frequency=it)) }
                 Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                    Box(Modifier.weight(1f)) { NumberField("Min pause · ms",c.pauseMin,!s.sending,compact=true) { vm.config(c.copy(pauseMin=it)) } }
-                    Box(Modifier.weight(1f)) { NumberField("Max pause · ms",c.pauseMax,!s.sending,compact=true) { vm.config(c.copy(pauseMax=it)) } }
+                    Box(Modifier.weight(1f)) { NumberField("Min pause · ms",c.pauseMin,!s.sending) { vm.config(c.copy(pauseMin=it)) } }
+                    Box(Modifier.weight(1f)) { NumberField("Max pause · ms",c.pauseMax,!s.sending) { vm.config(c.copy(pauseMax=it)) } }
                 }
                 Column(verticalArrangement=Arrangement.spacedBy(2.4.dp)) {
                     Toggle("Random pause interval (1–N chars)",c.randomPauses,!s.sending) { vm.config(c.copy(randomPauses=it)) }
                     Toggle("Introduce typing mistakes",c.mistakes,!s.sending) { vm.config(c.copy(mistakes=it)) }
                 }
-                NumberField("Rate · % of letters",c.mistakeRate,!s.sending,compact=true) { vm.config(c.copy(mistakeRate=it)) }
+                NumberField("Rate · % of letters",c.mistakeRate,!s.sending) { vm.config(c.copy(mistakeRate=it)) }
             }
         }
         FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
@@ -285,11 +288,12 @@ class MainActivity:ComponentActivity() {
             GButton("Pause",vm::pause,s.sending&&!s.paused)
             GButton("Stop",vm::stop,s.sending,danger=true)
         }
-        Text(s.status,color=Muted,fontSize=12.sp)
+        Text(s.status,color=SenderDesign.Secondary,fontSize=12.sp)
         Panel {
-            Text("Sender IP: ${s.senderIp}  ·  Receiver IP: ${s.config.host.ifBlank { "—" }}\nLocal Port: ${s.config.localPort}  ·  Receiver Port: ${s.config.receiverPort}  ·  SSH Port: ${s.config.sshPort}",fontSize=12.sp,color=Muted)
-            Text("Transferred: ${s.totals.words} words · ${s.totals.characters} characters · ${s.totals.bytes} bytes | ${s.speed} B/s",fontSize=12.sp,color=Muted)
+            Text("Sender IP: ${s.senderIp}  ·  Receiver IP: ${s.config.host.ifBlank { "—" }}\nLocal Port: ${s.config.localPort}  ·  Receiver Port: ${s.config.receiverPort}  ·  SSH Port: ${s.config.sshPort}",fontSize=12.sp,color=SenderDesign.Secondary)
+            Text("Transferred: ${s.totals.words} words · ${s.totals.characters} characters · ${s.totals.bytes} bytes | ${s.speed} B/s",fontSize=12.sp,color=SenderDesign.Secondary)
         }
+      }
     }
     if(settings)SettingsDialog(s,vm,onClose={settings=false})
     if(about)AboutDialog(s,vm,onClose={about=false})
@@ -311,10 +315,8 @@ class MainActivity:ComponentActivity() {
             decorationBox={inner -> Box(Modifier.fillMaxWidth().heightIn(min=25.6.dp),contentAlignment=Alignment.CenterStart) { inner() }})
     }
 }
-@Composable private fun NumberField(label:String,value:Int,enabled:Boolean=true,compact:Boolean=false,onChange:(Int)->Unit) {
-    var raw by remember { mutableStateOf(value.toString()) }
-    if(compact)CompactField(label,raw,{raw=it;onChange(it.toIntOrNull() ?: -1)},enabled=enabled,numeric=true,tag="preference-$label")
-    else OutlinedTextField(raw,{raw=it;onChange(it.toIntOrNull() ?: -1)},Modifier.fillMaxWidth(),enabled=enabled,label={Text(label,fontSize=12.sp)},singleLine=true,keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Number))
+@Composable private fun NumberField(label:String,value:Int,enabled:Boolean=true,onChange:(Int)->Unit) {
+    SenderNumericField(label,value,enabled,"preference-$label",onChange)
 }
 @Composable private fun Toggle(label:String,value:Boolean,enabled:Boolean=true,textSize:androidx.compose.ui.unit.TextUnit=13.sp,onChange:(Boolean)->Unit) {
     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) { Checkbox(value,onChange,enabled=enabled);Text(label,fontSize=textSize) }
@@ -373,15 +375,20 @@ class MainActivity:ComponentActivity() {
 @Composable private fun Field(label:String,value:String,change:(String)->Unit,modifier:Modifier=Modifier,secret:Boolean=false,numeric:Boolean=false) {
     CompactField(label,value,change,modifier,secret=secret,numeric=numeric,tag="settings-$label")
 }
+@OptIn(ExperimentalLayoutApi::class)
 @Composable private fun AboutDialog(s:ScreenState,vm:SenderViewModel,onClose:()->Unit) {
     val context=androidx.compose.ui.platform.LocalContext.current
     AlertDialog(onDismissRequest=onClose,title={LightNavigationBar();Row(verticalAlignment=Alignment.CenterVertically) {
         Image(painterResource(R.drawable.ghostkeys_logo),"GhostKeys logo",Modifier.size(64.dp));Column(Modifier.padding(start=10.dp)) {Text("GhostKeys");Text("Version ${BuildConfig.VERSION_NAME}",fontSize=13.sp)}
-    }},text={Column(verticalArrangement=Arrangement.spacedBy(10.dp)) {
+    }},text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)) {
         Text("GhostKeys - Send text over SSH. Watch it type.")
         Text("Developer: Progressive Prateek (@indipranisha)",fontSize=12.sp,color=Muted)
+        TextButton(onClick={openDeveloperLinkedIn(context)},modifier=Modifier.fillMaxWidth()) {
+            Icon(painterResource(R.drawable.sender_brand_linkedin),null,Modifier.size(18.dp))
+            Spacer(Modifier.width(6.dp));Text("Developer on LinkedIn",fontSize=12.sp)
+        }
         Text(s.updateStatus,fontSize=12.sp,color=Muted)
-        Row(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+        FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
             GButton("Repository",{context.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://github.com/indipranisha/GhostKeys")))})
             GButton(if(s.update!=null)"Update" else "Check updates",{if(s.update!=null)vm.installUpdate() else vm.checkUpdate(true)},!s.downloading)
         }

@@ -8,17 +8,21 @@ android {
     compileSdk = 36
     defaultConfig {
         applicationId = "dev.ghostkeys.sender"
-        minSdk = 26
+        minSdk = 31
         targetSdk = 36
-        versionCode = 2000000
-        versionName = "2.0.0"
+        versionCode = 2000001
+        versionName = "2.0.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildFeatures { compose = true; buildConfig = true }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = "17" }
     buildTypes { release { isMinifyEnabled = false } }
-    packaging { resources.excludes += setOf("META-INF/versions/**", "META-INF/DEPENDENCIES", "META-INF/LICENSE*", "META-INF/NOTICE*", "META-INF/*.SF", "META-INF/*.RSA", "META-INF/*.DSA") }
+    packaging {
+        // Retain the previous APK download size when raising minSdk to 31.
+        dex { useLegacyPackaging = true }
+        resources.excludes += setOf("META-INF/versions/**", "META-INF/DEPENDENCIES", "META-INF/LICENSE*", "META-INF/NOTICE*", "META-INF/*.SF", "META-INF/*.RSA", "META-INF/*.DSA")
+    }
     lint { abortOnError = true }
     testOptions { unitTests.isReturnDefaultValues = true }
 }

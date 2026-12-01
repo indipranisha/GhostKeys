@@ -3,7 +3,6 @@ package dev.ghostkeys.sender
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.os.Build
 import androidx.core.content.FileProvider
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -60,14 +59,14 @@ class Updates(
                 val b=ByteArray(32768);while(true) { val n=stream.read(b);if(n<0)break;digest.update(b,0,n) }
             }
             check(digest.digest().joinToString("") { "%02x".format(it) } == release.digest) { "APK checksum did not match" }
-            val flags = if(Build.VERSION.SDK_INT >= 28) PackageManager.GET_SIGNING_CERTIFICATES else PackageManager.GET_SIGNATURES
+            val flags = PackageManager.GET_SIGNING_CERTIFICATES
             val incoming = context.packageManager.getPackageArchiveInfo(staged.absolutePath,flags) ?: error("Invalid APK")
             val installed = context.packageManager.getPackageInfo(context.packageName,flags)
             check(incoming.packageName == context.packageName) { "Wrong APK package" }
-            val incomingCode = if(Build.VERSION.SDK_INT>=28) incoming.longVersionCode else incoming.versionCode.toLong()
+            val incomingCode = incoming.longVersionCode
             check(incomingCode > installedVersionCode && incomingCode == versionNumber(release.version)) { "Wrong APK version" }
-            val a = if(Build.VERSION.SDK_INT>=28) incoming.signingInfo?.apkContentsSigners else incoming.signatures
-            val b = if(Build.VERSION.SDK_INT>=28) installed.signingInfo?.apkContentsSigners else installed.signatures
+            val a = incoming.signingInfo?.apkContentsSigners
+            val b = installed.signingInfo?.apkContentsSigners
             check(a != null && b != null && a.map { it.toCharsString() }.toSet() == b.map { it.toCharsString() }.toSet()) { "APK signing certificate does not match this installation" }
             check(staged.renameTo(target)) { "Could not stage update" };return target
         } catch(e:Exception) { staged.delete();throw e }

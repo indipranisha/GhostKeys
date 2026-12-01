@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.0.1 — Android Sender redesign
+
+- Ensure Stop completes the existing Sender state reset inside non-cancellable cleanup, avoiding a stuck sending state after coroutine cancellation.
+- Advance Android to versionName 2.0.1/versionCode 2000001 for an in-app upgrade from the production-signed 2.0.0 APK.
+- Retain the previous compressed DEX packaging explicitly so the API 31 floor does not inflate APK downloads; keep native library packaging unchanged.
+- Require Android 12+ (minSdk 31) in the app and upgrade harness; future native CI targets 31/35/36 only. Remove obsolete pre-28 package-signature branches while preserving the same supported-platform checks, and merge the equivalent pre-31 navigation style.
+- Add rounded bordered cards, equal state chips and connection controls, an attached accessible outline-icon editor toolbar/count footer, compact timing inputs and selectable Timing/Humanise views. Preserve callbacks, saved preferences, protocol, secure credential storage and playback.
+- Reflect updated numeric preferences without overwriting incomplete edits.
+- Cache text counts between transfer-only updates; retain 48dp hit targets and allow large-text reflow. Make small contrast corrections to the requested teal/grey values.
+- Add the owner-supplied developer LinkedIn HTTPS link and graceful unavailable/policy handling in About.
+- Add focused UI, intent, network/lifecycle/typing and supported-OS QA coverage. See REDESIGN_QA.md for executed results and remaining measurement limits.
+
 ## 2.0.0 — Stable
 
 - Clear stale text-field focus before opening Settings/About or switching preference tabs; make installer acceptance own its foreground activity.

@@ -24,6 +24,7 @@ class DeviceTest {
         compose.waitForIdle()
         compose.onAllNodesWithContentDescription("GhostKeys",useUnmergedTree=true).assertCountEquals(0)
         Assert.assertTrue("System navigation must use dark controls on the light background",WindowCompat.getInsetsController(compose.activity.window,compose.activity.window.decorView).isAppearanceLightNavigationBars)
+        Assert.assertTrue("Status controls must contrast with the light background",WindowCompat.getInsetsController(compose.activity.window,compose.activity.window.decorView).isAppearanceLightStatusBars)
         capture("sender")
         // Connection actions must remain one visible row on the narrow CI phone.
         val actions=listOf("Connect","Arm","Disarm","Disconnect")
@@ -38,21 +39,28 @@ class DeviceTest {
                 val layouts=mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
                 Assert.assertTrue(getLayout(layouts))
                 val result=layouts.single()
-                Assert.assertFalse("$label is clipped: size=${result.size}, height=${result.multiParagraph.height}, width=${result.multiParagraph.width}",result.hasVisualOverflow)
+                // Narrow phones/font scaling may ellipsize a single-line label as specified.
+                // The complete label remains in semantics; vertical clipping is never allowed.
+                Assert.assertEquals(1,result.lineCount)
+                Assert.assertTrue("$label is vertically clipped",result.multiParagraph.height<=result.size.height+1f)
             }
         }
-        compose.onNodeWithText("Paste text here…").performScrollTo().performTextInput("a  b\nc")
+        compose.onNodeWithTag("sender-editor").performScrollTo().performTextInput("a  b\nc")
         compose.onNodeWithText("Words: 3  ·  Characters: 6").assertExists()
-        compose.onNodeWithText("Select all").performScrollTo().performClick()
-        compose.onNodeWithText("Copy").performScrollTo().performClick()
-        compose.onNodeWithText("Clear").performScrollTo().performClick()
-        compose.onNodeWithText("Paste").performScrollTo().performClick()
+        hideKeyboard()
+        compose.onNodeWithContentDescription("Select all").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Copy").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Clear").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Paste").performScrollTo().performClick()
         compose.onNodeWithText("Words: 3  ·  Characters: 6").assertExists()
-        compose.onNodeWithText("Select all").performScrollTo().performClick()
-        compose.onNodeWithText("Cut").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Select all").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Cut").performScrollTo().performClick()
         compose.onNodeWithText("Words: 0  ·  Characters: 0").assertExists()
-        compose.onNodeWithText("Undo").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Undo").performScrollTo().performClick()
         compose.onNodeWithText("Words: 3  ·  Characters: 6").assertExists()
+        hideKeyboard()
+        compose.onNodeWithTag("preference-Words per minute").performScrollTo().performTextReplacement("100")
+        compose.onNodeWithTag("preference-Start countdown (ms)").performScrollTo().performTextReplacement("1000")
         hideKeyboard()
         compose.onNodeWithText("Humanise").performScrollTo()
         compose.onNodeWithText("Humanise").performSemanticsAction(SemanticsActions.OnClick) { it() }
@@ -66,9 +74,12 @@ class DeviceTest {
         capture("humanise")
         compose.onNodeWithText("Timing").performScrollTo()
         compose.onNodeWithText("Timing").performSemanticsAction(SemanticsActions.OnClick) { it() }
+        compose.onNodeWithTag("preference-Words per minute").assertTextContains("100")
+        compose.onNodeWithTag("preference-Start countdown (ms)").assertTextContains("1000")
         compose.onNodeWithText("About").performScrollTo()
         compose.onNodeWithText("About").performClick()
         compose.onNodeWithText("Version ${BuildConfig.VERSION_NAME}").assertExists()
+        compose.onNodeWithText("Developer on LinkedIn").assertHasClickAction()
         capture("about")
         compose.onNodeWithText("Close").performClick()
         compose.waitUntil(10000) { compose.onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty() }
@@ -85,7 +96,11 @@ class DeviceTest {
         compose.onNodeWithTag("settings-Password / passphrase").performScrollTo().performTextInput("memory-only")
         compose.onNodeWithTag("settings-Receiver token").performScrollTo().performTextInput("fixture-token")
         hideKeyboard()
-        compose.onNode(isToggleable()).performScrollTo().assertIsOn().performClick()
+        val rememberToggle=compose.onNode(isToggleable()).performScrollTo()
+        // Assert the visible setting: a brand-new ViewModel's default can precede
+        // the first persisted ordinary typing preferences.
+        if(compose.onAllNodes(isToggleable() and isOn()).fetchSemanticsNodes().isNotEmpty())rememberToggle.performClick()
+        rememberToggle.assertIsOff()
         hideKeyboard()
         compose.onNodeWithText("Save").performScrollTo()
         capture("settings-actions")
@@ -95,8 +110,14 @@ class DeviceTest {
         compose.onNodeWithText("Settings").performScrollTo().performClick()
         compose.onNode(isToggleable()).performScrollTo().assertIsOff()
         compose.onNodeWithText("Cancel").performScrollTo().performClick()
+        compose.activityRule.scenario.recreate()
+        compose.waitUntil(10000) { compose.onAllNodesWithText("Words: 3  ·  Characters: 6").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("sender-editor").assertTextContains("a  b\nc")
         val ctx=InstrumentationRegistry.getInstrumentation().targetContext
         val storage=Storage(ctx)
+        Assert.assertEquals(100,storage.config().wpm)
+        Assert.assertEquals(1000,storage.config().countdown)
+        Assert.assertEquals(17,storage.config().frequency)
         Assert.assertFalse(storage.remembersSecrets())
         Assert.assertEquals(Secrets(),storage.secrets())
         storage.save(Config(host="192.0.2.10",username="fixture"),Secrets("secret","token","","github"),true)

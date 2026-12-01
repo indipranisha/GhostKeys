@@ -146,8 +146,13 @@ class SenderViewModel(application: Application): AndroidViewModel(application) {
             } catch(e:CancellationException) { message("Stopped at the last acknowledged character") }
             catch(e:Exception) { message("Sending stopped: ${e.message}. Review the position before restarting.") }
             finally {
-                withContext(NonCancellable+Dispatchers.IO) { try { if(session!=null)c.request("stop",JSONObject().put("session",session)) } catch(_:Exception) {} }
-                mutable.update { it.copy(sending=false,paused=false,currentEnd=0) };playback=null
+                // Keep final state restoration inside the non-cancellable scope.
+                // Returning from an IO cleanup to an already cancelled job can
+                // otherwise skip it and leave Stop showing a live sending state.
+                withContext(NonCancellable) {
+                    withContext(Dispatchers.IO) { try { if(session!=null)c.request("stop",JSONObject().put("session",session)) } catch(_:Exception) {} }
+                    mutable.update { it.copy(sending=false,paused=false,currentEnd=0) };playback=null
+                }
             }
         }
     }

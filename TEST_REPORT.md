@@ -1,4 +1,10 @@
-# GhostKeys 2.0.0 — Android verification coverage
+# GhostKeys — Android verification coverage
+
+## Android Sender 2.0.1 redesign
+
+See [REDESIGN_QA.md](REDESIGN_QA.md) for the current Android 12+ working-copy implementation, executed checks, measured baseline comparison and remaining limits. The implementation began as an unreleased 2.0.0 working copy and is being advanced to 2.0.1 for a production-signed in-app update. See the new release evidence for exact 2.0.1 results. The results below describe the unchanged historical published release, not validation of this working copy.
+
+## Historical published 2.0.0 verification
 
 The stable release verification.json pins the exact final Android source commit, build artifact, six role gates and production signed-upgrade matrix. The signed APK must match every non-signature application entry of the unsigned build from the successful source CI run, retain the production certificate and preserve all ABI native-library 16KB alignments.
 

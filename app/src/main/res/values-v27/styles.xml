@@ -1,8 +1,0 @@
-<resources>
-    <style name="Theme.GhostKeys" parent="Theme.GhostKeys.Base">
-        <item name="android:windowLightNavigationBar">true</item>
-    </style>
-    <style name="Theme.GhostKeys.Starting" parent="Theme.GhostKeys.Starting.Base">
-        <item name="android:windowLightNavigationBar">true</item>
-    </style>
-</resources>
