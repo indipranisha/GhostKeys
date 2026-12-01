@@ -54,7 +54,9 @@ class DeviceTest {
         compose.onNodeWithText("Undo").performScrollTo().performClick()
         compose.onNodeWithText("Words: 3  ·  Characters: 6").assertExists()
         hideKeyboard()
-        compose.onNodeWithText("Humanise").performScrollTo().performClick()
+        compose.onNodeWithText("Humanise").performScrollTo()
+        compose.onNodeWithText("Humanise").performSemanticsAction(SemanticsActions.OnClick) { it() }
+        compose.waitUntil(10000) { compose.onAllNodesWithTag("preference-Pause interval · N chars (0 = off)").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("preference-Pause interval · N chars (0 = off)").performScrollTo().performTextReplacement("17")
         compose.onNodeWithTag("preference-Min pause · ms").performScrollTo().performTextReplacement("500")
         compose.onNodeWithTag("preference-Max pause · ms").performScrollTo().performTextReplacement("1500")
@@ -62,7 +64,8 @@ class DeviceTest {
         hideKeyboard()
         compose.onNodeWithText("Typing preferences").performScrollTo()
         capture("humanise")
-        compose.onNodeWithText("Timing").performScrollTo().performClick()
+        compose.onNodeWithText("Timing").performScrollTo()
+        compose.onNodeWithText("Timing").performSemanticsAction(SemanticsActions.OnClick) { it() }
         compose.onNodeWithText("About").performScrollTo()
         compose.onNodeWithText("About").performClick()
         compose.onNodeWithText("Version ${BuildConfig.VERSION_NAME}").assertExists()
@@ -113,7 +116,10 @@ class DeviceTest {
             val window=compose.activity.window
             WindowInsetsControllerCompat(window,window.decorView).hide(WindowInsetsCompat.Type.ime())
         }
-        Thread.sleep(500)
+        compose.waitUntil(10000) {
+            androidx.core.view.ViewCompat.getRootWindowInsets(compose.activity.window.decorView)
+                ?.isVisible(WindowInsetsCompat.Type.ime())!=true
+        }
         compose.waitForIdle()
     }
     private fun capture(name:String) {

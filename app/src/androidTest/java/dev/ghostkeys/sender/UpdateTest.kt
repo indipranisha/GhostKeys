@@ -77,9 +77,25 @@ class UpdateTest {
     private fun labels(node:AccessibilityNodeInfo)=listOfNotNull(node.text,node.contentDescription)
         .map { it.toString().trim().lowercase(java.util.Locale.ROOT) }
     private fun clickNative(node:AccessibilityNodeInfo) {
-        var target=node
-        while(!target.isClickable && target.parent!=null)target=target.parent
-        Assert.assertTrue(target.performAction(AccessibilityNodeInfo.ACTION_CLICK))
+        val packageName=node.packageName?.toString()
+        val viewId=node.viewIdResourceName
+        val expectedLabels=labels(node).toSet()
+        val deadline=System.currentTimeMillis()+10000
+        // Native task transitions invalidate cached accessibility nodes, including during screenshots.
+        while(System.currentTimeMillis()<deadline) {
+            val candidates=focusedRoots().filter { it.packageName?.toString()==packageName }
+                .flatMap(::descendants).filter { current ->
+                    (viewId!=null && current.viewIdResourceName==viewId) ||
+                        (expectedLabels.isNotEmpty() && labels(current).any { it in expectedLabels })
+                }
+            for(current in candidates) {
+                var target=current
+                while(!target.isClickable && target.parent!=null)target=target.parent
+                if(target.isEnabled && target.isClickable && target.performAction(AccessibilityNodeInfo.ACTION_CLICK))return
+            }
+            Thread.sleep(150)
+        }
+        Assert.fail("Native control did not accept its action: $packageName $viewId $expectedLabels")
     }
     private fun grantInstallSourceThroughSettings(settings:AccessibilityNodeInfo) {
         clickNative(settings)
@@ -105,9 +121,13 @@ class UpdateTest {
         instrumentation.uiAutomation.takeScreenshot()?.let { bitmap ->
             File(dir,"update-permission.png").outputStream().use { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it) };bitmap.recycle()
         }
-        instrumentation.uiAutomation.executeShellCommand("input keyevent 4").close()
-        val deadline=System.currentTimeMillis()+10000
+        val up=focusedRoots().filter { it.packageName?.toString()=="com.android.settings" }
+            .flatMap(::descendants).firstOrNull { "navigate up" in labels(it) }
+        Assert.assertNotNull("Install permission Settings must provide native Up navigation",up)
+        clickNative(up!!)
+        val deadline=System.currentTimeMillis()+15000
         while(focusedRoots().any { it.packageName?.toString()=="com.android.settings" } && System.currentTimeMillis()<deadline)Thread.sleep(150)
+        Assert.assertFalse("Settings must return to the installer/app",focusedRoots().any { it.packageName?.toString()=="com.android.settings" })
     }
     @Test fun verifiedApkRequiresNativeInstallerConfirmation() {
         // Open from the foreground Activity, as the production About updater does.
