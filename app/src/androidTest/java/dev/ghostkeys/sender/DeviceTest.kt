@@ -4,6 +4,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.*
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import org.junit.*
@@ -22,6 +23,7 @@ class DeviceTest {
         compose.mainClock.advanceTimeBy(2500)
         compose.waitForIdle()
         compose.onAllNodesWithContentDescription("GhostKeys",useUnmergedTree=true).assertCountEquals(0)
+        Assert.assertTrue("System navigation must use dark controls on the light background",WindowCompat.getInsetsController(compose.activity.window,compose.activity.window.decorView).isAppearanceLightNavigationBars)
         capture("sender")
         // Connection actions must remain one visible row on the narrow CI phone.
         val actions=listOf("Connect","Arm","Disarm","Disconnect")
@@ -52,6 +54,15 @@ class DeviceTest {
         compose.onNodeWithText("Undo").performScrollTo().performClick()
         compose.onNodeWithText("Words: 3  ·  Characters: 6").assertExists()
         hideKeyboard()
+        compose.onNodeWithText("Humanise").performScrollTo().performClick()
+        compose.onNodeWithTag("preference-Pause interval · N chars (0 = off)").performScrollTo().performTextReplacement("17")
+        compose.onNodeWithTag("preference-Min pause · ms").performScrollTo().performTextReplacement("500")
+        compose.onNodeWithTag("preference-Max pause · ms").performScrollTo().performTextReplacement("1500")
+        compose.onNodeWithTag("preference-Rate · % of letters").performScrollTo().performTextReplacement("8")
+        hideKeyboard()
+        compose.onNodeWithText("Typing preferences").performScrollTo()
+        capture("humanise")
+        compose.onNodeWithText("Timing").performScrollTo().performClick()
         compose.onNodeWithText("About").performScrollTo()
         compose.onNodeWithText("About").performClick()
         compose.onNodeWithText("Version ${BuildConfig.VERSION_NAME}").assertExists()

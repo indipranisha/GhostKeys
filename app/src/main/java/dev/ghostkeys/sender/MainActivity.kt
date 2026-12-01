@@ -17,6 +17,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.*
@@ -27,10 +28,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.TextRange
@@ -43,6 +52,8 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.core.view.WindowCompat
+import androidx.compose.ui.window.DialogWindowProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -59,6 +70,7 @@ class MainActivity:ComponentActivity() {
     private val callback=object:ConnectivityManager.NetworkCallback() { override fun onAvailable(network:Network) { runOnUiThread { vm.checkUpdate() } } }
     override fun onCreate(savedInstanceState:Bundle?) {
         installSplashScreen();super.onCreate(savedInstanceState)
+        WindowCompat.getInsetsController(window,window.decorView).isAppearanceLightNavigationBars=true
         connectivity=getSystemService(ConnectivityManager::class.java)
         connectivity.registerDefaultNetworkCallback(callback)
         setContent { MaterialTheme(colorScheme=lightColorScheme(primary=Teal,onPrimary=Color.White,surface=Color.White,background=Backdrop,onSurface=Ink,onBackground=Ink)) {
@@ -92,30 +104,58 @@ class MainActivity:ComponentActivity() {
         Image(painterResource(R.drawable.ghostkeys_logo),"GhostKeys",Modifier.height(height).aspectRatio(1f).scale(zoom.value))
     }
 }
-@Composable private fun GButton(label:String,onClick:()->Unit,enabled:Boolean=true,primary:Boolean=false,danger:Boolean=false,
-    modifier:Modifier=Modifier,compact:Boolean=false,stacked:Boolean=false) {
-    Button(onClick=onClick,enabled=enabled,modifier=modifier.defaultMinSize(minWidth=if(compact)0.dp else 58.dp,minHeight=if(compact)32.dp else 40.dp),
-        shape=RoundedCornerShape(4.dp),contentPadding=if(stacked)PaddingValues(horizontal=3.dp,vertical=3.dp)
-            else if(compact)PaddingValues(horizontal=6.dp,vertical=3.dp)else PaddingValues(horizontal=10.dp,vertical=6.dp),
-        colors=ButtonDefaults.buttonColors(containerColor=if(primary)Teal else if(danger)Color(0xfffff0ef) else Pale,
-            contentColor=if(primary)Color.White else if(danger)Red else Ink,disabledContainerColor=Color(0xffe2e8ec),disabledContentColor=Color(0xff52616b))) {
-        val icon=when(label) {
-            "Settings"->R.drawable.action_settings;"About"->R.drawable.action_about;"Quit"->R.drawable.action_quit
-            "Connect"->R.drawable.action_connect;"Disconnect"->R.drawable.action_disconnect;"Arm"->R.drawable.action_arm;"Disarm"->R.drawable.action_disarm
-            "Start / Resume"->R.drawable.action_start;"Pause"->R.drawable.action_pause;"Stop"->R.drawable.action_stop
-            "Cut"->R.drawable.action_cut;"Select all"->R.drawable.action_select_all;"Undo"->R.drawable.action_undo;"Copy"->R.drawable.action_copy;"Paste"->R.drawable.action_paste;"Clear"->R.drawable.action_clear;"Save"->R.drawable.action_save
-            "Repository"->R.drawable.action_repository;"Update","Check updates"->R.drawable.action_update
-            else->null
-        }
-        if(stacked) {
-            Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(2.dp)) {
-                if(icon!=null)Image(painterResource(icon),null,Modifier.size(14.dp))
-                Text(label,modifier=Modifier.fillMaxWidth(),fontSize=11.sp,lineHeight=14.sp,textAlign=androidx.compose.ui.text.style.TextAlign.Center)
+// Padding is 2% of the visible control width on each side, rounded to device pixels.
+@Composable private fun TightPadding(content:@Composable ()->Unit) {
+    Layout(content={Box(Modifier.padding(vertical=3.dp)) { content() }}) { items,constraints ->
+        val limit=if(constraints.hasBoundedWidth)(constraints.maxWidth*0.96f).toInt() else constraints.maxWidth
+        val child=items.single().measure(constraints.copy(minWidth=0,minHeight=0,maxWidth=limit))
+        val width=kotlin.math.ceil(child.width/0.96).toInt().coerceIn(constraints.minWidth,constraints.maxWidth)
+        layout(width,child.height) { child.placeRelative((width-child.width)/2,0) }
+    }
+}
+@Composable private fun LightNavigationBar() {
+    val view=LocalView.current
+    SideEffect {
+        view.post {
+            (view.parent as? DialogWindowProvider)?.window?.let { window ->
+                WindowCompat.getInsetsController(window,window.decorView).isAppearanceLightNavigationBars=true
             }
-        } else {
-            if(icon!=null) { Image(painterResource(icon),null,Modifier.size(if(compact)14.dp else 18.dp));Spacer(Modifier.width(if(compact)3.dp else 5.dp)) }
-            Text(label,fontSize=if(compact)12.sp else 13.sp)
         }
+    }
+}
+@Composable private fun GButton(label:String,onClick:()->Unit,enabled:Boolean=true,primary:Boolean=false,danger:Boolean=false,
+    modifier:Modifier=Modifier,compact:Boolean=false,stacked:Boolean=false,reduced:Boolean=false) {
+    val icon=when(label) {
+        "Settings"->R.drawable.action_settings;"About"->R.drawable.action_about;"Quit"->R.drawable.action_quit
+        "Connect"->R.drawable.action_connect;"Disconnect"->R.drawable.action_disconnect;"Arm"->R.drawable.action_arm;"Disarm"->R.drawable.action_disarm
+        "Start / Resume"->R.drawable.action_start;"Pause"->R.drawable.action_pause;"Stop"->R.drawable.action_stop
+        "Cut"->R.drawable.action_cut;"Select all"->R.drawable.action_select_all;"Undo"->R.drawable.action_undo;"Copy"->R.drawable.action_copy;"Paste"->R.drawable.action_paste;"Clear"->R.drawable.action_clear;"Save"->R.drawable.action_save
+        "Repository"->R.drawable.action_repository;"Update","Check updates"->R.drawable.action_update
+        else->null
+    }
+    val background=if(!enabled)Color(0xffe2e8ec)else if(primary)Teal else if(danger)Color(0xfffff0ef)else Pale
+    val foreground=if(!enabled)Color(0xff52616b)else if(primary)Color.White else if(danger)Red else Ink
+    if(compact||reduced) {
+        val font=if(compact){if(stacked)8.8.sp else 9.6.sp}else 10.4.sp
+        val imageSize=if(compact)10.5.dp else 13.5.dp
+        Surface(onClick=onClick,enabled=enabled,modifier=modifier.semantics { role=Role.Button },shape=RoundedCornerShape(4.dp),color=background,contentColor=foreground) {
+            TightPadding {
+                if(stacked) {
+                    Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(2.dp)) {
+                        if(icon!=null)Image(painterResource(icon),null,Modifier.size(imageSize))
+                        Text(label,Modifier.width(IntrinsicSize.Max),style=MaterialTheme.typography.labelLarge,fontSize=font,lineHeight=12.sp,maxLines=1)
+                    }
+                } else Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(3.dp)) {
+                    if(icon!=null)Image(painterResource(icon),null,Modifier.size(imageSize))
+                    Text(label,Modifier.width(IntrinsicSize.Max),style=MaterialTheme.typography.labelLarge,fontSize=font,lineHeight=14.sp,maxLines=1)
+                }
+            }
+        }
+    } else Button(onClick=onClick,enabled=enabled,modifier=modifier,shape=RoundedCornerShape(4.dp),contentPadding=PaddingValues(horizontal=10.dp,vertical=6.dp),
+        colors=ButtonDefaults.buttonColors(containerColor=if(primary)Teal else if(danger)Color(0xfffff0ef)else Pale,
+            contentColor=if(primary)Color.White else if(danger)Red else Ink,disabledContainerColor=Color(0xffe2e8ec),disabledContentColor=Color(0xff52616b))) {
+        if(icon!=null) { Image(painterResource(icon),null,Modifier.size(18.dp));Spacer(Modifier.width(5.dp)) }
+        Text(label,fontSize=13.sp)
     }
 }
 @Composable private fun Panel(title:String?=null,content:@Composable ColumnScope.()->Unit) {
@@ -165,8 +205,8 @@ class MainActivity:ComponentActivity() {
                 Tag("SSH: ${if(s.connected)"Connected" else "Disconnected"}",s.connected)
                 Tag("Receiver: ${when(s.armed){true->"Armed";false->"Disarmed";null->"Unavailable"}}",s.armed,s.armed==null)
             }
-            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(4.dp),verticalAlignment=Alignment.CenterVertically) {
-                val button=Modifier.weight(1f)
+            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(4.dp),verticalAlignment=Alignment.CenterVertically) {
+                val button=Modifier
                 GButton("Connect",vm::connect,!s.connected&&!s.busy&&!s.downloading,primary=true,modifier=button,compact=true,stacked=true)
                 GButton("Arm",{vm.control("arm")},s.connected&&!s.busy&&s.armed!=true,modifier=button,compact=true,stacked=true)
                 GButton("Disarm",{vm.control("disarm")},s.connected&&!s.busy&&s.armed==true,danger=true,modifier=button,compact=true,stacked=true)
@@ -216,8 +256,8 @@ class MainActivity:ComponentActivity() {
         Panel("Typing preferences") {
             Row(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
                 for((name,selected)in listOf("Timing" to false,"Humanise" to true)) {
-                    Surface(onClick={humanise=selected},shape=RoundedCornerShape(6.dp),color=if(humanise==selected)Teal else Pale) {
-                        Text(name,color=if(humanise==selected)Color.White else Ink,modifier=Modifier.padding(horizontal=14.dp,vertical=9.dp))
+                    Surface(onClick={humanise=selected},modifier=Modifier.semantics { role=Role.Tab },shape=RoundedCornerShape(6.dp),color=if(humanise==selected)Teal else Pale) {
+                        TightPadding { Text(name,Modifier.width(IntrinsicSize.Max),fontSize=12.8.sp,lineHeight=16.sp,color=if(humanise==selected)Color.White else Ink) }
                     }
                 }
             }
@@ -226,14 +266,16 @@ class MainActivity:ComponentActivity() {
                 NumberField("Words per minute · 1–400",c.wpm,!s.sending) { vm.config(c.copy(wpm=it)) }
                 NumberField("Start countdown · ms",c.countdown,!s.sending) { vm.config(c.copy(countdown=it)) }
             } else {
-                NumberField("Pause interval · N chars (0 = off)",c.frequency,!s.sending) { vm.config(c.copy(frequency=it)) }
+                NumberField("Pause interval · N chars (0 = off)",c.frequency,!s.sending,compact=true) { vm.config(c.copy(frequency=it)) }
                 Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                    Box(Modifier.weight(1f)) { NumberField("Min pause · ms",c.pauseMin,!s.sending) { vm.config(c.copy(pauseMin=it)) } }
-                    Box(Modifier.weight(1f)) { NumberField("Max pause · ms",c.pauseMax,!s.sending) { vm.config(c.copy(pauseMax=it)) } }
+                    Box(Modifier.weight(1f)) { NumberField("Min pause · ms",c.pauseMin,!s.sending,compact=true) { vm.config(c.copy(pauseMin=it)) } }
+                    Box(Modifier.weight(1f)) { NumberField("Max pause · ms",c.pauseMax,!s.sending,compact=true) { vm.config(c.copy(pauseMax=it)) } }
                 }
-                Toggle("Random pause interval (1–N chars)",c.randomPauses,!s.sending) { vm.config(c.copy(randomPauses=it)) }
-                Toggle("Introduce typing mistakes",c.mistakes,!s.sending) { vm.config(c.copy(mistakes=it)) }
-                NumberField("Rate · % of letters",c.mistakeRate,!s.sending) { vm.config(c.copy(mistakeRate=it)) }
+                Column(verticalArrangement=Arrangement.spacedBy(2.4.dp)) {
+                    Toggle("Random pause interval (1–N chars)",c.randomPauses,!s.sending) { vm.config(c.copy(randomPauses=it)) }
+                    Toggle("Introduce typing mistakes",c.mistakes,!s.sending) { vm.config(c.copy(mistakes=it)) }
+                }
+                NumberField("Rate · % of letters",c.mistakeRate,!s.sending,compact=true) { vm.config(c.copy(mistakeRate=it)) }
             }
         }
         FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
@@ -249,15 +291,31 @@ class MainActivity:ComponentActivity() {
     }
     if(settings)SettingsDialog(s,vm,onClose={settings=false})
     if(about)AboutDialog(s,vm,onClose={about=false})
-    s.hostPrompt?.let { prompt -> AlertDialog(onDismissRequest={vm.hostAnswer(false)},title={Text("Trust SSH host?")},text={SelectionContainer { Text(prompt) }},
+    s.hostPrompt?.let { prompt -> AlertDialog(onDismissRequest={vm.hostAnswer(false)},title={LightNavigationBar();Text("Trust SSH host?")},text={SelectionContainer { Text(prompt) }},
         confirmButton={GButton("Trust host",{vm.hostAnswer(true)},primary=true)},dismissButton={GButton("Cancel",{vm.hostAnswer(false)})}) }
 }
-@Composable private fun NumberField(label:String,value:Int,enabled:Boolean=true,onChange:(Int)->Unit) {
-    var raw by remember { mutableStateOf(value.toString()) }
-    OutlinedTextField(raw,{raw=it;onChange(it.toIntOrNull() ?: -1)},Modifier.fillMaxWidth(),enabled=enabled,label={Text(label,fontSize=12.sp)},singleLine=true,keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Number))
+@Composable private fun CompactField(label:String,value:String,change:(String)->Unit,modifier:Modifier=Modifier,
+    enabled:Boolean=true,secret:Boolean=false,numeric:Boolean=false,tag:String) {
+    var focused by remember { mutableStateOf(false) }
+    Column(modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(2.dp)) {
+        Text(label,fontSize=12.sp,lineHeight=14.sp,color=if(enabled)Muted else Color(0xff89969e))
+        BasicTextField(value,change,Modifier.fillMaxWidth().testTag(tag).semantics { contentDescription=label }
+            .onFocusChanged { focused=it.isFocused }
+            .border(1.dp,if(focused)Teal else Color(0xffa9b6c0),RoundedCornerShape(4.dp))
+            .background(if(enabled)Color.White else Pale,RoundedCornerShape(4.dp)).padding(horizontal=8.dp,vertical=4.dp),
+            enabled=enabled,singleLine=true,textStyle=MaterialTheme.typography.bodyLarge.copy(color=if(enabled)Ink else Muted),cursorBrush=SolidColor(Teal),
+            visualTransformation=if(secret)PasswordVisualTransformation()else VisualTransformation.None,
+            keyboardOptions=KeyboardOptions(keyboardType=if(secret)KeyboardType.Password else if(numeric)KeyboardType.Number else KeyboardType.Text),
+            decorationBox={inner -> Box(Modifier.fillMaxWidth().heightIn(min=25.6.dp),contentAlignment=Alignment.CenterStart) { inner() }})
+    }
 }
-@Composable private fun Toggle(label:String,value:Boolean,enabled:Boolean=true,onChange:(Boolean)->Unit) {
-    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) { Checkbox(value,onChange,enabled=enabled);Text(label,fontSize=13.sp) }
+@Composable private fun NumberField(label:String,value:Int,enabled:Boolean=true,compact:Boolean=false,onChange:(Int)->Unit) {
+    var raw by remember { mutableStateOf(value.toString()) }
+    if(compact)CompactField(label,raw,{raw=it;onChange(it.toIntOrNull() ?: -1)},enabled=enabled,numeric=true,tag="preference-$label")
+    else OutlinedTextField(raw,{raw=it;onChange(it.toIntOrNull() ?: -1)},Modifier.fillMaxWidth(),enabled=enabled,label={Text(label,fontSize=12.sp)},singleLine=true,keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Number))
+}
+@Composable private fun Toggle(label:String,value:Boolean,enabled:Boolean=true,textSize:androidx.compose.ui.unit.TextUnit=13.sp,onChange:(Boolean)->Unit) {
+    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) { Checkbox(value,onChange,enabled=enabled);Text(label,fontSize=textSize) }
 }
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable private fun SettingsDialog(s:ScreenState,vm:SenderViewModel,onClose:()->Unit) {
@@ -274,6 +332,7 @@ class MainActivity:ComponentActivity() {
         }
     }catch(e:Exception){error=e.message ?: "Could not import key"} }
     BasicAlertDialog(onDismissRequest=onClose) {
+        LightNavigationBar()
         Surface(shape=RoundedCornerShape(12.dp),color=Backdrop) {
             Column(Modifier.heightIn(max=660.dp).verticalScroll(rememberScrollState()).padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
                 Text("Connection settings",style=MaterialTheme.typography.titleMedium)
@@ -292,10 +351,10 @@ class MainActivity:ComponentActivity() {
                 }
                 Field("GitHub token · private repository updates",github,{github=it},secret=true)
                 Text("Optional: fine-grained token with read-only Contents access to indipranisha/GhostKeys. Never share it with the receiver.",fontSize=11.sp,color=Muted)
-                Toggle("Remember secrets in Android Keystore",rememberSecrets,onChange={rememberSecrets=it})
+                Toggle("Remember secrets in Android Keystore",rememberSecrets,textSize=7.8.sp,onChange={rememberSecrets=it})
                 if(error.isNotBlank())Text(error,color=Red,fontSize=12.sp)
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.End) {
-                    GButton("Cancel",onClose)
+                    GButton("Cancel",onClose,reduced=true)
                     Spacer(Modifier.width(8.dp))
                     GButton("Save",{
                         try {
@@ -303,20 +362,18 @@ class MainActivity:ComponentActivity() {
                             c.validate(true)
                             if(vm.save(c,Secrets(password,token,key,github.trim()),rememberSecrets))onClose()else error=vm.state.value.status
                         }catch(e:Exception){error=e.message ?: "Check settings"}
-                    },primary=true)
+                    },primary=true,reduced=true)
                 }
             }
         }
     }
 }
 @Composable private fun Field(label:String,value:String,change:(String)->Unit,modifier:Modifier=Modifier,secret:Boolean=false,numeric:Boolean=false) {
-    OutlinedTextField(value,change,modifier.fillMaxWidth().testTag("settings-$label"),label={Text(label,fontSize=12.sp)},singleLine=true,
-        visualTransformation=if(secret)PasswordVisualTransformation()else VisualTransformation.None,
-        keyboardOptions=KeyboardOptions(keyboardType=if(secret)KeyboardType.Password else if(numeric)KeyboardType.Number else KeyboardType.Text))
+    CompactField(label,value,change,modifier,secret=secret,numeric=numeric,tag="settings-$label")
 }
 @Composable private fun AboutDialog(s:ScreenState,vm:SenderViewModel,onClose:()->Unit) {
     val context=androidx.compose.ui.platform.LocalContext.current
-    AlertDialog(onDismissRequest=onClose,title={Row(verticalAlignment=Alignment.CenterVertically) {
+    AlertDialog(onDismissRequest=onClose,title={LightNavigationBar();Row(verticalAlignment=Alignment.CenterVertically) {
         Image(painterResource(R.drawable.ghostkeys_logo),"GhostKeys logo",Modifier.size(64.dp));Column(Modifier.padding(start=10.dp)) {Text("GhostKeys");Text("Version ${BuildConfig.VERSION_NAME}",fontSize=13.sp)}
     }},text={Column(verticalArrangement=Arrangement.spacedBy(10.dp)) {
         Text("GhostKeys - Send text over SSH. Watch it type.")

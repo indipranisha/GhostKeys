@@ -2,10 +2,16 @@
 
 ## Unreleased
 
+- Use dark system navigation controls on a light background in the app and its dialogs.
+- Reduce the requested action text by 20% and icon height by 25%, with 2% horizontal padding per side and content-sized visible buttons.
+- Reduce Timing/Humanise text by 20% and keep their 6dp corners; tabs remain text-only.
+- Use 33.6dp minimum input frames (40% below 56dp) for Humanise and Settings, with external labels and room to grow for accessibility fonts.
+- Reduce the gap between the two Humanise option rows by 70% and Remember secrets text by 40%.
+
 - Keep compact Connect, Arm, Disarm and Disconnect actions in one row on Android.
 - Reduce clipboard button padding, labels and icon sizes while retaining Android touch targets.
 - Check narrow-phone toolbar alignment, unclipped labels and all six editing actions in native UI tests.
-- Verified the 320dp layout on Android 8, 15 and 16: five unit tests and eight native checks per emulator passed ([CI](https://github.com/indipranisha/GhostKeys/actions/runs/46498165752)).
+- Previous compact-toolbar verification: Android 8, 15 and 16, five unit tests and eight native checks per emulator passed ([CI](https://github.com/indipranisha/GhostKeys/actions/runs/46498165752)).
 
 ## 1.3.1
 
