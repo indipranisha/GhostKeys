@@ -112,13 +112,25 @@ class DeviceTest {
         signature.initVerify(pair.public);signature.update("fixture".toByteArray());Assert.assertTrue(signature.verify(signed))
     }
     private fun hideKeyboard() {
-        compose.runOnUiThread {
-            val window=compose.activity.window
-            WindowInsetsControllerCompat(window,window.decorView).hide(WindowInsetsCompat.Type.ime())
+        // A settings Dialog owns a different Window from activity.window.
+        // Dismiss the actual system IME, using synchronous native input dispatch.
+        val automation=InstrumentationRegistry.getInstrumentation().uiAutomation
+        val flags=automation.serviceInfo.flags
+        automation.serviceInfo=automation.serviceInfo.apply {
+            this.flags=this.flags or android.accessibilityservice.AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
         }
-        compose.waitUntil(10000) {
-            androidx.core.view.ViewCompat.getRootWindowInsets(compose.activity.window.decorView)
-                ?.isVisible(WindowInsetsCompat.Type.ime())!=true
+        try {
+            fun imeVisible()=automation.windows.any { it.type==android.view.accessibility.AccessibilityWindowInfo.TYPE_INPUT_METHOD }
+            if(imeVisible()) {
+                val now=android.os.SystemClock.uptimeMillis()
+                Assert.assertTrue(automation.injectInputEvent(android.view.KeyEvent(now,now,android.view.KeyEvent.ACTION_DOWN,android.view.KeyEvent.KEYCODE_BACK,0),true))
+                Assert.assertTrue(automation.injectInputEvent(android.view.KeyEvent(now,now,android.view.KeyEvent.ACTION_UP,android.view.KeyEvent.KEYCODE_BACK,0),true))
+                val deadline=System.currentTimeMillis()+10000
+                while(imeVisible() && System.currentTimeMillis()<deadline)Thread.sleep(100)
+                Assert.assertFalse("The focused window's system keyboard must close",imeVisible())
+            }
+        } finally {
+            automation.serviceInfo=automation.serviceInfo.apply { this.flags=flags }
         }
         compose.waitForIdle()
     }

@@ -80,13 +80,18 @@ class UpdateTest {
         val packageName=node.packageName?.toString()
         val viewId=node.viewIdResourceName
         val expectedLabels=labels(node).toSet()
+        val className=node.className?.toString()
+        val checkable=node.isCheckable
+        val checked=node.isChecked
         val deadline=System.currentTimeMillis()+10000
         // Native task transitions invalidate cached accessibility nodes, including during screenshots.
         while(System.currentTimeMillis()<deadline) {
             val candidates=focusedRoots().filter { it.packageName?.toString()==packageName }
                 .flatMap(::descendants).filter { current ->
                     (viewId!=null && current.viewIdResourceName==viewId) ||
-                        (expectedLabels.isNotEmpty() && labels(current).any { it in expectedLabels })
+                        (expectedLabels.isNotEmpty() && labels(current).any { it in expectedLabels }) ||
+                        (viewId==null && expectedLabels.isEmpty() && checkable && current.isCheckable &&
+                            current.className?.toString()==className && current.isChecked==checked)
                 }
             for(current in candidates) {
                 var target=current
