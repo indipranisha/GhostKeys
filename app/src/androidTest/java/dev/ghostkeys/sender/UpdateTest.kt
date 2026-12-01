@@ -2,7 +2,6 @@ package dev.ghostkeys.sender
 
 import android.view.accessibility.AccessibilityNodeInfo
 import android.accessibilityservice.AccessibilityServiceInfo
-import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import okhttp3.mockwebserver.MockResponse
@@ -164,8 +163,9 @@ class UpdateTest {
         automation.serviceInfo=automation.serviceInfo.apply {
             flags=flags or AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS or AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS
         }
+        val activity=instrumentation.startActivitySync(android.content.Intent(context,MainActivity::class.java)
+            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK))
         try {
-            ActivityScenario.launch(MainActivity::class.java).use { scenario ->
                 instrumentation.waitForIdleSync()
                 val foregroundDeadline=System.currentTimeMillis()+15000
                 while(automation.rootInActiveWindow?.packageName?.toString()!=context.packageName && System.currentTimeMillis()<foregroundDeadline)Thread.sleep(100)
@@ -178,7 +178,7 @@ class UpdateTest {
                 val intent=update.install(staged)
                 Assert.assertEquals("content",intent.data!!.scheme)
                 Assert.assertTrue(intent.flags and android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION != 0)
-                scenario.onActivity { it.startActivity(intent) }
+                instrumentation.runOnMainSync { activity.startActivity(intent) }
                 var cancel:AccessibilityNodeInfo?=null
                 val visible=mutableListOf<String>()
                 val deadline=System.currentTimeMillis()+60000
@@ -198,7 +198,7 @@ class UpdateTest {
                             Assert.assertNotNull("Unknown-source warning must offer Settings",settings)
                             grantInstallSourceThroughSettings(settings!!)
                             grantedThroughSettings=true
-                            if(focusedRoots().any { it.packageName?.toString()==context.packageName })scenario.onActivity { it.startActivity(intent) }
+                            if(focusedRoots().any { it.packageName?.toString()==context.packageName })instrumentation.runOnMainSync { activity.startActivity(intent) }
                         }
                     }
                     if(cancel==null)Thread.sleep(200)
@@ -210,7 +210,6 @@ class UpdateTest {
                 }
                 Assert.assertNotNull("Android must show explicit Install/Update/Reinstall and Cancel confirmation. "+visible.joinToString("; "),cancel)
                 clickNative(cancel!!)
-            }
         } finally {
             val diagnostics=File(context.getExternalFilesDir(null),"screenshots").apply { mkdirs() }
             File(diagnostics,"update-final-window.txt").writeText(focusedRoots().joinToString("\n") { root ->
@@ -223,6 +222,9 @@ class UpdateTest {
             }
             if(focusedRoots().any { it.packageName?.toString()?.contains("packageinstaller")==true })automation.executeShellCommand("input keyevent 4").close()
             automation.serviceInfo=automation.serviceInfo.apply { flags=originalFlags }
+            // Native installer/Settings tasks can invalidate ActivityScenario's lifecycle tracker.
+            // finish() is idempotent for an Activity the OS has already finished.
+            instrumentation.runOnMainSync { if(!activity.isFinishing && !activity.isDestroyed)activity.finish() }
         }
     }
 }
