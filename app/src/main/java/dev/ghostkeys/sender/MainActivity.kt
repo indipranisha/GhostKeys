@@ -34,6 +34,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
@@ -175,6 +176,7 @@ class MainActivity:ComponentActivity() {
     var about by rememberSaveable { mutableStateOf(false) }
     var humanise by rememberSaveable { mutableStateOf(false) }
     val clipboard=LocalClipboardManager.current
+    val focusManager=LocalFocusManager.current
     var editorValue by remember { mutableStateOf(TextFieldValue(s.text)) }
     val history=remember { mutableStateListOf<TextFieldValue>() }
     fun edit(next:TextFieldValue) {
@@ -193,9 +195,9 @@ class MainActivity:ComponentActivity() {
             Column(Modifier.weight(1f).padding(start=8.dp)) { Text("GhostKeys",style=MaterialTheme.typography.titleLarge);Text("Sender / Compose and send",fontSize=11.sp,color=Muted) }
         }
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-            GButton("Settings",{settings=true},enabled=!s.connected&&!s.busy&&!s.sending&&!s.downloading)
+            GButton("Settings",{focusManager.clearFocus();settings=true},enabled=!s.connected&&!s.busy&&!s.sending&&!s.downloading)
             Box {
-                GButton("About",{about=true})
+                GButton("About",{focusManager.clearFocus();about=true})
                 if(s.update!=null)Box(Modifier.align(Alignment.TopEnd).padding(3.dp).size(8.dp).background(Teal,RoundedCornerShape(50)))
             }
             GButton("Quit",onQuit,enabled=!s.downloading)
@@ -256,7 +258,7 @@ class MainActivity:ComponentActivity() {
         Panel("Typing preferences") {
             Row(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
                 for((name,selected)in listOf("Timing" to false,"Humanise" to true)) {
-                    Surface(onClick={humanise=selected},modifier=Modifier.semantics { role=Role.Tab },shape=RoundedCornerShape(6.dp),color=if(humanise==selected)Teal else Pale) {
+                    Surface(onClick={focusManager.clearFocus();humanise=selected},modifier=Modifier.semantics { role=Role.Tab },shape=RoundedCornerShape(6.dp),color=if(humanise==selected)Teal else Pale) {
                         TightPadding { Text(name,Modifier.width(IntrinsicSize.Max),fontSize=12.8.sp,lineHeight=16.sp,color=if(humanise==selected)Color.White else Ink) }
                     }
                 }

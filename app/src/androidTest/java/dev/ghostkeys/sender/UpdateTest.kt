@@ -1,6 +1,7 @@
 package dev.ghostkeys.sender
 
 import android.view.accessibility.AccessibilityNodeInfo
+import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import okhttp3.mockwebserver.MockResponse
@@ -63,6 +64,12 @@ class UpdateTest {
         }
     }
     @Test fun verifiedApkRequiresNativeInstallerConfirmation() {
+        // The real updater opens from a visible app. Do not depend on a previous test's window.
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            instrumentation.waitForIdleSync()
+            val foregroundDeadline=System.currentTimeMillis()+15000
+            while(instrumentation.uiAutomation.rootInActiveWindow?.packageName?.toString()!=context.packageName && System.currentTimeMillis()<foregroundDeadline)Thread.sleep(100)
+            Assert.assertEquals(context.packageName,instrumentation.uiAutomation.rootInActiveWindow?.packageName?.toString())
         val bytes=File(context.applicationInfo.sourceDir).readBytes()
         val update=Updates(context,api,BuildConfig.VERSION_CODE-1L)
         body(bytes)
@@ -93,5 +100,6 @@ class UpdateTest {
         var button=cancel!!
         while(!button.isClickable && button.parent!=null)button=button.parent
         Assert.assertTrue(button.performAction(AccessibilityNodeInfo.ACTION_CLICK))
+        }
     }
 }

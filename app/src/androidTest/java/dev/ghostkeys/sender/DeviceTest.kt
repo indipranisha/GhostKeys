@@ -68,8 +68,9 @@ class DeviceTest {
         compose.onNodeWithText("Version ${BuildConfig.VERSION_NAME}").assertExists()
         capture("about")
         compose.onNodeWithText("Close").performClick()
-        compose.waitUntil(5000) { compose.onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty() && compose.activity.hasWindowFocus() }
+        compose.waitUntil(10000) { compose.onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty() }
         hideKeyboard()
+        compose.waitUntil(10000) { compose.activity.hasWindowFocus() }
         compose.onNodeWithText("Settings").performScrollTo()
         compose.waitUntil(5000) { runCatching { compose.onNodeWithText("Settings").assertIsDisplayed() }.isSuccess }
         compose.onNodeWithText("Settings").performClick()
@@ -83,7 +84,9 @@ class DeviceTest {
         hideKeyboard()
         compose.onNode(isToggleable()).performScrollTo().assertIsOn().performClick()
         hideKeyboard()
-        compose.onNodeWithText("Save").performScrollTo().performClick()
+        compose.onNodeWithText("Save").performScrollTo()
+        capture("settings-actions")
+        compose.onNodeWithText("Save").performClick()
         compose.waitUntil(5000) { compose.onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty() }
         hideKeyboard()
         compose.onNodeWithText("Settings").performScrollTo().performClick()
