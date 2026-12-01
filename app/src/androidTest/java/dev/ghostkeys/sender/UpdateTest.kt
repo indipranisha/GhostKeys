@@ -147,9 +147,11 @@ class UpdateTest {
         }
         val settingsRoots=focusedRoots().filter { it.packageName?.toString()=="com.android.settings" }
         if(settingsRoots.isNotEmpty()) {
-            val up=settingsRoots.flatMap(::descendants).firstOrNull { "navigate up" in labels(it) }
-            Assert.assertNotNull("Install permission Settings must provide native Up navigation",up)
-            clickNative(up!!)
+            // Android 15 Settings exposes a non-clickable Compose Up label whose parent
+            // bounds cover the toolbar. Use synchronous system Back instead of guessing a tap.
+            val now=android.os.SystemClock.uptimeMillis()
+            Assert.assertTrue(instrumentation.uiAutomation.injectInputEvent(android.view.KeyEvent(now,now,android.view.KeyEvent.ACTION_DOWN,android.view.KeyEvent.KEYCODE_BACK,0),true))
+            Assert.assertTrue(instrumentation.uiAutomation.injectInputEvent(android.view.KeyEvent(now,now,android.view.KeyEvent.ACTION_UP,android.view.KeyEvent.KEYCODE_BACK,0),true))
             val deadline=System.currentTimeMillis()+15000
             while(focusedRoots().any { it.packageName?.toString()=="com.android.settings" } && System.currentTimeMillis()<deadline)Thread.sleep(150)
             Assert.assertFalse("Settings must return to the installer/app",focusedRoots().any { it.packageName?.toString()=="com.android.settings" })
