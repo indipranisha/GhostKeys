@@ -10,16 +10,28 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.11', '3.13']
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
-          python-version: '3.13'
+          python-version: ${{ matrix.python }}
       - name: Install X11 test prerequisites
         run: sudo apt-get update && sudo apt-get install -y xvfb xauth python3-tk xdotool picom
       - name: Install application dependencies
         shell: bash
         run: python -m pip install -r requirements-app.txt
+      - name: Verify resolved dependencies
+        shell: bash
+        run: |
+          python -m pip check
+          python -m pip list --format=json > python-environment.json
+      - name: Parse installer shell scripts
+        shell: bash
+        run: for file in *.sh; do bash -n "$file"; done
       - name: Verify Python syntax
         shell: bash
         run: python -m compileall -q .
@@ -28,8 +40,21 @@ jobs:
         run: |
           set -o pipefail
           xvfb-run -a python -m unittest discover -v 2>&1 | tee test-results.txt
+      - uses: actions/checkout@v7
+        with:
+          ref: receiver-linux
+          path: receiver-source
+      - name: Modern OpenSSH password, encrypted key and host trust acceptance
+        shell: bash
+        run: |
+          bash tools/start-ssh-fixture.sh
+          python tools/ssh_acceptance.py
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: sender-linux-test-results
-          path: test-results.txt
+          name: sender-linux-test-results-${{ matrix.python }}
+          path: |
+            test-results.txt
+            python-environment.json
+            /tmp/gk-ssh/receiver.log
+            /tmp/gk-ssh/sshd.log

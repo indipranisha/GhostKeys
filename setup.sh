@@ -3,6 +3,7 @@ set -euo pipefail
 
 project_name="SSH HID Keyboard"
 mode="${1:---install}"
+python_runtime="${SSH_HID_KEYBOARD_PYTHON:-${LAN_KEYBOARD_PYTHON:-python3}}"
 if [[ "$mode" != "--install" && "$mode" != "--check" ]]; then
   echo "Usage: $0 [--install|--check]" >&2
   exit 64
@@ -70,7 +71,7 @@ fi
 if [[ "$mode" == "--check" ]]; then
   section "Dependency check"
   failed=0
-  for command_name in python3 ssh ip; do
+  for command_name in "$python_runtime" ssh ip; do
     if command -v "$command_name" >/dev/null 2>&1; then
       echo "PASS: $command_name"
     else
@@ -78,10 +79,10 @@ if [[ "$mode" == "--check" ]]; then
       failed=1
     fi
   done
-  if python3 -c 'import sys, tkinter, venv; assert sys.version_info >= (3, 10)' >/dev/null 2>&1; then
-    echo "PASS: Python 3.10+, Tk and venv"
+  if "$python_runtime" -c 'import sys, tkinter, venv; assert sys.version_info >= (3, 11)' >/dev/null 2>&1; then
+    echo "PASS: Python 3.11+, Tk and venv"
   else
-    echo "FAIL: Python 3.10+, Tk or venv"
+    echo "FAIL: Python 3.11+, Tk or venv"
     failed=1
   fi
   if have_default_route; then echo "PASS: default route"; else echo "FAIL: no default route"; failed=1; fi
@@ -178,7 +179,7 @@ fi
 
 section "Validation"
 failure=0
-python3 -c 'import sys, tkinter, venv; assert sys.version_info >= (3, 10)' && echo "PASS: Python, Tk and venv" || failure=1
+"$python_runtime" -c 'import sys, tkinter, venv; assert sys.version_info >= (3, 11)' && echo "PASS: Python, Tk and venv" || failure=1
 ssh -V 2>&1 | head -n 1
 ip -brief link
 missing_pci_drivers="$(lspci -nnk | awk '

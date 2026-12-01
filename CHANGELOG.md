@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.0.0 — Stable
+
+- **Breaking requirement:** desktop roles now require Python 3.11+ with Tk so installers can use patched Pillow 13. Python 3.10 installations must upgrade their interpreter and recreate only the app virtual environment before updating.
+- Require Pillow 13 and Paramiko 5.1+ for current dependency security fixes; legacy RSA/SHA-1-only SSH servers must be upgraded. Existing configuration/credential-store identities and the receiver wire protocol are preserved.
+- Reject unsupported Python before an in-app update changes files; installers reject an old virtual environment before copying application files.
+- Validate both the Python 3.11 support floor and Python 3.13 with the native role suites and dependency checks.
+- Align all six role versions and publish the Android compact controls, shorter fields and navigation-contrast fixes with patched Bouncy Castle.
+- Include the shared RELEASE_WORKFLOW.md and current installation, permission, migration and release-evidence documentation.
+
 ## 1.3.1
 
 - Keep the confirmed update dot during offline retry failures; clear it only after a successful current-version check.

@@ -1,4 +1,5 @@
-paramiko>=3.5,<5
+-c requirements-constraints.txt
+paramiko>=5.1,<6
 keyring>=25,<26
 pystray>=0.19.5,<0.20
-Pillow>=10,<13
+Pillow>=13.0,<14

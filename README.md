@@ -2,7 +2,7 @@
 
 # GhostKeys — Linux Sender
 
-Version **1.3.1** · Private repository · Role branch `sender-linux`
+Version **2.0.0** · Private repository · Role branch `sender-linux`
 
 **GhostKeys - Send text over SSH. Watch it type.**
 
@@ -24,7 +24,7 @@ cd ssh-hid-keyboard-sender
 
 Double-click **GhostKeys Sender** on the Desktop or application menu. If asked, choose **Allow Launching**. Keep the original checkout for in-app updates.
 
-See [INSTALLATION.md](INSTALLATION.md) for additional installer details. Desktop prerequisites include Python 3.10+ with Tk and the role-specific system packages; the installer creates a private virtual environment and installs Python requirements.
+See [INSTALLATION.md](INSTALLATION.md) for additional installer details. Desktop prerequisites include Python 3.11+ with Tk and the role-specific system packages; the installer creates a private virtual environment and installs Python requirements.
 
 ## Required permissions and first run
 
@@ -79,6 +79,14 @@ See [TEST_REPORT.md](TEST_REPORT.md), [CHANGELOG.md](CHANGELOG.md) and the relea
 
 Developer: **Progressive Prateek (@indipranisha)**. Repository: [GhostKeys](https://github.com/indipranisha/GhostKeys).
 
-## 1.3.1 update-status fix
+## 2.0.0 update-status fix
 
 Once a newer stable release has been confirmed, its About dot stays visible during an offline retry. About reports the check error, and retries continue; a successful check clears the dot when no newer release remains. Private Git credentials are still required. Update from your existing role branch, fully Quit the tray instance and reopen the launcher. Configuration paths and OS permissions are unchanged.
+
+## Migration to 2.0.0
+
+Desktop roles require **Python 3.11+ with Tk** for patched Pillow 13. Existing Python 3.11/3.13 installations can use About → Check for updates, then fully Quit/reopen. On Python 3.10, install a supported interpreter first, Quit the app, back up and rename only its `.venv` directory, then rerun the original role installer. Keep the surrounding app directory, source checkout and OS credential store: tokens, protected credentials and settings live outside `.venv`. Installers refuse to overwrite an installation whose existing virtual environment is too old. A 1.3.x updater may report dependency installation failure until this manual interpreter migration is completed; it does not replace the installed application files on that failure. macOS may require Accessibility approval for the new interpreter.
+
+The release pins the audited dependency versions in `requirements-constraints.txt`; installers and updates refresh the dependency graph to those versions. The desktop sender now uses Paramiko 5.1+; the SSH server must support modern signatures such as Ed25519 or RSA-SHA2. Upgrade a legacy RSA/SHA-1-only server. The GhostKeys receiver protocol is unchanged and 1.3.1 peers remain wire-compatible. Android still supports Android 8.0+ (API 26). The signed Android 2.0.0 APK installs over the official 1.3.1 APK without uninstalling.
+
+The stable [2.0.0 release](https://github.com/indipranisha/GhostKeys/releases/tag/v2.0.0) provides the signed Android APK, separate role source archives, checksums and exact CI/security/upgrade evidence. Physical all-device certification and an unlimited soak test are outside the acceptance matrix.
