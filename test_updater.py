@@ -30,6 +30,16 @@ class UpdaterTests(unittest.TestCase):
             if args[0]=='git':return real_run(args,**kwargs)
             return subprocess.CompletedProcess(args,desktop_result if str(args[1]).endswith('desktop.py') else 0,'','')
         with patch.object(updater.subprocess,'run',side_effect=execute):return updater.run(self.app,lambda message:None)
+    def test_unsupported_python_preserves_source_and_installation(self):
+        head=self.git('rev-parse','HEAD')
+        with patch.object(updater.sys,'version_info',(3,10,99)), patch.object(updater,'git') as git_call:
+            with self.assertRaisesRegex(updater.UpdateError,'Python 3.11'):
+                updater.run(self.app,lambda message:None)
+            git_call.assert_not_called()
+        self.assertEqual(head,self.git('rev-parse','HEAD'))
+        self.assertEqual((self.app/'VERSION').read_text(),'0.0.0\n')
+        self.assertEqual((self.app/'receiver-token').read_text(),'preserve-this-secret')
+
     def test_update_and_preserve_secrets(self):
         result=self.run_update()
         self.assertIn('99.0.0',result);self.assertEqual((self.app/'VERSION').read_text(),'99.0.0\n')

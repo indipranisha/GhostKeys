@@ -1,15 +1,9 @@
-# GhostKeys 1.3.1 — receiver-macos verification
+# GhostKeys 2.0.0 — receiver-macos verification coverage
 
-The native role suite verifies protocol/ownership, manual arming, transfer counts, clipboard/settings, tray restore, launcher lifetime/fallback, UI geometry/contrast and updater rollback as applicable to this role. Native platform-specific skips are explicit in CI logs and are not physical input tests.
+Release acceptance runs the native role suite on Python 3.11 (the new support floor) and Python 3.13, with syntax and dependency consistency checks. Coverage includes protocol/ownership, manual arming, intended transfer counts, clipboard/settings, tray restore, launcher lifecycle/fallback, geometry/contrast and updater rollback as applicable to this role. Platform/permission skips are explicit and are not physical input tests.
 
-The new update-status regression confirms that a successful newer-version discovery creates the About dot, an offline retry preserves the known version/dot while displaying the error and using the retry interval, and a subsequent successful current-version check clears the dot. Worker threads must not access GUI state. Existing Git-fixture tests cover stable-tag filtering and source/installed-version preservation.
+The new updater regression rejects Python 3.10 before Git or installation changes and preserves configuration/token files. Installers enforce the same floor and reject an existing old virtual environment before copying runtime files. Pillow 13 and, for senders, Paramiko 5.1 replace dependency versions with published advisories. Existing runtime tests are reused as the baseline; fresh native matrices validate the changed dependency set and final release commit.
 
-All release gates, exact source commits/trees and workflow results are recorded in the release verification.json. README and INSTALLATION.md cover installation, required permissions and known-issue resolutions. Native GUI checks and developer review are not a participant usability study, physical all-hardware certification or an unlimited soak guarantee. The application does not provide physical USB HID, firmware/UEFI or secure-desktop input.
+Use the stable release's `verification.json`, `TEST_REPORT.md` and `security-report.json` for exact final commits/trees, counts, skips, CI results, audit snapshots and artifacts. The shared RELEASE_WORKFLOW.md defines publication gates. README and INSTALLATION.md cover installation, OS permissions, Python/SSH migration and known-issue resolutions.
 
-The 1.3.0 release remains available with its original evidence; this patch preserves wire compatibility and the established 6px tabs/4px buttons.
-
-## Completed 1.3.1 results
-
-**PASS** — [native receiver-macos CI](https://github.com/indipranisha/GhostKeys/actions/runs/46451180362), tested commit `090c3f3d8643830a37d14db11a904124f0b163a4`: 64 tests discovered, 5 explicit platform/permission skips, zero failures. The offline-update-dot regression passes. Source and installed-version discovery remain read-only.
-
-The local Mac suite also passed 64 tests with five platform/permission skips. All five desktop role CI gates and the Android API 26/35/36 matrices passed before release. Completed source and binary provenance is attached as verification.json to the stable release.
+These are developer acceptance/regression checks, not a participant study, physical all-hardware certification or an unlimited soak guarantee. No physical USB HID, firmware/UEFI or secure-desktop input is provided. The receiver wire protocol and saved configuration/credential-store identities are unchanged from 1.3.1.
