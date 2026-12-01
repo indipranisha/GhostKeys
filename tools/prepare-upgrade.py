@@ -13,7 +13,21 @@ signer=sorted(signers,key=lambda f:f.parent.name)[-1]
 for version,digest in ((p['previous_version'],p['previous_sha256']),(p['version'],p['sha256'])):
     name=f'GhostKeys-{version}-android.apk'
     tag='v'+version if version==p['previous_version'] else p['candidate_tag']
-    subprocess.run(['gh','release','download',tag,'--pattern',name,'--dir',str(out)],check=True)
+    # Published-by-tag endpoints exclude private drafts. Resolve a unique release/asset ID.
+    repo=os.environ['GITHUB_REPOSITORY']
+    releases=json.loads(subprocess.check_output(['gh','api','--paginate','--slurp',f'repos/{repo}/releases?per_page=100'],text=True))
+    matches=[release for page in releases for release in page if release['tag_name']==tag]
+    assert len(matches)==1,'Release tag must identify exactly one accessible release'
+    release=matches[0]
+    assert release['draft']==(version==p['version']),'Candidate must be draft; previous must be published'
+    assets=[asset for asset in release['assets'] if asset['name']==name]
+    assert len(assets)==1,'Exactly one APK asset required'
+    asset=assets[0]
+    assert asset['digest']=='sha256:'+digest,'Release asset digest differs from the request'
+    with (out/name).open('wb') as stream:
+        subprocess.run(['gh','api',f'repos/{repo}/releases/assets/{asset["id"]}',
+                        '-H','Accept: application/octet-stream'],stdout=stream,check=True)
+    assert (out/name).stat().st_size==asset['size']
     apk=out/name;assert hashlib.sha256(apk.read_bytes()).hexdigest()==digest
     if version==p['version']:assert apk.stat().st_size==p['size']
     result=subprocess.check_output([str(signer),'verify','--verbose','--print-certs',str(apk)],text=True)

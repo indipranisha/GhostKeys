@@ -20,7 +20,7 @@ def main():
     assert p['certificate_sha256']==PINNED_CERTIFICATE
     repo=os.environ['GITHUB_REPOSITORY'];head=os.environ['GITHUB_SHA']
     assert re.fullmatch(r'[0-9a-f]{40}',head)
-    deadline=time.monotonic()+20*60;last=None
+    deadline=time.monotonic()+30*60;last=None
     while time.monotonic()<deadline:
         runs=api(f'repos/{repo}/actions/workflows/android.yml/runs?branch=sender-android&head_sha={head}&event=push&per_page=20')
         matches=[r for r in (runs or {}).get('workflow_runs',[]) if r['head_sha']==head and r['event']=='push']
@@ -45,6 +45,6 @@ def main():
         state=('source: '+(run['status'] if run else 'pending')+'; candidate: '+('uploaded' if asset else 'pending'))
         if state!=last:print(state,flush=True);last=state
         time.sleep(20)
-    raise TimeoutError('No successful exact-commit source gate and signed candidate within 20 minutes')
+    raise TimeoutError('No successful exact-commit source gate and signed candidate within 30 minutes')
 
 if __name__=='__main__':main()

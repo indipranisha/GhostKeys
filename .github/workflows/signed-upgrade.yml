@@ -10,7 +10,7 @@ jobs:
   upgrade:
     if: github.ref == 'refs/heads/sender-android'
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 50
     strategy:
       fail-fast: false
       matrix:

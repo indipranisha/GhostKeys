@@ -20,3 +20,5 @@ After the source run succeeds, sign its exact unsigned release APK locally. Crea
 Publish as vVERSION, stable/latest, only after both Python 3.11/3.13 matrices for all five desktop roles, the Android source/native matrix and signed upgrades pass. Global and role tags must point to the exact validated final commits. Attach role source archives, checksums, native evidence, inventories and signature/security reports. Never replace an already published release asset. The old blob-staging publisher is retired; authenticated Git/gh handles publishing.
 
 Advance semantic versionName and monotonic versionCode (major × 1000000 + minor × 1000 + patch) for subsequent builds. Updates require a compatible newer stable APK, digest and matching installed certificate, followed by native installer confirmation.
+
+Private draft downloads use the release asset ID API with authenticated binary responses. Tag-based release lookup/download is reserved for published releases; it does not reliably resolve drafts. The source gate has a bounded 30-minute wait and fails closed.
