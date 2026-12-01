@@ -1,0 +1,4 @@
+# GhostKeys 2.0.0 audited runtime versions for receiver-windows; includes Python 3.11 conditional dependencies.
+pillow==13.0.0
+pystray==0.19.5
+six==1.17.0

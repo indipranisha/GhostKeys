@@ -9,13 +9,13 @@ if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administra
 $sourceDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $pythonCommand = if (Get-Command py -ErrorAction SilentlyContinue) { @('py', '-3') } elseif (Get-Command python -ErrorAction SilentlyContinue) { @('python') } else { $null }
 if (-not $pythonCommand) {
-    throw 'Install Python 3.10+ with Tk from python.org, reopen PowerShell, then rerun this installer.'
+    throw 'Install Python 3.11+ with Tk from python.org, reopen PowerShell, then rerun this installer.'
 }
 $pythonExe = $pythonCommand[0]
 $pythonPrefix = @()
 if ($pythonCommand.Count -gt 1) { $pythonPrefix = $pythonCommand[1..($pythonCommand.Count - 1)] }
-& $pythonExe @pythonPrefix -c 'import sys, tkinter, venv; assert sys.version_info >= (3,10)'
-if ($LASTEXITCODE -ne 0) { throw 'Python 3.10+, Tk and venv are required.' }
+& $pythonExe @pythonPrefix -c 'import sys, tkinter, venv; assert sys.version_info >= (3,11)'
+if ($LASTEXITCODE -ne 0) { throw 'Python 3.11+, Tk and venv are required.' }
 
 $capability = Get-WindowsCapability -Online -Name 'OpenSSH.Server~~~~0.0.1.0'
 if ($capability.State -ne 'Installed') {
@@ -27,7 +27,13 @@ if ((Get-Service sshd).Status -ne 'Running') { throw 'The Windows SSH server did
 
 $appDir = Join-Path $env:LOCALAPPDATA 'Programs\SSH HID Keyboard Receiver'
 New-Item -ItemType Directory -Force -Path $appDir | Out-Null
-foreach ($file in @('common.py', 'receiver.py', 'receiver_settings.py', 'backend.py', 'tray.py', 'desktop.py', 'ui.py','launch.py','update_check.py', 'native_tooltip.py', 'brand.py', 'app_instance.py', 'ghostkeys-logo.png', 'ghostkeys-logo.svg', 'network.py', 'updater.py', 'button_icons.py', 'app-icon.ico', 'THIRD_PARTY_NOTICES.md', 'ICON_SOURCES.json', 'requirements-app.txt', 'README.md', 'INSTALLATION.md', 'TEST_REPORT.md', 'CHANGELOG.md', 'VERSION')) {
+$existingRuntime = Join-Path $appDir '.venv\Scripts\python.exe'
+if (Test-Path $existingRuntime) {
+    & $existingRuntime -c 'import sys; assert sys.version_info >= (3,11)'
+    if ($LASTEXITCODE -ne 0) { throw 'Existing app virtual environment requires Python 3.11+. Quit GhostKeys, back up and rename only .venv, then rerun this installer; keep app settings and credential storage.' }
+}
+
+foreach ($file in @('common.py', 'receiver.py', 'receiver_settings.py', 'backend.py', 'tray.py', 'desktop.py', 'ui.py','launch.py','update_check.py', 'native_tooltip.py', 'brand.py', 'app_instance.py', 'ghostkeys-logo.png', 'ghostkeys-logo.svg', 'network.py', 'updater.py', 'button_icons.py', 'app-icon.ico', 'THIRD_PARTY_NOTICES.md', 'ICON_SOURCES.json', 'requirements-app.txt', 'requirements-constraints.txt', 'README.md', 'INSTALLATION.md', 'TEST_REPORT.md', 'CHANGELOG.md', 'VERSION')) {
     Copy-Item -Force (Join-Path $sourceDir $file) (Join-Path $appDir $file)
 }
 $venvDir = Join-Path $appDir '.venv'
@@ -41,7 +47,7 @@ $receiver = Join-Path $appDir 'receiver.py'
 Set-Content -Encoding ASCII -Path $launcher -Value "@echo off`r`n`"$venvPython`" `"$receiver`" %*`r`n"
 Write-Host "Installed. Launch the receiver from the interactive desktop with:`n  & `"$launcher`"" -ForegroundColor Green
 
-& $venvPython -m pip install -r (Join-Path $appDir 'requirements-app.txt')
+& $venvPython -m pip install --upgrade --upgrade-strategy eager -r (Join-Path $appDir 'requirements-app.txt')
 if ($LASTEXITCODE -ne 0) { throw 'Application dependency installation failed.' }
 & $venvPython (Join-Path $appDir 'desktop.py') $appDir receiver.py receiver
 if ($LASTEXITCODE -ne 0) { throw 'Desktop shortcut installation failed.' }
