@@ -3,3 +3,8 @@ paramiko>=5.1,<6
 keyring>=25,<26
 pystray>=0.19.5,<0.20
 Pillow>=13.0,<14
+
+# Maintain the private Python environment used by About updates.
+setuptools==84.2.1
+certifi==2026.11.20
+pip==26.3
