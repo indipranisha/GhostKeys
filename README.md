@@ -41,7 +41,7 @@ Typing supports 1–400 WPM, whole-millisecond countdown/pause bounds, fixed or 
 
 ## Automatic updates and launcher
 
-Checks run asynchronously at startup and every six hours using the installation’s existing private Git credentials. Failed/offline checks retry after a minute. A dot appears on About only when a newer stable version tag is confirmed; About displays the check result. Discovery never pulls source or changes installation files. About → Check for updates performs the role’s validated Git update only after stopping/disconnecting (receiver also disarmed), preserves secrets/configuration and refreshes launchers. Fully Quit and reopen afterward.
+Checks run asynchronously at startup and every six hours using the installation’s existing private Git credentials. Failed/offline checks retry after a minute. A dot appears on About only when a newer stable version tag for this installation role is confirmed; About displays the check result. Discovery never pulls source or changes installation files. About → Check for updates performs the role’s validated Git update only after stopping/disconnecting (receiver also disarmed), preserves secrets/configuration and refreshes launchers. Fully Quit and reopen afterward.
 
 Fresh processes show only the centered transparent logo at 300px height with its aspect ratio preserved. The last 500ms of the two-second splash smoothly zooms and fades before the main window appears. There is no window border; when transparency is unavailable the animation is skipped. Restoring an existing instance skips startup animation.
 
