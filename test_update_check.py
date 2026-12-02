@@ -10,7 +10,12 @@ import update_check
 class CheckTests(UpdaterTests):
     # Reuse only setup/helpers; existing updater tests remain in their original suite.
     def test_stable_tags_and_no_source_mutation(self):
-        for tag in ('v0.1.0','v1.3.0','v9.0.0-beta','sender-linux/v99.0.0'):
+        role=update_check.BRANCH
+        for tag in ('v99.0.0', 'sender-android/v99.0.0', f'{role}/v9.0.0-beta'):
+            self.git('tag',tag)
+        self.git('push','origin','--tags')
+        self.assertIsNone(update_check.check(self.app))
+        for tag in (f'{role}/v0.1.0', f'{role}/v1.3.0'):
             self.git('tag',tag)
         self.git('push','origin','--tags')
         before=self.git('rev-parse','HEAD')
