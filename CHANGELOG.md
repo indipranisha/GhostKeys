@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.2 — Desktop update discovery
+
+- Check stable tags for the installed role so Android releases do not trigger a desktop update notification.
+
 ## 2.0.0 — Stable
 
 - **Breaking requirement:** desktop roles now require Python 3.11+ with Tk so installers can use patched Pillow 13. Python 3.10 installations must upgrade their interpreter and recreate only the app virtual environment before updating.
