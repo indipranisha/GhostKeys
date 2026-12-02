@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.0.2 — Desktop update discovery
+## 2.0.1 — Desktop update discovery
 
 - Check stable tags for the installed role so Android releases do not trigger a desktop update notification.
 
