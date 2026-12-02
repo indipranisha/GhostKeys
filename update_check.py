@@ -25,8 +25,13 @@ def check(app_dir):
     if remote not in allowed:raise UpdateError('Update checks require the official private repository.')
     if git(source,'branch','--show-current')!=BRANCH:raise UpdateError('Update checkout has the wrong role.')
     # No fetch, checkout, merge, install or interaction with the typing connection.
-    refs=git(source,'ls-remote','--tags','--refs','origin',timeout=8)
-    versions=[stable_version(line.split('refs/tags/')[-1]) for line in refs.splitlines() if 'refs/tags/' in line]
+    prefix=f'refs/tags/{BRANCH}/'
+    refs=git(source,'ls-remote','--tags','--refs','origin',prefix+'v*',timeout=8)
+    versions=[]
+    for line in refs.splitlines():
+        _, separator, ref=line.partition('\t')
+        if separator and ref.startswith(prefix):
+            versions.append(stable_version(ref[len(prefix):]))
     latest=max((v for v in versions if v is not None),default=None)
     current=stable_version((app/'VERSION').read_text().strip())
     if current is None:raise UpdateError('Automatic stable checks need a stable installed version.')
