@@ -31,7 +31,7 @@ for cls,name in [('DeviceTest','launchSettingsAboutAndKeystore'),('SshInteropTes
     ('PreferenceTest','unreadableCredentialsRetainOrdinaryConnectionSettings'),
     ('UpdateTest','discoversOnlyCompatibleStableApksAndUsesPrivateApiAuth'),('UpdateTest','rejectsCorruptTruncatedWrongVersionPackageAndSigningIdentity'),
     ('UpdateTest','verifiedApkRequiresNativeInstallerConfirmation'),
-    ('SenderUiTest','connectionActionsFollowStateAndInvokeTheirOwnHandlers'),
+    ('SenderUiTest','connectionOvalsFollowConfirmedStateAndInvokeHandlers'),
     ('SenderUiTest','equalConnectionTargetsRemainUsableAtDoubleFontScale'),
     ('SenderUiTest','preferenceSegmentsExposeSelectionAndKeepConfiguredValues'),
     ('DeveloperProfileTest','opensOwnerSuppliedHttpsProfileAndHandlesMissingOrBlockedBrowser'),
