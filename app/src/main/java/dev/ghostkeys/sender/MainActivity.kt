@@ -150,11 +150,11 @@ class MainActivity:ComponentActivity() {
             TightPadding {
                 if(stacked) {
                     Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(2.dp)) {
-                        if(icon!=null)Image(painterResource(icon),null,Modifier.size(imageSize))
+                        if(icon!=null)Image(painterResource(icon),null,Modifier.size(imageSize),colorFilter=if(label=="Save"&&primary)androidx.compose.ui.graphics.ColorFilter.tint(Color.White)else null)
                         Text(label,Modifier.width(IntrinsicSize.Max),style=MaterialTheme.typography.labelLarge,fontSize=font,lineHeight=12.sp,maxLines=1)
                     }
                 } else Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(3.dp)) {
-                    if(icon!=null)Image(painterResource(icon),null,Modifier.size(imageSize))
+                    if(icon!=null)Image(painterResource(icon),null,Modifier.size(imageSize),colorFilter=if(label=="Save"&&primary)androidx.compose.ui.graphics.ColorFilter.tint(Color.White)else null)
                     Text(label,Modifier.width(IntrinsicSize.Max),style=MaterialTheme.typography.labelLarge,fontSize=font,lineHeight=14.sp,maxLines=1)
                 }
             }
@@ -168,7 +168,7 @@ class MainActivity:ComponentActivity() {
 }
 @Composable private fun Panel(title:String?=null,content:@Composable ColumnScope.()->Unit) {
     Column(Modifier.fillMaxWidth().background(Color.White,RoundedCornerShape(14.dp))
-        .border(.5.dp,SenderDesign.Border,RoundedCornerShape(14.dp)).padding(14.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+        .border(.5.dp,SenderDesign.Border,RoundedCornerShape(14.dp)).padding(start=14.dp,end=14.dp,top=7.dp,bottom=14.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
         if(title!=null)Text(title,color=Ink,style=MaterialTheme.typography.titleSmall)
         content()
     }
@@ -215,12 +215,12 @@ class MainActivity:ComponentActivity() {
         Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
             Image(painterResource(R.drawable.ghostkeys_logo),"GhostKeys logo",Modifier.size(40.dp))
             Column(Modifier.weight(1f).padding(start=8.dp)) { Text("GhostKeys",style=MaterialTheme.typography.titleLarge);Text("Sender / Compose and send",fontSize=11.sp,color=SenderDesign.Secondary) }
-            IconButton(onClick={focusManager.clearFocus();settings=true},enabled=!s.downloading) { Icon(painterResource(R.drawable.action_settings),"Settings",Modifier.size(28.dp),tint=Color(0xff88949a)) }
+            IconButton(onClick={focusManager.clearFocus();settings=true},enabled=!s.downloading) { Icon(painterResource(R.drawable.icon_settings_vector),"Settings",Modifier.size(28.dp),tint=Color(0xff88949a)) }
             Box {
-                IconButton(onClick={focusManager.clearFocus();about=true}) { Icon(painterResource(R.drawable.action_about),"About",Modifier.size(28.dp),tint=Color(0xffe48b32)) }
+                IconButton(onClick={focusManager.clearFocus();about=true}) { Icon(painterResource(R.drawable.icon_about_vector),"About",Modifier.size(28.dp),tint=Color(0xff7952b3)) }
                 if(s.update!=null)Box(Modifier.align(Alignment.TopEnd).padding(3.dp).size(8.dp).background(SenderDesign.Primary,RoundedCornerShape(50)))
             }
-            IconButton(onClick=onQuit,enabled=!s.downloading) { Icon(painterResource(R.drawable.action_quit),"Quit",Modifier.size(28.dp),tint=Color(0xffc0392b)) }
+            IconButton(onClick=onQuit,enabled=!s.downloading) { Icon(painterResource(R.drawable.icon_power_vector),"Quit",Modifier.size(28.dp),tint=Color(0xffc0392b)) }
         }
         Panel("Connection") {
             if(s.mode=="SSH") {
@@ -361,7 +361,7 @@ class MainActivity:ComponentActivity() {
     SenderNumericField(label,value,enabled,"preference-$label",onChange)
 }
 @Composable private fun Toggle(label:String,value:Boolean,enabled:Boolean=true,textSize:androidx.compose.ui.unit.TextUnit=13.sp,onChange:(Boolean)->Unit) {
-    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) { Checkbox(value,onChange,enabled=enabled);Text(label,fontSize=textSize) }
+    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) { Checkbox(value,onChange,enabled=enabled);Text(label,Modifier.offset(x=(-6).dp),fontSize=textSize) }
 }
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable private fun SettingsDialog(s:ScreenState,vm:SenderViewModel,onClose:()->Unit,onModeChange:(String)->Unit) {

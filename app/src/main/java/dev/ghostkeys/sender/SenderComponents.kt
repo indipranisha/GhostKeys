@@ -97,8 +97,9 @@ internal object SenderDesign {
 }
 
 @Composable internal fun SenderPreferenceSegments(humanise:Boolean,onSelect:(Boolean)->Unit) {
-    Row(Modifier.fillMaxWidth().background(Color(0xfff0f0f0),RoundedCornerShape(8.dp)).padding(3.dp).selectableGroup(),
-        horizontalArrangement=Arrangement.spacedBy(3.dp)) {
+    Box(Modifier.fillMaxWidth().height(48.dp)) {
+      Box(Modifier.fillMaxWidth().height(35.dp).align(Alignment.Center).background(Color(0xfff0f0f0),RoundedCornerShape(8.dp)))
+      Row(Modifier.fillMaxSize().padding(horizontal=3.dp).selectableGroup(),horizontalArrangement=Arrangement.spacedBy(3.dp)) {
         for((label,page) in listOf("Timing" to false,"Humanise" to true)) {
             Box(Modifier.weight(1f).heightIn(min=48.dp)
                 .selectable(selected=humanise==page,onClick={onSelect(page)},role=Role.Tab),contentAlignment=Alignment.Center) {
@@ -109,6 +110,7 @@ internal object SenderDesign {
                 }
             }
         }
+      }
     }
 }
 
@@ -124,14 +126,14 @@ internal object SenderDesign {
             .onFocusChanged { focused=it.isFocused },enabled=enabled,singleLine=true,
         textStyle=MaterialTheme.typography.bodyMedium.copy(fontSize=14.sp,lineHeight=20.sp,color=if(enabled)SenderDesign.Ink else SenderDesign.Secondary),
         keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Number),cursorBrush=SolidColor(SenderDesign.Primary),
-        decorationBox={inner ->
-            Column(Modifier.fillMaxWidth().background(if(enabled)Color.White else Color(0xfff5f5f5),RoundedCornerShape(8.dp))
+        decorationBox={inner -> Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center) {
+            Column(Modifier.fillMaxWidth().height(41.dp).background(if(enabled)Color.White else Color(0xfff5f5f5),RoundedCornerShape(8.dp))
                 .border(if(focused)1.dp else .5.dp,if(focused)SenderDesign.Primary else SenderDesign.FieldBorder,RoundedCornerShape(8.dp))
-                .padding(horizontal=10.dp,vertical=7.dp),verticalArrangement=Arrangement.spacedBy(2.dp)) {
+                .padding(horizontal=10.dp,vertical=2.dp),verticalArrangement=Arrangement.spacedBy(2.dp)) {
                 Text(label,fontSize=11.sp,lineHeight=15.sp,color=SenderDesign.Secondary)
                 inner()
             }
-        })
+        }})
 }
 
 @Composable internal fun EditorAction(label:String,@DrawableRes icon:Int,enabled:Boolean,onClick:()->Unit) {
