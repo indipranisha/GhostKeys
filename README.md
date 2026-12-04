@@ -2,7 +2,7 @@
 
 # GhostKeys — Windows Receiver
 
-Version **2.0.0** · Private repository · Role branch `receiver-windows`
+Version **2.0.0** · Public source repository · Role branch `receiver-windows`
 
 **GhostKeys - Send text over SSH. Watch it type.**
 
@@ -10,12 +10,10 @@ This branch contains only this installation role. Other roles: [Linux sender](ht
 
 ## Installation
 
-Install Git, GitHub CLI and Python 3.11+ with Tcl/Tk from their official distributions. Use **PowerShell as Administrator** for prerequisite installation; install under the same Windows account that will run GhostKeys (using another administrator account installs into that account’s profile). Authenticate and install:
+Install Git and Python 3.11+ with Tcl/Tk from their official distributions. Use **PowerShell as Administrator** for prerequisite installation; install under the same Windows account that will run GhostKeys (using another administrator account installs into that account’s profile). Install:
 
 ```powershell
-gh auth login
-gh auth setup-git
-gh repo clone indipranisha/GhostKeys ssh-hid-keyboard-receiver -- --branch receiver-windows --depth 1
+git clone --branch receiver-windows --depth 1 https://github.com/indipranisha/GhostKeys.git ssh-hid-keyboard-receiver
 cd ssh-hid-keyboard-receiver
 powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 ```
@@ -42,7 +40,7 @@ Typing supports 1–400 WPM, whole-millisecond countdown/pause bounds, fixed or 
 
 ## Automatic updates and launcher
 
-Checks run asynchronously at startup and every six hours using the installation’s existing private Git credentials. Failed/offline checks retry after a minute. A dot appears on About only when a newer stable version tag for this installation role is confirmed; About displays the check result. Discovery never pulls source or changes installation files. About → Check for updates performs the role’s validated Git update only after stopping/disconnecting (receiver also disarmed), preserves secrets/configuration and refreshes launchers. Fully Quit and reopen afterward.
+Checks run asynchronously at startup and every six hours through the public GitHub repository. Failed/offline checks retry after a minute. A dot appears on About only when a newer stable version tag for this installation role is confirmed; About displays the check result. Discovery never pulls source or changes installation files. About → Check for updates performs the role’s validated Git update only after stopping/disconnecting (receiver also disarmed), preserves secrets/configuration and refreshes launchers. Fully Quit and reopen afterward.
 
 Fresh processes show only the centered transparent logo at 300px height with its aspect ratio preserved. The last 500ms of the two-second splash smoothly zooms and fades before the main window appears. There is no window border; when transparency is unavailable the animation is skipped. Restoring an existing instance skips startup animation.
 
@@ -50,7 +48,7 @@ Fresh processes show only the centered transparent logo at 300px height with its
 
 | Symptom / known limitation | Resolution |
 | --- | --- |
-| Private clone/update returns 401/403 or repository not found | Authenticate the authorized GitHub account with `gh auth login` and `gh auth setup-git`. Confirm access to this private repository. Never paste a token into an issue/log. |
+| Clone/update returns 401/403 or repository not found | Verify the public repository URL, network access and Git proxy configuration. Authentication is not required for public read access. Never paste a token into an issue/log. |
 | Connection refused or SSH forwarding cannot open channel | Check the receiver computer/IP, SSH service and SSH Port. Then start the receiver app, match Receiver Port, and verify sshd permits TCP forwarding. SSH running alone does not mean GhostKeys Receiver is running. |
 | Local port already in use | Close an old manual tunnel/duplicate sender or choose a free Local Port. Do not change SSH/Receiver Port to solve a local bind conflict. |
 | Token rejected after refresh | Copy the current token privately, update sender Settings and reconnect. Token refresh intentionally disconnects the old session. |
@@ -59,7 +57,7 @@ Fresh processes show only the centered transparent logo at 300px height with its
 | Tabs or control characters rejected; some characters differ | Replace tabs with explicit spaces. Test the destination font/layout/input method; receivers have OS/layout-dependent Unicode limits. Line breaks normalize to Return and spaces remain individual Space events. |
 | 400 WPM selected but typing is slower | WPM is a pacing target. SSH round-trip time, corrected-key delays and destination input processing limit actual throughput. Use a reliable low-latency LAN. |
 | Hidden window or missing tray menu | Use the tray/menu-bar **Show GhostKeys** action or reopen the Desktop/Application shortcut. If a usable tray is absent, use the taskbar/Dock fallback. |
-| No automatic update dot | Open About to see the check status. The installation must have original checkout metadata and working private Git credentials. Only newer stable global version tags trigger the dot; offline checks retry without blocking. |
+| No automatic update dot | Open About to see the check status. The installation must have original checkout metadata and GitHub access. Only newer stable global version tags trigger the dot; offline checks retry without blocking. |
 | Update reports wrong role, local edits, divergence or missing checkout | Preserve your changes, restore the correct original branch/path and resolve Git history manually, then retry. Do not delete your configuration/credentials. Rerun the role installer if metadata is absent. |
 | App still shows old version after updating | Fully **Quit**, including tray instances, then reopen the installed launcher. Closing a receiver window only minimizes it. |
 | Logo splash does not appear | A fresh app process is required. Restore does not replay it. On Linux a compositor/XShape is required; unsupported transparency skips the splash instead of showing a square. |
@@ -73,11 +71,11 @@ Settings retain the legacy `ssh-hid-keyboard` identifiers: `~/.config/ssh-hid-ke
 
 See [TEST_REPORT.md](TEST_REPORT.md), [CHANGELOG.md](CHANGELOG.md) and the release’s exact native CI results for tested scope and platform skips. Developer usability checks are not a participant study or an unlimited hardware/soak guarantee. Icons are bundled offline; licenses/sources are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [ICON_SOURCES.json](ICON_SOURCES.json).
 
-Developer: **Progressive Prateek (@indipranisha)**. Repository: [GhostKeys](https://github.com/indipranisha/GhostKeys).
+Developer: **Progressive Prateek (@indipranisha)**. Repository: [GhostKeys](https://github.com/indipranisha/GhostKeys). The source is publicly readable. No GhostKeys project license is present yet; third-party notices cover bundled dependencies and assets only.
 
 ## 2.0.0 update-status fix
 
-Once a newer stable release has been confirmed, its About dot stays visible during an offline retry. About reports the check error, and retries continue; a successful check clears the dot when no newer release remains. Private Git credentials are still required. Update from your existing role branch, fully Quit the tray instance and reopen the launcher. Configuration paths and OS permissions are unchanged.
+Once a newer stable release has been confirmed, its About dot stays visible during an offline retry. About reports the check error, and retries continue; a successful check clears the dot when no newer release remains. Public read access does not require Git credentials. Update from your existing role branch, fully Quit the tray instance and reopen the launcher. Configuration paths and OS permissions are unchanged.
 
 ## Migration to 2.0.0
 
