@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.1.0 — Release candidate (unpublished)
+
+- Add focus-guarded typing, masked token, pairing QR, reported sender details, and optional idle auto-disarm.
+- Update role-specific installation guidance and dependency notices.
+
 ## 2.0.1 — Desktop update discovery
 
 - Check stable tags for the installed role so Android releases do not trigger a desktop update notification.
