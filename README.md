@@ -2,7 +2,7 @@
 
 # GhostKeys — macOS Receiver
 
-Version **2.0.0** · Public source repository · Role branch `receiver-macos`
+Version **2.0.0** · Public open-source repository · Role branch `receiver-macos`
 
 **GhostKeys - Send text over SSH. Watch it type.**
 
@@ -71,7 +71,7 @@ Settings retain the legacy `ssh-hid-keyboard` identifiers: `~/.config/ssh-hid-ke
 
 See [TEST_REPORT.md](TEST_REPORT.md), [CHANGELOG.md](CHANGELOG.md) and the release’s exact native CI results for tested scope and platform skips. Developer usability checks are not a participant study or an unlimited hardware/soak guarantee. Icons are bundled offline; licenses/sources are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [ICON_SOURCES.json](ICON_SOURCES.json).
 
-Developer: **Progressive Prateek (@indipranisha)**. Repository: [GhostKeys](https://github.com/indipranisha/GhostKeys). The source is publicly readable. No GhostKeys project license is present yet; third-party notices cover bundled dependencies and assets only.
+Developer: **Progressive Prateek (@indipranisha)**. Repository: [GhostKeys](https://github.com/indipranisha/GhostKeys). GhostKeys is open source under the [Apache License 2.0](LICENSE). Preserve the developer attribution in [NOTICE](NOTICE) when redistributing it. Third-party components and assets retain their own notices.
 
 ## 2.0.0 update-status fix
 
