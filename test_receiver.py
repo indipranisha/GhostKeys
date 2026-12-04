@@ -35,9 +35,10 @@ class ReceiverTests(unittest.TestCase):
         self.assertEqual(self.backend.output,text)
         self.assertEqual(self.request('heartbeat')['bytes'],len(text.encode()))
         self.backend.focus_id=2
-        self.request('key',{'session':session,'char':'x'})
+        with self.assertRaises(HTTPError):self.request('key',{'session':session,'char':'x'})
+        self.assertEqual(self.backend.output,text)
         self.assertTrue(self.gate.armed)
-        self.request('stop',{'session':session});self.assertTrue(self.gate.armed)
+        self.assertIsNone(self.gate.session);self.assertTrue(self.gate.armed)
         session=self.request('begin')['session']
         self.request('disconnect');self.assertIsNone(self.gate.owner);self.assertTrue(self.gate.armed)
         self.gate.stop();self.assertFalse(self.gate.armed)
@@ -47,6 +48,30 @@ class ReceiverTests(unittest.TestCase):
         self.backend.esc=True
         self.request('key',{'session':session,'char':'x'})
         self.assertEqual(self.backend.output,'x');self.assertTrue(self.gate.armed)
+    def test_sender_metadata_is_sanitized_and_cleared(self):
+        self.request('connect',{'peer':{'sender_os':'Android','sender_version':'2.0.1','sender_device':'Pixel\nsecret'}})
+        self.assertEqual(self.gate.peer['sender_device'],'Pixelsecret')
+        self.gate.disconnect();self.assertEqual(self.gate.peer,{})
+    def test_pairing_payload_contains_only_three_connection_values(self):
+        from receiver import pairing_payload
+        data=json.loads(pairing_payload('192.0.2.4','user','t'*43))
+        self.assertEqual(data,{'type':'ghostkeys-ssh','version':1,'ip':'192.0.2.4','username':'user','token':'t'*43})
+        with self.assertRaises(ValueError):pairing_payload('host.example','user','t'*43)
+    def test_auto_disarm_only_when_enabled_and_idle(self):
+        self.gate.arm();self.gate.auto_disarm_seconds=60
+        self.gate.last_input=time.monotonic()-61
+        self.gate.expire();self.assertFalse(self.gate.armed)
+        self.gate.auto_disarm_seconds=0;self.gate.arm();self.gate.last_input=time.monotonic()-3600
+        self.gate.expire();self.assertTrue(self.gate.armed)
+    def test_focus_change_during_correction_stops_before_backspace(self):
+        self.request('connect');self.gate.arm();session=self.request('begin')['session']
+        original=self.backend.emit
+        def change_focus(char):
+            original(char);self.backend.focus_id=2
+        self.backend.emit=change_focus
+        with self.assertRaises(HTTPError):self.request('corrected_key',{'session':session,'char':'a','wrong':'x'})
+        self.assertEqual(self.backend.output,'x')
+        self.assertIsNone(self.gate.session)
     def test_correction_and_session_message_preserve_arm(self):
         self.request('connect');self.gate.arm();session=self.request('begin')['session']
         self.request('corrected_key',{'session':session,'char':'a','wrong':'x'})
