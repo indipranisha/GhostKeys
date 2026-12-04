@@ -426,7 +426,7 @@ class MainActivity:ComponentActivity() {
                 if(s.connected || s.sending)Text("Disconnect and stop typing before saving connection changes.",fontSize=12.sp,color=Muted)
                 if(tab=="Bluetooth") {
                     Text("Pair the Mac in Android Bluetooth settings, then choose it below. GhostKeys must remain open while sending. Network settings are retained.",fontSize=12.sp,color=Muted)
-                    Text(s.status,fontSize=11.sp,color=Muted)
+                    Text(if(transientErrorStatus(s.status))connectionSummary(s) else s.status,fontSize=11.sp,color=Muted)
                     GButton("Retry keyboard registration",vm::retryBluetooth,reduced=true)
                     GButton("Paired devices",{vm.refreshPaired()},reduced=true)
                     s.pairedDevices.forEach { (name,address) -> GButton(name,{vm.connectBluetooth(address)},reduced=true) }
