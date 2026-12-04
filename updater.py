@@ -1,7 +1,8 @@
-"""Role-locked updates from the authenticated private Git checkout used to install."""
+"""Role-locked updates from the official Git remote without changing the user's checkout."""
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -25,15 +26,14 @@ def git(source, *args, timeout=120):
     except (OSError,subprocess.TimeoutExpired) as error:
         raise UpdateError('Git is unavailable or timed out. Check Git installation and network access.') from error
     if result.returncode:
-        raise UpdateError('Git '+args[0]+' failed. Check repository access (gh auth login; gh auth setup-git), network, and SSH keys if using SSH.')
+        raise UpdateError('Git '+args[0]+' failed. Check GitHub access, network, and SSH keys if using SSH.')
     return result.stdout.strip()
 
 def validate(source):
     source=Path(source).resolve()
     remote=git(source,'config','--get','remote.origin.url')
     allowed={url for name in (REPOSITORY,LEGACY_REPOSITORY) for url in (f'https://github.com/{name}.git',f'https://github.com/{name}',f'git@github.com:{name}.git',f'ssh://git@github.com/{name}.git')}
-    if remote not in allowed: raise UpdateError('Update source must use the official private GitHub repository as origin.')
-    if git(source,'branch','--show-current') != BRANCH: raise UpdateError(f'Update source must be on {BRANCH}. Switch the original checkout back to that branch.')
+    if remote not in allowed: raise UpdateError('Update source must use the official public GitHub repository as origin.')
     if git(source,'status','--porcelain'): raise UpdateError('The source checkout has local changes. Commit or move them before updating; nothing was overwritten.')
     return source
 
@@ -41,6 +41,10 @@ def register(source, app_dir=None):
     source=validate(source)
     app=Path(app_dir or Path(__file__).resolve().parent)
     (app/'update-source.json').write_text(json.dumps({'source':str(source),'branch':BRANCH},indent=2)+'\n')
+
+def version_number(value):
+    match=re.fullmatch(r'(\d+)\.(\d+)\.(\d+)',value.strip())
+    return tuple(map(int,match.groups())) if match else None
 
 def run(app_dir, report):
     if sys.version_info < (3,11):
@@ -55,12 +59,26 @@ def run(app_dir, report):
     if LEGACY_REPOSITORY in remote:
         git(source,'remote','set-url','origin',remote.replace(LEGACY_REPOSITORY,REPOSITORY))
     report(f'Fetching {BRANCH}…')
-    git(source,'fetch','origin',BRANCH)
-    # Do not overwrite locally committed changes, even when git could fast-forward a local branch.
-    head=git(source,'rev-parse','HEAD');remote=git(source,'rev-parse',f'origin/{BRANCH}')
-    try: git(source,'merge-base','--is-ancestor',head,remote)
-    except UpdateError: raise UpdateError('Source has local commits or diverged history. Resolve it manually before updating.')
-    git(source,'merge','--ff-only',f'origin/{BRANCH}')
+    git(source,'fetch','origin',f'+refs/heads/{BRANCH}:refs/remotes/origin/{BRANCH}')
+    remote=git(source,'rev-parse',f'origin/{BRANCH}')
+    if git(source,'branch','--show-current')==BRANCH:
+        # A role checkout with local commits still needs manual review.
+        head=git(source,'rev-parse','HEAD')
+        try: git(source,'merge-base','--is-ancestor',head,remote)
+        except UpdateError: raise UpdateError('Source has local commits or diverged history. Resolve it manually before updating.')
+    published=git(source,'show',f'{remote}:VERSION')
+    try: installed=(app/'VERSION').read_text().strip()
+    except OSError: raise UpdateError('Installed version is missing; rerun the role installer.') from None
+    latest_version=version_number(published);installed_version=version_number(installed)
+    if latest_version is None or installed_version is None:raise UpdateError('Cannot compare installed and published versions.')
+    if latest_version<=installed_version:return f'Installed {installed} is up to date; no files changed.'
+    with tempfile.TemporaryDirectory(prefix='ghostkeys-role-') as temporary:
+        snapshot=Path(temporary)/'role'
+        git(source,'worktree','add','--detach',str(snapshot),remote)
+        try:return install_snapshot(snapshot,app,report)
+        finally:git(source,'worktree','remove','--force',str(snapshot))
+
+def install_snapshot(source,app,report):
     report('Validating downloaded files…')
     names=git(source,'ls-files').splitlines()
     runtime=[name for name in names if '/' not in name and (name in ('README.md','CHANGELOG.md','VERSION','THIRD_PARTY_NOTICES.md','ICON_SOURCES.json','app-icon.png','app-icon.ico','app-icon.icns','ghostkeys-logo.png','ghostkeys-logo.svg','BRAND.md','TEST_REPORT.md','INSTALLATION.md') or name.startswith('requirements-') or (name.endswith('.py') and not name.startswith(('test_','setup'))))]

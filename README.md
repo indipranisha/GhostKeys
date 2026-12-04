@@ -4,9 +4,11 @@
 
 Version **2.1.0 candidate** · Public open-source repository · Role branch `receiver-macos`
 
-**GhostKeys - Send text over SSH. Watch it type.**
+**GhostKeys - Sent text remotely. Effortlessly!**
 
 > **Unreleased working branch:** receiver token masking, on-demand Android pairing QR, sender-reported details, destination focus guard, emergency stop and optional idle auto-disarm are under review. QR encodes only IPv4, SSH username and receiver token. Keep the QR private. Existing sender clients remain wire-compatible; unsupported native contexts still need validation. No signed installer or release has been published for these changes.
+
+**Local Mac test update:** Quit the running receiver and run `./install.sh` from this checkout. Reopen the Applications launcher. This installs the 2.1.0 candidate locally without publishing it. The updater now reads `receiver-macos` from the official remote without switching your checkout branch, and will not replace this candidate with an older published version.
 
 
 This branch contains only this installation role. Other roles: [Linux sender](https://github.com/indipranisha/GhostKeys/tree/sender-linux), [Windows sender](https://github.com/indipranisha/GhostKeys/tree/sender-windows), [Android sender](https://github.com/indipranisha/GhostKeys/tree/sender-android), [macOS receiver](https://github.com/indipranisha/GhostKeys/tree/receiver-macos), [Linux receiver](https://github.com/indipranisha/GhostKeys/tree/receiver-linux), [Windows receiver](https://github.com/indipranisha/GhostKeys/tree/receiver-windows).

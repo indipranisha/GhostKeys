@@ -54,16 +54,27 @@ class UpdaterTests(unittest.TestCase):
         command('git','-C',str(other),'commit','-m','remote advance')
         command('git','-C',str(other),'push','origin',updater.BRANCH)
         self.assertIn('100.0.0',self.run_update())
-        self.assertEqual((self.source/'VERSION').read_text(),'100.0.0\n')
+        self.assertEqual((self.source/'VERSION').read_text(),'99.0.0\n')
+        self.assertEqual((self.app/'VERSION').read_text(),'100.0.0\n')
 
-    def test_dirty_checkout_and_wrong_branch_rejected(self):
+    def test_dirty_checkout_rejected(self):
         (self.source/'VERSION').write_text('dirty')
         with self.assertRaisesRegex(updater.UpdateError,'local changes'):self.run_update()
-        self.git('checkout','--','VERSION');self.git('checkout','-b','wrong-role')
-        with self.assertRaisesRegex(updater.UpdateError,'must be on'):self.run_update()
+    def test_other_branch_updates_without_switching_checkout(self):
+        self.git('checkout','-b','other-work')
+        before=self.git('rev-parse','HEAD')
+        self.assertIn('99.0.0',self.run_update())
+        self.assertEqual(self.git('branch','--show-current'),'other-work')
+        self.assertEqual(self.git('rev-parse','HEAD'),before)
+        self.assertEqual(self.git('status','--porcelain'),'')
+    def test_newer_local_test_build_is_not_downgraded(self):
+        (self.app/'VERSION').write_text('100.0.0\n')
+        self.assertIn('no files changed',self.run_update())
+        self.assertEqual((self.app/'VERSION').read_text(),'100.0.0\n')
+        self.assertFalse((self.app/'receiver.py').exists())
     def test_wrong_origin_rejected(self):
         self.git('config','remote.origin.url','https://example.invalid/other.git')
-        with self.assertRaisesRegex(updater.UpdateError,'official private'):self.run_update()
+        with self.assertRaisesRegex(updater.UpdateError,'official public'):self.run_update()
     def test_renamed_repository_migrates_official_legacy_origin(self):
         self.git('remote','set-url','origin','https://github.com/'+updater.LEGACY_REPOSITORY+'.git')
         self.assertIn('99.0.0',self.run_update())

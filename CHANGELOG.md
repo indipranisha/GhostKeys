@@ -4,6 +4,8 @@
 
 - Add focus-guarded typing, masked token, pairing QR, reported sender details, and optional idle auto-disarm.
 - Update role-specific installation guidance and dependency notices.
+- For the local Mac receiver test update, read the published role branch through an isolated checkout so About updates work when the installation source is on a work branch; refuse downgrades to an older published version.
+- Refresh the Mac About tagline to the current GhostKeys wording.
 
 ## 2.0.1 — Desktop update discovery
 

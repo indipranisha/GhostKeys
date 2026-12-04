@@ -1,4 +1,6 @@
-# GhostKeys 2.0.0 — receiver-macos verification coverage
+# GhostKeys 2.1.0 local test — receiver-macos verification coverage
+
+The Mac receiver updater now reads an isolated snapshot of the official role branch, preserving the active source checkout and refusing an older remote version. Focused updater/check tests passed (13 tests). The full native suite passed 71 tests with 5 platform/permission skips on macOS Python 3.13. A live sender/Accessibility typing check on the user's Mac remains separate from automated validation.
 
 Release acceptance runs the native role suite on Python 3.11 (the new support floor) and Python 3.13, with syntax and dependency consistency checks. Coverage includes protocol/ownership, manual arming, intended transfer counts, clipboard/settings, tray restore, launcher lifecycle/fallback, geometry/contrast and updater rollback as applicable to this role. Platform/permission skips are explicit and are not physical input tests.
 

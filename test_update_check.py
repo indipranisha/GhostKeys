@@ -1,4 +1,4 @@
-"""Private stable discovery must never change source or install runtime files."""
+"""Public stable discovery must never change source or install runtime files."""
 import json
 from pathlib import Path
 import subprocess
@@ -21,6 +21,9 @@ class CheckTests(UpdaterTests):
         before=self.git('rev-parse','HEAD')
         self.assertEqual(update_check.check(self.app),'1.3.0')
         self.assertEqual(self.git('rev-parse','HEAD'),before)
+        self.git('checkout','-b','other-work')
+        self.assertEqual(update_check.check(self.app),'1.3.0')
+        self.assertEqual(self.git('branch','--show-current'),'other-work')
         self.assertEqual((self.app/'VERSION').read_text(),'0.0.0\n')
         (self.app/'VERSION').write_text('1.3.0\n')
         self.assertIsNone(update_check.check(self.app))

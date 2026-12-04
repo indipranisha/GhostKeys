@@ -284,7 +284,7 @@ def about(root,on_update=None):
             except tk.TclError:pass
             dialog._about_logo.name=None
     dialog.bind('<Destroy>',dispose,add='+')
-    ttk.Label(box,text='GhostKeys - Send text over SSH. Watch it type.').pack(anchor='w',pady=(12,6))
+    ttk.Label(box,text='GhostKeys - Sent text remotely. Effortlessly!').pack(anchor='w',pady=(12,6))
     ttk.Label(box,text=f'Developer: {DEVELOPER}',style='Muted.TLabel').pack(anchor='w',pady=(0,12))
     status=getattr(root,'_update_status',None)
     if status is not None:ttk.Label(box,textvariable=status,style='Muted.TLabel',wraplength=430).pack(anchor='w',pady=(0,10))
