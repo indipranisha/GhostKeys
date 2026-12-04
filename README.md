@@ -6,6 +6,9 @@ Version **2.0.0** · Public open-source repository · Role branch `sender-linux`
 
 **GhostKeys - Send text over SSH. Watch it type.**
 
+> **Installation guide refreshed:** this public role branch has a terminal installer and a click-to-launch desktop shortcut. A signed click-to-install package is not yet published. Desktop sender UI and protocol are unchanged by the current working brief.
+
+
 This branch contains only this installation role. Other roles: [Linux sender](https://github.com/indipranisha/GhostKeys/tree/sender-linux), [Windows sender](https://github.com/indipranisha/GhostKeys/tree/sender-windows), [Android sender](https://github.com/indipranisha/GhostKeys/tree/sender-android), [macOS receiver](https://github.com/indipranisha/GhostKeys/tree/receiver-macos), [Linux receiver](https://github.com/indipranisha/GhostKeys/tree/receiver-linux), [Windows receiver](https://github.com/indipranisha/GhostKeys/tree/receiver-windows).
 
 ## Installation
@@ -22,7 +25,7 @@ cd ssh-hid-keyboard-sender
 
 Double-click **GhostKeys Sender** on the Desktop or application menu. If asked, choose **Allow Launching**. Keep the original checkout for in-app updates.
 
-See [INSTALLATION.md](INSTALLATION.md) for additional installer details. Desktop prerequisites include Python 3.11+ with Tk and the role-specific system packages; the installer creates a private virtual environment and installs Python requirements.
+See [INSTALLATION.md](INSTALLATION.md) for current installation steps, permissions, and click-to-install availability. Desktop prerequisites include Python 3.11+ with Tk and the role-specific system packages; the installer creates a private virtual environment and installs Python requirements.
 
 ## Required permissions and first run
 
