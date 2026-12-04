@@ -8,7 +8,7 @@ Android 12 (API 31) or newer. This branch contains only the Android sender. Rece
 
 ## Android Sender redesign
 
-Version **2.0.1** implements the Screen 2 redesign and Android 12+ support floor. See [implementation and QA results](REDESIGN_QA.md). The published 2.0.0 APK is the previous UI baseline. Debug APKs use a development certificate and cannot upgrade the official production installation.
+Version **2.1.0 candidate** implements the Screen 2 redesign and Android 12+ support floor. See [implementation and QA results](REDESIGN_QA.md). The published 2.0.0 APK is the previous UI baseline. Debug APKs use a development certificate and cannot upgrade the official production installation.
 
 ## Install or update
 

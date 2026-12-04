@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.1.0 — Release candidate (unpublished)
+
+- Add Android SSH pairing QR import, token-free public updates, compact connection controls, acknowledged transfer rates, and an 800 WPM limit.
+- Add optional Bluetooth HID beta for explicitly paired devices, with foreground-only safety and unsupported-character rejection.
+- Fix a background-thread window update and keep Settings Save visible on narrow displays.
+- Passing emulator source gate covers API 31, 35, and 36; physical Bluetooth and production signing remain release gates.
+
 ## 2.0.1 — Android Sender redesign
 
 - Ensure Stop completes the existing Sender state reset inside non-cancellable cleanup, avoiding a stuck sending state after coroutine cancellation.
