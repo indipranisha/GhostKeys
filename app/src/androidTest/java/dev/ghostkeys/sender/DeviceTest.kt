@@ -64,7 +64,7 @@ class DeviceTest {
         compose.onNodeWithText("Timing").performSemanticsAction(SemanticsActions.OnClick) { it() }
         compose.onNodeWithTag("preference-Words per minute").assertTextContains("100")
         compose.onNodeWithTag("preference-Start countdown (ms)").assertTextContains("1000")
-        compose.onNodeWithContentDescription("About").assertIsDisplayed()
+        compose.onNodeWithContentDescription("About").performScrollTo().assertIsDisplayed()
         compose.onNodeWithContentDescription("About").performClick()
         compose.onNodeWithText("Version ${BuildConfig.VERSION_NAME}").assertExists()
         compose.onNodeWithText("Developer on LinkedIn").assertHasClickAction()
@@ -73,8 +73,8 @@ class DeviceTest {
         compose.waitUntil(10000) { compose.onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty() }
         hideKeyboard()
         compose.waitUntil(10000) { compose.activity.hasWindowFocus() }
-        compose.onNodeWithContentDescription("Settings").assertIsDisplayed()
-        compose.waitUntil(5000) { runCatching { compose.onNodeWithContentDescription("Settings").assertIsDisplayed() }.isSuccess }
+        compose.onNodeWithContentDescription("Settings").performScrollTo().assertIsDisplayed()
+        compose.waitUntil(5000) { runCatching { compose.onNodeWithContentDescription("Settings").performScrollTo().assertIsDisplayed() }.isSuccess }
         compose.onNodeWithContentDescription("Settings").performClick()
         compose.waitUntil(5000) { compose.onAllNodesWithText("Connection settings").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("Connection settings").assertExists()
@@ -95,7 +95,7 @@ class DeviceTest {
         compose.onNodeWithText("Save").performClick()
         compose.waitUntil(5000) { compose.onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty() }
         hideKeyboard()
-        compose.onNodeWithContentDescription("Settings").assertIsDisplayed().performClick()
+        compose.onNodeWithContentDescription("Settings").performScrollTo().assertIsDisplayed().performClick()
         compose.onNode(isToggleable()).performScrollTo().assertIsOff()
         compose.onNodeWithText("×").performClick()
         compose.activityRule.scenario.recreate()

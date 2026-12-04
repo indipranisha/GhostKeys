@@ -80,7 +80,10 @@ class MainActivity:ComponentActivity() {
         connectivity.registerDefaultNetworkCallback(callback)
         setContent { MaterialTheme(colorScheme=lightColorScheme(primary=Teal,onPrimary=Color.White,surface=Color.White,background=Backdrop,onSurface=Ink,onBackground=Ink)) {
             val state by vm.state.collectAsStateWithLifecycle()
-            SideEffect { if(state.sending)window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
+            SideEffect { runOnUiThread {
+                if(state.sending)window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            } }
             LaunchedEffect(state.installFile) { state.installFile?.let { file ->
                 try {
                     if(!packageManager.canRequestPackageInstalls()) {
