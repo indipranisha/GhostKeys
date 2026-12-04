@@ -2,7 +2,7 @@
 
 # GhostKeys — Linux Sender
 
-Version **2.0.0** · Public open-source repository · Role branch `sender-linux`
+Version **2.1.0 candidate** · Public open-source repository · Role branch `sender-linux`
 
 **GhostKeys - Send text over SSH. Watch it type.**
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.1.0 — Release candidate (unpublished)
+
+- Update role-specific installation guidance and public-repository setup instructions.
+- Sender features and UI remain unchanged.
+
 ## 2.0.1 — Desktop update discovery
 
 - Check stable tags for the installed role so Android releases do not trigger a desktop update notification.
