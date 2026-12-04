@@ -30,7 +30,7 @@ class SenderUiTest {
                     {actions.add("disconnect");state=ScreenState()})
             }
         } }
-        compose.onNodeWithContentDescription("SSH: Disconnected").assertExists()
+        compose.onNodeWithContentDescription("Network: Disconnected").assertExists()
         compose.onNodeWithContentDescription("Receiver: Unavailable").assertExists()
         compose.onNodeWithTag("status-ssh").assertIsEnabled().performClick()
         compose.onNodeWithTag("status-receiver").assertIsEnabled().performClick()
@@ -41,7 +41,7 @@ class SenderUiTest {
         compose.onNodeWithTag("status-receiver").assertIsNotEnabled()
         compose.runOnIdle { assertEquals(listOf("connect","arm","disarm","disconnect"),actions) }
         compose.runOnIdle { state=ScreenState(busy=true,status="Connecting…") }
-        compose.onNodeWithContentDescription("SSH: Connecting").assertExists()
+        compose.onNodeWithContentDescription("Network: Connecting").assertExists()
         compose.onNodeWithTag("status-ssh").assertIsNotEnabled()
         compose.runOnIdle { state=ScreenState(downloading=true) }
         compose.onNodeWithTag("status-ssh").assertIsNotEnabled()
@@ -62,7 +62,7 @@ class SenderUiTest {
         }
         for(bound in bounds)assertEquals(bounds.first().width,bound.width,.5f)
         bounds.zipWithNext().forEach { (a,b) -> assertTrue(a.right<=b.left) }
-        compose.onNodeWithContentDescription("SSH: Disconnected").assertExists()
+        compose.onNodeWithContentDescription("Network: Disconnected").assertExists()
     }
 
     @Test fun preferenceSegmentsExposeSelectionAndKeepConfiguredValues() {

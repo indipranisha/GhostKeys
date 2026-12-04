@@ -61,7 +61,7 @@ class SenderViewModel(application: Application): AndroidViewModel(application) {
         val apply={
             bluetooth.close()
             mutable.update { it.copy(mode=value,connected=false,armed=null,bluetoothConnected=false,speed=0,characterSpeed=0.0,wordSpeed=0.0,
-                status=if(value=="Bluetooth")"Pair your computer in Android settings, then choose it here. Keep GhostKeys open." else "SSH mode ready") }
+                status=if(value=="Bluetooth")"Pair your computer in Android settings, then choose it here. Keep GhostKeys open." else "Network mode ready") }
             storage.saveMode(value)
             if(value=="Bluetooth") { bluetooth.start();refreshPaired() }
         }

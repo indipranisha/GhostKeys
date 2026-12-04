@@ -43,7 +43,7 @@ internal object SenderDesign {
 ) {
     val connecting=state.busy&&!state.connected&&state.status.startsWith("Connecting")
     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-        SenderStatusChip("SSH",if(state.connected)"Connected" else if(connecting)"Connecting" else "Disconnected",
+        SenderStatusChip("Network",if(state.connected)"Connected" else if(connecting)"Connecting" else "Disconnected",
             if(state.connected)R.drawable.sender_plug_connected else R.drawable.sender_plug_x,
             if(state.connected)true else if(connecting)null else false,Modifier.weight(1f).fillMaxHeight(),"ssh",!state.busy&&!state.downloading) {
                 if(state.connected)onDisconnect() else onConnect()

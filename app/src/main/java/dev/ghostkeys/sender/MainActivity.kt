@@ -42,6 +42,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.TextFieldValue
@@ -372,7 +373,7 @@ class MainActivity:ComponentActivity() {
     var key by remember { mutableStateOf(s.secrets.privateKey) };var rememberSecrets by remember { mutableStateOf(s.rememberSecrets) }
     var credentialSelected by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf("") }
-    var tab by remember { mutableStateOf(s.mode) }
+    val tab=s.mode
     val context=androidx.compose.ui.platform.LocalContext.current
     fun importPairing(raw:String) {
         try {
@@ -400,27 +401,33 @@ class MainActivity:ComponentActivity() {
         Surface(shape=RoundedCornerShape(12.dp),color=Backdrop) {
             Column(Modifier.heightIn(max=660.dp).verticalScroll(rememberScrollState()).padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
                 Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
-                    Text("Connection settings",style=MaterialTheme.typography.titleMedium,modifier=Modifier.weight(1f))
-                    if(tab=="SSH")IconButton(onClick=scanQr) {
-                        Icon(painterResource(R.drawable.action_qr),"Scan receiver QR",Modifier.size(25.dp),tint=Teal)
+                    Text("Settings",fontSize=16.sp,maxLines=1,modifier=Modifier.weight(1f))
+                    Row(Modifier.background(Color(0xffe2e8ec),RoundedCornerShape(10.dp)).padding(2.dp),verticalAlignment=Alignment.CenterVertically) {
+                        listOf(Triple("SSH",R.drawable.mode_wifi_vector,"Network mode"),Triple("Bluetooth",R.drawable.mode_bluetooth_vector,"Bluetooth mode")).forEach { (mode,icon,label) ->
+                            val selected=tab==mode
+                            Box(Modifier.size(44.dp).clip(RoundedCornerShape(8.dp))
+                                .background(if(selected)Teal else Color.Transparent)
+                                .clickable(enabled=!s.busy&&!s.downloading,onClick={onModeChange(mode)})
+                                .semantics { contentDescription="$label";this.selected=selected;role=Role.RadioButton }
+                                .testTag("mode-${mode.lowercase()}"),contentAlignment=Alignment.Center) {
+                                Icon(painterResource(icon),null,Modifier.size(21.dp),tint=if(selected)Color.White else Muted)
+                            }
+                        }
+                    }
+                    IconButton(onClick=scanQr,enabled=tab=="SSH") {
+                        Icon(painterResource(R.drawable.action_qr),"Scan receiver QR",Modifier.size(25.dp),tint=if(tab=="SSH")Teal else Muted)
                     }
                     IconButton(onClick=onClose) { Icon(painterResource(R.drawable.action_close),"Close settings",Modifier.size(28.dp),tint=Red) }
                 }
-                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                    GButton("SSH",{tab="SSH"},primary=tab=="SSH",modifier=Modifier.weight(1f))
-                    GButton("Bluetooth",{tab="Bluetooth"},primary=tab=="Bluetooth",modifier=Modifier.weight(1f))
-                }
                 if(s.connected || s.sending)Text("Disconnect and stop typing before saving connection changes.",fontSize=12.sp,color=Muted)
                 if(tab=="Bluetooth") {
-                    Text("Pair the Mac in Android Bluetooth settings, then choose it below. GhostKeys must remain open while sending. SSH settings are retained.",fontSize=12.sp,color=Muted)
-                    GButton("Use Bluetooth",{onModeChange("Bluetooth")},primary=s.mode=="Bluetooth")
+                    Text("Pair the Mac in Android Bluetooth settings, then choose it below. GhostKeys must remain open while sending. Network settings are retained.",fontSize=12.sp,color=Muted)
                     Text(s.status,fontSize=11.sp,color=Muted)
                     GButton("Retry keyboard registration",vm::retryBluetooth,reduced=true)
                     GButton("Paired devices",{vm.refreshPaired()},reduced=true)
                     s.pairedDevices.forEach { (name,address) -> GButton(name,{vm.connectBluetooth(address)},reduced=true) }
                     if(s.bluetoothConnected)GButton("Disconnect Bluetooth",vm::disconnectBluetooth,danger=true,reduced=true)
                 } else {
-                if(s.mode!="SSH")GButton("Use SSH",{onModeChange("SSH")},primary=true)
                 Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                     Field("Receiver IP",host,{host=it},Modifier.weight(2f));Field("SSH Port",ssh,{ssh=it},Modifier.weight(1f),numeric=true)
                 }

@@ -76,8 +76,11 @@ class DeviceTest {
         compose.onNodeWithContentDescription("Settings").performScrollTo().assertIsDisplayed()
         compose.waitUntil(5000) { runCatching { compose.onNodeWithContentDescription("Settings").performScrollTo().assertIsDisplayed() }.isSuccess }
         compose.onNodeWithContentDescription("Settings").performClick()
-        compose.waitUntil(5000) { compose.onAllNodesWithText("Connection settings").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithText("Connection settings").assertExists()
+        compose.waitUntil(5000) { compose.onAllNodesWithText("Settings").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("Settings").assertExists()
+        compose.onNodeWithTag("mode-ssh").assertIsSelected()
+        compose.onNodeWithTag("mode-bluetooth").assertIsNotSelected()
+        compose.onNodeWithContentDescription("Scan receiver QR").assertIsEnabled()
         capture("settings")
         compose.onNodeWithTag("settings-Receiver IP").performScrollTo().performTextInput("192.0.2.10")
         compose.onNodeWithTag("settings-SSH username").performScrollTo().performTextInput("fixture")

@@ -39,7 +39,7 @@ class NetworkUiTest {
                     compose.onNodeWithText("Trust host").performSemanticsAction(SemanticsActions.OnClick) {it()}
                 } else assertNull("Trusted reconnect must not ask again",vm.state.value.hostPrompt)
                 compose.waitUntil(15000) {vm.state.value.connected&&!vm.state.value.busy}
-                compose.onNodeWithContentDescription("SSH: Connected").assertExists()
+                compose.onNodeWithContentDescription("Network: Connected").assertExists()
                 compose.onNodeWithTag("status-receiver").performSemanticsAction(SemanticsActions.OnClick) {it()}
                 compose.waitUntil(10000) {vm.state.value.armed==true&&!vm.state.value.busy}
                 compose.onNodeWithContentDescription("Receiver: Armed").assertExists()
@@ -94,7 +94,7 @@ class NetworkUiTest {
                 if(cycle==2)capture("connected-disarmed")
                 compose.onNodeWithTag("status-ssh").performSemanticsAction(SemanticsActions.OnClick) {it()}
                 compose.waitUntil(15000) {!vm.state.value.connected&&!vm.state.value.busy}
-                compose.onNodeWithContentDescription("SSH: Disconnected").assertExists()
+                compose.onNodeWithContentDescription("Network: Disconnected").assertExists()
             }
             // A refused endpoint must return to an actionable disconnected UI, not freeze it.
             compose.runOnUiThread {assertTrue(vm.save(config.copy(sshPort=1),secrets,false))}

@@ -19,5 +19,5 @@ fun hidKey(char: Char): HidKey? {
 fun validateHidText(text:String) {
     require(text.isNotEmpty()) { "Enter text first" }
     val bad=text.firstOrNull { hidKey(it)==null }
-    require(bad==null) { "Bluetooth US-keyboard mode cannot type this character. Use SSH for Unicode and other layouts." }
+    require(bad==null) { "Bluetooth US-keyboard mode cannot type this character. Use Network mode for Unicode and other layouts." }
 }
