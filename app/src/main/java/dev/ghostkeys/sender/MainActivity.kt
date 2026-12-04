@@ -479,8 +479,6 @@ class MainActivity:ComponentActivity() {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable private fun AboutDialog(s:ScreenState,vm:SenderViewModel,onClose:()->Unit) {
     val context=androidx.compose.ui.platform.LocalContext.current
-    var showHistory by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { vm.checkHistory() }
     AlertDialog(onDismissRequest=onClose,title={LightNavigationBar();Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
         Image(painterResource(R.drawable.ghostkeys_logo),"GhostKeys logo",Modifier.size(56.dp));Column(Modifier.weight(1f).padding(start=10.dp)) {Text("GhostKeys");Text("Version ${BuildConfig.VERSION_NAME}",fontSize=13.sp)}
         IconButton(onClick=onClose) { Icon(painterResource(R.drawable.action_close),"Close About",Modifier.size(28.dp),tint=Red) }
@@ -492,15 +490,6 @@ class MainActivity:ComponentActivity() {
             Spacer(Modifier.width(6.dp));Text("Developer on LinkedIn",fontSize=12.sp)
         }
         Text(s.updateStatus,fontSize=12.sp,color=Muted)
-        Box {
-            GButton("Previous versions ▾",{showHistory=true},reduced=true)
-            DropdownMenu(expanded=showHistory,onDismissRequest={showHistory=false}) {
-                if(s.history.isEmpty())DropdownMenuItem(text={Text(s.historyStatus)},onClick={showHistory=false})
-                s.history.forEach { release -> DropdownMenuItem(text={Text("${release.version} · verified history only")},onClick={showHistory=false}) }
-            }
-        }
-        Text(s.historyStatus,fontSize=11.sp,color=Muted)
-        Text("Recovery: no production-signed, settings-tested recovery build is published. Older APKs cannot be installed over this version without data loss.",fontSize=11.sp,color=Muted)
         FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
             GButton("Repository",{context.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://github.com/indipranisha/GhostKeys")))})
             GButton(if(s.update!=null)"Update" else "Check updates",{if(s.update!=null)vm.installUpdate() else vm.checkUpdate(true)},!s.downloading)

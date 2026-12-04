@@ -100,4 +100,4 @@ Error notices at the top of the Android sender disappear after two seconds. The 
 
 Live editor counts: spaces count literal U+0020 spaces; sentences count runs of `.`, `!`, `?`, `。`, `！`, or `？` followed by whitespace or the end of text. SSH transfer rates show receiver-acknowledged UTF-8 B/s, characters/s and words/s. Bluetooth reports key events as submitted, not acknowledged text. The configured limit is 800 WPM; actual typing rate depends on transport and device processing.
 
-Recovery is unavailable until a production-signed older-code build with a higher Android version code has been published and tested against current settings and stored SSH trust. Older APKs appear only as release history; Android normally blocks direct downgrades.
+The test-only Previous versions control has been removed from About. Android normally blocks direct downgrades; use a verified newer update if a rollback build is published later.

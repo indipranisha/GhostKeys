@@ -22,7 +22,7 @@ import java.util.concurrent.TimeUnit
     val update: Release? = null, val updateStatus: String = "Checking for updates…", val downloading: Boolean = false,
     val installFile: File? = null, val rememberSecrets: Boolean = true,
     val mode:String = "SSH", val bluetoothConnected:Boolean = false, val pairedDevices:List<Pair<String,String>> = emptyList(),
-    val bluetoothKeysSubmitted:Long = 0, val history:List<Release> = emptyList(), val historyStatus:String = "Check previous versions"
+    val bluetoothKeysSubmitted:Long = 0
  )
 class SenderViewModel(application: Application): AndroidViewModel(application) {
     private val storage = Storage(application)
@@ -262,14 +262,6 @@ class SenderViewModel(application: Application): AndroidViewModel(application) {
             try { val file=withContext(Dispatchers.IO) { updates.download(release) };mutable.update { it.copy(installFile=file,updateStatus="Ready for Android installation confirmation") } }
             catch(e:Exception) { mutable.update { it.copy(updateStatus=e.message ?: "Update failed") } }
             finally { mutable.update { it.copy(downloading=false) } }
-        }
-    }
-    fun checkHistory() {
-        mutable.update { it.copy(historyStatus="Verifying previous APKs…") }
-        viewModelScope.launch {
-            try { val entries=withContext(Dispatchers.IO) { updates.history() }
-                mutable.update { it.copy(history=entries,historyStatus=if(entries.isEmpty()) "No compatible signed history verified" else "Previous verified versions (history only)") }
-            } catch(e:Exception) { mutable.update { it.copy(historyStatus=e.message ?: "Release history unavailable") } }
         }
     }
     fun installerIntent(file:File)=updates.install(file)

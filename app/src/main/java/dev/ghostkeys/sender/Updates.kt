@@ -9,7 +9,6 @@ import okhttp3.Request
 import org.json.JSONObject
 import java.io.File
 import java.security.MessageDigest
-import android.os.Build
 import java.util.concurrent.TimeUnit
 
 data class Release(val version: String, val assetId: Long, val digest: String, val size: Long, val url: String = "")
@@ -52,58 +51,6 @@ class Updates(
             }
             return selected
         }
-    }
-    /** Read-only older release history; each APK is checked before it is shown. */
-    fun history():List<Release> {
-        client.newCall(request("$api/releases?per_page=20")).execute().use { response ->
-            check(response.isSuccessful) { "Release history unavailable (${response.code})" }
-            val items=org.json.JSONArray(response.body?.string() ?: error("Empty history response"))
-            val candidates=mutableListOf<Release>()
-            for(i in 0 until items.length()) {
-                val item=items.getJSONObject(i)
-                if(item.optBoolean("draft") || item.optBoolean("prerelease"))continue
-                val version=item.optString("tag_name").removePrefix("v")
-                val code=versionNumber(version) ?: continue
-                if(code>=installedVersionCode)continue
-                val assets=item.optJSONArray("assets") ?: continue
-                for(j in 0 until assets.length()) {
-                    val asset=assets.getJSONObject(j)
-                    val digest=asset.optString("digest")
-                    val url=asset.optString("browser_download_url")
-                    val size=asset.optLong("size")
-                    if(asset.optString("name")=="GhostKeys-$version-android.apk" && Regex("sha256:[0-9a-f]{64}").matches(digest)
-                        && size in 1..100_000_000 && validAssetUrl(url))
-                        candidates.add(Release(version,asset.getLong("id"),digest.removePrefix("sha256:"),size,url))
-                }
-            }
-            return candidates.sortedByDescending { versionNumber(it.version) }.take(3).filter { verifyHistoryAsset(it) }
-        }
-    }
-    private fun verifyHistoryAsset(release:Release):Boolean {
-        val file=File(context.cacheDir,"history-${release.version}.apk")
-        try {
-            client.newCall(request(release.url,"application/octet-stream")).execute().use { response ->
-                if(!response.isSuccessful)return false
-                val body=response.body ?: return false
-                body.byteStream().use { source -> file.outputStream().use { target ->
-                    val buffer=ByteArray(32768);var total=0L
-                    while(true) { val n=source.read(buffer);if(n<0)break;total+=n;if(total>release.size)return false;target.write(buffer,0,n) }
-                    if(total!=release.size)return false
-                } }
-            }
-            val digest=MessageDigest.getInstance("SHA-256")
-            file.inputStream().use { stream -> val buffer=ByteArray(32768);while(true){val n=stream.read(buffer);if(n<0)break;digest.update(buffer,0,n)} }
-            if(digest.digest().joinToString("") { "%02x".format(it) }!=release.digest)return false
-            val flags=PackageManager.GET_SIGNING_CERTIFICATES
-            val archive=context.packageManager.getPackageArchiveInfo(file.absolutePath,flags) ?: return false
-            val installed=context.packageManager.getPackageInfo(context.packageName,flags)
-            val archiveSigners=archive.signingInfo?.apkContentsSigners?.map { it.toCharsString() }?.toSet() ?: return false
-            val installedSigners=installed.signingInfo?.apkContentsSigners?.map { it.toCharsString() }?.toSet() ?: return false
-            return archive.packageName==context.packageName && archive.longVersionCode==versionNumber(release.version)
-                && (archive.applicationInfo?.minSdkVersion ?: Int.MAX_VALUE)<=Build.VERSION.SDK_INT
-                && archiveSigners==installedSigners
-        } catch (_:Exception) { return false }
-        finally { file.delete() }
     }
     @Suppress("DEPRECATION")
     fun download(release: Release): File {

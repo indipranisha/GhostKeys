@@ -2,6 +2,7 @@
 
 ## 2.1.0 — Release candidate (unpublished)
 
+- Remove the Android sender About screen's test-only Previous versions dropdown and its unused release-history fetch.
 - Match Network connect/disconnect glyphs to the Mac receiver using fresh Lucide plug/unplug vectors; retain existing status logic and colors.
 
 - Add Android SSH pairing QR import, token-free public updates, compact connection controls, acknowledged transfer rates, and an 800 WPM limit.
