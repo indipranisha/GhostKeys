@@ -68,10 +68,10 @@ class SenderViewModel(application: Application): AndroidViewModel(application) {
         if(state.value.connected)disconnect("Switching mode",apply) else apply()
     }
     fun refreshPaired() { mutable.update { it.copy(pairedDevices=bluetooth.paired()) } }
-    fun retryBluetooth() { bluetooth.close();bluetooth.start();refreshPaired() }
+    fun retryBluetooth() { bluetooth.start();refreshPaired() }
     fun savedCredentials(host:String,username:String):Secrets? = storage.savedCredentials(host,username)
     fun connectBluetooth(address:String) { try { bluetooth.connect(address) } catch(e:Exception) { message("Bluetooth connection failed: ${e.message}") } }
-    fun disconnectBluetooth() { bluetooth.close();mutable.update { it.copy(bluetoothConnected=false,status="Bluetooth disconnected") } }
+    fun disconnectBluetooth() { stop();bluetooth.disconnect();mutable.update { it.copy(bluetoothConnected=false,status="Bluetooth disconnected") } }
     fun config(value:Config) {
         if(state.value.sending)return
         mutable.update { it.copy(config=value) }
@@ -274,6 +274,6 @@ class SenderViewModel(application: Application): AndroidViewModel(application) {
     }
     fun installerIntent(file:File)=updates.install(file)
     fun consumedInstall() { mutable.update { it.copy(installFile=null) } }
-    fun background() { if(state.value.mode=="Bluetooth") { stop();disconnectBluetooth() } else pause() }
+    fun background() { if(state.value.mode=="Bluetooth") { stop();message("Typing stopped while GhostKeys was in the background. Verify the target text before restarting.") } else pause() }
     override fun onCleared() { approval?.countDown();receiver?.close();bluetooth.close();super.onCleared() }
 }
