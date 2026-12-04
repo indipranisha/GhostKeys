@@ -2,7 +2,7 @@
 
 # GhostKeys — Linux Receiver
 
-Version **2.0.0** · Public open-source repository · Role branch `receiver-linux`
+Version **2.1.0 candidate** · Public open-source repository · Role branch `receiver-linux`
 
 **GhostKeys - Send text over SSH. Watch it type.**
 
