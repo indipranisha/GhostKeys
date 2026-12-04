@@ -1,5 +1,6 @@
 # GhostKeys 2.0.0 audited runtime versions for receiver-linux; includes Python 3.11 conditional dependencies.
 pillow==13.0.0
+qrcode==8.2
 pystray==0.19.5
 python-xlib==0.33
 six==1.17.0

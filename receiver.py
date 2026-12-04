@@ -10,6 +10,8 @@ import threading
 import time
 import tkinter as tk
 import string
+import re
+import ipaddress
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from tkinter import ttk
@@ -19,10 +21,16 @@ from receiver_settings import Listener, load as load_preferences, validate as va
 from common import normalize, LEASE_SECONDS, HEARTBEAT_SECONDS, TransferStats
 APP_VERSION=Path(__file__).with_name("VERSION").read_text().strip()
 
+def pairing_payload(ip,username,token):
+    ipaddress.IPv4Address(ip)
+    if not username or len(username)>128 or not token or len(token)>256:raise ValueError('Pairing details are incomplete')
+    return json.dumps({'type':'ghostkeys-ssh','version':1,'ip':ip,'username':username,'token':token},separators=(',',':'))
+
 class Gate:
     def __init__(self,backend):
         self.backend=backend;self.lock=threading.RLock()
         self.owner=None;self.peer={};self.last_seen=0;self.bytes=0;self.maintenance=False;self.online=True
+        self.auto_disarm_seconds=0;self.last_input=time.monotonic()
         self.state_revision=0;self.armed=False;self.transfer=TransferStats();self.token=None;self.end_session()
     def disarm(self):
         with self.lock:
@@ -35,6 +43,8 @@ class Gate:
         with self.lock:
             if self.owner and time.monotonic()-self.last_seen > LEASE_SECONDS:
                 self.disconnect()
+            if self.armed and not self.session and self.auto_disarm_seconds and time.monotonic()-self.last_input>=self.auto_disarm_seconds:
+                self.disarm()
     def disconnect(self):
         with self.lock:
             self.end_session();self.owner=None;self.peer={}
@@ -59,10 +69,13 @@ class Gate:
             if not isinstance(peer,dict): raise ValueError('Invalid peer metadata')
             if owner!=self.owner:self.transfer=TransferStats()
             self.peer={key:str(peer.get(key,''))[:160] for key in ('ip','ssh_port','local_port','receiver_host')}
+            for key in ('sender_os','sender_version','sender_device'):
+                value=peer.get(key,'')
+                self.peer[key]=re.sub(r'[^\w .()/-]','',value)[:80] if isinstance(value,str) else ''
             self.owner=owner;self.last_seen=time.monotonic()
     def arm(self):
         with self.lock:
-            if self.online and not self.maintenance and not self.armed:self.armed=True;self.state_revision+=1
+            if self.online and not self.maintenance and not self.armed:self.armed=True;self.state_revision+=1;self.last_input=time.monotonic()
     def shutdown(self):
         with self.lock:
             self.online=False;self.disarm();self.owner=None;self.peer={}
@@ -72,11 +85,17 @@ class Gate:
             if self.session: raise ValueError('A typing session is already active. Stop or disconnect the sender before starting again.')
             self.backend.check();self.pid=self.backend.focus();self.session=secrets.token_hex(16)
             return self.session
+    def _verify_focus(self):
+        self.backend.check()
+        if not self.pid or self.backend.focus()!=self.pid:
+            self.end_session()
+            raise ValueError('Typing stopped: destination focus changed. Confirm the target and start a new send.')
     def key(self,session,char,*,record=True):
         with self.lock:
             if not self.armed or not self.session or session != self.session: raise ValueError('Session ended; start a new send')
             if not isinstance(char,str) or len(char)!=1 or normalize(char)!=char: raise ValueError('Expected one supported character')
-            self.backend.check();self.backend.emit(char);self.bytes+=len(char.encode())
+            self._verify_focus();self.backend.emit(char);self.bytes+=len(char.encode())
+            self.last_input=time.monotonic()
             if record:self.transfer.add(char)
 
     def corrected_key(self,session,char,wrong):
@@ -86,7 +105,7 @@ class Gate:
             # One acknowledged operation: pause/stop can only interrupt between complete corrections.
             self.key(session,wrong,record=False)
             time.sleep(.08)
-            self.backend.check();self.backend.emit('\b');self.bytes+=1
+            self._verify_focus();self.backend.emit('\b');self.bytes+=1
             time.sleep(.06)
             self.key(session,char,record=False);self.transfer.add(char)
 
@@ -163,7 +182,7 @@ def run_receiver(commands,instance):
     parser=argparse.ArgumentParser();parser.add_argument('--port',type=int,default=None);args=parser.parse_args()
     preferences=load_preferences()
     port=preferences['receiver_port'] if args.port is None else args.port
-    backend=Backend();gate=Gate(backend);token=load_token()
+    backend=Backend();gate=Gate(backend);gate.auto_disarm_seconds=preferences['auto_disarm_minutes']*60;token=load_token()
     try: listener=Listener(port,handler(gate,token),machine_info())
     except OSError as error:
         from tkinter import messagebox
@@ -183,24 +202,50 @@ def run_receiver(commands,instance):
     arm_button=Button(actions,text='Arm receiver',style='Primary.TButton',command=gate.arm);arm_button.pack(side='left',padx=(0,8))
     disarm_button=Button(actions,text='Disarm',style='Danger.TButton',command=gate.disarm);disarm_button.pack(side='left')
     disconnect_button=Button(actions,text='Disconnect',command=gate.disconnect);disconnect_button.pack(side='left',padx=(8,0))
+    Button(actions,text='Emergency stop',style='Danger.TButton',command=gate.disarm).pack(side='left',padx=(8,0))
     token_card=card(root,'Receiver token · share privately');token_card.pack(fill='x',padx=16,pady=(0,8))
     token_row=ttk.Frame(token_card,style='Card.TFrame');token_row.pack(fill='x')
     token_value=tk.StringVar(value=token)
-    entry=ttk.Entry(token_row,textvariable=token_value,state='readonly');entry.pack(side='left',fill='x',expand=True,padx=(0,10));bind_clipboard(entry)
+    entry=ttk.Entry(token_row,textvariable=token_value,state='readonly',show='•');entry.pack(side='left',fill='x',expand=True,padx=(0,10));bind_clipboard(entry)
+    def reveal_token(show):entry.configure(show='' if show else '•')
+    entry.bind('<Enter>',lambda event:reveal_token(True));entry.bind('<Leave>',lambda event:reveal_token(False))
+    reveal_button=Button(token_row,text='Show',tooltip='Reveal token',command=lambda:reveal_token(entry.cget('show')!=''))
+    reveal_button.pack(side='left',padx=(0,6))
     notice=tk.StringVar(value='Arming persists until Disarm or Quit.')
+    qr_window=None
     def copy_token():
         try:
             root.clipboard_clear();root.clipboard_append(token_value.get());notice.set('Token copied.')
         except tk.TclError:notice.set('Select and copy the token manually; clipboard unavailable.')
     def refresh_token():
+        nonlocal qr_window
         if updating:return
         try:
             token_value.set(gate.rotate_token(save_token));notice.set('Token refreshed. Share it privately and reconnect the sender.')
+            if qr_window and qr_window.winfo_exists():qr_window.destroy();qr_window=None
         except OSError:notice.set('Token could not be saved; previous token and connection retained.')
     Button(token_row,text='',icon='copy',tooltip='Copy token',style='Icon.TButton',command=copy_token).pack(side='left',padx=(0,6))
     refresh_button=Button(token_row,text='',icon='update',tooltip='Refresh token',style='Icon.TButton',command=refresh_token);refresh_button.pack(side='left')
+    def show_qr():
+        nonlocal qr_window
+        from tkinter import messagebox
+        try:
+            import qrcode
+            from PIL import ImageTk
+            payload=pairing_payload(listener.server.info.get('ip'),preferences['ssh_username'],token_value.get())
+            picture=qrcode.make(payload).resize((320,320))
+            if qr_window and qr_window.winfo_exists():qr_window.destroy()
+            window=tk.Toplevel(root);qr_window=window;window.title('Pair Android sender');window.transient(root)
+            window.image=ImageTk.PhotoImage(picture)
+            ttk.Label(window,image=window.image).pack(padx=18,pady=(18,8))
+            ttk.Label(window,text='Contains receiver IP, SSH username and token. Keep this code private.',wraplength=320).pack(padx=18,pady=(0,12))
+            Button(window,text='Close',command=window.destroy).pack(pady=(0,18))
+        except (ValueError,ImportError) as error:messagebox.showerror('Pairing QR',str(error),parent=root)
+    Button(token_row,text='QR',tooltip='Show pairing QR code',command=show_qr).pack(side='left',padx=(6,0))
     network=ttk.Frame(root,style='Card.TFrame',padding=10);network.pack(fill='x',padx=16,pady=(0,8))
     ttk.Label(network,textvariable=connection,style='Muted.TLabel',wraplength=650,justify='left').pack(anchor='w')
+    sender_summary=tk.StringVar(value='Sender: none connected')
+    ttk.Label(network,textvariable=sender_summary,style='Muted.TLabel',wraplength=650,justify='left').pack(anchor='w')
 
     footer=ttk.Frame(root,padding=(16,0,16,12));footer.pack(side='bottom',fill='x')
     tray=Tray(commands,role='receiver')
@@ -237,11 +282,14 @@ def run_receiver(commands,instance):
         panel=ttk.Frame(dialog,style='Card.TFrame',padding=16);panel.pack(fill='both',expand=True)
         ttk.Label(panel,text='Receiver ports',style='Heading.TLabel').grid(row=0,columnspan=2,sticky='w',pady=(0,10))
         fields={}
-        for row,(key,label) in enumerate([('receiver_port','Receiver Port'),('ssh_port','SSH Port')],1):
+        for row,(key,label) in enumerate([('receiver_port','Receiver Port'),('ssh_port','SSH Port'),('auto_disarm_minutes','Auto-disarm idle (min; 0 = off)')],1):
             ttk.Label(panel,text=label).grid(row=row,column=0,sticky='w',padx=(0,14),pady=6)
             fields[key]=tk.StringVar(value=str(preferences[key]))
             entry=ttk.Entry(panel,textvariable=fields[key],width=12);entry.grid(row=row,column=1);bind_clipboard(entry)
-        ttk.Label(panel,text='Receiver Port applies immediately. Update the sender to match.\nSSH Port records the existing OS SSH service port; it does not change sshd.',style='Muted.TLabel',wraplength=410).grid(row=3,columnspan=2,sticky='w',pady=12)
+        ttk.Label(panel,text='SSH username for QR pairing').grid(row=4,column=0,sticky='w',padx=(0,14),pady=6)
+        fields['ssh_username']=tk.StringVar(value=preferences['ssh_username'])
+        ssh_name=ttk.Entry(panel,textvariable=fields['ssh_username'],width=20);ssh_name.grid(row=4,column=1);bind_clipboard(ssh_name)
+        ttk.Label(panel,text='Receiver Port applies immediately. Update the sender to match.\nSSH Port and username describe the existing OS SSH service; they do not change it.',style='Muted.TLabel',wraplength=410).grid(row=5,columnspan=2,sticky='w',pady=12)
         def apply():
             with gate.lock:
                 gate.expire()
@@ -253,11 +301,12 @@ def run_receiver(commands,instance):
                 values=validate_preferences({key:value.get() for key,value in fields.items()})
                 listener.apply(values)
                 preferences.update(values)
+                gate.auto_disarm_seconds=values['auto_disarm_minutes']*60
                 connection.set(details(None,listener.server.info.get('ip'),'—',listener.port,preferences['ssh_port'])+'\n'+transfer_details(gate.transfer.snapshot()))
                 dialog.destroy()
             except (OSError,ValueError) as error:messagebox.showerror('Receiver settings',str(error),parent=dialog)
             finally:gate.maintenance=False
-        buttons=ttk.Frame(panel,style='Card.TFrame');buttons.grid(row=4,columnspan=2,sticky='e')
+        buttons=ttk.Frame(panel,style='Card.TFrame');buttons.grid(row=6,columnspan=2,sticky='e')
         Button(buttons,text='Cancel',command=dialog.destroy).pack(side='left',padx=6)
         Button(buttons,text='Save',style='Primary.TButton',command=apply).pack(side='left')
         dialog.grab_set()
@@ -304,6 +353,9 @@ def run_receiver(commands,instance):
                 totals=gate.transfer.snapshot()
                 speed=max(0,totals['bytes']-last_bytes)/(now-last_time);last_bytes=totals['bytes'];last_time=now
                 peer=gate.peer
+                reported=', '.join(filter(None,(peer.get('sender_os'),peer.get('sender_version'),peer.get('sender_device'))))
+                sender_summary.set(('Sender (reported): '+(reported or 'unknown') if gate.owner else 'Sender: none connected')+
+                    (f'  ·  Target: {gate.pid}' if gate.session and gate.pid else ''))
                 receiver_ip=peer.get('receiver_host') or listener.server.info.get('ip','—')
                 connection.set(details(peer.get('ip'),receiver_ip,peer.get('local_port','—'),listener.port,peer.get('ssh_port',preferences['ssh_port']))+'\n'+transfer_details(totals,speed if gate.owner else 0))
                 tray.check(root)

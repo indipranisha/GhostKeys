@@ -14,7 +14,7 @@ if [ -x "$app_dir/.venv/bin/python" ] && ! "$app_dir/.venv/bin/python" -c 'impor
   exit 1
 fi
 
-for file in common.py receiver.py receiver_settings.py backend.py tray.py desktop.py ui.py launch.py update_check.py native_tooltip.py brand.py app_instance.py ghostkeys-logo.png ghostkeys-logo.svg network.py updater.py button_icons.py app-icon.png THIRD_PARTY_NOTICES.md ICON_SOURCES.json requirements-app.txt requirements-constraints.txt README.md INSTALLATION.md TEST_REPORT.md CHANGELOG.md VERSION; do cp "$source_dir/$file" "$app_dir/$file"; done
+for file in common.py receiver.py receiver_settings.py backend.py tray.py desktop.py ui.py launch.py update_check.py native_tooltip.py brand.py app_instance.py ghostkeys-logo.png ghostkeys-logo.svg network.py updater.py button_icons.py app-icon.png LICENSE NOTICE THIRD_PARTY_NOTICES.md ICON_SOURCES.json requirements-app.txt requirements-constraints.txt README.md INSTALLATION.md TEST_REPORT.md CHANGELOG.md VERSION; do cp "$source_dir/$file" "$app_dir/$file"; done
 if [ ! -x "$app_dir/.venv/bin/python" ]; then "$python_bin" -m venv --system-site-packages "$app_dir/.venv"; fi
 "$app_dir/.venv/bin/python" -c 'import tkinter, Xlib; import sys; assert sys.version_info >= (3,11)'
 printf '#!/bin/sh\nexec "%s/.venv/bin/python" "%s/receiver.py" "$@"\n' "$app_dir" "$app_dir" > "$bin_dir/ssh-hid-receiver"

@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from http.server import BaseHTTPRequestHandler
 from urllib.request import build_opener,ProxyHandler
-from receiver_settings import Listener,load,validate
+from receiver_settings import Listener,load,validate,DEFAULTS
 class Handler(BaseHTTPRequestHandler):
     def log_message(self,*args):pass
     def do_GET(self):
@@ -21,7 +21,7 @@ class ReceiverSettingsTests(unittest.TestCase):
             path=Path(directory)/'preferences.json'
             with socket.socket() as probe:probe.bind(('127.0.0.1',0));new_port=probe.getsockname()[1]
             listener.apply({'receiver_port':new_port,'ssh_port':2222},path)
-            self.assertEqual(load(path),{'receiver_port':new_port,'ssh_port':2222})
+            self.assertEqual(load(path),{'receiver_port':new_port,'ssh_port':2222,'auto_disarm_minutes':0,'ssh_username':DEFAULTS['ssh_username']})
             with opener.open(f'http://127.0.0.1:{new_port}') as response:self.assertEqual(response.read(),b'listening')
             with socket.socket() as occupied:
                 occupied.bind(('127.0.0.1',0));occupied.listen()

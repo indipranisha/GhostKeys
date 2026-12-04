@@ -1,6 +1,7 @@
 -c requirements-constraints.txt
 pystray>=0.19.5,<0.20
 Pillow>=13.0,<14
+qrcode>=8.2,<9
 
 # Maintain the private Python environment used by About updates.
 setuptools==84.2.1
