@@ -96,6 +96,8 @@ Network (SSH) is the default and uses the receiver app, token and verified host 
 
 Bluetooth mode uses Android's HID Device profile with a computer already paired in Android settings. Grant Nearby devices permission, choose the paired host, and keep GhostKeys visible; Android unregisters HID apps when they leave the foreground. It sends US keyboard key events only. Unicode or unsupported text is rejected before typing. The target computer need not run GhostKeys Receiver for Bluetooth mode, and Bluetooth cannot confirm that text appeared in an editor or apply the receiver's focus guard. Stopping, backgrounding or switching mode stops playback; reconnecting never resumes it automatically. The Bluetooth mode is a beta until a physical phone and intended host have been tested.
 
+Error notices at the top of the Android sender disappear after two seconds. The connection summary stays visible after the notice closes.
+
 Live editor counts: spaces count literal U+0020 spaces; sentences count runs of `.`, `!`, `?`, `。`, `！`, or `？` followed by whitespace or the end of text. SSH transfer rates show receiver-acknowledged UTF-8 B/s, characters/s and words/s. Bluetooth reports key events as submitted, not acknowledged text. The configured limit is 800 WPM; actual typing rate depends on transport and device processing.
 
 Recovery is unavailable until a production-signed older-code build with a higher Android version code has been published and tested against current settings and stored SSH trust. Older APKs appear only as release history; Android normally blocks direct downgrades.

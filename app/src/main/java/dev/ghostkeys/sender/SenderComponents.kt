@@ -38,6 +38,18 @@ internal object SenderDesign {
     val FieldBorder=Color(0xffdddddd)
 }
 
+private val transientErrorWords=Regex("\\b(failed|failure|error|unavailable|rejected|denied|invalid|missing|cannot|could not|unsupported|required)\\b",RegexOption.IGNORE_CASE)
+internal fun transientErrorStatus(status:String):Boolean =
+    transientErrorWords.containsMatchIn(status) ||
+    status.startsWith("Connection lost",true) ||
+    status.startsWith("Sending stopped:",true) ||
+    status.startsWith("Test stopped:",true) ||
+    status.startsWith("Bluetooth stopped:",true)
+
+internal fun connectionSummary(state:ScreenState):String =
+    if(state.mode=="Bluetooth") "Bluetooth " + (if(state.bluetoothConnected)"connected" else "disconnected")
+    else "Network " + (if(state.connected)"connected" else "disconnected")
+
 @Composable internal fun SenderConnectionCard(
     state:ScreenState,onConnect:()->Unit,onArm:()->Unit,onDisarm:()->Unit,onDisconnect:()->Unit
 ) {

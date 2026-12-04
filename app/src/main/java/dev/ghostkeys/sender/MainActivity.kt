@@ -181,9 +181,10 @@ class MainActivity:ComponentActivity() {
     var humanise by rememberSaveable { mutableStateOf(false) }
     var transientError by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(s.status) {
-        if (s.status.startsWith("Connection failed") || s.status.startsWith("Connection lost") || s.status.contains("control failed",true)) {
+        transientError=null
+        if (transientErrorStatus(s.status)) {
             transientError=s.status
-            delay(4000)
+            delay(2000)
             transientError=null
         }
     }
@@ -322,7 +323,7 @@ class MainActivity:ComponentActivity() {
             GButton("Pause",vm::pause,s.sending&&!s.paused)
             GButton("Stop",vm::stop,s.sending,danger=true)
         }
-        Text(s.status,color=SenderDesign.Secondary,fontSize=12.sp)
+        Text(if(transientErrorStatus(s.status))connectionSummary(s) else s.status,color=SenderDesign.Secondary,fontSize=12.sp)
         if(s.mode=="SSH")Panel {
             Text("Sender IP: ${s.senderIp}  ·  Receiver IP: ${s.config.host.ifBlank { "—" }}\nLocal Port: ${s.config.localPort}  ·  Receiver Port: ${s.config.receiverPort}  ·  SSH Port: ${s.config.sshPort}",fontSize=12.sp,color=SenderDesign.Secondary)
             Text("Transferred: ${s.totals.words} words · ${s.totals.characters} characters · ${s.totals.bytes} bytes | ${s.speed} B/s · ${"%.1f".format(s.characterSpeed)} chars/s · ${"%.1f".format(s.wordSpeed)} words/s · ${"%.0f".format(s.characterSpeed*60)} char/min · ${"%.0f".format(s.wordSpeed*60)} words/min",fontSize=12.sp,color=SenderDesign.Secondary)
@@ -330,7 +331,7 @@ class MainActivity:ComponentActivity() {
         else Panel { Text("Bluetooth keys submitted: ${s.bluetoothKeysSubmitted}. Key events have no receiver text acknowledgement. Verify the target text before restarting after an interruption.",fontSize=12.sp,color=SenderDesign.Secondary) }
       }
       transientError?.let { message ->
-          Surface(Modifier.align(Alignment.TopCenter).padding(12.dp).semantics { contentDescription="Connection error: $message" },
+          Surface(Modifier.align(Alignment.TopCenter).padding(12.dp).semantics { contentDescription="Error: $message" },
               shape=RoundedCornerShape(24.dp),color=Color(0xffffe8e6),shadowElevation=4.dp) {
               Text(message,Modifier.padding(horizontal=16.dp,vertical=10.dp),color=Red,fontSize=12.sp)
           }
