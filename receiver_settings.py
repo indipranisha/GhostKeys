@@ -3,16 +3,17 @@ import json
 import os
 from pathlib import Path
 import threading
+import getpass
 from http.server import ThreadingHTTPServer
 
-DEFAULTS={'receiver_port':8765,'ssh_port':22}
+DEFAULTS={'receiver_port':8765,'ssh_port':22,'auto_disarm_minutes':0,'ssh_username':getpass.getuser()}
 
 def config_path():
     return Path(os.environ.get('APPDATA',Path.home()/'.config'))/'ssh-hid-keyboard'/'receiver-settings.json'
 
 def validate(values):
     result={}
-    for key in DEFAULTS:
+    for key in ('receiver_port','ssh_port'):
         try:
             value=str(values[key])
             if not value.isdecimal():raise ValueError()
@@ -20,6 +21,12 @@ def validate(values):
             if not 1 <= port <= 65535:raise ValueError()
         except (KeyError,TypeError,ValueError):raise ValueError('Ports must be whole numbers from 1 to 65535') from None
         result[key]=port
+    idle=str(values.get('auto_disarm_minutes',0))
+    if not idle.isdecimal() or not 0<=int(idle)<=1440:raise ValueError('Auto-disarm must be 0–1440 minutes; 0 disables it')
+    result['auto_disarm_minutes']=int(idle)
+    username=str(values.get('ssh_username',DEFAULTS['ssh_username'])).strip()
+    if not 1<=len(username)<=128 or any(ord(char)<32 or ord(char)==127 for char in username):raise ValueError('Enter a valid SSH username')
+    result['ssh_username']=username
     return result
 
 def load(path=None):
