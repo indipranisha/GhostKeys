@@ -215,7 +215,7 @@ class MainActivity:ComponentActivity() {
       Column(Modifier.align(Alignment.TopCenter).widthIn(max=840.dp).fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
         Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
             Image(painterResource(R.drawable.ghostkeys_logo),"GhostKeys logo",Modifier.size(40.dp))
-            Column(Modifier.weight(1f).padding(start=8.dp)) { Text("GhostKeys",style=MaterialTheme.typography.titleLarge);Text("Sender / Compose and send",fontSize=11.sp,color=SenderDesign.Secondary) }
+            Column(Modifier.weight(1f).padding(start=8.dp)) { Text("GhostKeys",style=MaterialTheme.typography.titleLarge);Text("Sender | v${BuildConfig.VERSION_NAME}",fontSize=11.sp,color=SenderDesign.Secondary) }
             IconButton(onClick={focusManager.clearFocus();settings=true},enabled=!s.downloading) { Icon(painterResource(R.drawable.icon_settings_vector),"Settings",Modifier.size(28.dp),tint=Color(0xff88949a)) }
             Box {
                 IconButton(onClick={focusManager.clearFocus();about=true}) { Icon(painterResource(R.drawable.icon_about_vector),"About",Modifier.size(28.dp),tint=Color(0xff7952b3)) }
@@ -301,16 +301,18 @@ class MainActivity:ComponentActivity() {
                     Box(Modifier.weight(1f)) { NumberField("Start countdown (ms)",c.countdown,!s.sending) { vm.config(c.copy(countdown=it)) } }
                 }
             } else {
-                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(4.dp)) {
-                    Box(Modifier.weight(1.3f)) { NumberField("N chars (0 = off)",c.frequency,!s.sending) { vm.config(c.copy(frequency=it)) } }
-                    Box(Modifier.weight(1f)) { NumberField("Min (ms)",c.pauseMin,!s.sending) { vm.config(c.copy(pauseMin=it)) } }
-                    Box(Modifier.weight(1f)) { NumberField("Max (ms)",c.pauseMax,!s.sending) { vm.config(c.copy(pauseMax=it)) } }
-                }
                 Column(verticalArrangement=Arrangement.spacedBy(0.dp)) {
-                    Toggle("Random pause interval (1–N chars)",c.randomPauses,!s.sending) { vm.config(c.copy(randomPauses=it)) }
-                    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
-                        Box(Modifier.weight(1f)) { Toggle("Introduce typing mistakes",c.mistakes,!s.sending,textSize=11.sp) { vm.config(c.copy(mistakes=it)) } }
-                        Box(Modifier.width(88.dp)) { NumberField("Rate %",c.mistakeRate,!s.sending) { vm.config(c.copy(mistakeRate=it)) } }
+                    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(4.dp)) {
+                        Box(Modifier.weight(1.3f)) { NumberField("N chars (0 = off)",c.frequency,!s.sending) { vm.config(c.copy(frequency=it)) } }
+                        Box(Modifier.weight(1f)) { NumberField("Min (ms)",c.pauseMin,!s.sending) { vm.config(c.copy(pauseMin=it)) } }
+                        Box(Modifier.weight(1f)) { NumberField("Max (ms)",c.pauseMax,!s.sending) { vm.config(c.copy(pauseMax=it)) } }
+                    }
+                    Column(verticalArrangement=Arrangement.spacedBy(0.dp)) {
+                        Toggle("Random pause interval (1–N chars)",c.randomPauses,!s.sending) { vm.config(c.copy(randomPauses=it)) }
+                        Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
+                            Box(Modifier.weight(1f)) { Toggle("Introduce typing mistakes",c.mistakes,!s.sending,textSize=11.sp) { vm.config(c.copy(mistakes=it)) } }
+                            Box(Modifier.width(88.dp)) { NumberField("Rate %",c.mistakeRate,!s.sending) { vm.config(c.copy(mistakeRate=it)) } }
+                        }
                     }
                 }
             }
@@ -375,6 +377,7 @@ class MainActivity:ComponentActivity() {
     var error by remember { mutableStateOf("") }
     val tab=s.mode
     val context=androidx.compose.ui.platform.LocalContext.current
+    val clipboard=LocalClipboardManager.current
     fun importPairing(raw:String) {
         try {
             val pairing=parsePairing(raw)
@@ -439,7 +442,15 @@ class MainActivity:ComponentActivity() {
                     Text(if(key.isBlank())"Private key: none" else "Private key: imported",fontSize=12.sp,modifier=Modifier.weight(1f))
                     GButton("Import key",{importKey.launch(arrayOf("*/*"))});if(key.isNotBlank())GButton("Remove",{key=""})
                 }
-                Field("Receiver token",token,{token=it},secret=true)
+                Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(2.dp)) {
+                    Field("Receiver token",token,{token=it},Modifier.weight(1f),secret=true)
+                    IconButton(onClick={
+                        val pasted=clipboard.getText()?.text
+                        if(pasted.isNullOrEmpty())error="Clipboard is empty" else { token=pasted;error="" }
+                    },modifier=Modifier.size(48.dp)) {
+                        Icon(painterResource(R.drawable.sender_clipboard),"Paste receiver token",Modifier.size(20.dp),tint=Teal)
+                    }
+                }
                 Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                     Field("Local Port",local,{local=it},Modifier.weight(1f),numeric=true);Field("Receiver Port",port,{port=it},Modifier.weight(1f),numeric=true)
                 }
