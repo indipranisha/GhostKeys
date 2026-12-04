@@ -29,7 +29,7 @@ suite=ET.Element('testsuite',name='GhostKeys native device acceptance',tests='13
 for cls,name in [('DeviceTest','launchSettingsAboutAndKeystore'),('SshInteropTest','packagedSshCryptoProtocolAndTrust'),
     ('PreferenceTest','typingPreferencesDoNotPersistMemoryOnlySecrets'),('PreferenceTest','legacyRememberChoiceMigratesWithoutOptingIn'),
     ('PreferenceTest','unreadableCredentialsRetainOrdinaryConnectionSettings'),
-    ('UpdateTest','discoversOnlyCompatibleStableApksAndUsesPrivateApiAuth'),('UpdateTest','rejectsCorruptTruncatedWrongVersionPackageAndSigningIdentity'),
+    ('UpdateTest','discoversOnlyCompatibleStableApksWithoutGitHubAuth'),('UpdateTest','rejectsCorruptTruncatedWrongVersionPackageAndSigningIdentity'),
     ('UpdateTest','verifiedApkRequiresNativeInstallerConfirmation'),
     ('SenderUiTest','connectionOvalsFollowConfirmedStateAndInvokeHandlers'),
     ('SenderUiTest','equalConnectionTargetsRemainUsableAtDoubleFontScale'),
