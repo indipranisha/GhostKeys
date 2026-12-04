@@ -2,7 +2,7 @@
 
 GhostKeys - Send text over SSH. Watch it type.
 
-Android 12 (API 31) or newer. This branch contains only the Android sender. Receiver branches: `receiver-macos`, `receiver-windows`, `receiver-linux`; desktop senders: `sender-linux`, `sender-windows`. The repository is public and its source is available to read. A project license has not yet been selected; the third-party notices do not license GhostKeys itself.
+Android 12 (API 31) or newer. This branch contains only the Android sender. Receiver branches: `receiver-macos`, `receiver-windows`, `receiver-linux`; desktop senders: `sender-linux`, `sender-windows`. The repository is public and GhostKeys is open source under the [Apache License 2.0](LICENSE). Preserve the developer attribution in [NOTICE](NOTICE) when redistributing it. Third-party components and assets retain their own notices.
 
 ## Android Sender redesign
 
