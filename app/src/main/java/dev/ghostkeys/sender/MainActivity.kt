@@ -215,7 +215,7 @@ class MainActivity:ComponentActivity() {
         Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
             Image(painterResource(R.drawable.ghostkeys_logo),"GhostKeys logo",Modifier.size(40.dp))
             Column(Modifier.weight(1f).padding(start=8.dp)) { Text("GhostKeys",style=MaterialTheme.typography.titleLarge);Text("Sender / Compose and send",fontSize=11.sp,color=SenderDesign.Secondary) }
-            IconButton(onClick={focusManager.clearFocus();settings=true},enabled=!s.connected&&!s.busy&&!s.sending&&!s.downloading) { Icon(painterResource(R.drawable.action_settings),"Settings",Modifier.size(28.dp),tint=Color(0xff88949a)) }
+            IconButton(onClick={focusManager.clearFocus();settings=true},enabled=!s.downloading) { Icon(painterResource(R.drawable.action_settings),"Settings",Modifier.size(28.dp),tint=Color(0xff88949a)) }
             Box {
                 IconButton(onClick={focusManager.clearFocus();about=true}) { Icon(painterResource(R.drawable.action_about),"About",Modifier.size(28.dp),tint=Color(0xffe48b32)) }
                 if(s.update!=null)Box(Modifier.align(Alignment.TopEnd).padding(3.dp).size(8.dp).background(SenderDesign.Primary,RoundedCornerShape(50)))
@@ -410,6 +410,7 @@ class MainActivity:ComponentActivity() {
                     GButton("SSH",{tab="SSH"},primary=tab=="SSH",modifier=Modifier.weight(1f))
                     GButton("Bluetooth",{tab="Bluetooth"},primary=tab=="Bluetooth",modifier=Modifier.weight(1f))
                 }
+                if(s.connected || s.sending)Text("Disconnect and stop typing before saving connection changes.",fontSize=12.sp,color=Muted)
                 if(tab=="Bluetooth") {
                     Text("Pair the Mac in Android Bluetooth settings, then choose it below. GhostKeys must remain open while sending. SSH settings are retained.",fontSize=12.sp,color=Muted)
                     GButton("Use Bluetooth",{onModeChange("Bluetooth")},primary=s.mode=="Bluetooth")
@@ -446,7 +447,7 @@ class MainActivity:ComponentActivity() {
                                 throw IllegalArgumentException("Enter credentials for this destination before saving")
                             if(vm.save(c,Secrets(password,token,key),rememberSecrets))onClose()else error=vm.state.value.status
                         }catch(e:Exception){error=e.message ?: "Check settings"}
-                    },primary=true,reduced=true,modifier=Modifier.widthIn(min=72.dp))
+                    },enabled=!s.connected&&!s.sending&&!s.busy&&!s.downloading,primary=true,reduced=true,modifier=Modifier.widthIn(min=72.dp))
                 }
                 }
             }
