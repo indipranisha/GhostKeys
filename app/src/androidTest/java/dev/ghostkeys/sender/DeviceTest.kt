@@ -52,11 +52,11 @@ class DeviceTest {
         hideKeyboard()
         compose.onNodeWithText("Humanise").performScrollTo()
         compose.onNodeWithText("Humanise").performSemanticsAction(SemanticsActions.OnClick) { it() }
-        compose.waitUntil(10000) { compose.onAllNodesWithTag("preference-Pause interval · N chars (0 = off)").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithTag("preference-Pause interval · N chars (0 = off)").performScrollTo().performTextReplacement("17")
-        compose.onNodeWithTag("preference-Min pause · ms").performScrollTo().performTextReplacement("500")
-        compose.onNodeWithTag("preference-Max pause · ms").performScrollTo().performTextReplacement("1500")
-        compose.onNodeWithTag("preference-Rate · % of letters").performScrollTo().performTextReplacement("8")
+        compose.waitUntil(10000) { compose.onAllNodesWithTag("preference-N chars (0 = off)").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("preference-N chars (0 = off)").performScrollTo().performTextReplacement("17")
+        compose.onNodeWithTag("preference-Min (ms)").performScrollTo().performTextReplacement("500")
+        compose.onNodeWithTag("preference-Max (ms)").performScrollTo().performTextReplacement("1500")
+        compose.onNodeWithTag("preference-Rate %").performScrollTo().performTextReplacement("8")
         hideKeyboard()
         compose.onNodeWithText("Typing preferences").performScrollTo()
         capture("humanise")
