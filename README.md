@@ -1,6 +1,6 @@
 # GhostKeys — Android sender
 
-GhostKeys - Send text over SSH. Watch it type.
+Sent text remotely. Effortlessly!
 
 > **Unreleased working branch:** SSH remains the default. Android-only Bluetooth HID beta, QR import, public token-free update checks, connection controls, 800 WPM setting and counters are in source. The debug APK is not signed for upgrading an official installation. Physical Bluetooth pairing, production-signed upgrade and recovery are not yet verified or published.
 

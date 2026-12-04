@@ -18,6 +18,8 @@ class BluetoothKeyboard(private val context:Context,private val status:(Boolean,
     private val adapter=manager?.adapter
     private var hid:BluetoothHidDevice?=null
     private var host:BluetoothDevice?=null
+    @Volatile private var registered=false
+    @Volatile private var proxyRequested=false
     @Volatile var connected=false;private set
     private val descriptor=byteArrayOf(
         0x05,0x01,0x09,0x06,0xA1.toByte(),0x01,0x05,0x07,0x19,0xE0.toByte(),0x29,0xE7.toByte(),
@@ -26,7 +28,9 @@ class BluetoothKeyboard(private val context:Context,private val status:(Boolean,
         0x05,0x07,0x19,0x00,0x29,0x65,0x81.toByte(),0x00,0xC0.toByte())
     private val callback=object:BluetoothHidDevice.Callback() {
         override fun onAppStatusChanged(pluggedDevice:BluetoothDevice?,registered:Boolean) {
-            if(!registered) { connected=false;status(false,"Bluetooth keyboard registration ended. Keep GhostKeys open.") }
+            this@BluetoothKeyboard.registered=registered
+            if(!registered) { connected=false;status(false,"Bluetooth HID registration failed or ended. Another keyboard app or phone firmware may be using this profile.") }
+            else status(false,"Bluetooth keyboard registered. Choose the paired computer in Bluetooth Settings.")
         }
         override fun onConnectionStateChanged(device:BluetoothDevice?,state:Int) {
             connected=state==BluetoothProfile.STATE_CONNECTED
@@ -41,16 +45,17 @@ class BluetoothKeyboard(private val context:Context,private val status:(Boolean,
             val sdp=BluetoothHidDeviceAppSdpSettings("GhostKeys","GhostKeys Bluetooth keyboard","Progressive Prateek",BluetoothHidDevice.SUBCLASS1_KEYBOARD,descriptor)
             val accepted=try { permission() && service.registerApp(sdp,null,null,Executor { it.run() },callback) }
                 catch (_:SecurityException) { false }
-            if(!accepted)status(false,"Bluetooth HID is unavailable on this phone")
-            else status(false,"Choose a paired computer. Keep GhostKeys open while typing.")
+            if(!accepted) { registered=false;status(false,"Bluetooth HID registration was rejected by this phone. Close other Bluetooth keyboard apps and retry.") }
+            else status(false,"Registering Bluetooth keyboard…")
         }
-        override fun onServiceDisconnected(profile:Int) { connected=false;hid=null;status(false,"Bluetooth service disconnected") }
+        override fun onServiceDisconnected(profile:Int) { connected=false;registered=false;proxyRequested=false;hid=null;status(false,"Bluetooth service disconnected") }
     }
     private fun permission()=ContextCompat.checkSelfPermission(context,Manifest.permission.BLUETOOTH_CONNECT)==PackageManager.PERMISSION_GRANTED
     fun start():Boolean {
+        if(hid!=null || proxyRequested)return true
         if(!permission()) { status(false,"Allow Nearby devices permission for Bluetooth keyboard mode");return false }
         if(adapter?.isEnabled!=true) { status(false,"Turn on Bluetooth and pair the target computer first");return false }
-        return try { adapter.getProfileProxy(context,listener,BluetoothProfile.HID_DEVICE) }
+        return try { adapter.getProfileProxy(context,listener,BluetoothProfile.HID_DEVICE).also { proxyRequested=it } }
             catch (_:SecurityException) { status(false,"Nearby devices permission was revoked");false }
     }
     fun paired():List<Pair<String,String>> {
@@ -60,6 +65,7 @@ class BluetoothKeyboard(private val context:Context,private val status:(Boolean,
     }
     fun connect(address:String) {
         require(permission()) { "Nearby devices permission is required" }
+        check(registered) { "Bluetooth HID is not registered. Keep GhostKeys open and retry after registration succeeds." }
         val device=adapter?.bondedDevices?.firstOrNull { it.address==address } ?: error("Pair this computer in Android Bluetooth settings first")
         host=device
         try { check(hid?.connect(device)==true) { "Bluetooth keyboard connection could not start" } }
@@ -82,7 +88,7 @@ class BluetoothKeyboard(private val context:Context,private val status:(Boolean,
         }
     }
     override fun close() {
-        connected=false
+        connected=false;registered=false;proxyRequested=false
         try { host?.let { hid?.disconnect(it) };hid?.unregisterApp() } catch (_:Exception) {}
         if(hid!=null)adapter?.closeProfileProxy(BluetoothProfile.HID_DEVICE,hid)
         hid=null;host=null

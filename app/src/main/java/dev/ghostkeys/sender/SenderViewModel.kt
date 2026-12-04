@@ -68,6 +68,7 @@ class SenderViewModel(application: Application): AndroidViewModel(application) {
         if(state.value.connected)disconnect("Switching mode",apply) else apply()
     }
     fun refreshPaired() { mutable.update { it.copy(pairedDevices=bluetooth.paired()) } }
+    fun retryBluetooth() { bluetooth.close();bluetooth.start();refreshPaired() }
     fun savedCredentials(host:String,username:String):Secrets? = storage.savedCredentials(host,username)
     fun connectBluetooth(address:String) { try { bluetooth.connect(address) } catch(e:Exception) { message("Bluetooth connection failed: ${e.message}") } }
     fun disconnectBluetooth() { bluetooth.close();mutable.update { it.copy(bluetoothConnected=false,status="Bluetooth disconnected") } }

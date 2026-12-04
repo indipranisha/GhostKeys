@@ -69,7 +69,7 @@ class DeviceTest {
         compose.onNodeWithText("Version ${BuildConfig.VERSION_NAME}").assertExists()
         compose.onNodeWithText("Developer on LinkedIn").assertHasClickAction()
         capture("about")
-        compose.onNodeWithText("Close").performClick()
+        compose.onNodeWithContentDescription("Close About").performClick()
         compose.waitUntil(10000) { compose.onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty() }
         hideKeyboard()
         compose.waitUntil(10000) { compose.activity.hasWindowFocus() }
@@ -97,7 +97,7 @@ class DeviceTest {
         hideKeyboard()
         compose.onNodeWithContentDescription("Settings").performScrollTo().assertIsDisplayed().performClick()
         compose.onNode(isToggleable()).performScrollTo().assertIsOff()
-        compose.onNodeWithText("×").performClick()
+        compose.onNodeWithContentDescription("Close settings").performClick()
         compose.activityRule.scenario.recreate()
         compose.waitUntil(10000) { compose.onAllNodesWithText("Words: 3  ·  Characters: 6  ·  Spaces: 2  ·  Sentences: 0").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("sender-editor").assertTextContains("a  b\nc")

@@ -56,6 +56,17 @@ internal object SenderDesign {
     }
 }
 
+@Composable internal fun BluetoothConnectionCard(state:ScreenState,onChoose:()->Unit,onDisconnect:()->Unit) {
+    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+        SenderStatusChip("Bluetooth",if(state.bluetoothConnected)"Connected" else "Disconnected",
+            if(state.bluetoothConnected)R.drawable.sender_plug_connected else R.drawable.sender_plug_x,
+            state.bluetoothConnected,Modifier.weight(1f).fillMaxHeight(),"bluetooth",true,onChoose)
+        SenderStatusChip("Receiver",if(state.bluetoothConnected)"Available" else "Unavailable",
+            if(state.bluetoothConnected)R.drawable.sender_shield else R.drawable.sender_access_point_off,
+            if(state.bluetoothConnected)true else null,Modifier.weight(1f).fillMaxHeight(),"receiver",state.bluetoothConnected,onDisconnect)
+    }
+}
+
 @Composable private fun SenderStatusChip(label:String,status:String,@DrawableRes icon:Int,positive:Boolean?,modifier:Modifier,tag:String,enabled:Boolean,onClick:()->Unit) {
     val foreground=when(positive){true->Color(0xff167449);false->Color(0xffc0392b);null->Color(0xff6a6a6a)}
     val background=when(positive){true->Color(0xfff1fbf6);false->Color(0xfffff8f8);null->Color(0xfff9f9f9)}
@@ -91,7 +102,7 @@ internal object SenderDesign {
         for((label,page) in listOf("Timing" to false,"Humanise" to true)) {
             Box(Modifier.weight(1f).heightIn(min=48.dp)
                 .selectable(selected=humanise==page,onClick={onSelect(page)},role=Role.Tab),contentAlignment=Alignment.Center) {
-                Box(Modifier.fillMaxWidth().height(32.dp).clip(RoundedCornerShape(6.dp))
+                Box(Modifier.fillMaxWidth().height(26.dp).clip(RoundedCornerShape(6.dp))
                     .background(if(humanise==page)SenderDesign.AccessiblePrimary else Color.Transparent),contentAlignment=Alignment.Center) {
                     Text(label,fontSize=12.sp,lineHeight=16.sp,fontWeight=FontWeight.Medium,
                         color=if(humanise==page)Color.White else SenderDesign.Secondary)
@@ -125,7 +136,7 @@ internal object SenderDesign {
 
 @Composable internal fun EditorAction(label:String,@DrawableRes icon:Int,enabled:Boolean,onClick:()->Unit) {
     IconButton(onClick=onClick,enabled=enabled,modifier=Modifier.size(48.dp).testTag("edit-${label.lowercase().replace(' ','-')}")) {
-        Icon(painterResource(icon),contentDescription=label,modifier=Modifier.size(14.dp),
+        Icon(painterResource(icon),contentDescription=label,modifier=Modifier.size(16.dp),
             tint=if(!enabled)Color(0xff8b9396)else if(label=="Clear")Color(0xffc0392b)else SenderDesign.Secondary)
     }
 }
@@ -136,15 +147,15 @@ internal object SenderDesign {
 
 /** 48dp hit targets stay intact; on 320dp phones, groups wrap instead of hiding actions. */
 @Composable internal fun EditorToolbar(cut:@Composable ()->Unit,copy:@Composable ()->Unit,paste:@Composable ()->Unit,
-    selectAll:@Composable ()->Unit,undo:@Composable ()->Unit,clear:@Composable ()->Unit) {
+    selectAll:@Composable ()->Unit,undo:@Composable ()->Unit,redo:@Composable ()->Unit,clear:@Composable ()->Unit) {
     BoxWithConstraints(Modifier.fillMaxWidth().background(Color(0xfff5f5f5))) {
-        if(maxWidth>=304.dp) {
+        if(maxWidth>=352.dp) {
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.Center) {
-                cut();copy();paste();EditorSeparator();selectAll();undo();EditorSeparator();clear()
+                cut();copy();paste();EditorSeparator();selectAll();undo();redo();EditorSeparator();clear()
             }
         } else Column(Modifier.fillMaxWidth()) {
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.Center) { cut();copy();paste() }
-            Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.Center) { selectAll();undo();EditorSeparator();clear() }
+            Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.Center) { selectAll();undo();redo();EditorSeparator();clear() }
         }
     }
 }

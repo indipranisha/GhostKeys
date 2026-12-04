@@ -2,7 +2,7 @@
 
 Application: **GhostKeys**
 
-Exact About tagline: **GhostKeys - Send text over SSH. Watch it type.**
+Exact About tagline: **Sent text remotely. Effortlessly!**
 
 The original ghost-and-keyboard mark was created through the user-requested AI Graphic Design/Superdesign workflow in the approved multicolor Fluent-style direction. The SVG is the master; PNG/ICO/ICNS outputs are rendered directly from it. No AI raster replacement is used for the mark.
 

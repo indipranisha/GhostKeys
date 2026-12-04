@@ -67,4 +67,4 @@ SOFTWARE.
 
 ## ZXing Android Embedded 4.3.0 and ZXing Core
 
-QR scanning uses ZXing Android Embedded (https://github.com/journeyapps/zxing-android-embedded) and ZXing Core (https://github.com/zxing/zxing), both under Apache License 2.0. Their source notices remain with the upstream projects. The GhostKeys [LICENSE](LICENSE) contains the Apache 2.0 terms.
+QR scanning delegates to the Google Play services Code Scanner on supported phones. The scanner module may be downloaded by Google Play services on first use.
