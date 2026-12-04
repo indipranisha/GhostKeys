@@ -8,7 +8,7 @@ android {
     compileSdk = 36
     defaultConfig {
         applicationId = "dev.ghostkeys.sender"
-        minSdk = 31
+        minSdk = 36 // Android 16 UI test build; restore the supported floor for the full release.
         targetSdk = 36
         versionCode = 2001000
         versionName = "2.1.0"

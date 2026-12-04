@@ -4,7 +4,7 @@ Sent text remotely. Effortlessly!
 
 > **Unreleased working branch:** SSH remains the default. Android-only Bluetooth HID beta, QR import, public token-free update checks, connection controls, 800 WPM setting and counters are in source. The debug APK is not signed for upgrading an official installation. Physical Bluetooth pairing, production-signed upgrade and recovery are not yet verified or published.
 
-Android 12 (API 31) or newer. This branch contains only the Android sender. Receiver branches: `receiver-macos`, `receiver-windows`, `receiver-linux`; desktop senders: `sender-linux`, `sender-windows`. The repository is public and GhostKeys is open source under the [Apache License 2.0](LICENSE). Preserve the developer attribution in [NOTICE](NOTICE) when redistributing it. Third-party components and assets retain their own notices.
+This local UI test build requires Android 16 (API 36). Restore and retest the Android 12+ support floor before the full release. This branch contains only the Android sender. Receiver branches: `receiver-macos`, `receiver-windows`, `receiver-linux`; desktop senders: `sender-linux`, `sender-windows`. The repository is public and GhostKeys is open source under the [Apache License 2.0](LICENSE). Preserve the developer attribution in [NOTICE](NOTICE) when redistributing it. Third-party components and assets retain their own notices.
 
 ## Android Sender redesign
 
