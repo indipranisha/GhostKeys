@@ -2,7 +2,7 @@
 
 # GhostKeys — Windows Receiver
 
-Version **2.0.0** · Public open-source repository · Role branch `receiver-windows`
+Version **2.1.0 candidate** · Public open-source repository · Role branch `receiver-windows`
 
 **GhostKeys - Send text over SSH. Watch it type.**
 
