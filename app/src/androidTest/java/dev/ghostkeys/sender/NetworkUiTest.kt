@@ -18,7 +18,7 @@ class NetworkUiTest {
     @Test fun connectsArmsPausesResumesAndReconnectsWithoutLosingTrust() {
         lateinit var vm:SenderViewModel
         compose.runOnUiThread { vm=ViewModelProvider(compose.activity)[SenderViewModel::class.java] }
-        compose.waitUntil(10000) { compose.onAllNodesWithText("About").fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(10000) { compose.onAllNodesWithContentDescription("About").fetchSemanticsNodes().isNotEmpty() }
         Thread.sleep(2200);compose.mainClock.advanceTimeBy(2500);compose.waitForIdle()
         val context=compose.activity.applicationContext
         File(context.filesDir,"known_hosts").delete()
@@ -32,7 +32,7 @@ class NetworkUiTest {
         var duration=0L
         try {
             for(cycle in 0..2) {
-                compose.onNodeWithTag("connection-connect").performSemanticsAction(SemanticsActions.OnClick) {it()}
+                compose.onNodeWithTag("status-ssh").performSemanticsAction(SemanticsActions.OnClick) {it()}
                 compose.waitUntil(15000) { vm.state.value.hostPrompt!=null || vm.state.value.connected || !vm.state.value.busy }
                 if(cycle==0) {
                     assertNotNull("First host must require explicit trust",vm.state.value.hostPrompt)
@@ -40,7 +40,7 @@ class NetworkUiTest {
                 } else assertNull("Trusted reconnect must not ask again",vm.state.value.hostPrompt)
                 compose.waitUntil(15000) {vm.state.value.connected&&!vm.state.value.busy}
                 compose.onNodeWithContentDescription("SSH: Connected").assertExists()
-                compose.onNodeWithTag("connection-arm").performSemanticsAction(SemanticsActions.OnClick) {it()}
+                compose.onNodeWithTag("status-receiver").performSemanticsAction(SemanticsActions.OnClick) {it()}
                 compose.waitUntil(10000) {vm.state.value.armed==true&&!vm.state.value.busy}
                 compose.onNodeWithContentDescription("Receiver: Armed").assertExists()
                 if(cycle==2) {
@@ -88,20 +88,20 @@ class NetworkUiTest {
                     compose.waitUntil(5000) {!vm.state.value.sending}
                     assertEquals(0,vm.state.value.sentEnd)
                 }
-                compose.onNodeWithTag("connection-disarm").performSemanticsAction(SemanticsActions.OnClick) {it()}
+                compose.onNodeWithTag("status-receiver").performSemanticsAction(SemanticsActions.OnClick) {it()}
                 compose.waitUntil(10000) {vm.state.value.armed==false&&!vm.state.value.busy}
                 compose.onNodeWithContentDescription("Receiver: Disarmed").assertExists()
                 if(cycle==2)capture("connected-disarmed")
-                compose.onNodeWithTag("connection-disconnect").performSemanticsAction(SemanticsActions.OnClick) {it()}
+                compose.onNodeWithTag("status-ssh").performSemanticsAction(SemanticsActions.OnClick) {it()}
                 compose.waitUntil(15000) {!vm.state.value.connected&&!vm.state.value.busy}
                 compose.onNodeWithContentDescription("SSH: Disconnected").assertExists()
             }
             // A refused endpoint must return to an actionable disconnected UI, not freeze it.
             compose.runOnUiThread {assertTrue(vm.save(config.copy(sshPort=1),secrets,false))}
-            compose.onNodeWithTag("connection-connect").performSemanticsAction(SemanticsActions.OnClick) {it()}
+            compose.onNodeWithTag("status-ssh").performSemanticsAction(SemanticsActions.OnClick) {it()}
             compose.waitUntil(15000) {!vm.state.value.busy}
             assertFalse(vm.state.value.connected)
-            compose.onNodeWithTag("connection-connect").assertIsEnabled()
+            compose.onNodeWithTag("status-ssh").assertIsEnabled()
             val endTx=TrafficStats.getUidTxBytes(uid);val endRx=TrafficStats.getUidRxBytes(uid)
             val metrics=JSONObject().put("completed_connection_cycles",3).put("send_elapsed_ms_including_test_pause",duration)
                 .put("uid_tx_bytes",if(tx<0||endTx<0)JSONObject.NULL else endTx-tx)

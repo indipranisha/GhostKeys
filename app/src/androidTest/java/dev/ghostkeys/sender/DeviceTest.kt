@@ -17,7 +17,7 @@ import com.jcraft.jsch.JSch
 class DeviceTest {
     @get:Rule val compose=createAndroidComposeRule<MainActivity>()
     @Test fun launchSettingsAboutAndKeystore() {
-        compose.waitUntil(10000) { compose.onAllNodesWithText("About").fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(10000) { compose.onAllNodesWithContentDescription("About").fetchSemanticsNodes().isNotEmpty() }
         // The real app uses wall time; Compose tests drive animations with a virtual clock.
         Thread.sleep(2200)
         compose.mainClock.advanceTimeBy(2500)
@@ -26,38 +26,26 @@ class DeviceTest {
         Assert.assertTrue("System navigation must use dark controls on the light background",WindowCompat.getInsetsController(compose.activity.window,compose.activity.window.decorView).isAppearanceLightNavigationBars)
         Assert.assertTrue("Status controls must contrast with the light background",WindowCompat.getInsetsController(compose.activity.window,compose.activity.window.decorView).isAppearanceLightStatusBars)
         capture("sender")
-        // Connection actions must remain one visible row on the narrow CI phone.
-        val actions=listOf("Connect","Arm","Disarm","Disconnect")
-        val bounds=actions.map { compose.onNodeWithText(it).assertIsDisplayed().fetchSemanticsNode().boundsInRoot }
-        bounds.forEach { rect ->
-            Assert.assertEquals(bounds.first().top,rect.top,1f)
-            Assert.assertEquals(bounds.first().bottom,rect.bottom,1f)
+        // Both connection controls remain visible and usable on the narrow CI phone.
+        val bounds=listOf("status-ssh","status-receiver").map {
+            compose.onNodeWithTag(it).assertIsDisplayed().fetchSemanticsNode().boundsInRoot
         }
-        bounds.zipWithNext().forEach { (left,right) -> Assert.assertTrue(left.right<=right.left) }
-        actions.forEach { label ->
-            compose.onNodeWithText(label,useUnmergedTree=true).performSemanticsAction(SemanticsActions.GetTextLayoutResult) { getLayout ->
-                val layouts=mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
-                Assert.assertTrue(getLayout(layouts))
-                val result=layouts.single()
-                // Narrow phones/font scaling may ellipsize a single-line label as specified.
-                // The complete label remains in semantics; vertical clipping is never allowed.
-                Assert.assertEquals(1,result.lineCount)
-                Assert.assertTrue("$label is vertically clipped",result.multiParagraph.height<=result.size.height+1f)
-            }
-        }
+        Assert.assertEquals(bounds.first().top,bounds.last().top,1f)
+        Assert.assertEquals(bounds.first().bottom,bounds.last().bottom,1f)
+        Assert.assertTrue(bounds.first().right<=bounds.last().left)
         compose.onNodeWithTag("sender-editor").performScrollTo().performTextInput("a  b\nc")
-        compose.onNodeWithText("Words: 3  ·  Characters: 6").assertExists()
+        compose.onNodeWithText("Words: 3  ·  Characters: 6  ·  Spaces: 2  ·  Sentences: 0").assertExists()
         hideKeyboard()
         compose.onNodeWithContentDescription("Select all").performScrollTo().performClick()
         compose.onNodeWithContentDescription("Copy").performScrollTo().performClick()
         compose.onNodeWithContentDescription("Clear").performScrollTo().performClick()
         compose.onNodeWithContentDescription("Paste").performScrollTo().performClick()
-        compose.onNodeWithText("Words: 3  ·  Characters: 6").assertExists()
+        compose.onNodeWithText("Words: 3  ·  Characters: 6  ·  Spaces: 2  ·  Sentences: 0").assertExists()
         compose.onNodeWithContentDescription("Select all").performScrollTo().performClick()
         compose.onNodeWithContentDescription("Cut").performScrollTo().performClick()
-        compose.onNodeWithText("Words: 0  ·  Characters: 0").assertExists()
+        compose.onNodeWithText("Words: 0  ·  Characters: 0  ·  Spaces: 0  ·  Sentences: 0").assertExists()
         compose.onNodeWithContentDescription("Undo").performScrollTo().performClick()
-        compose.onNodeWithText("Words: 3  ·  Characters: 6").assertExists()
+        compose.onNodeWithText("Words: 3  ·  Characters: 6  ·  Spaces: 2  ·  Sentences: 0").assertExists()
         hideKeyboard()
         compose.onNodeWithTag("preference-Words per minute").performScrollTo().performTextReplacement("100")
         compose.onNodeWithTag("preference-Start countdown (ms)").performScrollTo().performTextReplacement("1000")
@@ -76,8 +64,8 @@ class DeviceTest {
         compose.onNodeWithText("Timing").performSemanticsAction(SemanticsActions.OnClick) { it() }
         compose.onNodeWithTag("preference-Words per minute").assertTextContains("100")
         compose.onNodeWithTag("preference-Start countdown (ms)").assertTextContains("1000")
-        compose.onNodeWithText("About").performScrollTo()
-        compose.onNodeWithText("About").performClick()
+        compose.onNodeWithContentDescription("About").assertIsDisplayed()
+        compose.onNodeWithContentDescription("About").performClick()
         compose.onNodeWithText("Version ${BuildConfig.VERSION_NAME}").assertExists()
         compose.onNodeWithText("Developer on LinkedIn").assertHasClickAction()
         capture("about")
@@ -85,9 +73,9 @@ class DeviceTest {
         compose.waitUntil(10000) { compose.onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty() }
         hideKeyboard()
         compose.waitUntil(10000) { compose.activity.hasWindowFocus() }
-        compose.onNodeWithText("Settings").performScrollTo()
-        compose.waitUntil(5000) { runCatching { compose.onNodeWithText("Settings").assertIsDisplayed() }.isSuccess }
-        compose.onNodeWithText("Settings").performClick()
+        compose.onNodeWithContentDescription("Settings").assertIsDisplayed()
+        compose.waitUntil(5000) { runCatching { compose.onNodeWithContentDescription("Settings").assertIsDisplayed() }.isSuccess }
+        compose.onNodeWithContentDescription("Settings").performClick()
         compose.waitUntil(5000) { compose.onAllNodesWithText("Connection settings").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("Connection settings").assertExists()
         capture("settings")
@@ -107,11 +95,11 @@ class DeviceTest {
         compose.onNodeWithText("Save").performClick()
         compose.waitUntil(5000) { compose.onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty() }
         hideKeyboard()
-        compose.onNodeWithText("Settings").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Settings").assertIsDisplayed().performClick()
         compose.onNode(isToggleable()).performScrollTo().assertIsOff()
-        compose.onNodeWithText("Cancel").performScrollTo().performClick()
+        compose.onNodeWithText("×").performClick()
         compose.activityRule.scenario.recreate()
-        compose.waitUntil(10000) { compose.onAllNodesWithText("Words: 3  ·  Characters: 6").fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(10000) { compose.onAllNodesWithText("Words: 3  ·  Characters: 6  ·  Spaces: 2  ·  Sentences: 0").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("sender-editor").assertTextContains("a  b\nc")
         val ctx=InstrumentationRegistry.getInstrumentation().targetContext
         val storage=Storage(ctx)

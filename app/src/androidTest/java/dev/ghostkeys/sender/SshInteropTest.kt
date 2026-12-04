@@ -40,7 +40,7 @@ class SshInteropTest {
         val blob=Base64.getDecoder().decode(entry[2]);blob[blob.lastIndex]=(blob.last().toInt() xor 1).toByte()
         file.writeText(entry[0]+" "+entry[1]+" "+Base64.getEncoder().encodeToString(blob)+"\n")
         val changed=SshReceiver(dir,config,Secrets(password="ephemeral-fixture-password",token=token)) { error("Changed key must be rejected") }
-        try { changed.connect();Assert.fail("Changed host key accepted") }catch(_:com.jcraft.jsch.JSchException){}
+        try { changed.connect();Assert.fail("Changed host key accepted") }catch(e:IllegalStateException){ Assert.assertTrue(e.cause is com.jcraft.jsch.JSchException) }
         finally { changed.close();dir.deleteRecursively() }
     }
 }
