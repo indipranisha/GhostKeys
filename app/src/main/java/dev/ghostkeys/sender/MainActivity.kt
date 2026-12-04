@@ -427,7 +427,7 @@ class MainActivity:ComponentActivity() {
                 }
                 if(error.isNotBlank())Text(error,color=Red,fontSize=12.sp)
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
-                    Toggle("Remember secrets in Android Keystore",rememberSecrets,textSize=7.8.sp,onChange={rememberSecrets=it})
+                    Box(Modifier.weight(1f)) { Toggle("Remember secrets in Android Keystore",rememberSecrets,textSize=7.8.sp,onChange={rememberSecrets=it}) }
                     GButton("Save",{
                         try {
                             val c=s.config.copy(host=host.trim(),username=username.trim(),sshPort=ssh.toInt(),localPort=local.toInt(),receiverPort=port.toInt())
