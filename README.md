@@ -6,7 +6,7 @@ Version **2.1.0 candidate** · Public open-source repository · Role branch `rec
 
 **GhostKeys - Sent text remotely. Effortlessly!**
 
-> **Unreleased working branch:** receiver token masking, on-demand Android pairing QR, sender-reported details, destination focus guard, emergency stop and optional idle auto-disarm are under review. QR encodes only IPv4, SSH username and receiver token. Keep the QR private. Existing sender clients remain wire-compatible; unsupported native contexts still need validation. No signed installer or release has been published for these changes.
+> **Unreleased working branch:** receiver token masking, on-demand Android pairing QR, sender-reported details, destination focus guard and optional idle auto-disarm are under review. QR encodes only IPv4, SSH username and receiver token. Keep the QR private. Existing sender clients remain wire-compatible; unsupported native contexts still need validation. No signed installer or release has been published for these changes.
 
 **Local Mac test update:** Quit the running receiver and run `./install.sh` from this checkout. Reopen the Applications launcher. This installs the 2.1.0 candidate locally without publishing it. The updater now reads `receiver-macos` from the official remote without switching your checkout branch, and will not replace this candidate with an older published version.
 
@@ -39,7 +39,7 @@ See [INSTALLATION.md](INSTALLATION.md) for current installation steps, permissio
 1. Launch the receiver and share its token privately.
 2. In sender Settings save the receiver IPv4 address, SSH username/credentials, token and ports. Verify the first SSH host fingerprint against the receiver.
 3. Connect, arm locally or remotely, paste text, choose Timing/Humanise and focus the receiver’s destination before the countdown finishes.
-4. Pause/Resume retains the next character and remaining delay during a healthy session. Stop ends playback; Disarm explicitly disables input. Use Disconnect/Quit when finished.
+4. Pause/Resume retains the next character and remaining delay during a healthy session. Stop ends playback. On the Mac receiver, click the Receiver oval to arm or disarm and the connected Network oval to disconnect the sender. Quit closes the receiver.
 
 Typing supports 1–400 WPM, whole-millisecond countdown/pause bounds, fixed or random 1–N character pauses and independently randomized corrected ASCII-letter mistakes. Both endpoints show live connection/arming tags, IP/port details and intended-text transfer totals. Receiver token Copy/Refresh and configurable ports are in the receiver interface. About contains the logo, developer, repository and update action.
 
@@ -57,7 +57,7 @@ Fresh processes show only the centered transparent logo at 300px height with its
 | Connection refused or SSH forwarding cannot open channel | Check the receiver computer/IP, SSH service and SSH Port. Then start the receiver app, match Receiver Port, and verify sshd permits TCP forwarding. SSH running alone does not mean GhostKeys Receiver is running. |
 | Local port already in use | Close an old manual tunnel/duplicate sender or choose a free Local Port. Do not change SSH/Receiver Port to solve a local bind conflict. |
 | Token rejected after refresh | Copy the current token privately, update sender Settings and reconnect. Token refresh intentionally disconnects the old session. |
-| Receiver is disarmed / active session already exists | Arm explicitly for readiness. Stop/disconnect an existing typing session before starting a new one. Arming persists until Disarm or Quit; disconnected and armed can legitimately appear together. |
+| Receiver is disarmed / active session already exists | Click the Receiver oval to arm. Stop or disconnect an existing typing session before starting another. Arming persists until you click Receiver: Armed or Quit; disconnected and armed can legitimately appear together. |
 | Connection drops during typing | Inspect the destination and last acknowledged highlight before restarting. Uncertain keystrokes are never automatically replayed; reconnecting cannot guarantee an exact resume point after a lost acknowledgement. |
 | Tabs or control characters rejected; some characters differ | Replace tabs with explicit spaces. Test the destination font/layout/input method; receivers have OS/layout-dependent Unicode limits. Line breaks normalize to Return and spaces remain individual Space events. |
 | 400 WPM selected but typing is slower | WPM is a pacing target. SSH round-trip time, corrected-key delays and destination input processing limit actual throughput. Use a reliable low-latency LAN. |

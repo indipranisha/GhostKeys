@@ -15,5 +15,14 @@ class IconTests(unittest.TestCase):
   images.extend(photo for _,photos in root._rounded_button_styles.values() for photo in photos)
   root.destroy()
   self.assertTrue(all(photo.name is None for photo in images))
+ def test_receiver_qr_and_eye_icons_are_offline_images(self):
+  import tkinter as tk
+  from button_icons import image
+  try:root=tk.Tk();root.withdraw()
+  except tk.TclError as error:self.skipTest(str(error))
+  try:
+   for name in ('qr','eye','eye_off'):
+    photo=image(root,name);self.assertEqual((photo.width(),photo.height()),(24,24))
+  finally:root.destroy()
 
 if __name__=='__main__':unittest.main()

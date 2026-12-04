@@ -27,7 +27,7 @@ Run the installer as the desktop user who will run GhostKeys. Linux system packa
 
 Open GhostKeys Receiver from Applications. Enable System Settings → Privacy & Security → Accessibility for the installed Python interpreter, then fully quit and reopen. Enable Remote Login for the intended SSH account. The configured SSH port records the service port; it does not alter macOS Remote Login.
 
-In Receiver Settings, set the existing SSH service port, receiver listener port, and SSH username used for QR pairing. QR contains only receiver IP, SSH username, and token. Copy/Refresh remain available. Keep QR and token private. Arm explicitly and use **Emergency stop** or Disarm to halt input. Auto-disarm idle minutes defaults to 0 (off). A focus change ends the typing session before the next key; confirm the target before a new send.
+In Receiver Settings, set the existing SSH service port, receiver listener port, and SSH username used for QR pairing. The QR icon opens a code containing only receiver IP, SSH username, and token. Copy/Refresh remain available, and the eye icon reveals or hides the token. Keep QR and token private. Click the Receiver oval to arm or disarm; click Network: Connected to disconnect the sender. Auto-disarm idle minutes defaults to 0 (off). A focus change ends the typing session before the next key; confirm the target before a new send.
 
 ## Update and troubleshooting
 

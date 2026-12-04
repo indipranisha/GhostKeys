@@ -39,10 +39,20 @@ class ReceiverControlTests(unittest.TestCase):
     pump(lambda:root.winfo_viewable());root.update();widgets=descendants(root)
     buttons={w.tooltip.text:w for w in widgets if isinstance(w,ttk.Button)}
     self.assertNotIn('Connect',buttons)
-    for name in ('Copy token','Refresh token'):
+    self.assertNotIn('Emergency stop',buttons)
+    for name in ('Copy token','Refresh token','Show or hide token','Show pairing QR code'):
      self.assertEqual(buttons[name].cget('text'),'');self.assertTrue(buttons[name].cget('image'))
     entry=next(w for w in widgets if isinstance(w,ttk.Entry));token=entry.get()
-    request('connect',token);buttons['Arm receiver'].invoke()
+    self.assertEqual(entry.cget('show'),'•')
+    buttons['Show or hide token'].invoke();self.assertEqual(entry.cget('show'),'')
+    buttons['Show or hide token'].invoke();self.assertEqual(entry.cget('show'),'•')
+    network=buttons['Disconnect the connected sender'];receiver_toggle=buttons['Arm or disarm receiver']
+    self.assertEqual(network.cget('text'),'Network: Disconnected')
+    self.assertIn('disabled',network.state())
+    self.assertEqual(receiver_toggle.cget('text'),'Receiver: Disarmed')
+    self.assertEqual(network.winfo_width(),receiver_toggle.winfo_width())
+    request('connect',token);pump(lambda:network.cget('text')=='Network: Connected')
+    receiver_toggle.invoke();pump(lambda:receiver_toggle.cget('text')=='Receiver: Armed')
     session=request('begin',token)['session']
     request('corrected_key',token,{'session':session,'char':'a','wrong':'x'})
     for char in '  b\n':request('key',token,{'session':session,'char':char})
@@ -54,20 +64,22 @@ class ReceiverControlTests(unittest.TestCase):
     self.assertGreater(buttons['Minimize to tray'].winfo_rootx(),root.winfo_rootx()+root.winfo_width()/2)
     for button in buttons.values():
      if button.winfo_viewable():self.assertLessEqual(button.winfo_rooty()+button.winfo_height(),root.winfo_rooty()+root.winfo_height())
-    buttons['Disconnect'].invoke()
+    network.invoke()
     with self.assertRaises(HTTPError):request('heartbeat',token)
-    pump(lambda:any(w.cget('text')=='SSH: Disconnected' for w in labels))
-    self.assertTrue(any(w.cget('text')=='Receiver: Armed' for w in labels))
+    pump(lambda:network.cget('text')=='Network: Disconnected')
+    self.assertEqual(receiver_toggle.cget('text'),'Receiver: Armed')
     buttons['Refresh token'].invoke();new_token=entry.get()
     self.assertNotEqual(token,new_token);self.assertEqual(token_file.read_text().strip(),new_token)
     with self.assertRaises(HTTPError):request('connect',token)
     self.assertTrue(request('connect',new_token)['armed'])
     buttons['Copy token'].invoke();self.assertEqual(root.clipboard_get(),new_token)
-    buttons['Disconnect'].invoke();buttons['Disarm'].invoke()
+    pump(lambda:network.cget('text')=='Network: Connected')
+    network.invoke();receiver_toggle.invoke()
+    pump(lambda:receiver_toggle.cget('text')=='Receiver: Disarmed')
    finally:
     root.clipboard_clear()
     if previous is not None:root.clipboard_append(previous)
-    buttons['Quit receiver'].invoke()
+    buttons['Quit'].invoke()
   with tempfile.TemporaryDirectory() as directory:
    token_file=Path(directory)/'receiver-token';token_file.write_text('fixture-'+'a'*40)
    with patch('backend.Backend',Backend),patch('tray.Tray',Tray),patch.object(receiver,'token_path',return_value=token_file),patch.object(receiver,'Listener',side_effect=listener),patch.object(sys,'argv',['receiver.py','--port','0']),patch.object(tk.Tk,'mainloop',loop):receiver.run_receiver(queue.Queue(),Mock())

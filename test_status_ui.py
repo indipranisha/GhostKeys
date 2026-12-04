@@ -2,7 +2,7 @@ import time
 import tkinter as tk
 from tkinter import ttk
 import unittest
-from ui import theme,Button,ConnectionLight,StatusTag
+from ui import theme,Button,ConnectionLight,StatusTag,StatusToggle
 
 class StatusUITests(unittest.TestCase):
  @classmethod
@@ -27,7 +27,7 @@ class StatusUITests(unittest.TestCase):
    parts=[v/65535 for v in self.root.winfo_rgb(value)]
    parts=[v/12.92 if v<=.04045 else ((v+.055)/1.055)**2.4 for v in parts]
    return sum(v*w for v,w in zip(parts,(.2126,.7152,.0722)))
-  for name in ['TButton','Primary.TButton','Danger.TButton','Compact.TButton','Icon.TButton']:
+  for name in ['TButton','Primary.TButton','Danger.TButton','Compact.TButton','Icon.TButton','Status.Green.TButton','Status.Red.TButton']:
    for states in [(),('active',),('pressed',),('disabled',)]:
     fg=luminance(style.lookup(name,'foreground',states));bg=luminance(style.lookup(name,'background',states))
     self.assertGreaterEqual((max(fg,bg)+.05)/(min(fg,bg)+.05),4.5,(name,states))
@@ -60,5 +60,17 @@ class StatusUITests(unittest.TestCase):
    button.event_generate('<Leave>');self.root.update();self.assertIsNone(button.tooltip.window)
  def test_all_button_classes_have_tooltips(self):
   button=Button(self.root,text='Connect');self.assertEqual(button.tooltip.text,'Connect')
+ def test_status_ovals_show_confirmed_state_and_control_availability(self):
+  clicked=[]
+  network=StatusToggle(self.root,'Network',lambda:clicked.append('disconnect'))
+  receiver=StatusToggle(self.root,'Receiver',lambda:clicked.append('arm'))
+  network.pack();receiver.pack()
+  self.root.update()
+  network.set(False,enabled=False);self.assertIn('disabled',network.state())
+  network.invoke();self.assertEqual(clicked,[])
+  network.set(True,enabled=True);self.assertEqual(network.cget('text'),'Network: Connected')
+  network.invoke();self.assertEqual(clicked,['disconnect'])
+  receiver.set(True);self.assertEqual(receiver.cget('text'),'Receiver: Armed')
+  self.assertTrue(network.cget('style').endswith('Status.Green.TButton'))
 
 if __name__=='__main__':unittest.main()
