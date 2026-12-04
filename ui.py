@@ -58,12 +58,16 @@ def rounded_button_style(parent,base_style,radius=BUTTON_CORNER_RADIUS):
     name='RoundedButton'+str(next(_button_style_ids))+'.'+base_style
     element=name+'.face';photos=[]
     def rgba(color):return tuple(channel//257 for channel in parent.winfo_rgb(color))+(255,)
+    # Keep the oval's 20 px endcaps intact; only its centre may stretch.
+    width,height,border=(64,44,20) if radius>=12 else (32,28,8)
+    scale=4
     for state in ((),('active',),('pressed',),('disabled',)):
-        image=Image.new('RGBA',(96,96),rgba(backdrop));draw=ImageDraw.Draw(image)
-        draw.rounded_rectangle((0,0,95,95),radius=radius*4,fill=rgba(style.lookup(base_style,'background',state)))
-        data=BytesIO();image.resize((24,24),Image.Resampling.LANCZOS).save(data,format='PNG')
+        image=Image.new('RGBA',(width*scale,height*scale),rgba(backdrop));draw=ImageDraw.Draw(image)
+        draw.rounded_rectangle((0,0,width*scale-1,height*scale-1),radius=radius*scale,
+                               fill=rgba(style.lookup(base_style,'background',state)))
+        data=BytesIO();image.resize((width,height),Image.Resampling.LANCZOS).save(data,format='PNG')
         photos.append(tk.PhotoImage(master=owner,data=base64.b64encode(data.getvalue())))
-    style.element_create(element,'image',photos[0],('disabled',photos[3]),('pressed',photos[2]),('active',photos[1]),border=6,padding=0,width=0,height=0,sticky='nswe')
+    style.element_create(element,'image',photos[0],('disabled',photos[3]),('pressed',photos[2]),('active',photos[1]),border=border,padding=0,width=0,height=0,sticky='nswe')
     style.layout(name,[(element,{'sticky':'nswe','children':[
         ('Button.focus',{'sticky':'nswe','children':[
             ('Button.padding',{'sticky':'nswe','children':[

@@ -7,6 +7,7 @@
 - For the local Mac receiver test update, read the published role branch through an isolated checkout so About updates work when the installation source is on a work branch; refuse downgrades to an older published version.
 - Refresh the Mac About tagline to the current GhostKeys wording.
 - Replace the Mac receiver's separate action buttons with Network and Receiver status ovals, remove Emergency stop, add QR and eye icons, and show the version in its header.
+- Replace receiver action icons with freshly rendered Lucide artwork, match the Android sender's Network plug/unplug symbols, and smooth status-oval backgrounds.
 
 ## 2.0.1 — Desktop update discovery
 

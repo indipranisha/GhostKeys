@@ -72,5 +72,8 @@ class StatusUITests(unittest.TestCase):
   network.invoke();self.assertEqual(clicked,['disconnect'])
   receiver.set(True);self.assertEqual(receiver.cget('text'),'Receiver: Armed')
   self.assertTrue(network.cget('style').endswith('Status.Green.TButton'))
+  oval_images=[photos for (base,_,radius),(_,photos) in self.root._rounded_button_styles.items() if base.startswith('Status.') and radius==20]
+  self.assertTrue(oval_images)
+  self.assertTrue(all((photo.width(),photo.height())==(64,44) for photos in oval_images for photo in photos))
 
 if __name__=='__main__':unittest.main()
