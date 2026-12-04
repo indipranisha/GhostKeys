@@ -2,7 +2,7 @@
 
 GhostKeys - Send text over SSH. Watch it type.
 
-Android 12 (API 31) or newer. This branch contains only the Android sender. Receiver branches: `receiver-macos`, `receiver-windows`, `receiver-linux`; desktop senders: `sender-linux`, `sender-windows`. The repository remains private.
+Android 12 (API 31) or newer. This branch contains only the Android sender. Receiver branches: `receiver-macos`, `receiver-windows`, `receiver-linux`; desktop senders: `sender-linux`, `sender-windows`. The repository is public and its source is available to read. A project license has not yet been selected; the third-party notices do not license GhostKeys itself.
 
 ## Android Sender redesign
 
@@ -10,7 +10,7 @@ Version **2.0.1** implements the Screen 2 redesign and Android 12+ support floor
 
 ## Install or update
 
-In the installed 2.0.0 app, open **About → Check updates → Update**, then confirm Android’s installer prompt. A read-only GitHub token for this private repository must be saved in Settings. The new stable release contains `GhostKeys-2.0.1-android.apk` signed by the same production certificate. Open it on Android and allow installation from your browser/file manager when prompted. No Python, Termux, native SSH package or runtime dependency download is needed. Android itself, network access, the desktop receiver and SSH server are prerequisites. Keep the APK signing identity unchanged for upgrades.
+In the installed 2.0.0 app, open **About → Check updates → Update**, then confirm Android’s installer prompt. The installed 2.0.0 updater may still require a GitHub token because of its earlier private-repository implementation. The repository itself is now public. The new stable release contains `GhostKeys-2.0.1-android.apk` signed by the same production certificate. Open it on Android and allow installation from your browser/file manager when prompted. No Python, Termux, native SSH package or runtime dependency download is needed. Android itself, network access, the desktop receiver and SSH server are prerequisites. Keep the APK signing identity unchanged for upgrades.
 
 ## Connect and type
 
@@ -22,7 +22,7 @@ In the installed 2.0.0 app, open **About → Check updates → Update**, then co
 
 ## Updates
 
-Settings accepts an optional fine-grained GitHub token limited to **Contents: read** for `indipranisha/GhostKeys`. It is separate from SSH credentials and never sent to the receiver. Saved secrets/private keys are encrypted with an Android Keystore key; cloud backup is disabled. Vendor device-transfer behavior can vary; remembered secrets require the original Keystore key. Uncheck Remember to keep secrets only in memory.
+Settings accepts an optional fine-grained GitHub token limited to **Contents: read** for `indipranisha/GhostKeys`; the repository is public, though older installed updater builds may still require the token. It is separate from SSH credentials and never sent to the receiver. Saved secrets/private keys are encrypted with an Android Keystore key; cloud backup is disabled. Vendor device-transfer behavior can vary; remembered secrets require the original Keystore key. Uncheck Remember to keep secrets only in memory.
 
 Automatic checks run at startup, on connectivity availability and every six hours while the app process is alive. Offline/unauthorized checks are non-blocking and retry after a minute. About shows the result and an update dot appears only for a newer stable release containing the Android APK. About → Update downloads the release asset, checks GitHub's SHA256 digest, package name/version and the installed signing certificate, then requests Android's installer confirmation. Android may ask you to allow installation from GhostKeys. Updates never pull/execute Kotlin source or silently install APKs.
 
@@ -49,7 +49,7 @@ See `REDESIGN_QA.md` for actual local test results, before/after evidence, measu
 
 ## Required permissions and first run
 
-- **Install APK:** download the signed APK from this private repository using your authorized GitHub account. Android may ask you to allow installation for the browser/file manager used to open it. Respect organization/device installation policies and verify the package origin. No root, Termux, Accessibility service or receiver-side input permission is required on Android.
+- **Install APK:** download the signed APK from the public [GitHub Releases](https://github.com/indipranisha/GhostKeys/releases) page. Android may ask you to allow installation for the browser/file manager used to open it. Respect organization/device installation policies and verify the package origin. No root, Termux, Accessibility service or receiver-side input permission is required on Android.
 - **App updates:** About → Update uses Android’s installer. If prompted, allow **Install unknown apps → GhostKeys** and return to About to retry. Every installation still needs your system confirmation. Permission names/settings locations vary by Android vendor.
 - **Network:** connect to a Wi-Fi/LAN that can reach the receiver’s SSH Port; allow network/local-network access if your OS/vendor prompts. This build targets API 36; [Android’s broad LAN permission requirement](https://developer.android.com/privacy-and-security/local-network-permission) applies to apps targeting API 37+, so that permission is not requested by this build. Guest Wi-Fi client isolation can prevent access even on the same SSID.
 - **Secrets:** Remember encrypts SSH password/private key, receiver token and optional GitHub token using Android Keystore. Cloud backup is disabled. Vendor device-transfer behavior can vary, but saved secrets cannot be decrypted without the original Keystore key. Imported keys are read only from the file you explicitly select; broad storage access is not requested. No GitHub credential is bundled in the APK.
@@ -71,7 +71,7 @@ See `REDESIGN_QA.md` for actual local test results, before/after evidence, measu
 | Very large text or emoji/layout differences | Start with a small sample in an ordinary destination editor. Unicode support depends on the receiver OS/layout; tabs/control characters are rejected rather than silently expanded. |
 | Actual speed lower than selected WPM | Round-trip acknowledgements, corrections and receiver input latency limit throughput. Use a low-latency network. |
 | Network loss near a character | Inspect the destination before restarting. Live/paused playback shows the acknowledged highlight; after a connection failure, do not assume an exact restart point. The app never retries an uncertain key automatically. |
-| No update dot / check unavailable | In Settings add a fine-grained GitHub token with Contents: read for this private repository. Check internet/repository access. A dot requires a newer stable release with a matching Android APK and SHA256 digest. |
+| No update dot / check unavailable | Check internet and public GitHub Releases access. If the installed 2.0.0 updater still requires authentication, add a fine-grained GitHub token with Contents: read in Settings. A dot requires a newer stable release with a matching Android APK and SHA256 digest. |
 | Android refuses an APK upgrade | Use the official APK with the same package/signing identity and a higher version code; a debug build cannot be upgraded using the release certificate. Device policy may require administrator approval. |
 | APK checksum/signature mismatch | Installation is blocked. Retry from the official release and report the version; do not bypass verification. |
 | Saved credentials unavailable after device restore/key invalidation | Re-enter Settings credentials and save again. Cloud backup is disabled; vendor device-transfer behavior can vary, and encrypted secrets cannot be recovered without the original Keystore key. |
