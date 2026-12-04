@@ -8,7 +8,7 @@ This local UI test build requires Android 16 (API 36). Restore and retest the An
 
 ## Android Sender redesign
 
-Version **2.1.0 candidate** implements the Screen 2 redesign and Android 12+ support floor. See [implementation and QA results](REDESIGN_QA.md). The published 2.0.0 APK is the previous UI baseline. Debug APKs use a development certificate and cannot upgrade the official production installation.
+Version **2.1.0 candidate** implements the Screen 2 redesign and Android 12+ support floor. The Android 16-only local test build uses the same Network plug/unplug symbols as the Mac receiver. See [implementation and QA results](REDESIGN_QA.md). The published 2.0.0 APK is the previous UI baseline. Debug APKs use a development certificate and cannot upgrade the official production installation.
 
 ## Install or update
 

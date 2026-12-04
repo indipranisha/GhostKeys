@@ -4,7 +4,7 @@
 
 Source: https://github.com/lucide-icons/lucide
 
-The Settings, Wi-Fi and Bluetooth vector glyphs are converted from Lucide SVGs to Android vector drawables.
+The Settings, Wi-Fi, Bluetooth and Network plug/unplug vector glyphs are converted from Lucide SVGs to Android vector drawables. The Network glyphs use pinned revision `2f44fd7ca3943a86f73de4416ab316c8261eb232`.
 
 ISC License
 

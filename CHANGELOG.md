@@ -2,6 +2,8 @@
 
 ## 2.1.0 — Release candidate (unpublished)
 
+- Match Network connect/disconnect glyphs to the Mac receiver using fresh Lucide plug/unplug vectors; retain existing status logic and colors.
+
 - Add Android SSH pairing QR import, token-free public updates, compact connection controls, acknowledged transfer rates, and an 800 WPM limit.
 - Add optional Bluetooth HID beta for explicitly paired devices, with foreground-only safety and unsupported-character rejection.
 - Fix a background-thread window update and keep Settings Save visible on narrow displays.
