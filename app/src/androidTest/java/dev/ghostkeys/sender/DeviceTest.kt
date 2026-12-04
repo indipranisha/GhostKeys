@@ -120,7 +120,7 @@ class DeviceTest {
         Assert.assertEquals(17,storage.config().frequency)
         Assert.assertFalse(storage.remembersSecrets())
         Assert.assertEquals(Secrets(),storage.secrets())
-        storage.save(Config(host="192.0.2.10",username="fixture"),Secrets("secret","token","","github"),true)
+        storage.save(Config(host="192.0.2.10",username="fixture"),Secrets("secret","token",""),true)
         Assert.assertEquals("secret",storage.secrets().password)
         val raw=ctx.getSharedPreferences("ghostkeys",0).getString("secrets","")!!
         Assert.assertFalse(raw.contains("secret\""));Assert.assertFalse(raw.contains("token"))

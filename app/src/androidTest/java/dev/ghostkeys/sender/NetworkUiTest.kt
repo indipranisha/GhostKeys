@@ -23,7 +23,7 @@ class NetworkUiTest {
         val context=compose.activity.applicationContext
         File(context.filesDir,"known_hosts").delete()
         // Leave time for device UI synchronization to click Pause before completion.
-        // The component/JVM cases independently cover the maximum 400 WPM value.
+        // The JVM cases independently cover the maximum 800 WPM value.
         val config=Config(host="10.0.2.2",sshPort=2222,username="gk-fixture",localPort=18775,wpm=100,countdown=0,frequency=0)
         val secrets=Secrets(password="ephemeral-fixture-password",token="fixture-"+"a".repeat(40))
         compose.runOnUiThread { assertTrue(vm.save(config,secrets,false)) }

@@ -26,41 +26,41 @@ class UpdateTest {
     @After fun cleanup() { server.shutdown();File(context.cacheDir,"updates").deleteRecursively() }
     private fun sha(bytes:ByteArray)=MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
     private fun metadata(version:String,bytes:ByteArray)=JSONObject().put("tag_name","v$version").put("draft",false).put("prerelease",false)
-        .put("assets",JSONArray().put(JSONObject().put("id",123).put("name","GhostKeys-$version-android.apk").put("digest","sha256:"+sha(bytes)).put("size",bytes.size)))
+        .put("assets",JSONArray().put(JSONObject().put("id",123).put("name","GhostKeys-$version-android.apk").put("digest","sha256:"+sha(bytes)).put("size",bytes.size).put("browser_download_url",api+"/asset")))
     private fun body(bytes:ByteArray) { server.enqueue(MockResponse().setBody(Buffer().write(bytes))) }
     private fun fails(expected:String,action:()->Unit) {
         try { action();Assert.fail("Expected: $expected") } catch(e:IllegalStateException) { Assert.assertTrue(e.message,e.message?.contains(expected)==true) }
         Assert.assertFalse(File(context.cacheDir,"updates/download.tmp").exists())
     }
-    @Test fun discoversOnlyCompatibleStableApksAndUsesPrivateApiAuth() {
+    @Test fun discoversOnlyCompatibleStableApksWithoutGitHubAuth() {
         val bytes="fixture".toByteArray();val updates=Updates(context,api,BuildConfig.VERSION_CODE-1L)
-        server.enqueue(MockResponse().setBody(metadata(BuildConfig.VERSION_NAME,bytes).toString()))
-        Assert.assertEquals(BuildConfig.VERSION_NAME,updates.check("fixture-token")!!.version)
+        server.enqueue(MockResponse().setBody(JSONArray().put(metadata(BuildConfig.VERSION_NAME,bytes)).toString()))
+        Assert.assertEquals(BuildConfig.VERSION_NAME,updates.check()!!.version)
         val request=server.takeRequest()
-        Assert.assertEquals("/releases/latest",request.path)
-        Assert.assertEquals("Bearer fixture-token",request.getHeader("Authorization"))
+        Assert.assertEquals("/releases?per_page=20",request.path)
+        Assert.assertNull(request.getHeader("Authorization"))
         for(json in listOf(metadata(BuildConfig.VERSION_NAME,bytes).put("draft",true),metadata(BuildConfig.VERSION_NAME,bytes).put("prerelease",true),
                 metadata(BuildConfig.VERSION_NAME,bytes).put("assets",JSONArray()),metadata(BuildConfig.VERSION_NAME,bytes).put("tag_name","v9.0.0-beta"))) {
-            server.enqueue(MockResponse().setBody(json.toString()));Assert.assertNull(updates.check("fixture-token"))
+            server.enqueue(MockResponse().setBody(JSONArray().put(json).toString()));Assert.assertNull(updates.check())
         }
-        server.enqueue(MockResponse().setBody(metadata(BuildConfig.VERSION_NAME,bytes).toString()))
-        Assert.assertNull(Updates(context,api).check("fixture-token"))
-        server.enqueue(MockResponse().setResponseCode(401));fails("401") { updates.check("invalid-fixture-token") }
+        server.enqueue(MockResponse().setBody(JSONArray().put(metadata(BuildConfig.VERSION_NAME,bytes)).toString()))
+        Assert.assertNull(Updates(context,api).check())
+        server.enqueue(MockResponse().setResponseCode(401));fails("401") { updates.check() }
         val missing=metadata(BuildConfig.VERSION_NAME,bytes);missing.getJSONArray("assets").getJSONObject(0).remove("digest")
-        server.enqueue(MockResponse().setBody(missing.toString()));fails("digest") { updates.check("fixture-token") }
+        server.enqueue(MockResponse().setBody(JSONArray().put(missing).toString()));Assert.assertNull(updates.check())
     }
     @Test fun rejectsCorruptTruncatedWrongVersionPackageAndSigningIdentity() {
         val bytes=File(context.applicationInfo.sourceDir).readBytes()
         val update=Updates(context,api,BuildConfig.VERSION_CODE-1L)
-        val release=Release(BuildConfig.VERSION_NAME,123,sha(bytes),bytes.size.toLong())
-        body(bytes);fails("checksum") { update.download(release.copy(digest="0".repeat(64)),"fixture-token") }
-        body(bytes.copyOf(100));fails("Incomplete") { update.download(release,"fixture-token") }
-        body(bytes);fails("version") { update.download(release.copy(version="9.0.0"),"fixture-token") }
+        val release=Release(BuildConfig.VERSION_NAME,123,sha(bytes),bytes.size.toLong(),api+"/asset")
+        body(bytes);fails("checksum") { update.download(release.copy(digest="0".repeat(64))) }
+        body(bytes.copyOf(100));fails("Incomplete") { update.download(release) }
+        body(bytes);fails("version") { update.download(release.copy(version="9.0.0")) }
         val other=File(instrumentation.context.applicationInfo.sourceDir).readBytes()
-        body(other);fails("package") { update.download(release.copy(digest=sha(other),size=other.size.toLong()),"fixture-token") }
+        body(other);fails("package") { update.download(release.copy(digest=sha(other),size=other.size.toLong())) }
         val production=File(context.filesDir,"previous-release.apk").readBytes()
         body(production);fails("certificate") {
-            Updates(context,api,1002000).download(Release("1.3.0",123,sha(production),production.size.toLong()),"fixture-token")
+            Updates(context,api,1002000).download(Release("1.3.0",123,sha(production),production.size.toLong(),api+"/asset"))
         }
     }
     private fun focusedRoots():List<AccessibilityNodeInfo> {
@@ -173,7 +173,7 @@ class UpdateTest {
                 val bytes=File(context.applicationInfo.sourceDir).readBytes()
                 val update=Updates(context,api,BuildConfig.VERSION_CODE-1L)
                 body(bytes)
-                val staged=update.download(Release(BuildConfig.VERSION_NAME,123,sha(bytes),bytes.size.toLong()),"fixture-token")
+                val staged=update.download(Release(BuildConfig.VERSION_NAME,123,sha(bytes),bytes.size.toLong(),api+"/asset"))
                 Assert.assertEquals(sha(bytes),sha(staged.readBytes()))
                 val intent=update.install(staged)
                 Assert.assertEquals("content",intent.data!!.scheme)

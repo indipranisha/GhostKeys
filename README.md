@@ -2,6 +2,8 @@
 
 GhostKeys - Send text over SSH. Watch it type.
 
+> **Unreleased working branch:** SSH remains the default. Android-only Bluetooth HID beta, QR import, public token-free update checks, connection controls, 800 WPM setting and counters are in source. The debug APK is not signed for upgrading an official installation. Physical Bluetooth pairing, production-signed upgrade and recovery are not yet verified or published.
+
 Android 12 (API 31) or newer. This branch contains only the Android sender. Receiver branches: `receiver-macos`, `receiver-windows`, `receiver-linux`; desktop senders: `sender-linux`, `sender-windows`. The repository is public and GhostKeys is open source under the [Apache License 2.0](LICENSE). Preserve the developer attribution in [NOTICE](NOTICE) when redistributing it. Third-party components and assets retain their own notices.
 
 ## Android Sender redesign
@@ -22,7 +24,7 @@ In the installed 2.0.0 app, open **About → Check updates → Update**, then co
 
 ## Updates
 
-Settings accepts an optional fine-grained GitHub token limited to **Contents: read** for `indipranisha/GhostKeys`; the repository is public, though older installed updater builds may still require the token. It is separate from SSH credentials and never sent to the receiver. Saved secrets/private keys are encrypted with an Android Keystore key; cloud backup is disabled. Vendor device-transfer behavior can vary; remembered secrets require the original Keystore key. Uncheck Remember to keep secrets only in memory.
+The unreleased source checks public GitHub Releases without a GitHub token. Installed 2.0.0/2.0.1 builds may still require their older token setting until upgraded. The new source retires that obsolete stored token and keeps SSH secrets and host trust. Saved secrets/private keys are encrypted with an Android Keystore key; cloud backup is disabled. Vendor device-transfer behavior can vary; remembered secrets require the original Keystore key. Uncheck Remember to keep secrets only in memory.
 
 Automatic checks run at startup, on connectivity availability and every six hours while the app process is alive. Offline/unauthorized checks are non-blocking and retry after a minute. About shows the result and an update dot appears only for a newer stable release containing the Android APK. About → Update downloads the release asset, checks GitHub's SHA256 digest, package name/version and the installed signing certificate, then requests Android's installer confirmation. Android may ask you to allow installation from GhostKeys. Updates never pull/execute Kotlin source or silently install APKs.
 
@@ -52,7 +54,7 @@ See `REDESIGN_QA.md` for actual local test results, before/after evidence, measu
 - **Install APK:** download the signed APK from the public [GitHub Releases](https://github.com/indipranisha/GhostKeys/releases) page. Android may ask you to allow installation for the browser/file manager used to open it. Respect organization/device installation policies and verify the package origin. No root, Termux, Accessibility service or receiver-side input permission is required on Android.
 - **App updates:** About → Update uses Android’s installer. If prompted, allow **Install unknown apps → GhostKeys** and return to About to retry. Every installation still needs your system confirmation. Permission names/settings locations vary by Android vendor.
 - **Network:** connect to a Wi-Fi/LAN that can reach the receiver’s SSH Port; allow network/local-network access if your OS/vendor prompts. This build targets API 36; [Android’s broad LAN permission requirement](https://developer.android.com/privacy-and-security/local-network-permission) applies to apps targeting API 37+, so that permission is not requested by this build. Guest Wi-Fi client isolation can prevent access even on the same SSID.
-- **Secrets:** Remember encrypts SSH password/private key, receiver token and optional GitHub token using Android Keystore. Cloud backup is disabled. Vendor device-transfer behavior can vary, but saved secrets cannot be decrypted without the original Keystore key. Imported keys are read only from the file you explicitly select; broad storage access is not requested. No GitHub credential is bundled in the APK.
+- **Secrets:** Remember encrypts SSH password/private key, receiver token using Android Keystore. Cloud backup is disabled. Vendor device-transfer behavior can vary, but saved secrets cannot be decrypted without the original Keystore key. Imported keys are read only from the file you explicitly select; broad storage access is not requested. No GitHub credential is bundled in the APK.
 - **Receiver:** separately enable the receiver computer’s documented SSH/input permissions. The phone does not grant those remotely. Verify the SSH fingerprint before first trust.
 
 ## Known issues and resolutions
@@ -87,3 +89,13 @@ This release publishes the compact connection/clipboard controls, Timing/Humanis
 Bundled Bouncy Castle is updated to 1.85.2 for published dependency advisories. Desktop 2.0.0 roles require Python 3.11+ with Tk, Pillow 13 and (senders) Paramiko 5.1+, which is the reason for the major version. The receiver wire protocol is unchanged: 1.3.1 peers remain compatible. Modern SSH signatures are required for desktop senders; upgrade a legacy RSA/SHA-1-only SSH server.
 
 The previously verified 1.3.0 → 1.3.1 upgrade remains available in the older stable release. For an older installation, follow that verified path first, then install 2.0.0. Physical Android devices, every OEM policy and indefinite soak are outside the emulator acceptance matrix. The upgrade-check module is test tooling, not part of the production APK. The shared RELEASE_WORKFLOW.md defines release gates.
+
+## Unreleased SSH and Bluetooth modes
+
+SSH is the default and uses the receiver app, token and verified host key. In Android Connection settings, scan a receiver QR or enter details manually. Scanning changes only the draft IP, SSH username and token. A different destination requires its own SSH credentials; saved credentials for an earlier destination remain encrypted until explicitly selected. Save commits the draft; close/back discards it. A fixed two-line test flow asks you to focus a harmless receiver editor before sending.
+
+Bluetooth mode uses Android's HID Device profile with a computer already paired in Android settings. Grant Nearby devices permission, choose the paired host, and keep GhostKeys visible; Android unregisters HID apps when they leave the foreground. It sends US keyboard key events only. Unicode or unsupported text is rejected before typing. The target computer need not run GhostKeys Receiver for Bluetooth mode, and Bluetooth cannot confirm that text appeared in an editor or apply the receiver's focus guard. Stopping, backgrounding or switching mode stops playback; reconnecting never resumes it automatically. The Bluetooth mode is a beta until a physical phone and intended host have been tested.
+
+Live editor counts: spaces count literal U+0020 spaces; sentences count runs of `.`, `!`, `?`, `。`, `！`, or `？` followed by whitespace or the end of text. SSH transfer rates show receiver-acknowledged UTF-8 B/s, characters/s and words/s. Bluetooth reports key events as submitted, not acknowledged text. The configured limit is 800 WPM; actual typing rate depends on transport and device processing.
+
+Recovery is unavailable until a production-signed older-code build with a higher Android version code has been published and tested against current settings and stored SSH trust. Older APKs appear only as release history; Android normally blocks direct downgrades.

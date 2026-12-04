@@ -17,19 +17,27 @@ import java.util.concurrent.TimeUnit
     val busy: Boolean = false, val armed: Boolean? = null, val sending: Boolean = false, val paused: Boolean = false,
     val sentEnd: Int = 0, val currentStart: Int = 0, val currentEnd: Int = 0, val currentAcknowledged: Boolean = false,
     val status: String = "Ready. Connect to a receiver to begin.", val totals: Totals = Totals(),
-    val speed: Long = 0, val senderIp: String = "—", val hostPrompt: String? = null,
+    val speed: Long = 0, val characterSpeed: Double = 0.0, val wordSpeed: Double = 0.0,
+    val senderIp: String = "—", val hostPrompt: String? = null,
     val update: Release? = null, val updateStatus: String = "Checking for updates…", val downloading: Boolean = false,
-    val installFile: File? = null, val rememberSecrets: Boolean = true
+    val installFile: File? = null, val rememberSecrets: Boolean = true,
+    val mode:String = "SSH", val bluetoothConnected:Boolean = false, val pairedDevices:List<Pair<String,String>> = emptyList(),
+    val bluetoothKeysSubmitted:Long = 0, val history:List<Release> = emptyList(), val historyStatus:String = "Check previous versions"
  )
 class SenderViewModel(application: Application): AndroidViewModel(application) {
     private val storage = Storage(application)
     private val updates = Updates(application)
+    private val bluetooth=BluetoothKeyboard(application) { connected,message ->
+        mutable.update { it.copy(bluetoothConnected=connected,status=message) }
+        if(!connected && state.value.mode=="Bluetooth") typing?.cancel()
+    }
     private val mutable = MutableStateFlow(ScreenState())
     val state = mutable.asStateFlow()
     @Volatile private var receiver: SshReceiver? = null
     private var connectJob: Job? = null
     private var heartbeat: Job? = null
     private var typing: Job? = null
+    private var testJob: Job? = null
     private var playback: Playback? = null
     private var revision = -1L
     private var disconnecting = false
@@ -40,13 +48,29 @@ class SenderViewModel(application: Application): AndroidViewModel(application) {
     private var approval: CountDownLatch? = null
     @Volatile private var approved = false
     init {
-        try { mutable.update { it.copy(config=storage.config(),rememberSecrets=storage.remembersSecrets()) } }
+        try { mutable.update { it.copy(config=storage.config(),rememberSecrets=storage.remembersSecrets(),mode=storage.mode()) } }
         catch(e:Exception) { mutable.update { it.copy(status="Saved settings unavailable. Open Settings and enter them again.") } }
         try { mutable.update { it.copy(secrets=storage.secrets()) } }
         catch(e:Exception) { mutable.update { it.copy(status="Saved credentials unavailable. Open Settings and enter them again.") } }
         viewModelScope.launch { while(isActive) { checkUpdate();delay(60000) } }
     }
     fun text(value:String) { if(!state.value.sending) mutable.update { it.copy(text=value,sentEnd=0,currentEnd=0) } }
+    fun mode(value:String) {
+        if(value==state.value.mode)return
+        stop()
+        val apply={
+            bluetooth.close()
+            mutable.update { it.copy(mode=value,connected=false,armed=null,bluetoothConnected=false,speed=0,characterSpeed=0.0,wordSpeed=0.0,
+                status=if(value=="Bluetooth")"Pair your computer in Android settings, then choose it here. Keep GhostKeys open." else "SSH mode ready") }
+            storage.saveMode(value)
+            if(value=="Bluetooth") { bluetooth.start();refreshPaired() }
+        }
+        if(state.value.connected)disconnect("Switching mode",apply) else apply()
+    }
+    fun refreshPaired() { mutable.update { it.copy(pairedDevices=bluetooth.paired()) } }
+    fun savedCredentials(host:String,username:String):Secrets? = storage.savedCredentials(host,username)
+    fun connectBluetooth(address:String) { try { bluetooth.connect(address) } catch(e:Exception) { message("Bluetooth connection failed: ${e.message}") } }
+    fun disconnectBluetooth() { bluetooth.close();mutable.update { it.copy(bluetoothConnected=false,status="Bluetooth disconnected") } }
     fun config(value:Config) {
         if(state.value.sending)return
         mutable.update { it.copy(config=value) }
@@ -81,18 +105,21 @@ class SenderViewModel(application: Application): AndroidViewModel(application) {
                 mutable.update { it.copy(connected=true,busy=false,senderIp=c.senderIp,totals=Totals(),status="Connected") }
                 accept(reply)
                 heartbeat=viewModelScope.launch {
-                    var previous=0L;var last=System.nanoTime()
+                    var previous=Totals();var last=System.nanoTime()
                     while(isActive) {
                         delay(1000)
                         try {
                             val info=withContext(Dispatchers.IO) { c.request("heartbeat") }
                             if(receiver !== c)break
                             accept(info)
-                            val now=System.nanoTime();val bytes=state.value.totals.bytes
-                            mutable.update { it.copy(speed=((bytes-previous).coerceAtLeast(0)*1e9/(now-last)).toLong()) }
-                            previous=bytes;last=now
+                            val now=System.nanoTime();val totals=state.value.totals
+                            val seconds=((now-last)/1e9).coerceAtLeast(0.001)
+                            mutable.update { it.copy(speed=((totals.bytes-previous.bytes).coerceAtLeast(0)/seconds).toLong(),
+                                characterSpeed=(totals.characters-previous.characters).coerceAtLeast(0)/seconds,
+                                wordSpeed=(totals.words-previous.words).coerceAtLeast(0)/seconds) }
+                            previous=totals;last=now
                         } catch(e:CancellationException) { throw e }
-                        catch(e:Exception) { if(receiver===c) disconnect("Connection lost. Review the last acknowledged character before restarting.");break }
+                        catch(e:Exception) { if(receiver===c) disconnect("Connection lost at receiver heartbeat: ${e.message ?: "check SSH and receiver"}. Review the last acknowledged character before restarting.");break }
                     }
                 }
             } catch(e:Exception) {
@@ -120,11 +147,12 @@ class SenderViewModel(application: Application): AndroidViewModel(application) {
         mutable.update { it.copy(busy=true) }
         viewModelScope.launch {
             try { val reply=withContext(Dispatchers.IO) { c.request(action) };if(receiver===c)accept(reply) }
-            catch(e:Exception) { message(e.message ?: "Receiver control failed") }
+            catch(e:Exception) { message("Receiver control failed: ${e.message ?: "check receiver status"}") }
             finally { if(!disconnecting)mutable.update { it.copy(busy=false) } }
         }
     }
     fun send() {
+        if(state.value.mode=="Bluetooth") { sendBluetooth();return }
         if(state.value.paused && typing?.isActive==true) { playback?.paused=false;mutable.update { it.copy(paused=false,status="Sending…") };return }
         if(state.value.downloading || state.value.sending || state.value.busy || !state.value.connected || state.value.armed!=true)return
         val c=receiver ?: return
@@ -156,22 +184,60 @@ class SenderViewModel(application: Application): AndroidViewModel(application) {
             }
         }
     }
+    fun sendTestText() {
+        if(state.value.mode!="SSH" || !state.value.connected || state.value.armed!=true || state.value.sending || state.value.busy)return
+        val c=receiver ?: return
+        mutable.update { it.copy(busy=true,status="Sending two-line test to the focused receiver editor…") }
+        testJob=viewModelScope.launch {
+            var session:String?=null
+            try {
+                session=withContext(Dispatchers.IO) { c.request("begin").getString("session") }
+                for(char in "GhostKeys test\nSecond line") {
+                    ensureActive()
+                    check(receiver===c) { "Connection changed during test" }
+                    withContext(Dispatchers.IO) { c.request("key",JSONObject().put("session",session).put("char",char.toString())) }
+                }
+                message("Test sent. Verify both lines in the destination editor.")
+            } catch(e:Exception) { message("Test stopped: ${e.message}. Inspect the destination before retrying.") }
+            finally { withContext(NonCancellable) { withContext(Dispatchers.IO) { try { session?.let { c.request("stop",JSONObject().put("session",it)) } } catch(_:Exception) {} };mutable.update { it.copy(busy=false) } } }
+        }
+    }
+    private fun sendBluetooth() {
+        if(state.value.sending || !state.value.bluetoothConnected)return
+        val value=try { normalize(state.value.text).also { validateHidText(it);state.value.config.validate() } }
+            catch(e:Exception) { message(e.message ?: "Unsupported Bluetooth text");return }
+        val p=Playback(value,state.value.config);playback=p
+        mutable.update { it.copy(sending=true,paused=false,sentEnd=0,currentEnd=0,bluetoothKeysSubmitted=0) }
+        typing=viewModelScope.launch {
+            try { p.run(send={char,wrong ->
+                if(wrong!=null) { bluetooth.send(wrong[0]);mutable.update { it.copy(bluetoothKeysSubmitted=it.bluetoothKeysSubmitted+1) }
+                    bluetooth.send('\b');mutable.update { it.copy(bluetoothKeysSubmitted=it.bluetoothKeysSubmitted+1) } }
+                bluetooth.send(char[0]);mutable.update { it.copy(bluetoothKeysSubmitted=it.bluetoothKeysSubmitted+1) }
+            },progress={start,end,sent -> mutable.update { it.copy(currentStart=start,currentEnd=end,currentAcknowledged=false,sentEnd=if(sent)end else it.sentEnd) } },
+                report={message(it)}) }
+            catch(e:CancellationException) { message("Bluetooth stopped; submitted keys are not text acknowledgements") }
+            catch(e:Exception) { message("Bluetooth stopped: ${e.message}. Check the destination before restarting.") }
+            finally { mutable.update { it.copy(sending=false,paused=false,currentEnd=0) };playback=null }
+        }
+    }
     fun pause() { if(state.value.sending) { playback?.paused=true;mutable.update { it.copy(paused=true,status="Paused — Start / Resume continues here") } } }
-    fun stop() { typing?.cancel() }
+    fun stop() { typing?.cancel();testJob?.cancel() }
     fun disconnect(reason:String="Disconnected", done:(()->Unit)?=null) {
         if(done!=null)afterDisconnect=done
         if(disconnecting)return
         disconnecting=true
-        hostAnswer(false);connectJob?.cancel();heartbeat?.cancel();typing?.cancel()
+        hostAnswer(false);connectJob?.cancel();heartbeat?.cancel();typing?.cancel();testJob?.cancel()
         val c=receiver;receiver=null
-        mutable.update { it.copy(connected=false,armed=null,busy=true,speed=0,status=reason) }
+        mutable.update { it.copy(connected=false,armed=null,busy=true,speed=0,characterSpeed=0.0,wordSpeed=0.0,status=reason) }
         viewModelScope.launch {
             typing?.join()
+            testJob?.join()
             withContext(Dispatchers.IO) { try { c?.request("disconnect") } catch(_:Exception) {} finally { c?.close() } }
             disconnecting=false;mutable.update { it.copy(busy=false,status=reason) };afterDisconnect?.invoke();afterDisconnect=null
         }
     }
     fun foreground() {
+        if(state.value.mode=="Bluetooth") { bluetooth.start();refreshPaired() }
         if(state.value.connected && android.os.SystemClock.elapsedRealtime()-lastSeen>=4000)disconnect("Connection expired while away. Reconnect and review the destination before restarting.")
         checkUpdate()
     }
@@ -180,7 +246,7 @@ class SenderViewModel(application: Application): AndroidViewModel(application) {
         checking=true;nextCheck=System.currentTimeMillis()+60000
         viewModelScope.launch {
             try {
-                val available=withContext(Dispatchers.IO) { updates.check(state.value.secrets.githubToken) }
+                val available=withContext(Dispatchers.IO) { updates.check() }
                 mutable.update { it.copy(update=available,updateStatus=if(available!=null) "Version ${available.version} is available" else "Up to date") }
                 nextCheck=System.currentTimeMillis()+6*60*60*1000
             } catch(e:Exception) { mutable.update { it.copy(updateStatus=e.message ?: "Update check unavailable") } }
@@ -192,12 +258,21 @@ class SenderViewModel(application: Application): AndroidViewModel(application) {
         val release=state.value.update ?: run { checkUpdate(true);return }
         mutable.update { it.copy(downloading=true,updateStatus="Downloading and verifying APK…") }
         viewModelScope.launch {
-            try { val file=withContext(Dispatchers.IO) { updates.download(release,state.value.secrets.githubToken) };mutable.update { it.copy(installFile=file,updateStatus="Ready for Android installation confirmation") } }
+            try { val file=withContext(Dispatchers.IO) { updates.download(release) };mutable.update { it.copy(installFile=file,updateStatus="Ready for Android installation confirmation") } }
             catch(e:Exception) { mutable.update { it.copy(updateStatus=e.message ?: "Update failed") } }
             finally { mutable.update { it.copy(downloading=false) } }
         }
     }
+    fun checkHistory() {
+        mutable.update { it.copy(historyStatus="Verifying previous APKs…") }
+        viewModelScope.launch {
+            try { val entries=withContext(Dispatchers.IO) { updates.history() }
+                mutable.update { it.copy(history=entries,historyStatus=if(entries.isEmpty()) "No compatible signed history verified" else "Previous verified versions (history only)") }
+            } catch(e:Exception) { mutable.update { it.copy(historyStatus=e.message ?: "Release history unavailable") } }
+        }
+    }
     fun installerIntent(file:File)=updates.install(file)
     fun consumedInstall() { mutable.update { it.copy(installFile=null) } }
-    override fun onCleared() { approval?.countDown();receiver?.close();super.onCleared() }
+    fun background() { if(state.value.mode=="Bluetooth") { stop();disconnectBluetooth() } else pause() }
+    override fun onCleared() { approval?.countDown();receiver?.close();bluetooth.close();super.onCleared() }
 }

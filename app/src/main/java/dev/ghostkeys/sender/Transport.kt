@@ -28,6 +28,8 @@ class SshReceiver(private val dir: File, private val config: Config, private val
     private val identity = UUID.randomUUID().toString()
     var senderIp = "—"; private set
     fun connect(): JSONObject {
+        var stage="SSH setup"
+        try {
         config.validate(true);require(secrets.token.isNotBlank()) { "Receiver token is required" }
         synchronized(SshReceiver::class.java) {
             if (Security.getProvider("BC") !is BouncyCastleProvider) {
@@ -60,7 +62,7 @@ class SshReceiver(private val dir: File, private val config: Config, private val
             }
         }
         val address = InetAddress.getByName(config.host);require(address is Inet4Address) { "IPv4 is required" }
-        val socket = Socket();networkSocket=socket;socket.connect(InetSocketAddress(address,config.sshPort),5000);senderIp = socket.localAddress.hostAddress ?: "—"
+        val socket = Socket();networkSocket=socket;stage="SSH network";socket.connect(InetSocketAddress(address,config.sshPort),5000);senderIp = socket.localAddress.hostAddress ?: "—"
         // JSch's socket factory preserves the selected IPv4 connection.
         s.setSocketFactory(object : SocketFactory {
             override fun createSocket(host:String?,port:Int) = socket
@@ -68,14 +70,19 @@ class SshReceiver(private val dir: File, private val config: Config, private val
             override fun getOutputStream(sock:Socket) = sock.getOutputStream()
         })
         try {
-            s.connect(8000)
+            stage="SSH authentication";s.connect(8000)
+            stage="SSH forwarding"
             s.setPortForwardingL("127.0.0.1",config.localPort,"127.0.0.1",config.receiverPort)
+            stage="Receiver authentication"
             val reply = request("connect",JSONObject().put("peer",JSONObject().put("ip",senderIp).put("receiver_host",config.host)
-                .put("ssh_port",config.sshPort).put("local_port",config.localPort)))
+                .put("ssh_port",config.sshPort).put("local_port",config.localPort)
+                .put("sender_os","Android").put("sender_version",BuildConfig.VERSION_NAME)
+                .put("sender_device",android.os.Build.MANUFACTURER+" "+android.os.Build.MODEL)))
             val features = reply.optJSONArray("features")?.let { a -> (0 until a.length()).map { a.getString(it) }.toSet() } ?: emptySet()
             require(features.containsAll(setOf("persistent_arming_v2","remote_arm","transfer_stats_v1","corrected_key"))) { "Update the receiver before connecting" }
             return reply
         } catch (e:Exception) { socket.close();close();throw e }
+        } catch (e:Exception) { close();throw IllegalStateException("$stage failed: ${e.message ?: "check connection and settings"}",e) }
     }
     override fun request(path:String,data:JSONObject):JSONObject {
         check(session?.isConnected == true) { "SSH disconnected" }

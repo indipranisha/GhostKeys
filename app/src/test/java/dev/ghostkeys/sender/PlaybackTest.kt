@@ -35,7 +35,10 @@ class PlaybackTest {
         assertEquals(3,characterCount("a😀b"));assertEquals(2,wordCount("a  b\n"))
     }
     @Test fun validatesTimingPortsAndStableVersions() {
-        Config(wpm=400,countdown=0).validate()
+        Config(wpm=800,countdown=0).validate()
+        try { Config(wpm=801).validate();org.junit.Assert.fail("Accepted 801 WPM") } catch (_:IllegalArgumentException) { }
+        assertEquals(3,spaceCount("a  b c"))
+        assertEquals(3,sentenceCount("First! Second?\nThird。"))
         for(c in listOf(Config(wpm=0),Config(pauseMin=2000,pauseMax=1000),Config(localPort=0))) {
             try { c.validate();fail() }catch(_:IllegalArgumentException){}
         }

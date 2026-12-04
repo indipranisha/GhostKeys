@@ -14,6 +14,18 @@ import javax.crypto.spec.GCMParameterSpec
 class Storage(context: Context) {
     private val prefs = context.getSharedPreferences("ghostkeys", Context.MODE_PRIVATE)
     private val alias = "ghostkeys.secrets.v1"
+    private fun seal(value:JSONObject):String {
+        val cipher=Cipher.getInstance("AES/GCM/NoPadding").apply { init(Cipher.ENCRYPT_MODE,key()) }
+        val data=cipher.doFinal(value.toString().toByteArray())
+        return JSONObject().put("iv",Base64.encodeToString(cipher.iv,Base64.NO_WRAP))
+            .put("data",Base64.encodeToString(data,Base64.NO_WRAP)).toString()
+    }
+    private fun unseal(raw:String):JSONObject {
+        val envelope=JSONObject(raw)
+        val cipher=Cipher.getInstance("AES/GCM/NoPadding")
+        cipher.init(Cipher.DECRYPT_MODE,key(),GCMParameterSpec(128,Base64.decode(envelope.getString("iv"),Base64.NO_WRAP)))
+        return JSONObject(String(cipher.doFinal(Base64.decode(envelope.getString("data"),Base64.NO_WRAP)),Charsets.UTF_8))
+    }
     private fun key(): SecretKey {
         val store = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
         (store.getKey(alias, null) as? SecretKey)?.let { return it }
@@ -30,13 +42,24 @@ class Storage(context: Context) {
     }
     fun secrets(): Secrets {
         val raw = prefs.getString("secrets", null) ?: return Secrets()
-        val envelope = JSONObject(raw)
-        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
-        cipher.init(Cipher.DECRYPT_MODE,key(),GCMParameterSpec(128,Base64.decode(envelope.getString("iv"),Base64.NO_WRAP)))
-        val j = JSONObject(String(cipher.doFinal(Base64.decode(envelope.getString("data"),Base64.NO_WRAP)),Charsets.UTF_8))
-        return Secrets(j.optString("password"),j.optString("token"),j.optString("privateKey"),j.optString("githubToken"))
+        val j = unseal(raw)
+        val secrets = Secrets(j.optString("password"),j.optString("token"),j.optString("privateKey"))
+        if (j.has("githubToken")) {
+            // Re-encrypt only the remaining SSH secrets; keep profile and host trust intact.
+            val clean=JSONObject().put("password",secrets.password).put("token",secrets.token).put("privateKey",secrets.privateKey)
+            check(prefs.edit().putString("secrets",seal(clean)).commit()) { "Could not retire obsolete GitHub credential" }
+        }
+        return secrets
     }
     fun remembersSecrets(): Boolean = prefs.getBoolean("rememberSecrets",!prefs.contains("config") || prefs.contains("secrets"))
+    private fun profileId(c:Config)=c.host+"|"+c.username
+    fun savedCredentials(host:String,username:String):Secrets? {
+        val profiles=prefs.getString("credentialProfiles",null)?.let(::unseal) ?: return null
+        val old=profiles.optJSONObject(host+"|"+username) ?: return null
+        return Secrets(old.optString("password"),"",old.optString("privateKey"))
+    }
+    fun mode(): String = if(prefs.getString("mode","SSH")=="Bluetooth") "Bluetooth" else "SSH"
+    fun saveMode(mode:String) { require(mode=="SSH" || mode=="Bluetooth");check(prefs.edit().putString("mode",mode).commit()) { "Could not save mode" } }
     private fun configJson(c: Config): JSONObject {
         c.validate()
         return JSONObject().apply {
@@ -51,13 +74,19 @@ class Storage(context: Context) {
     }
     fun save(c: Config, s: Secrets, remember: Boolean) {
         val edit = prefs.edit().putString("config",configJson(c).toString()).putBoolean("rememberSecrets",remember)
+        if (remember && remembersSecrets() && prefs.contains("secrets")) {
+            val previous=config()
+            if(profileId(previous)!=profileId(c)) {
+                val old=secrets()
+                val profiles=prefs.getString("credentialProfiles",null)?.let(::unseal) ?: JSONObject()
+                profiles.put(profileId(previous),JSONObject().put("password",old.password).put("privateKey",old.privateKey))
+                edit.putString("credentialProfiles",seal(profiles))
+            }
+        }
         if (remember) {
-            val plain = JSONObject().apply { put("password",s.password);put("token",s.token);put("privateKey",s.privateKey);put("githubToken",s.githubToken) }
-            val cipher = Cipher.getInstance("AES/GCM/NoPadding").apply { init(Cipher.ENCRYPT_MODE,key()) }
-            val data = cipher.doFinal(plain.toString().toByteArray())
-            edit.putString("secrets",JSONObject().put("iv",Base64.encodeToString(cipher.iv,Base64.NO_WRAP))
-                .put("data",Base64.encodeToString(data,Base64.NO_WRAP)).toString())
-        } else edit.remove("secrets")
+            val plain = JSONObject().apply { put("password",s.password);put("token",s.token);put("privateKey",s.privateKey) }
+            edit.putString("secrets",seal(plain))
+        } else edit.remove("secrets").remove("credentialProfiles")
         check(edit.commit()) { "Could not save settings. Previous settings retained." }
     }
 }

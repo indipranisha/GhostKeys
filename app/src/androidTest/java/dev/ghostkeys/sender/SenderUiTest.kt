@@ -18,7 +18,7 @@ import org.junit.Test
 class SenderUiTest {
     @get:Rule val compose=createComposeRule()
 
-    @Test fun connectionActionsFollowStateAndInvokeTheirOwnHandlers() {
+    @Test fun connectionOvalsFollowConfirmedStateAndInvokeHandlers() {
         val actions=mutableListOf<String>()
         var state by mutableStateOf(ScreenState())
         compose.setContent { MaterialTheme {
@@ -32,24 +32,19 @@ class SenderUiTest {
         } }
         compose.onNodeWithContentDescription("SSH: Disconnected").assertExists()
         compose.onNodeWithContentDescription("Receiver: Unavailable").assertExists()
-        compose.onNodeWithTag("connection-connect").assertIsEnabled().performClick()
-        compose.onNodeWithTag("connection-connect").assertIsNotEnabled()
-        compose.onNodeWithTag("connection-arm").assertIsEnabled().performClick()
+        compose.onNodeWithTag("status-ssh").assertIsEnabled().performClick()
+        compose.onNodeWithTag("status-receiver").assertIsEnabled().performClick()
         compose.onNodeWithContentDescription("Receiver: Armed").assertExists()
-        compose.onNodeWithTag("connection-arm").assertIsNotEnabled()
-        compose.onNodeWithTag("connection-disarm").assertIsEnabled().performClick()
+        compose.onNodeWithTag("status-receiver").assertIsEnabled().performClick()
         compose.onNodeWithContentDescription("Receiver: Disarmed").assertExists()
-        compose.onNodeWithTag("connection-disconnect").performClick()
-        compose.onNodeWithTag("connection-arm").assertIsNotEnabled()
-        compose.onNodeWithTag("connection-disarm").assertIsNotEnabled()
-        compose.onNodeWithTag("connection-disconnect").assertIsNotEnabled()
+        compose.onNodeWithTag("status-ssh").performClick()
+        compose.onNodeWithTag("status-receiver").assertIsNotEnabled()
         compose.runOnIdle { assertEquals(listOf("connect","arm","disarm","disconnect"),actions) }
         compose.runOnIdle { state=ScreenState(busy=true,status="Connecting…") }
         compose.onNodeWithContentDescription("SSH: Connecting").assertExists()
-        compose.onNodeWithTag("connection-connect").assertIsNotEnabled()
-        compose.onNodeWithTag("connection-disconnect").assertIsEnabled()
+        compose.onNodeWithTag("status-ssh").assertIsNotEnabled()
         compose.runOnIdle { state=ScreenState(downloading=true) }
-        compose.onNodeWithTag("connection-connect").assertIsNotEnabled()
+        compose.onNodeWithTag("status-ssh").assertIsNotEnabled()
     }
 
     @Test fun equalConnectionTargetsRemainUsableAtDoubleFontScale() {
@@ -61,9 +56,9 @@ class SenderUiTest {
                 } }
             }
         }
-        val labels=listOf("connect","arm","disarm","disconnect")
+        val labels=listOf("ssh","receiver")
         val bounds=labels.map { label ->
-            compose.onNodeWithTag("connection-$label").assertWidthIsAtLeast(48.dp).assertHeightIsAtLeast(48.dp).fetchSemanticsNode().boundsInRoot
+            compose.onNodeWithTag("status-$label").assertWidthIsAtLeast(48.dp).assertHeightIsAtLeast(48.dp).fetchSemanticsNode().boundsInRoot
         }
         for(bound in bounds)assertEquals(bounds.first().width,bound.width,.5f)
         bounds.zipWithNext().forEach { (a,b) -> assertTrue(a.right<=b.left) }

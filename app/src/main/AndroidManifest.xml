@@ -2,6 +2,7 @@
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT"/>
     <application android:label="GhostKeys" android:icon="@drawable/ghostkeys_logo" android:allowBackup="false" android:theme="@style/Theme.GhostKeys" android:networkSecurityConfig="@xml/network_security" android:supportsRtl="true">
         <activity android:name=".MainActivity" android:exported="true" android:theme="@style/Theme.GhostKeys.Starting" android:windowSoftInputMode="adjustResize">
             <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>

@@ -45,28 +45,22 @@ internal object SenderDesign {
     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
         SenderStatusChip("SSH",if(state.connected)"Connected" else if(connecting)"Connecting" else "Disconnected",
             if(state.connected)R.drawable.sender_plug_connected else R.drawable.sender_plug_x,
-            if(state.connected)true else if(connecting)null else false,Modifier.weight(1f).fillMaxHeight(),"ssh")
+            if(state.connected)true else if(connecting)null else false,Modifier.weight(1f).fillMaxHeight(),"ssh",!state.busy&&!state.downloading) {
+                if(state.connected)onDisconnect() else onConnect()
+            }
         SenderStatusChip("Receiver",when(state.armed){true->"Armed";false->"Disarmed";null->"Unavailable"},
             when(state.armed){true->R.drawable.sender_shield;false->R.drawable.sender_shield_cancel;null->R.drawable.sender_access_point_off},
-            state.armed,Modifier.weight(1f).fillMaxHeight(),"receiver")
-    }
-    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-        ConnectionAction("Connect",R.drawable.sender_plug_connected,onConnect,
-            !state.connected&&!state.busy&&!state.downloading,true,Modifier.weight(1f))
-        ConnectionAction("Arm",R.drawable.sender_shield,onArm,
-            state.connected&&!state.busy&&state.armed!=true,false,Modifier.weight(1f))
-        ConnectionAction("Disarm",R.drawable.sender_shield_cancel,onDisarm,
-            state.connected&&!state.busy&&state.armed==true,false,Modifier.weight(1f))
-        ConnectionAction("Disconnect",R.drawable.sender_plug,onDisconnect,
-            state.connected||state.busy,false,Modifier.weight(1f))
+            state.armed,Modifier.weight(1f).fillMaxHeight(),"receiver",state.connected&&!state.busy&&state.armed!=null) {
+                if(state.armed==true)onDisarm() else onArm()
+            }
     }
 }
 
-@Composable private fun SenderStatusChip(label:String,status:String,@DrawableRes icon:Int,positive:Boolean?,modifier:Modifier,tag:String) {
+@Composable private fun SenderStatusChip(label:String,status:String,@DrawableRes icon:Int,positive:Boolean?,modifier:Modifier,tag:String,enabled:Boolean,onClick:()->Unit) {
     val foreground=when(positive){true->Color(0xff167449);false->Color(0xffc0392b);null->Color(0xff6a6a6a)}
     val background=when(positive){true->Color(0xfff1fbf6);false->Color(0xfffff8f8);null->Color(0xfff9f9f9)}
     val border=when(positive){true->Color(0xffc1e6d2);false->Color(0xfff0c0c0);null->Color(0xffdddddd)}
-    Row(modifier.testTag("status-$tag").clearAndSetSemantics { contentDescription="$label: $status" }
+    Row(modifier.testTag("status-$tag").clickable(enabled=enabled,onClick=onClick).clearAndSetSemantics { contentDescription="$label: $status";if(enabled)onClick { onClick();true } else disabled() }
         .background(background,RoundedCornerShape(20.dp)).border(.5.dp,border,RoundedCornerShape(20.dp))
         .padding(horizontal=12.dp,vertical=6.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)) {
         Icon(painterResource(icon),null,Modifier.size(15.dp),tint=foreground)
@@ -95,12 +89,13 @@ internal object SenderDesign {
     Row(Modifier.fillMaxWidth().background(Color(0xfff0f0f0),RoundedCornerShape(8.dp)).padding(3.dp).selectableGroup(),
         horizontalArrangement=Arrangement.spacedBy(3.dp)) {
         for((label,page) in listOf("Timing" to false,"Humanise" to true)) {
-            Box(Modifier.weight(1f).heightIn(min=48.dp).clip(RoundedCornerShape(6.dp))
-                .background(if(humanise==page)SenderDesign.AccessiblePrimary else Color.Transparent)
-                .selectable(selected=humanise==page,onClick={onSelect(page)},role=Role.Tab)
-                .padding(horizontal=8.dp,vertical=10.dp),contentAlignment=Alignment.Center) {
-                Text(label,fontSize=12.sp,lineHeight=16.sp,fontWeight=FontWeight.Medium,
-                    color=if(humanise==page)Color.White else SenderDesign.Secondary)
+            Box(Modifier.weight(1f).heightIn(min=48.dp)
+                .selectable(selected=humanise==page,onClick={onSelect(page)},role=Role.Tab),contentAlignment=Alignment.Center) {
+                Box(Modifier.fillMaxWidth().height(32.dp).clip(RoundedCornerShape(6.dp))
+                    .background(if(humanise==page)SenderDesign.AccessiblePrimary else Color.Transparent),contentAlignment=Alignment.Center) {
+                    Text(label,fontSize=12.sp,lineHeight=16.sp,fontWeight=FontWeight.Medium,
+                        color=if(humanise==page)Color.White else SenderDesign.Secondary)
+                }
             }
         }
     }

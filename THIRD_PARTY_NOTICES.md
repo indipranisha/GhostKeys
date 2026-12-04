@@ -64,3 +64,7 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+## ZXing Android Embedded 4.3.0 and ZXing Core
+
+QR scanning uses ZXing Android Embedded (https://github.com/journeyapps/zxing-android-embedded) and ZXing Core (https://github.com/zxing/zxing), both under Apache License 2.0. Their source notices remain with the upstream projects. The GhostKeys [LICENSE](LICENSE) contains the Apache 2.0 terms.

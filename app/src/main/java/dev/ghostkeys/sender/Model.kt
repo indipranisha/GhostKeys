@@ -13,7 +13,7 @@ data class Config(
     val randomPauses: Boolean = false, val mistakes: Boolean = false, val mistakeRate: Int = 2
 ) {
     fun validate(connection: Boolean = false) {
-        require(wpm in 1..400 && countdown in 0..60000) { "WPM: 1–400; countdown: 0–60000 ms" }
+        require(wpm in 1..800 && countdown in 0..60000) { "WPM: 1–800; countdown: 0–60000 ms" }
         require(frequency in 0..10000 && pauseMin in 0..pauseMax && pauseMax <= 30000) { "Invalid pause settings" }
         require(mistakeRate in 0..100) { "Mistake rate: 0–100%" }
         require(listOf(sshPort, localPort, receiverPort).all { it in 1..65535 }) { "Ports: 1–65535" }
@@ -23,7 +23,7 @@ data class Config(
         }
     }
 }
-data class Secrets(val password: String = "", val token: String = "", val privateKey: String = "", val githubToken: String = "")
+data class Secrets(val password: String = "", val token: String = "", val privateKey: String = "")
 data class Totals(val words: Long = 0, val characters: Long = 0, val bytes: Long = 0)
 fun normalize(text: String): String {
     val value = text.replace("\r\n", "\n").replace('\r', '\n')
@@ -32,6 +32,8 @@ fun normalize(text: String): String {
 }
 fun wordCount(text: String) = Regex("\\S+").findAll(text).count()
 fun characterCount(text: String) = text.codePointCount(0, text.length)
+fun spaceCount(text: String) = text.count { it == ' ' }
+fun sentenceCount(text: String) = Regex("[.!?。！？]+(?=\\s|$)").findAll(text).count()
 fun versionNumber(version: String): Long? {
     val m = Regex("v?(\\d+)\\.(\\d+)\\.(\\d+)").matchEntire(version) ?: return null
     val (a,b,c) = m.destructured
