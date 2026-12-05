@@ -2,11 +2,11 @@
 
 # GhostKeys — Windows Receiver
 
-Version **2.1.0 candidate** · Public open-source repository · Role branch `receiver-windows`
+Version **2.1.0 stable** · Public open-source repository · Role branch `receiver-windows`
 
-**GhostKeys - Send text over SSH. Watch it type.**
+**GhostKeys - Sent text remotely. Effortlessly!**
 
-> **Unreleased working branch:** receiver token masking, on-demand Android pairing QR, sender-reported details, destination focus guard, emergency stop and optional idle auto-disarm are under review. QR encodes only IPv4, SSH username and receiver token. Keep the QR private. Existing sender clients remain wire-compatible; unsupported native contexts still need validation. No signed installer or release has been published for these changes.
+> **2.1.0 source release:** validated on native Windows runners. Download this role from the [stable desktop release](https://github.com/indipranisha/GhostKeys/releases/tag/v2.1.0), or clone its stable branch. A signed native installer is not included.
 
 
 This branch contains only this installation role. Other roles: [Linux sender](https://github.com/indipranisha/GhostKeys/tree/sender-linux), [Windows sender](https://github.com/indipranisha/GhostKeys/tree/sender-windows), [Android sender](https://github.com/indipranisha/GhostKeys/tree/sender-android), [macOS receiver](https://github.com/indipranisha/GhostKeys/tree/receiver-macos), [Linux receiver](https://github.com/indipranisha/GhostKeys/tree/receiver-linux), [Windows receiver](https://github.com/indipranisha/GhostKeys/tree/receiver-windows).
@@ -39,7 +39,7 @@ See [INSTALLATION.md](INSTALLATION.md) for current installation steps, permissio
 3. Connect, arm locally or remotely, paste text, choose Timing/Humanise and focus the receiver’s destination before the countdown finishes.
 4. Pause/Resume retains the next character and remaining delay during a healthy session. Stop ends playback; Disarm explicitly disables input. Use Disconnect/Quit when finished.
 
-Typing supports 1–400 WPM, whole-millisecond countdown/pause bounds, fixed or random 1–N character pauses and independently randomized corrected ASCII-letter mistakes. Both endpoints show live connection/arming tags, IP/port details and intended-text transfer totals. Receiver token Copy/Refresh and configurable ports are in the receiver interface. About contains the logo, developer, repository and update action.
+Typing supports 1–800 WPM, whole-millisecond countdown/pause bounds, fixed or random 1–N character pauses and independently randomized corrected ASCII-letter mistakes. Both endpoints show live connection/arming tags, IP/port details and intended-text transfer totals. Receiver token Copy/Refresh and configurable ports are in the receiver interface. About contains the logo, developer, repository and update action.
 
 ## Automatic updates and launcher
 
@@ -58,9 +58,9 @@ Fresh processes show only the centered transparent logo at 300px height with its
 | Receiver is disarmed / active session already exists | Arm explicitly for readiness. Stop/disconnect an existing typing session before starting a new one. Arming persists until Disarm or Quit; disconnected and armed can legitimately appear together. |
 | Connection drops during typing | Inspect the destination and last acknowledged highlight before restarting. Uncertain keystrokes are never automatically replayed; reconnecting cannot guarantee an exact resume point after a lost acknowledgement. |
 | Tabs or control characters rejected; some characters differ | Replace tabs with explicit spaces. Test the destination font/layout/input method; receivers have OS/layout-dependent Unicode limits. Line breaks normalize to Return and spaces remain individual Space events. |
-| 400 WPM selected but typing is slower | WPM is a pacing target. SSH round-trip time, corrected-key delays and destination input processing limit actual throughput. Use a reliable low-latency LAN. |
+| 800 WPM selected but typing is slower | WPM is a pacing target. SSH round-trip time, corrected-key delays and destination input processing limit actual throughput. Use a reliable low-latency LAN. |
 | Hidden window or missing tray menu | Use the tray/menu-bar **Show GhostKeys** action or reopen the Desktop/Application shortcut. If a usable tray is absent, use the taskbar/Dock fallback. |
-| No automatic update dot | Open About to see the check status. The installation must have original checkout metadata and GitHub access. Only newer stable global version tags trigger the dot; offline checks retry without blocking. |
+| No automatic update dot | Open About to see the check status. The installation must have original checkout metadata and GitHub access. Only newer stable role version tags trigger the dot; offline checks retry without blocking. |
 | Update reports wrong role, local edits, divergence or missing checkout | Preserve your changes, restore the correct original branch/path and resolve Git history manually, then retry. Do not delete your configuration/credentials. Rerun the role installer if metadata is absent. |
 | App still shows old version after updating | Fully **Quit**, including tray instances, then reopen the installed launcher. Closing a receiver window only minimizes it. |
 | Logo splash does not appear | A fresh app process is required. Restore does not replay it. On Linux a compositor/XShape is required; unsupported transparency skips the splash instead of showing a square. |
@@ -84,10 +84,10 @@ Once a newer stable release has been confirmed, its About dot stays visible duri
 
 Desktop roles require **Python 3.11+ with Tk** for patched Pillow 13. Existing Python 3.11/3.13 installations can use About → Check for updates, then fully Quit/reopen. On Python 3.10, install a supported interpreter first, Quit the app, back up and rename only its `.venv` directory, then rerun the original role installer. Keep the surrounding app directory, source checkout and OS credential store: tokens, protected credentials and settings live outside `.venv`. Installers refuse to overwrite an installation whose existing virtual environment is too old. A 1.3.x updater may report dependency installation failure until this manual interpreter migration is completed; it does not replace the installed application files on that failure. macOS may require Accessibility approval for the new interpreter.
 
-The release pins the audited dependency versions in `requirements-constraints.txt`; installers and updates refresh the dependency graph to those versions. The desktop sender now uses Paramiko 5.1+; the SSH server must support modern signatures such as Ed25519 or RSA-SHA2. Upgrade a legacy RSA/SHA-1-only server. The GhostKeys receiver protocol is unchanged and 1.3.1 peers remain wire-compatible. Android still supports Android 8.0+ (API 26). The signed Android 2.0.0 APK installs over the official 1.3.1 APK without uninstalling.
+The release pins the audited dependency versions in `requirements-constraints.txt`; installers and updates refresh the dependency graph to those versions. The desktop sender now uses Paramiko 5.1+; the SSH server must support modern signatures such as Ed25519 or RSA-SHA2. Upgrade a legacy RSA/SHA-1-only server. The GhostKeys receiver protocol is unchanged and 1.3.1 peers remain wire-compatible. Android sender packages have a separate release and compatibility policy; use the Android role guide for device requirements and upgrade instructions.
 
-The stable [2.0.0 release](https://github.com/indipranisha/GhostKeys/releases/tag/v2.0.0) provides the signed Android APK, separate role source archives, checksums and exact CI/security/upgrade evidence. Physical all-device certification and an unlimited soak test are outside the acceptance matrix.
+The stable [2.1.0 desktop release](https://github.com/indipranisha/GhostKeys/releases/tag/v2.1.0) provides separate role source archives, checksums and exact validation evidence. It contains no Android APK or iOS build. Physical all-device certification and an unlimited soak test are outside the acceptance matrix.
 
-## 2.1.0 local controls candidate
+## 2.1.0 controls
 
-The Network and Receiver status ovals now use matching Lucide plug/unplug artwork and antialiased edges. The receiver also uses icon-only QR/eye controls; sender timing accepts up to 800 WPM. This work remains a local candidate until native role tests and release gates pass.
+The Network and Receiver status ovals now use matching Lucide plug/unplug artwork and antialiased edges. The receiver also uses icon-only QR/eye controls; sender timing accepts up to 800 WPM. This role passed the native Windows release checks.

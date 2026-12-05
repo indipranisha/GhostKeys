@@ -1,6 +1,6 @@
 # Install GhostKeys — Windows receiver
 
-Published desktop source version: **2.0.0**. The current working branch contains unreleased changes; no new package or release is published. GhostKeys is public under [Apache 2.0](LICENSE); keep [NOTICE](NOTICE) and [third-party notices](THIRD_PARTY_NOTICES.md) with redistributed copies.
+Published desktop source version: **2.1.0**. GhostKeys is public under [Apache 2.0](LICENSE); retain [NOTICE](NOTICE) and [third-party notices](THIRD_PARTY_NOTICES.md) when redistributing.
 
 ## Requirements
 
@@ -19,13 +19,13 @@ cd ghostkeys-receiver-windows
 powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
-Run the installer as the desktop user who will run GhostKeys. Linux system package setup may ask for sudo; do not launch the finished app as root. Keep the checkout because current desktop in-app updates use its Git metadata.
+Run the installer in an elevated PowerShell session for the Windows user who will run GhostKeys. Close that session and launch the finished app as the normal signed-in desktop user. Keep the checkout because current desktop in-app updates use its Git metadata.
 
 ## First launch and permissions
 
 Launch GhostKeys Receiver from Start Menu. Enable OpenSSH Server and TCP forwarding for the intended user. Run in the unlocked desktop session; elevated or secure desktops may reject injected keys.
 
-In Receiver Settings, set the existing SSH service port, receiver listener port, and SSH username used for QR pairing. QR contains only receiver IP, SSH username, and token. Copy/Refresh remain available. Keep QR and token private. Arm explicitly and use **Emergency stop** or Disarm to halt input. Auto-disarm idle minutes defaults to 0 (off). A focus change ends the typing session before the next key; confirm the target before a new send.
+In Receiver Settings, set the existing SSH service port, receiver listener port, and SSH username used for QR pairing. QR contains only receiver IP, SSH username, and token. Copy/Refresh remain available. Keep QR and token private. Arm explicitly and use Disarm to halt input. Auto-disarm idle minutes defaults to 0 (off). A focus change ends the typing session before the next key; confirm the target before a new send.
 
 ## Update and troubleshooting
 
@@ -37,4 +37,4 @@ Open About → Check for updates, stop/disconnect and disarm the receiver if pro
 - **No update dot:** confirm network access and the original role checkout; a dot appears only for a newer compatible published release.
 - **Hidden window:** use the tray/menu-bar Show action or reopen the installed launcher.
 
-See [README](README.md), [test evidence](TEST_REPORT.md), and [releases](https://github.com/indipranisha/GhostKeys/releases). Packaged Linux update, signed macOS/Windows installers, and physical Bluetooth validation remain release gates.
+See [README](README.md), [test evidence](TEST_REPORT.md), and [releases](https://github.com/indipranisha/GhostKeys/releases). A signed native Windows installer and device-specific testing remain outside this source release.

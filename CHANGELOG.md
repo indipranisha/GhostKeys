@@ -1,9 +1,10 @@
 # Changelog
 
-## 2.1.0 — Release candidate (unpublished)
+## 2.1.0 — Stable Windows receiver
 
-- Add focus-guarded typing, masked token, pairing QR, reported sender details, and optional idle auto-disarm.
-- Update role-specific installation guidance and dependency notices.
+- Validate the 2.1.0 Windows role on Python 3.11 and 3.13, including the native launcher and PowerShell installer.
+- Add token masking, pairing QR, reported sender details, focus-guarded input and optional idle auto-disarm (off by default).
+- Refresh public installation and security documentation.
 
 ## 2.0.1 — Desktop update discovery
 
@@ -166,6 +167,3 @@ Versions use Semantic Versioning. Before 1.0, a minor release may change the net
 
 - Initial separate Windows/Linux senders and macOS/Windows/Linux receivers over an SSH-forwarded loopback protocol.
 
-## 2.1.0 candidate local icon/status update
-
-- Use matching Lucide receiver controls, smooth Network/Receiver status ovals, icon-only QR/eye controls and current version in the header.
