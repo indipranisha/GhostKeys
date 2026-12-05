@@ -26,7 +26,7 @@ jobs:
         shell: bash
         run: |
           python -m pip check
-          python -m pip list --format=json > python-environment.json
+          python -m pip list --format=json > "$RUNNER_TEMP/python-environment.json"
       - name: Parse installer PowerShell scripts
         shell: pwsh
         run: |
@@ -43,11 +43,21 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          python -m unittest discover -v 2>&1 | tee test-results.txt
+          python -m unittest discover -v 2>&1 | tee "$RUNNER_TEMP/test-results.txt"
+      - name: Install role and verify launcher
+        if: matrix.python == '3.13'
+        shell: pwsh
+        run: |
+          if ((git branch --show-current) -ne 'receiver-windows') { git switch -c 'receiver-windows' }
+          & ./install.ps1
+          if ($LASTEXITCODE -ne 0) { throw 'Role installer failed.' }
+          $app = Join-Path $env:LOCALAPPDATA 'Programs\SSH HID Keyboard Receiver'
+          if (-not (Test-Path (Join-Path $app 'ssh-hid-receiver.cmd'))) { throw 'Launcher was not installed.' }
+          if ((Get-Content (Join-Path $app 'VERSION') -Raw).Trim() -ne '2.1.0') { throw 'Installed version mismatch.' }
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: receiver-windows-test-results-${{ matrix.python }}
           path: |
-            test-results.txt
-            python-environment.json
+            ${{ runner.temp }}/test-results.txt
+            ${{ runner.temp }}/python-environment.json
