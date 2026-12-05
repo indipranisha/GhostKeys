@@ -127,6 +127,12 @@ class MainActivity : Activity() {
         heading.addView(label("GhostKeys", 24f, ink).apply { setTypeface(null, Typeface.BOLD) })
         heading.addView(label("Receiver | v2.1.1", 12f, muted))
         header.addView(heading)
+        header.addView(button("About") {
+            val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(24.dp, 16.dp, 24.dp, 16.dp) }
+            content.addView(label("Created with ❤️ by", 14f))
+            content.addView(button("Prateek Dubey") { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("http://prateekdubey.in"))) })
+            android.app.AlertDialog.Builder(this).setTitle("GhostKeys").setView(content).setPositiveButton("Close", null).show()
+        })
         column.addView(label("", 1f), LinearLayout.LayoutParams(1, 10.dp))
 
         val stateCard = card(column)
