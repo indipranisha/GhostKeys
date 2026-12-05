@@ -4,7 +4,7 @@
 
 - Validate the 2.1.0 Windows role on Python 3.11 and 3.13, including the native launcher and PowerShell installer.
 - Align Network/Receiver controls and allow up to 800 WPM.
-- Refresh public installation and security documentation.
+- Add a double-click Windows source installer wrapper and refresh public installation and security documentation.
 
 ## 2.0.1 — Desktop update discovery
 
