@@ -1,14 +1,14 @@
-name: Desktop verification
+name: macOS sender verification
 on:
   push:
-    branches: [sender-linux, sender-windows, receiver-macos, receiver-linux, receiver-windows]
+    branches: [sender-macos, 'work/sender-macos-2.1.0']
   pull_request:
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: macos-26-intel
     timeout-minutes: 15
     strategy:
       fail-fast: false
@@ -19,42 +19,24 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python }}
-      - name: Install X11 test prerequisites
-        run: sudo apt-get update && sudo apt-get install -y xvfb xauth python3-tk xdotool picom
       - name: Install application dependencies
-        shell: bash
-        run: python -m pip install -r requirements-app.txt
-      - name: Verify resolved dependencies
+        run: python -m pip install -r requirements-app.txt -r requirements-mac.txt
+      - name: Verify dependencies and scripts
         shell: bash
         run: |
           python -m pip check
+          for file in *.sh; do bash -n "$file"; done
+          python -m compileall -q .
           python -m pip list --format=json > python-environment.json
-      - name: Parse installer shell scripts
-        shell: bash
-        run: for file in *.sh; do bash -n "$file"; done
-      - name: Verify Python syntax
-        shell: bash
-        run: python -m compileall -q .
-      - name: Protocol, UI, stability and launcher tests
+      - name: Run sender tests
         shell: bash
         run: |
           set -o pipefail
-          xvfb-run -a python -m unittest discover -v 2>&1 | tee test-results.txt
-      - uses: actions/checkout@v7
-        with:
-          ref: receiver-linux
-          path: receiver-source
-      - name: Modern OpenSSH password, encrypted key and host trust acceptance
-        shell: bash
-        run: |
-          bash tools/start-ssh-fixture.sh
-          python tools/ssh_acceptance.py
+          python -m unittest discover -v 2>&1 | tee test-results.txt
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: sender-linux-test-results-${{ matrix.python }}
+          name: sender-macos-test-results-${{ matrix.python }}
           path: |
             test-results.txt
             python-environment.json
-            /tmp/gk-ssh/receiver.log
-            /tmp/gk-ssh/sshd.log
