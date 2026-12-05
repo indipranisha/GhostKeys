@@ -1,6 +1,6 @@
 # Install GhostKeys — macOS receiver
 
-Published macOS receiver source version: **2.0.1**. The current working branch contains a local **2.1.0 test update**; no new GitHub package or release is published. GhostKeys is public under [Apache 2.0](LICENSE); keep [NOTICE](NOTICE) and [third-party notices](THIRD_PARTY_NOTICES.md) with redistributed copies.
+This guide covers macOS receiver source version **2.1.0**. Check [GitHub releases](https://github.com/indipranisha/GhostKeys/releases) for the latest published build. GhostKeys is public under [Apache 2.0](LICENSE); keep [NOTICE](NOTICE) and [third-party notices](THIRD_PARTY_NOTICES.md) with redistributed copies.
 
 ## Requirements
 
@@ -19,7 +19,7 @@ cd ghostkeys-receiver-macos
 ./install.sh
 ```
 
-For the local 2.1.0 test update from this checkout, quit the running receiver, then run `./install.sh` here. The installer keeps the existing token and settings in their user configuration directory, refreshes the Applications launcher, and registers this checkout as the update source. Reopen GhostKeys Receiver from Applications. The local test version is newer than the published branch, so About → Update will leave it in place until a newer published version exists. Automatic update checks use published stable role tags only.
+To update from an existing checkout, quit the running receiver, pull the matching `receiver-macos` branch, then run `./install.sh` there. The installer keeps the existing token and settings in their user configuration directory, refreshes the Applications launcher, and registers that checkout as the update source. Reopen GhostKeys Receiver from Applications. Automatic update checks use published stable role tags only.
 
 Run the installer as the desktop user who will run GhostKeys. Linux system package setup may ask for sudo; do not launch the finished app as root. Keep the checkout because current desktop in-app updates use its Git metadata.
 
@@ -31,7 +31,7 @@ In Receiver Settings, set the existing SSH service port, receiver listener port,
 
 ## Update and troubleshooting
 
-Open About → Check for updates, stop/disconnect and disarm the receiver if prompted, then fully Quit and reopen. The updater reads the macOS receiver branch from the official remote without changing the checkout's active branch. If an older installation reports that its source must be on `receiver-macos`, quit the receiver and run `./install.sh` from this 2.1.0 test checkout once. Public read access does not need GitHub authentication. Do not discard local edits or configuration to force an update.
+Open About → Check for updates, stop/disconnect and disarm the receiver if prompted, then fully Quit and reopen. The updater reads the macOS receiver branch from the official remote without changing the checkout's active branch. If an older installation reports that its source must be on `receiver-macos`, quit the receiver and run `./install.sh` from the matching role checkout once. Public read access does not need GitHub authentication. Do not discard local edits or configuration to force an update.
 
 - **Connection refused:** check the receiver IP, SSH service, firewall, TCP forwarding, receiver app, and matching ports.
 - **No typing:** confirm the receiver is armed, the intended editor is focused, and required OS input permissions are granted.
