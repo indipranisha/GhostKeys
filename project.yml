@@ -31,9 +31,33 @@ targets:
         PRODUCT_NAME: GhostKeys Sender
         MARKETING_VERSION: 2.1.1
         CURRENT_PROJECT_VERSION: 2001001
+        CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]: SimulatorTest.entitlements
         SWIFT_VERSION: 5.0
         TARGETED_DEVICE_FAMILY: 1,2
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: GhostKeys Sender
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_NSLocalNetworkUsageDescription: GhostKeys connects to the receiver over your local network through SSH.
+  GhostKeysSenderTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests
+    dependencies:
+      - target: GhostKeysSender
+    settings:
+      base:
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/GhostKeys Sender.app/GhostKeys Sender"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+        PRODUCT_BUNDLE_IDENTIFIER: dev.ghostkeys.sender.ios.tests
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_VERSION: 5.0
+schemes:
+  GhostKeysSender:
+    build:
+      targets:
+        GhostKeysSender: all
+        GhostKeysSenderTests: [test]
+    test:
+      targets:
+        - GhostKeysSenderTests

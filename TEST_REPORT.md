@@ -22,3 +22,11 @@ Date: 2026-12-05. This report covers the isolated `work/sender-ios-2.1.0` develo
 ## Test package preparation
 
 Release simulator and unsigned Release generic iOS device builds were executed successfully again with Xcode 26.6. The test distribution includes a simulator app and a command launcher; a physical iPhone IPA cannot be produced without Apple signing/provisioning. Existing simulator/source checks remain applicable to the unchanged sender logic. Live physical SSH interoperability remains open.
+
+## Sender transport and credential fixes
+
+A native SSH test against a disposable loopback Paramiko server exposed unsafe channel creation outside the network event loop. Channel creation is now scheduled on that loop, bounded by an eight-second timeout, and late channels are closed. The exact production SSHTransport source was compiled into a native test executable: password authentication, pinned ECDSA host key, direct-tcpip forwarding and a six-character `A  B\nC` text protocol exchange passed; a different host key was rejected. This used a recording HTTP backend, not a physical receiver or OS input. The initial fixture's HTTP/1.0 response was corrected to match the receiver protocol's HTTP/1.1 before the passing run.
+
+Keychain writes no longer delete existing values before replacing them or silently ignore an OSStatus failure. A failed secret save returns an error before persisting preferences and attempts to restore prior secret values. Simulator builds use a test-only Keychain entitlement selected for the simulator SDK; physical-device provisioning is unchanged. An XCTest on iPhone 17 Pro / iOS 26.5 saved fixture credentials, created a new SenderModel, verified reload and restored the previous profile. It passed with the current source. The entitlement is not a device signing identity.
+
+Release simulator and unsigned generic iOS device compilation passed after the transport/credential changes. The simulator installer must ship the built simulator app, including its Xcode-injected simulator entitlements. Physical hardware installation still requires Apple signing.

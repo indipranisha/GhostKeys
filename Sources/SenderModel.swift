@@ -13,16 +13,26 @@ private enum SecretStore {
               let data = result as? Data else { return "" }
         return String(data: data, encoding: .utf8) ?? ""
     }
-    static func write(_ key: String, value: String) {
+    static func write(_ key: String, value: String) throws {
         let query: [String: Any] = [kSecClass as String: kSecClassGenericPassword,
                                     kSecAttrService as String: "dev.ghostkeys.sender.ios",
                                     kSecAttrAccount as String: key]
-        SecItemDelete(query as CFDictionary)
-        guard !value.isEmpty else { return }
-        var item = query
-        item[kSecValueData as String] = Data(value.utf8)
-        item[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
-        SecItemAdd(item as CFDictionary, nil)
+        let status: OSStatus
+        if value.isEmpty {
+            status = SecItemDelete(query as CFDictionary)
+            guard status == errSecSuccess || status == errSecItemNotFound else { throw GhostKeysError.invalid("Keychain delete failed (\(status)).") }
+            return
+        }
+        let update: [String: Any] = [kSecValueData as String: Data(value.utf8)]
+        let changed = SecItemUpdate(query as CFDictionary, update as CFDictionary)
+        if changed == errSecItemNotFound {
+            var item = query
+            item[kSecValueData as String] = Data(value.utf8)
+            item[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
+            status = SecItemAdd(item as CFDictionary, nil)
+        } else { status = changed }
+        guard status == errSecSuccess else { throw GhostKeysError.invalid("Keychain save failed (\(status)). Use a properly signed Xcode build and unlock the device.") }
+
     }
 }
 
@@ -74,6 +84,16 @@ final class SenderModel: ObservableObject {
             status = "Check ports and timing values in Settings"
             return false
         }
+        let oldPassword = SecretStore.read("ssh-password"), oldToken = SecretStore.read("receiver-token")
+        do {
+            try SecretStore.write("ssh-password", value: password)
+            try SecretStore.write("receiver-token", value: token)
+        } catch {
+            try? SecretStore.write("ssh-password", value: oldPassword)
+            try? SecretStore.write("receiver-token", value: oldToken)
+            status = error.localizedDescription
+            return false
+        }
         UserDefaults.standard.set(try? JSONEncoder().encode(profile), forKey: "connection")
         UserDefaults.standard.set(wpm, forKey: "wpm")
         UserDefaults.standard.set(countdownMs, forKey: "countdown")
@@ -83,8 +103,6 @@ final class SenderModel: ObservableObject {
         UserDefaults.standard.set(maxPauseMs, forKey: "maxPauseMs")
         UserDefaults.standard.set(introduceMistakes, forKey: "introduceMistakes")
         UserDefaults.standard.set(mistakeRate, forKey: "mistakeRate")
-        SecretStore.write("ssh-password", value: password)
-        SecretStore.write("receiver-token", value: token)
         status = "Settings saved"
         return true
     }

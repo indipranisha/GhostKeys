@@ -13,14 +13,27 @@
 		417ECC156A32D00EFCEB492C /* SSHTransport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 276F49AF54C773EB67B021EE /* SSHTransport.swift */; };
 		723FF6B4F28584D766E0A983 /* NIOPosix in Frameworks */ = {isa = PBXBuildFile; productRef = 9B3806834F4929BF3506078E /* NIOPosix */; };
 		9C64FA98947FB122347579D3 /* NIOSSH in Frameworks */ = {isa = PBXBuildFile; productRef = 1CA2F95A89A6E1057A467133 /* NIOSSH */; };
+		A4E8982A760EE0532AEF806D /* CredentialPersistenceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42E0B15BC7830A15D99F8540 /* CredentialPersistenceTests.swift */; };
 		CDAB7129FBBAE6CCDEED6753 /* NIOCore in Frameworks */ = {isa = PBXBuildFile; productRef = 60727E3D43E4D92893B5149A /* NIOCore */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		FAF719EDEA62327FB8987B27 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = E9753A6962A393CF260A75FD /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 0576223866B327B22F0D3206;
+			remoteInfo = GhostKeysSender;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
 		276F49AF54C773EB67B021EE /* SSHTransport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHTransport.swift; sourceTree = "<group>"; };
+		42E0B15BC7830A15D99F8540 /* CredentialPersistenceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CredentialPersistenceTests.swift; sourceTree = "<group>"; };
 		80FB9C7E13B7B27676A792B2 /* ghostkeys-logo.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "ghostkeys-logo.png"; sourceTree = "<group>"; };
 		B8A441621E5051F71127C0EB /* GhostKeysSender.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = GhostKeysSender.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		BA2721EE5C877584B4C2FD8E /* GhostKeysSenderApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GhostKeysSenderApp.swift; sourceTree = "<group>"; };
+		CAA41820002C08DF4F0C6884 /* GhostKeysSenderTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = GhostKeysSenderTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		F1750120615949F9841AFBA1 /* SenderModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SenderModel.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -51,8 +64,17 @@
 			children = (
 				411E597D0FF91AE32D762B03 /* Resources */,
 				6F9565109C87565985F50A87 /* Sources */,
+				653D77829B7F0B63AABC8755 /* Tests */,
 				768B4D02E6E01577CA8D38BA /* Products */,
 			);
+			sourceTree = "<group>";
+		};
+		653D77829B7F0B63AABC8755 /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				42E0B15BC7830A15D99F8540 /* CredentialPersistenceTests.swift */,
+			);
+			path = Tests;
 			sourceTree = "<group>";
 		};
 		6F9565109C87565985F50A87 /* Sources */ = {
@@ -69,6 +91,7 @@
 			isa = PBXGroup;
 			children = (
 				B8A441621E5051F71127C0EB /* GhostKeysSender.app */,
+				CAA41820002C08DF4F0C6884 /* GhostKeysSenderTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -97,6 +120,24 @@
 			productName = GhostKeysSender;
 			productReference = B8A441621E5051F71127C0EB /* GhostKeysSender.app */;
 			productType = "com.apple.product-type.application";
+		};
+		53B4C7EA057B84B60F713784 /* GhostKeysSenderTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 11198363A94AEAB64AEEFD42 /* Build configuration list for PBXNativeTarget "GhostKeysSenderTests" */;
+			buildPhases = (
+				D91004DD96CC13C006841CDD /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				839E8EAE44870CC987AFA43F /* PBXTargetDependency */,
+			);
+			name = GhostKeysSenderTests;
+			packageProductDependencies = (
+			);
+			productName = GhostKeysSenderTests;
+			productReference = CAA41820002C08DF4F0C6884 /* GhostKeysSenderTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
 		};
 /* End PBXNativeTarget section */
 
@@ -128,6 +169,7 @@
 			projectRoot = "";
 			targets = (
 				0576223866B327B22F0D3206 /* GhostKeysSender */,
+				53B4C7EA057B84B60F713784 /* GhostKeysSenderTests */,
 			);
 		};
 /* End PBXProject section */
@@ -154,9 +196,61 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		D91004DD96CC13C006841CDD /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A4E8982A760EE0532AEF806D /* CredentialPersistenceTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
+/* Begin PBXTargetDependency section */
+		839E8EAE44870CC987AFA43F /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 0576223866B327B22F0D3206 /* GhostKeysSender */;
+			targetProxy = FAF719EDEA62327FB8987B27 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
 /* Begin XCBuildConfiguration section */
+		00CAC8996FAD2EF77065AC35 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dev.ghostkeys.sender.ios.tests;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/GhostKeys Sender.app/GhostKeys Sender";
+			};
+			name = Debug;
+		};
+		188285688715B897780B27D5 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dev.ghostkeys.sender.ios.tests;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/GhostKeys Sender.app/GhostKeys Sender";
+			};
+			name = Release;
+		};
 		238DAC67A6E15AC0C81C46A1 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -224,6 +318,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				"CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]" = SimulatorTest.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CURRENT_PROJECT_VERSION = 2001001;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -247,6 +342,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				"CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]" = SimulatorTest.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CURRENT_PROJECT_VERSION = 2001001;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -325,6 +421,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		11198363A94AEAB64AEEFD42 /* Build configuration list for PBXNativeTarget "GhostKeysSenderTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				00CAC8996FAD2EF77065AC35 /* Debug */,
+				188285688715B897780B27D5 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
 		1E4FBEDEE54FFED71D670FF3 /* Build configuration list for PBXNativeTarget "GhostKeysSender" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

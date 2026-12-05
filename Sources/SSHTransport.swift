@@ -84,6 +84,17 @@ private final class HTTPReplyHandler: ChannelInboundHandler {
     }
 }
 
+/// Completion and timeout both run on the parent's event loop.
+private final class ChannelOpenResult {
+    let promise: EventLoopPromise<Channel>
+    private var finished = false
+    init(promise: EventLoopPromise<Channel>) { self.promise = promise }
+    @discardableResult func finish(_ result: Result<Channel, Error>) -> Bool {
+        guard !finished else { if case .success(let lateChannel) = result { lateChannel.close(promise: nil) }; return false }
+        finished = true; promise.completeWith(result); return true
+    }
+}
+
 /// One SSH connection, with each authenticated receiver request sent through its own direct-tcpip child channel.
 final class SSHTransport {
     private let group: MultiThreadedEventLoopGroup
@@ -121,6 +132,9 @@ final class SSHTransport {
             }
         } catch {
             try? group.syncShutdownGracefully()
+            if let sshError = error as? NIOSSHError {
+                throw GhostKeysError.invalid("SSH connection failed: \(sshError)")
+            }
             throw error
         }
     }
@@ -138,11 +152,20 @@ final class SSHTransport {
         let handler = HTTPReplyHandler(request: request, completion: reply)
         let origin = try parent.localAddress ?? SocketAddress(ipAddress: "127.0.0.1", port: 0)
         let channelType = SSHChannelType.DirectTCPIP(targetHost: "127.0.0.1", targetPort: receiverPort, originatorAddress: origin)
-        ssh.createChannel(promise, channelType: .directTCPIP(channelType)) { child, kind in
-            guard case .directTCPIP = kind else { return child.eventLoop.makeFailedFuture(GhostKeysError.invalid("Unexpected SSH channel")) }
-            return child.pipeline.addHandler(handler)
+        let opened = ChannelOpenResult(promise: parent.eventLoop.makePromise(of: Channel.self))
+        let openTimer = parent.eventLoop.scheduleTask(in: .seconds(8)) {
+            if opened.finish(.failure(GhostKeysError.invalid("SSH channel creation timed out"))) { self.parent.close(promise: nil) }
         }
-        let child = try promise.futureResult.wait()
+        promise.futureResult.whenComplete { result in opened.finish(result) }
+        parent.eventLoop.execute {
+            self.ssh.createChannel(promise, channelType: .directTCPIP(channelType)) { child, kind in
+                guard case .directTCPIP = kind else { return child.eventLoop.makeFailedFuture(GhostKeysError.invalid("Unexpected SSH channel")) }
+                return child.pipeline.addHandler(handler)
+            }
+        }
+        let child: Channel
+        do { child = try opened.promise.futureResult.wait(); openTimer.cancel() }
+        catch { openTimer.cancel(); throw error }
         let timer = child.eventLoop.scheduleTask(in: .seconds(8)) { handler.timeout(child) }
         defer { timer.cancel(); child.close(promise: nil) }
         let raw = try reply.futureResult.wait()
