@@ -1,9 +1,10 @@
 # Changelog
 
-## 2.1.0 — Release candidate (unpublished)
+## 2.1.0 — Stable Windows sender
 
-- Update role-specific installation guidance and public-repository setup instructions.
-- Sender features and UI remain unchanged.
+- Validate the 2.1.0 Windows role on Python 3.11 and 3.13, including the native launcher and PowerShell installer.
+- Align Network/Receiver controls and allow up to 800 WPM.
+- Refresh public installation and security documentation.
 
 ## 2.0.1 — Desktop update discovery
 
@@ -166,6 +167,3 @@ Versions use Semantic Versioning. Before 1.0, a minor release may change the net
 
 - Initial separate Windows/Linux senders and macOS/Windows/Linux receivers over an SSH-forwarded loopback protocol.
 
-## 2.1.0 candidate local controls update
-
-- Match the Network and Receiver status ovals and Lucide plug/unplug icons across senders; allow pacing up to 800 WPM.

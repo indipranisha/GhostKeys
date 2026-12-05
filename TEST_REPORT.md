@@ -1,13 +1,7 @@
-# GhostKeys 2.0.0 — sender-windows verification coverage
+# GhostKeys 2.1.0 — sender-windows validation
 
-Release acceptance runs the native role suite on Python 3.11 (the new support floor) and Python 3.13, with syntax and dependency consistency checks. Coverage includes protocol/ownership, manual arming, intended transfer counts, clipboard/settings, tray restore, launcher lifecycle/fallback, geometry/contrast and updater rollback as applicable to this role. Platform/permission skips are explicit and are not physical input tests.
+Native GitHub Windows runner checks on Python 3.11 and 3.13 passed. The final candidate [Actions run](https://github.com/indipranisha/GhostKeys/actions/runs/47539840608) passed the role suite (81 tests, 3 platform skips on Python 3.13), PowerShell script parsing, Python syntax, dependency consistency, and a full role installation with a verified 2.1.0 launcher.
 
-The new updater regression rejects Python 3.10 before Git or installation changes and preserves configuration/token files. Installers enforce the same floor and reject an existing old virtual environment before copying runtime files. Pillow 13 and, for senders, Paramiko 5.1 replace dependency versions with published advisories. Existing runtime tests are reused as the baseline; fresh native matrices validate the changed dependency set and final release commit.
+Pinned application requirements were scanned with pip-audit, which reported no known vulnerabilities at the time of the scan. A redacted gitleaks scan found no secrets in the candidate tree. These scans do not prove zero risk.
 
-Use the stable release's `verification.json`, `TEST_REPORT.md` and `security-report.json` for exact final commits/trees, counts, skips, CI results, audit snapshots and artifacts. The shared RELEASE_WORKFLOW.md defines publication gates. README and INSTALLATION.md cover installation, OS permissions, Python/SSH migration and known-issue resolutions.
-
-These are developer acceptance/regression checks, not a participant study, physical all-hardware certification or an unlimited soak guarantee. No physical USB HID, firmware/UEFI or secure-desktop input is provided. The receiver wire protocol and saved configuration/credential-store identities are unchanged from 1.3.1.
-
-## 2.1.0 local cross-platform UI check (5 December 2026)
-
-81 tests passed, 3 platform skips on macOS Python 3.13; 26 focused controls/icon tests passed after the last status change. Native Windows GUI/input testing is pending. These results do not satisfy the native release gate.
+Automated checks do not replace a physical end-to-end test across two Windows machines, every keyboard layout, an enterprise policy review, or prolonged soak testing. The Windows source installer uses the current user's profile and requires an elevated PowerShell session for prerequisite setup. A signed native installer is not included. See [installation guidance](INSTALLATION.md) and the release verification manifest for exact commits and artifacts.
