@@ -66,12 +66,12 @@ class SenderControlTests(unittest.TestCase):
   self.assertEqual(self.app.text.get(*self.app.text.tag_ranges('current')),'\n')
 
  def test_silent_receiver_clears_connected_and_armed(self):
-  self.app.receiver_armed=True;self.app.receiver_state.set('Receiver: Armed')
+  self.app.receiver_armed=True;self.app.receiver_toggle.set(True)
   self.app.health.seen(time.monotonic()-STATUS_TIMEOUT_SECONDS)
   self.app.poll()
   self.assertIsNone(self.app.client);self.assertIsNone(self.app.receiver_armed)
-  self.assertEqual(self.app.receiver_state.get(),'Receiver: Unavailable')
-  self.assertEqual(self.app.ssh_light.label.cget('text'),'SSH: Disconnected')
+  self.assertEqual(self.app.receiver_toggle.cget('text'),'Receiver: Unavailable')
+  self.assertEqual(self.app.network_toggle.cget('text'),'Network: Disconnected')
   self.assertNotIn('Disconnected',self.app.connection.get())
 
  def test_delayed_and_previous_connection_heartbeats_cannot_revive_status(self):
@@ -90,7 +90,7 @@ class SenderControlTests(unittest.TestCase):
   self.app.events.put(('heartbeat',(self.client,time.monotonic(),info)))
   self.app.poll()
   self.assertTrue(self.app.receiver_armed);self.assertTrue(self.app.health.fresh(time.monotonic()))
-  self.assertEqual(self.app.ssh_light.label.cget('text'),'SSH: Connected')
+  self.assertEqual(self.app.network_toggle.cget('text'),'Network: Connected')
   self.assertIn('Transferred:',self.app.connection.get())
 
  def test_monitor_polls_live_application_then_detects_quit(self):
@@ -106,7 +106,7 @@ class SenderControlTests(unittest.TestCase):
   dead.set();self.pump(lambda:self.app.client is None)
   self.assertGreaterEqual(len(times),2)
   self.assertLess(times[1]-times[0],1.8)
-  self.assertEqual(self.app.ssh_light.label.cget('text'),'SSH: Disconnected')
+  self.assertEqual(self.app.network_toggle.cget('text'),'Network: Disconnected')
 
  def test_transfer_totals_ignore_stale_peers_and_old_heartbeats(self):
   current={'words':2,'characters':8,'bytes':11}
@@ -120,7 +120,7 @@ class SenderControlTests(unittest.TestCase):
   self.app.disconnect()
   self.assertIn('2 words · 8 characters · 11 bytes',self.app.connection.get())
   self.assertNotIn('Disconnected',self.app.connection.get())
-  self.assertEqual(self.app.receiver_badge.cget('style'),'Tag.Grey.TLabel')
+  self.assertEqual(self.app.receiver_toggle.cget('style').endswith('Status.Grey.TButton'),True)
 
  def test_live_counts_cover_edits_paste_undo_clear_and_unicode(self):
   from ui import clipboard
