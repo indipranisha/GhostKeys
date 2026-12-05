@@ -89,3 +89,9 @@ Desktop roles require **Python 3.11+ with Tk** for patched Pillow 13. Existing P
 The release pins the audited dependency versions in `requirements-constraints.txt`; installers and updates refresh the dependency graph to those versions. The desktop sender now uses Paramiko 5.1+; the SSH server must support modern signatures such as Ed25519 or RSA-SHA2. Upgrade a legacy RSA/SHA-1-only server. The GhostKeys receiver protocol is unchanged and 1.3.1 peers remain wire-compatible. Android still supports Android 8.0+ (API 26). The signed Android 2.0.0 APK installs over the official 1.3.1 APK without uninstalling.
 
 The stable [2.0.0 release](https://github.com/indipranisha/GhostKeys/releases/tag/v2.0.0) provides the signed Android APK, separate role source archives, checksums and exact CI/security/upgrade evidence. Physical all-device certification and an unlimited soak test are outside the acceptance matrix.
+
+## Documentation
+
+[All guides](DOCUMENTATION.md) · [Install](HOW_TO_INSTALL.md) · [Use](HOW_TO_USE.md) · [Known issues](KNOWN_ISSUES.md)
+
+Created with ❤️ by [Prateek Dubey](http://prateekdubey.in).
