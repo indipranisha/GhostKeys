@@ -6,12 +6,6 @@ local.properties
 *.apk
 *.idsig
 .idea/
-app/src/androidTest/assets/ssh-fixture-key
-receiver-source/
 *.class
 *.p12
 signing-password
-ci-build/
-ci-fixtures/
-ci-upgrade/
-upgrade-results/

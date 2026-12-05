@@ -1,0 +1,348 @@
+package dev.ghostkeys.receiver
+
+import android.content.Context
+import android.os.Handler
+import android.os.Looper
+import android.view.KeyEvent
+import android.view.inputmethod.EditorInfo
+import android.inputmethodservice.InputMethodService
+import android.widget.Button
+import android.widget.LinearLayout
+import org.json.JSONObject
+import org.json.JSONArray
+import java.io.BufferedInputStream
+import java.net.InetAddress
+import java.net.InetSocketAddress
+import java.net.ServerSocket
+import java.net.Socket
+import java.nio.charset.StandardCharsets
+import java.security.MessageDigest
+import java.security.SecureRandom
+import java.util.UUID
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import kotlin.concurrent.thread
+
+private const val LEASE_MS = 5_000L
+private const val VERSION = "2.1.0"
+
+/** A receiver is reachable only through a separately configured SSH loopback forward. */
+object ReceiverRuntime {
+    private val lock = Any()
+    private val main = Handler(Looper.getMainLooper())
+    private var keyboard: GhostKeyboard? = null
+    private var listener: ServerSocket? = null
+    private var token = ""
+    private var owner: String? = null
+    private var lastSeen = 0L
+    private var session: String? = null
+    private var sessionFocusRevision: Long? = null
+    private var armed = false
+    private var stateRevision = 0L
+    private var transmittedBytes = 0L
+    private var characters = 0L
+    private var words = 0L
+    private var textBytes = 0L
+    private var inWord = false
+    private var port = 8765
+    private var status = "Select GhostKeys as the active keyboard to start the receiver."
+
+    fun initialize(context: Context) = synchronized(lock) {
+        val prefs = context.applicationContext.getSharedPreferences("receiver", Context.MODE_PRIVATE)
+        token = prefs.getString("token", null).orEmpty()
+        if (token.length < 32) {
+            token = newToken()
+            check(prefs.edit().putString("token", token).commit())
+        }
+        port = prefs.getInt("port", 8765).takeIf { it in 1024..65535 } ?: 8765
+    }
+
+    private fun newToken(): String {
+        val bytes = ByteArray(32).also(SecureRandom()::nextBytes)
+        return android.util.Base64.encodeToString(bytes, android.util.Base64.URL_SAFE or android.util.Base64.NO_PADDING or android.util.Base64.NO_WRAP)
+    }
+
+    fun token(): String = synchronized(lock) { token }
+    fun port(): Int = synchronized(lock) { port }
+    fun armed(): Boolean = synchronized(lock) { armed }
+    fun connected(): Boolean = synchronized(lock) { owner != null && System.currentTimeMillis() - lastSeen < LEASE_MS }
+    fun status(): String = synchronized(lock) { status }
+    fun listening(): Boolean = synchronized(lock) { listener?.isClosed == false }
+    fun transfer(): String = synchronized(lock) { "$words words · $characters characters · $textBytes B" }
+
+    fun rotateToken(context: Context): Boolean = synchronized(lock) {
+        val replacement = newToken()
+        val saved = context.applicationContext.getSharedPreferences("receiver", Context.MODE_PRIVATE)
+            .edit().putString("token", replacement).commit()
+        if (saved) {
+            token = replacement
+            disconnect()
+        }
+        saved
+    }
+
+    fun setPort(context: Context, value: Int): Boolean = synchronized(lock) {
+        if (value !in 1024..65535 || listener?.isClosed == false) return false
+        val saved = context.applicationContext.getSharedPreferences("receiver", Context.MODE_PRIVATE)
+            .edit().putInt("port", value).commit()
+        if (saved) port = value
+        saved
+    }
+
+    fun attach(service: GhostKeyboard): Unit = synchronized(lock) {
+        keyboard = service
+        initialize(service)
+        if (listener?.isClosed == false) return
+        try {
+            val socket = ServerSocket()
+            socket.reuseAddress = true
+            socket.bind(InetSocketAddress(InetAddress.getByName("127.0.0.1"), port), 8)
+            listener = socket
+            status = "Listening locally on port $port"
+            thread(name = "ghostkeys-listener", isDaemon = true) {
+                while (!socket.isClosed) {
+                    try {
+                        val client = socket.accept()
+                        thread(name = "ghostkeys-client", isDaemon = true) { serve(client) }
+                    } catch (_: Exception) {
+                        if (!socket.isClosed) synchronized(lock) { status = "Receiver listener stopped unexpectedly" }
+                    }
+                }
+            }
+        } catch (error: Exception) {
+            status = "Port $port unavailable: ${error.message ?: "unknown error"}"
+        }
+    }
+
+    fun detach(service: GhostKeyboard) = synchronized(lock) {
+        if (keyboard !== service) return
+        listener?.close()
+        listener = null
+        keyboard = null
+        disarm()
+        disconnect()
+        status = "Select GhostKeys as the active keyboard to start the receiver."
+    }
+
+    fun arm() = synchronized(lock) {
+        if (keyboard == null || listener?.isClosed != false) throw IllegalStateException("Receiver keyboard unavailable")
+        if (!armed) { armed = true; stateRevision++ }
+    }
+
+    fun disarm() = synchronized(lock) {
+        if (armed) { armed = false; stateRevision++ }
+        endSession()
+    }
+
+    fun disconnect() = synchronized(lock) {
+        endSession()
+        owner = null
+    }
+
+    private fun endSession() { session = null; sessionFocusRevision = null }
+
+    private fun stats() = JSONObject().put("characters", characters).put("words", words).put("bytes", textBytes)
+
+    private fun touch(client: String?) {
+        if (owner == null || client != owner || System.currentTimeMillis() - lastSeen >= LEASE_MS) {
+            disconnect()
+            throw IllegalArgumentException("Sender disconnected; reconnect to continue")
+        }
+        lastSeen = System.currentTimeMillis()
+    }
+
+    private fun info() = JSONObject()
+        .put("port", port).put("bytes", transmittedBytes).put("armed", armed)
+        .put("online", keyboard != null).put("state_revision", stateRevision)
+        .put("version", VERSION).put("ip", "127.0.0.1")
+        .put("features", JSONArray(listOf("persistent_arming_v2", "corrected_key", "remote_arm", "transfer_stats_v1")))
+
+    private fun applyKey(char: String) {
+        if (char.codePointCount(0, char.length) != 1 || char.any { it.code < 32 && it != '\n' || it.code == 127 })
+            throw IllegalArgumentException("Expected one supported character")
+        val service = keyboard ?: throw IllegalStateException("Receiver keyboard unavailable")
+        val expected = sessionFocusRevision ?: throw IllegalArgumentException("Session ended; start a new send")
+        val finished = CountDownLatch(1)
+        var failure: String? = null
+        main.post {
+            try {
+                val current = service.currentInputConnection
+                if (current == null || service.focusRevision != expected) {
+                    failure = "Destination focus changed; start a new send"
+                } else {
+                    val keycode = when (char) { "\n" -> KeyEvent.KEYCODE_ENTER; " " -> KeyEvent.KEYCODE_SPACE; else -> null }
+                    val accepted = if (keycode != null) {
+                        current.sendKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, keycode)) &&
+                            current.sendKeyEvent(KeyEvent(KeyEvent.ACTION_UP, keycode))
+                    } else current.commitText(char, 1)
+                    if (!accepted) failure = "Destination rejected keyboard input"
+                }
+            } catch (error: Exception) { failure = error.message ?: "Keyboard input failed" }
+            finally { finished.countDown() }
+        }
+        if (!finished.await(2, TimeUnit.SECONDS)) throw IllegalStateException("Keyboard input timed out")
+        failure?.let { endSession(); throw IllegalStateException(it) }
+    }
+
+    private fun record(char: String) {
+        characters++
+        textBytes += char.toByteArray(StandardCharsets.UTF_8).size
+        if (char.first().isWhitespace()) inWord = false
+        else if (!inWord) { words++; inWord = true }
+    }
+
+    fun process(path: String, auth: String, data: JSONObject): JSONObject = synchronized(lock) {
+        if (!MessageDigest.isEqual(auth.toByteArray(StandardCharsets.UTF_8),
+                "Bearer $token".toByteArray(StandardCharsets.UTF_8))) throw IllegalArgumentException("Invalid token")
+        val client = data.optString("client_id", "")
+        val reply = JSONObject()
+        if (path == "/connect") {
+            if (client.length !in 16..128) throw IllegalArgumentException("Invalid sender identity")
+            if (connected() && owner != client) throw IllegalArgumentException("Another sender is connected")
+            if (owner != client) { characters = 0; words = 0; textBytes = 0; inWord = false }
+            owner = client
+            lastSeen = System.currentTimeMillis()
+        } else {
+            touch(client)
+            when (path) {
+                "/heartbeat" -> Unit
+                "/arm" -> { arm(); reply.put("armed", armed).put("state_revision", stateRevision) }
+                "/disarm" -> { disarm(); reply.put("armed", armed).put("state_revision", stateRevision) }
+                "/begin" -> {
+                    if (!armed) throw IllegalArgumentException("Receiver is Disarmed")
+                    if (session != null) throw IllegalArgumentException("A typing session is already active")
+                    val service = keyboard ?: throw IllegalStateException("Receiver keyboard unavailable")
+                    val latch = CountDownLatch(1)
+                    main.post {
+                        sessionFocusRevision = if (service.currentInputConnection != null) service.focusRevision else null
+                        latch.countDown()
+                    }
+                    if (!latch.await(2, TimeUnit.SECONDS) || sessionFocusRevision == null)
+                        throw IllegalStateException("Focus a supported text field with GhostKeys keyboard selected")
+                    session = UUID.randomUUID().toString().replace("-", "")
+                    reply.put("session", session)
+                }
+                "/key", "/corrected_key" -> {
+                    if (!armed || session == null || data.optString("session") != session)
+                        throw IllegalArgumentException("Session ended; start a new send")
+                    val char = data.optString("char", "")
+                    if (path == "/corrected_key") {
+                        val wrong = data.optString("wrong", "")
+                        if (char.length != 1 || wrong.length != 1 || !char[0].isLetter() || !wrong[0].isLetter() || wrong == char ||
+                            char[0].code > 127 || wrong[0].code > 127)
+                            throw IllegalArgumentException("Correction requires two different ASCII letters")
+                        applyKey(wrong)
+                        val service = keyboard ?: throw IllegalStateException("Receiver keyboard unavailable")
+                        val latch = CountDownLatch(1)
+                        var removed = false
+                        main.post { removed = service.currentInputConnection?.deleteSurroundingText(1, 0) == true; latch.countDown() }
+                        if (!latch.await(2, TimeUnit.SECONDS) || !removed) throw IllegalStateException("Correction backspace failed")
+                        transmittedBytes += wrong.toByteArray().size + 1
+                    }
+                    applyKey(char)
+                    transmittedBytes += char.toByteArray(StandardCharsets.UTF_8).size
+                    record(char)
+                }
+                "/stop" -> {
+                    if (data.optString("session", "") != session) throw IllegalArgumentException("Invalid session")
+                    endSession()
+                }
+                "/disconnect" -> disconnect()
+                else -> throw IllegalArgumentException("Unknown operation")
+            }
+        }
+        if (path == "/connect" || path == "/heartbeat") {
+            val info = info()
+            for (key in info.keys()) reply.put(key, info.get(key))
+        }
+        reply.put("transfer", stats())
+    }
+
+    private fun readLine(input: BufferedInputStream): String {
+        val bytes = ArrayList<Byte>()
+        while (bytes.size <= 2048) {
+            val next = input.read()
+            if (next < 0) throw IllegalArgumentException("Incomplete request")
+            if (next == 10) return bytes.dropLast(if (bytes.lastOrNull() == 13.toByte()) 1 else 0)
+                .toByteArray().toString(StandardCharsets.US_ASCII)
+            bytes.add(next.toByte())
+        }
+        throw IllegalArgumentException("Request header too long")
+    }
+
+    private fun serve(socket: Socket) {
+        socket.use { client ->
+            try {
+                client.soTimeout = 3_000
+                val input = BufferedInputStream(client.getInputStream())
+                val request = readLine(input).split(" ")
+                if (request.size != 3 || request[0] != "POST" || !request[2].startsWith("HTTP/1."))
+                    throw IllegalArgumentException("Invalid request")
+                var auth = ""
+                var size = -1
+                var headerCount = 0
+                while (true) {
+                    if (++headerCount > 32) throw IllegalArgumentException("Too many headers")
+                    val line = readLine(input)
+                    if (line.isEmpty()) break
+                    val separator = line.indexOf(':')
+                    if (separator < 1) throw IllegalArgumentException("Invalid header")
+                    when (line.substring(0, separator).lowercase()) {
+                        "authorization" -> auth = line.substring(separator + 1).trim()
+                        "content-length" -> size = line.substring(separator + 1).trim().toIntOrNull() ?: -1
+                    }
+                    if (size > 4096) throw IllegalArgumentException("Invalid request size")
+                }
+                if (size !in 1..4096) throw IllegalArgumentException("Invalid request size")
+                val body = ByteArray(size)
+                var position = 0
+                while (position < size) {
+                    val count = input.read(body, position, size - position)
+                    if (count < 0) throw IllegalArgumentException("Incomplete request")
+                    position += count
+                }
+                val response = process(request[1], auth, JSONObject(String(body, StandardCharsets.UTF_8)))
+                write(client, 200, response)
+            } catch (error: Exception) {
+                try { write(client, 400, JSONObject().put("error", error.message ?: "Request failed")) }
+                catch (_: Exception) { /* The sender has already closed the connection. */ }
+            }
+        }
+    }
+
+    private fun write(client: Socket, code: Int, json: JSONObject) {
+        val bytes = json.toString().toByteArray(StandardCharsets.UTF_8)
+        val header = "HTTP/1.1 $code ${if (code == 200) "OK" else "Bad Request"}\r\nContent-Type: application/json\r\nContent-Length: ${bytes.size}\r\nConnection: close\r\n\r\n"
+        client.getOutputStream().write(header.toByteArray(StandardCharsets.US_ASCII))
+        client.getOutputStream().write(bytes)
+        client.getOutputStream().flush()
+    }
+}
+
+class GhostKeyboard : InputMethodService() {
+    var focusRevision: Long = 0
+        private set
+    override fun onCreate() { super.onCreate(); ReceiverRuntime.attach(this) }
+    override fun onDestroy() { ReceiverRuntime.detach(this); super.onDestroy() }
+    override fun onStartInput(attribute: EditorInfo?, restarting: Boolean) {
+        super.onStartInput(attribute, restarting)
+        focusRevision++
+    }
+    override fun onFinishInput() {
+        focusRevision++
+        super.onFinishInput()
+    }
+    override fun onCreateInputView(): android.view.View {
+        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        row.addView(Button(this).apply {
+            text = "GhostKeys · Space"
+            setOnClickListener { currentInputConnection?.sendKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_SPACE)); currentInputConnection?.sendKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_SPACE)) }
+        }, LinearLayout.LayoutParams(0, 56.dp, 1f))
+        row.addView(Button(this).apply {
+            text = "Return"
+            setOnClickListener { currentInputConnection?.sendKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_ENTER)); currentInputConnection?.sendKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_ENTER)) }
+        }, LinearLayout.LayoutParams(0, 56.dp, 1f))
+        return row
+    }
+    private val Int.dp: Int get() = (this * resources.displayMetrics.density).toInt()
+}
