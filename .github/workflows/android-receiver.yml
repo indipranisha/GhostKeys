@@ -18,12 +18,16 @@ jobs:
           packages: platform-tools
       - name: Install Android SDK 36
         run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+      - uses: gradle/actions/setup-gradle@v4
       - run: ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest :app:lintDebug :app:assembleRelease --console=plain
       - uses: actions/upload-artifact@v4
         with:
           name: ghostkeys-android-receiver-debug
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: |
+            app/build/outputs/apk/debug/app-debug.apk
+            app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
   device:
+    needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     strategy:
@@ -32,16 +36,10 @@ jobs:
         api: [31, 36]
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/download-artifact@v4
         with:
-          distribution: temurin
-          java-version: '17'
-      - uses: android-actions/setup-android@v4
-        with:
-          packages: platform-tools
-      - name: Install Android SDK 36
-        run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
-      - uses: gradle/actions/setup-gradle@v4
+          name: ghostkeys-android-receiver-debug
+          path: ci-apks
       - name: Enable emulator acceleration
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android/sdk/ndk /opt/ghc
@@ -54,11 +52,16 @@ jobs:
           arch: x86_64
           target: google_apis
           emulator-boot-timeout: 300
-          script: ./gradlew :app:connectedDebugAndroidTest --console=plain
+          script: |
+            adb install -r ci-apks/debug/app-debug.apk
+            adb install -r ci-apks/androidTest/debug/app-debug-androidTest.apk
+            adb shell am instrument -w dev.ghostkeys.receiver.test/androidx.test.runner.AndroidJUnitRunner > instrumentation.txt
+            cat instrumentation.txt
+            grep -q 'OK (' instrumentation.txt
+            ! grep -q 'FAILURES' instrumentation.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: android-receiver-device-${{ matrix.api }}
           path: |
-            app/build/reports/androidTests/
-            app/build/outputs/androidTest-results/
+            instrumentation.txt
