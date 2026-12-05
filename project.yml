@@ -29,7 +29,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.ghostkeys.sender.ios
         PRODUCT_NAME: GhostKeys Sender
-        MARKETING_VERSION: 2.1.0
+        MARKETING_VERSION: 2.1.1
         CURRENT_PROJECT_VERSION: 2001000
         SWIFT_VERSION: 5.0
         TARGETED_DEVICE_FAMILY: 1,2

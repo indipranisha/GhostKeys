@@ -23,3 +23,9 @@ The password and token use the device Keychain with the This Device Only accessi
 ## Known limits and validation
 
 The iOS simulator build has passed, but device signing, real SSH interoperability, physical-device UI and accessibility tests remain open. Only password authentication is implemented; SSH key authentication and QR import are not in this candidate. A compatible receiver must support `persistent_arming_v2`, `remote_arm`, `transfer_stats_v1` and `corrected_key`. See [TEST_REPORT.md](TEST_REPORT.md). This is not a stable release.
+
+## Documentation
+
+[All guides](DOCUMENTATION.md) · [Install](HOW_TO_INSTALL.md) · [Use](HOW_TO_USE.md) · [Known issues](KNOWN_ISSUES.md)
+
+Created with ❤️ by [Prateek Dubey](http://prateekdubey.in).
