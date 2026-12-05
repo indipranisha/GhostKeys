@@ -18,3 +18,7 @@ Date: 2026-12-05. This report covers the isolated `work/sender-ios-2.1.0` develo
 - Accessibility, larger font sizes, VoiceOver, dark appearance, extended stability, latency, battery, and resource measurements remain unverified.
 - Swift 5 mode compiles the app; Swift 6 strict concurrency verification remains open.
 - No stable release should be published until the applicable gates in `RELEASE_WORKFLOW.md` pass.
+
+## Test package preparation
+
+Release simulator and unsigned Release generic iOS device builds were executed successfully again with Xcode 26.6. The test distribution includes a simulator app and a command launcher; a physical iPhone IPA cannot be produced without Apple signing/provisioning. Existing simulator/source checks remain applicable to the unchanged sender logic. Live physical SSH interoperability remains open.

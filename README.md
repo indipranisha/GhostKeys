@@ -29,3 +29,5 @@ The iOS simulator build has passed, but device signing, real SSH interoperabilit
 [All guides](DOCUMENTATION.md) · [Install](HOW_TO_INSTALL.md) · [Use](HOW_TO_USE.md) · [Known issues](KNOWN_ISSUES.md)
 
 Created with ❤️ by [Prateek Dubey](http://prateekdubey.in).
+
+[Install the simulator test build or build for an iPhone](TEST_BUILD_INSTALL.md).

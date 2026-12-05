@@ -20,3 +20,10 @@ jobs:
             -derivedDataPath "$RUNNER_TEMP/GhostKeysDerivedData" CODE_SIGNING_ALLOWED=NO build
       - name: Verify application product
         run: test -d "$RUNNER_TEMP/GhostKeysDerivedData/Build/Products/Release-iphonesimulator/GhostKeys Sender.app"
+
+      - name: Archive simulator test application
+        run: ditto -c -k --keepParent "$RUNNER_TEMP/GhostKeysDerivedData/Build/Products/Release-iphonesimulator/GhostKeys Sender.app" "$RUNNER_TEMP/GhostKeys-Sender-simulator.zip"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ghostkeys-ios-sender-simulator
+          path: ${{ runner.temp }}/GhostKeys-Sender-simulator.zip
