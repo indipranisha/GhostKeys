@@ -1,7 +1,7 @@
 name: Desktop verification
 on:
   push:
-    branches: [sender-linux, 'work/sender-linux-2.1.0']
+    branches: [sender-linux, 'work/sender-linux-2.1.1']
   pull_request:
   workflow_dispatch:
 permissions:
@@ -46,10 +46,10 @@ jobs:
           test "$(git branch --show-current)" = sender-linux || git switch -c sender-linux
           ./install.sh
           test -x "$HOME/.local/bin/ssh-hid-keyboard"
-          test "$(cat "$HOME/.local/share/ssh-hid-keyboard/VERSION")" = 2.1.0
+          test "$(cat "$HOME/.local/share/ssh-hid-keyboard/VERSION")" = 2.1.1
       - uses: actions/checkout@v7
         with:
-          ref: work/receiver-linux-2.1.0
+          ref: work/receiver-linux-2.1.1
           path: receiver-source
       - name: Modern OpenSSH password, encrypted key and host trust acceptance
         shell: bash

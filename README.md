@@ -95,3 +95,9 @@ The stable [2.0.0 release](https://github.com/indipranisha/GhostKeys/releases/ta
 ## 2.1.0 local controls candidate
 
 The Network and Receiver status ovals now use matching Lucide plug/unplug artwork and antialiased edges. The receiver also uses icon-only QR/eye controls; sender timing accepts up to 800 WPM. This work remains a local candidate until native role tests and release gates pass.
+
+## Documentation
+
+[All guides](DOCUMENTATION.md) · [Install](HOW_TO_INSTALL.md) · [Use](HOW_TO_USE.md) · [Known issues](KNOWN_ISSUES.md)
+
+Created with ❤️ by [Prateek Dubey](http://prateekdubey.in).
