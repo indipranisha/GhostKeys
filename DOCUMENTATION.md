@@ -13,3 +13,5 @@ Created with ❤️ by [Prateek Dubey](http://prateekdubey.in).
 - [Known issues](KNOWN_ISSUES.md)
 
 - [2.1.1 release plan](RELEASE_PLAN_2.1.1.md)
+
+[Physical-phone test installation and SSH setup](PHONE_TEST_INSTALL.md).
