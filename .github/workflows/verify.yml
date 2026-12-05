@@ -1,7 +1,7 @@
 name: Desktop verification
 on:
   push:
-    branches: [receiver-linux, 'work/receiver-linux-2.1.0']
+    branches: [receiver-linux, 'work/receiver-linux-2.1.1']
   pull_request:
   workflow_dispatch:
 permissions:
@@ -48,7 +48,7 @@ jobs:
           test "$(git branch --show-current)" = receiver-linux || git switch -c receiver-linux
           ./install.sh
           test -x "$HOME/.local/bin/ssh-hid-receiver"
-          test "$(cat "$HOME/.local/share/ssh-hid-keyboard-receiver/VERSION")" = 2.1.0
+          test "$(cat "$HOME/.local/share/ssh-hid-keyboard-receiver/VERSION")" = 2.1.1
       - uses: actions/upload-artifact@v7
         if: always()
         with:
