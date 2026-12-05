@@ -27,3 +27,9 @@ The receiver port can be changed in the app while its keyboard service is stoppe
 The debug and unsigned release APKs compile locally. An Android 15 emulator test verified token controls, typing, Space, Return and corrected-key behavior through a local forward. Actual SSH interoperability on a phone, Android 12 compatibility, broader usability and signed upgrade have **not yet been verified**. See [TEST_REPORT.md](TEST_REPORT.md). Do not publish this branch as a stable release until the gates in [RELEASE_WORKFLOW.md](RELEASE_WORKFLOW.md) pass.
 
 GhostKeys is licensed under Apache 2.0. Developer: Prateek Dubey. Repository: [indipranisha/GhostKeys](https://github.com/indipranisha/GhostKeys).
+
+## Documentation
+
+[All guides](DOCUMENTATION.md) · [Install](HOW_TO_INSTALL.md) · [Use](HOW_TO_USE.md) · [Known issues](KNOWN_ISSUES.md)
+
+Created with ❤️ by [Prateek Dubey](http://prateekdubey.in).

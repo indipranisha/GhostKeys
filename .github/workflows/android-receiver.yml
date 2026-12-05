@@ -1,7 +1,7 @@
 name: Android receiver candidate
 on:
   push:
-    branches: [work/receiver-android-2.1.0]
+    branches: [receiver-android-candidate]
   pull_request:
     paths: ['app/**', 'gradle/**', '*.gradle.kts']
 jobs:
