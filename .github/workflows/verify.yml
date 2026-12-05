@@ -54,6 +54,19 @@ jobs:
           $app = Join-Path $env:LOCALAPPDATA 'Programs\SSH HID Keyboard Receiver'
           if (-not (Test-Path (Join-Path $app 'ssh-hid-receiver.cmd'))) { throw 'Launcher was not installed.' }
           if ((Get-Content (Join-Path $app 'VERSION') -Raw).Trim() -ne '2.1.0') { throw 'Installed version mismatch.' }
+      - name: Install extracted ZIP through the click wrapper
+        if: matrix.python == '3.13' && github.ref == 'refs/heads/receiver-windows'
+        shell: pwsh
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP 'ghostkeys-receiver-windows.zip'
+          $extracted = Join-Path $env:RUNNER_TEMP 'ghostkeys-receiver-windows-download'
+          git archive --format=zip --output=$zip HEAD
+          Expand-Archive -Path $zip -DestinationPath $extracted
+          & (Join-Path $extracted 'Install GhostKeys Receiver.cmd')
+          if ($LASTEXITCODE -ne 0) { throw 'Extracted ZIP installer failed.' }
+          $managed = Join-Path $env:LOCALAPPDATA 'GhostKeys\Sources\receiver-windows'
+          if (-not (Test-Path (Join-Path $managed '.git'))) { throw 'Managed Git checkout missing.' }
+          if ((Get-Content (Join-Path $managed 'VERSION') -Raw).Trim() -ne '2.1.0') { throw 'Managed role version mismatch.' }
       - uses: actions/upload-artifact@v7
         if: always()
         with:
