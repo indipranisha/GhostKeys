@@ -1,3 +1,8 @@
+# 2.1.1
+
+- Add linked creator attribution and installation, usage, known-issue and documentation index guides.
+- Keep mobile candidates separate from validated stable desktop packages.
+
 # Changelog
 
 ## 2.1.0 — Stable Windows receiver
