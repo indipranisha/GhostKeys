@@ -1,0 +1,22 @@
+name: iOS sender candidate
+on:
+  push:
+    branches: ['work/sender-ios-2.1.0']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  simulator-build:
+    runs-on: macos-26-intel
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - name: Show Xcode version
+        run: xcodebuild -version
+      - name: Build unsigned iOS simulator application
+        run: |
+          xcodebuild -project GhostKeysSender.xcodeproj -scheme GhostKeysSender \
+            -configuration Release -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/GhostKeysDerivedData" CODE_SIGNING_ALLOWED=NO build
+      - name: Verify application product
+        run: test -d "$RUNNER_TEMP/GhostKeysDerivedData/Build/Products/Release-iphonesimulator/GhostKeys Sender.app"
