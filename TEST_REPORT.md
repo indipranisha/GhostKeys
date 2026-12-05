@@ -19,3 +19,7 @@ Date: 2026-12-05. This report is for the isolated `work/receiver-android-2.1.0` 
 - Accessibility, TalkBack, large-font, dark-mode, low-memory, extended background lifecycle, battery, startup and latency measurements remain open.
 - The production signing identity and signed upgrade test are not configured for this new receiver package.
 - No stable release or tag should be published until the relevant gates in `RELEASE_WORKFLOW.md` pass.
+
+## Test APK distribution preparation
+
+The test APK is development-signed and installable on Android 12+. The earlier final 2.1.1 code passed API31/36 CI (run 47551123895). Documentation-only run 47558277468 hit Maven HTTP 429 rate limits in its emulator jobs rather than an app assertion failure. CI now builds the app and instrumentation APKs once and runs those exact APKs through Android's instrumentation runner on both emulators, eliminating repeat Gradle dependency resolution in device jobs. PHONE_TEST_INSTALL.md documents installation, keyboard permission, Termux SSH setup and physical-phone limitations.
