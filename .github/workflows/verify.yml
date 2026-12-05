@@ -45,7 +45,7 @@ jobs:
       - name: Install receiver and verify launcher
         if: matrix.python == '3.13'
         run: |
-          git switch -c receiver-linux
+          test "$(git branch --show-current)" = receiver-linux || git switch -c receiver-linux
           ./install.sh
           test -x "$HOME/.local/bin/ssh-hid-receiver"
           test "$(cat "$HOME/.local/share/ssh-hid-keyboard-receiver/VERSION")" = 2.1.0
