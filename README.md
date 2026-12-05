@@ -34,3 +34,9 @@ About displays the repository and checks for newer stable tags for the `sender-m
 SSH must reach the receiver computer; phone hotspots may isolate clients. If forwarding fails, check that the GhostKeys receiver is running, the port matches and the SSH server permits TCP forwarding. If a connected receiver quits, GhostKeys detects the lost heartbeat and clears the state. At high WPM, round-trip time and receiver input processing can lower the actual rate.
 
 See [INSTALLATION.md](INSTALLATION.md) for setup and troubleshooting, [TEST_REPORT.md](TEST_REPORT.md) for verification scope, and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for asset and dependency licenses. The project is open source under [Apache 2.0](LICENSE); preserve the developer attribution in [NOTICE](NOTICE). Developer: **Progressive Prateek (@indipranisha)**.
+
+## Documentation
+
+[All guides](DOCUMENTATION.md) · [Install](HOW_TO_INSTALL.md) · [Use](HOW_TO_USE.md) · [Known issues](KNOWN_ISSUES.md)
+
+Created with ❤️ by [Prateek Dubey](http://prateekdubey.in).

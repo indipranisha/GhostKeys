@@ -295,7 +295,10 @@ def about(root,on_update=None):
             dialog._about_logo.name=None
     dialog.bind('<Destroy>',dispose,add='+')
     ttk.Label(box,text='GhostKeys - Sent text remotely. Effortlessly!').pack(anchor='w',pady=(12,6))
-    ttk.Label(box,text=f'Developer: {DEVELOPER}',style='Muted.TLabel').pack(anchor='w',pady=(0,12))
+    credit=ttk.Frame(box,style='Card.TFrame');credit.pack(anchor='w',pady=(0,12))
+    ttk.Label(credit,text='Created with ❤️ by ',style='Muted.TLabel').pack(side='left')
+    author=ttk.Label(credit,text='Prateek Dubey',foreground='#1A9E8F',cursor='hand2');author.pack(side='left')
+    author.bind('<Button-1>',lambda event:webbrowser.open('http://prateekdubey.in'))
     status=getattr(root,'_update_status',None)
     if status is not None:ttk.Label(box,textvariable=status,style='Muted.TLabel',wraplength=430).pack(anchor='w',pady=(0,10))
     actions=ttk.Frame(box,style='Card.TFrame');actions.pack(fill='x')
