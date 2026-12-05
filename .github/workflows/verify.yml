@@ -1,7 +1,7 @@
 name: Desktop verification
 on:
   push:
-    branches: [sender-linux, sender-windows, receiver-macos, receiver-linux, receiver-windows]
+    branches: [sender-linux, 'work/sender-linux-2.1.0']
   pull_request:
   workflow_dispatch:
 permissions:
@@ -42,7 +42,7 @@ jobs:
           xvfb-run -a python -m unittest discover -v 2>&1 | tee test-results.txt
       - uses: actions/checkout@v7
         with:
-          ref: receiver-linux
+          ref: work/receiver-linux-2.1.0
           path: receiver-source
       - name: Modern OpenSSH password, encrypted key and host trust acceptance
         shell: bash
