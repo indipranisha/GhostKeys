@@ -1,0 +1,16 @@
+# GhostKeys documentation
+
+Created with ❤️ by [Prateek Dubey](http://prateekdubey.in).
+
+- [BRAND](BRAND.md)
+- [CHANGELOG](CHANGELOG.md)
+- [INSTALLATION](INSTALLATION.md)
+- [README](README.md)
+- [RELEASE_WORKFLOW](RELEASE_WORKFLOW.md)
+- [TEST_REPORT](TEST_REPORT.md)
+- [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES.md)
+- [UI_DESIGN](UI_DESIGN.md)
+
+- [How to install](HOW_TO_INSTALL.md)
+- [How to use](HOW_TO_USE.md)
+- [Known issues](KNOWN_ISSUES.md)
