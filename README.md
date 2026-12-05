@@ -2,11 +2,11 @@
 
 # GhostKeys — Linux Sender
 
-Version **2.1.0 candidate** · Public open-source repository · Role branch `sender-linux`
+Version **2.1.0** · Public open-source repository · Role branch `sender-linux`
 
-**GhostKeys - Send text over SSH. Watch it type.**
+**GhostKeys - Sent text remotely. Effortlessly!**
 
-> **Installation guide refreshed:** this public role branch has a terminal installer and a click-to-launch desktop shortcut. A signed click-to-install package is not yet published. Desktop sender UI and protocol are unchanged by the current working brief.
+This desktop release includes compact Network and Receiver controls, transfer status, Humanise settings and up to 800 WPM. The terminal installer creates a clickable desktop launcher. The source archive is not a signed native package.
 
 
 This branch contains only this installation role. Other roles: [Linux sender](https://github.com/indipranisha/GhostKeys/tree/sender-linux), [Windows sender](https://github.com/indipranisha/GhostKeys/tree/sender-windows), [Android sender](https://github.com/indipranisha/GhostKeys/tree/sender-android), [macOS receiver](https://github.com/indipranisha/GhostKeys/tree/receiver-macos), [Linux receiver](https://github.com/indipranisha/GhostKeys/tree/receiver-linux), [Windows receiver](https://github.com/indipranisha/GhostKeys/tree/receiver-windows).

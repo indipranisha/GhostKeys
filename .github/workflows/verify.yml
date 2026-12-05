@@ -43,6 +43,7 @@ jobs:
       - name: Install sender and verify launcher
         if: matrix.python == '3.13'
         run: |
+          git switch -c sender-linux
           ./install.sh
           test -x "$HOME/.local/bin/ssh-hid-keyboard"
           test "$(cat "$HOME/.local/share/ssh-hid-keyboard/VERSION")" = 2.1.0

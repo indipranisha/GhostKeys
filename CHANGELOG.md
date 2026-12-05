@@ -1,9 +1,9 @@
 # Changelog
 
-## 2.1.0 — Release candidate (unpublished)
+## 2.1.0 — Linux sender desktop release
 
 - Update role-specific installation guidance and public-repository setup instructions.
-- Sender features and UI remain unchanged.
+- Refresh Network and Receiver controls and icon rendering; support the 800 WPM setting while preserving SSH transport and typing behavior.
 
 ## 2.0.1 — Desktop update discovery
 
