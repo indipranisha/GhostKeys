@@ -8,7 +8,7 @@ Windows 10/11, Python 3.11+ with Tcl/Tk, Git, PowerShell. Sender and receiver mu
 
 ## Download and click
 
-A signed, platform-tested click-to-install package for this role is **not yet available**. Use the terminal installation below. It creates a desktop/application-menu launcher that can be clicked for subsequent launches. Do not treat a source ZIP as a signed installer.
+Download **GhostKeys-2.1.0-receiver-windows-source.zip** from the [2.1.0 release](https://github.com/indipranisha/GhostKeys/releases/tag/v2.1.0), compare its SHA256 with the release checksums, and extract the full archive. Double-click **Install GhostKeys Receiver.cmd**. The wrapper requests administrator approval, clones or updates the official stable role checkout into your local app data, and runs the role installer. Git and network access are required. Keep the managed checkout for in-app updates. This source wrapper is not a signed native installer.
 
 ## Terminal installation
 

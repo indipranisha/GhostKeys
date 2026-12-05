@@ -4,7 +4,7 @@
 
 - Validate the 2.1.0 Windows role on Python 3.11 and 3.13, including the native launcher and PowerShell installer.
 - Add token masking, pairing QR, reported sender details, focus-guarded input and optional idle auto-disarm (off by default).
-- Refresh public installation and security documentation.
+- Add a double-click Windows source installer wrapper and refresh public installation and security documentation.
 
 ## 2.0.1 — Desktop update discovery
 

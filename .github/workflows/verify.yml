@@ -49,7 +49,7 @@ jobs:
         shell: pwsh
         run: |
           if ((git branch --show-current) -ne 'receiver-windows') { git switch -c 'receiver-windows' }
-          & ./install.ps1
+          & '.\Install GhostKeys Receiver.cmd'
           if ($LASTEXITCODE -ne 0) { throw 'Role installer failed.' }
           $app = Join-Path $env:LOCALAPPDATA 'Programs\SSH HID Keyboard Receiver'
           if (-not (Test-Path (Join-Path $app 'ssh-hid-receiver.cmd'))) { throw 'Launcher was not installed.' }

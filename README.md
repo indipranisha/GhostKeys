@@ -13,7 +13,7 @@ This branch contains only this installation role. Other roles: [Linux sender](ht
 
 ## Installation
 
-Install Git and Python 3.11+ with Tcl/Tk from their official distributions. Use **PowerShell as Administrator** for prerequisite installation; install under the same Windows account that will run GhostKeys (using another administrator account installs into that account’s profile). Install:
+Install Git and Python 3.11+ with Tcl/Tk from their official distributions. For a click install, download this role’s ZIP from the [2.1.0 release](https://github.com/indipranisha/GhostKeys/releases/tag/v2.1.0), verify its checksum, extract it, and double-click **Install GhostKeys Receiver.cmd**. It prompts for administrator approval and keeps a Git checkout for future updates. Use the same Windows account that will run GhostKeys. Alternatively, install from PowerShell:
 
 ```powershell
 git clone --branch receiver-windows --depth 1 https://github.com/indipranisha/GhostKeys.git ssh-hid-keyboard-receiver
