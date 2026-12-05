@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Windows/Linux sender. All Tk calls run on the UI thread."""
+"""macOS sender. All Tk calls run on the UI thread."""
 import json
 import queue
 import random
@@ -10,7 +10,7 @@ import time
 import tkinter as tk
 from pathlib import Path
 from tkinter import ttk, messagebox
-from ui import theme, header, card, about, clipboard, bind_clipboard, ConnectionLight, StatusTag, Button, show_window, RoundedNotebook
+from ui import theme, header, card, about, clipboard, bind_clipboard, StatusToggle, Button, show_window, RoundedNotebook
 from network import resolve_address, details, local_address, transfer_details
 from common import settings, normalize, PeerHealth, HEARTBEAT_SECONDS, STATUS_TIMEOUT_SECONDS, TransferStats, valid_transfer
 from connection import (Tunnel, ReceiverClient, load_config, save_config, secrets_for, machine_info, CONFIG_DIR)
@@ -99,17 +99,14 @@ class Sender:
         version = Path(__file__).with_name('VERSION').read_text().strip()
         root.title(f'GhostKeys {version} — Sender')
         theme(root);root.minsize(900,640);root.geometry('940x680')
-        header(root,'Sender  /  Compose and send', [('Settings',self.settings_dialog),('About',lambda:about(root,self.update)),('Quit sender',self.close)])
+        header(root,f'Sender | v{version}', [('Settings',self.settings_dialog),('About',lambda:about(root,self.update)),('Quit',self.close)])
         network=card(root,'Connection');network.pack(fill='x',padx=16,pady=(0,8))
-        network_actions=ttk.Frame(network,style='Card.TFrame');network_actions.pack(side='right')
-        self.connect_button=Button(network_actions,text='Connect',style='Primary.TButton',command=self.connect);self.connect_button.pack(side='left',padx=4)
-        self.arm_button=Button(network_actions,text='Arm',command=lambda:self.remote_control('arm'));self.arm_button.pack(side='left',padx=4)
-        self.disarm_button=Button(network_actions,text='Disarm',style='Danger.TButton',command=lambda:self.remote_control('disarm'));self.disarm_button.pack(side='left',padx=4)
-        self.disconnect_button=Button(network_actions,text='Disconnect',command=self.disconnect);self.disconnect_button.pack(side='left',padx=4)
-        indicators=ttk.Frame(network,style='Card.TFrame');indicators.pack(anchor='w')
-        self.ssh_light=ConnectionLight(indicators,peer='SSH / Receiver');self.ssh_light.pack(side='left')
-        self.receiver_state=tk.StringVar(value='Receiver: Unavailable')
-        self.receiver_badge=StatusTag(indicators,textvariable=self.receiver_state);self.receiver_badge.pack(side='left',padx=10)
+        indicators=ttk.Frame(network,style='Card.TFrame');indicators.pack(fill='x')
+        self.network_toggle=StatusToggle(indicators,'Network',lambda:self.disconnect() if self.client else self.connect())
+        self.network_toggle.pack(side='left',fill='x',expand=True,padx=(0,6))
+        self.receiver_toggle=StatusToggle(indicators,'Receiver',lambda:self.remote_control('disarm' if self.receiver_armed else 'arm'))
+        self.receiver_toggle.pack(side='left',fill='x',expand=True,padx=(6,0))
+        self.receiver_toggle.set(None,enabled=False)
         body=ttk.Frame(root);body.pack(fill='both',expand=True,padx=16)
         body.columnconfigure(0,weight=1);body.rowconfigure(0,weight=1)
         editor=card(body,'Text to send');editor.grid(row=0,column=0,sticky='nsew',padx=(0,10))
@@ -137,7 +134,7 @@ class Sender:
         self.preference_tabs=tabs
         timing=timing_page
         self.values={}
-        labels={'wpm':'Words per minute · 1–400','frequency':'Pause interval · N chars (0 = off)','pause_min':'Min pause · ms','pause_max':'Max pause · ms','countdown':'Start countdown · ms'}
+        labels={'wpm':'Words per minute · 1–800','frequency':'Pause interval · N chars (0 = off)','pause_min':'Min pause · ms','pause_max':'Max pause · ms','countdown':'Start countdown · ms'}
         for keys in [('wpm',),('countdown',),('frequency',),('pause_min','pause_max')]:
             target=timing if keys[0] in ('wpm','countdown') else mistake_page
             row=ttk.Frame(target,style='Card.TFrame');row.pack(fill='x',pady=2)
@@ -360,8 +357,8 @@ class Sender:
         client,tunnel=self.client,self.tunnel
         self.client=self.tunnel=None;self.receiver_armed=None;self.control_busy=False;self.state_revision=-1
         self.active_config=None
-        self.health.clear();self.receiver_state.set('Receiver: Unavailable');self.ssh_light.set(False)
-        self.receiver_badge.configure(style='Tag.Grey.TLabel');self.transfer_speed=0;self.render_connection()
+        self.health.clear();self.network_toggle.set(False);self.receiver_toggle.set(None,enabled=False)
+        self.transfer_speed=0;self.render_connection()
         if not client and not tunnel:return
         self.disconnecting=True;done=threading.Event();self.cleanup_done=done
         def worker():
@@ -455,10 +452,10 @@ class Sender:
                     if value[0] is self.client:
                         self.control_busy=False
                         if value[2]:self.status.set('Receiver control failed: '+value[2])
-                        elif value[3]>=self.state_revision:self.state_revision=value[3];self.receiver_armed=value[1];self.receiver_state.set('Receiver: Armed' if value[1] else 'Receiver: Disarmed');self.status.set('Receiver armed' if value[1] else 'Receiver manually disarmed')
+                        elif value[3]>=self.state_revision:self.state_revision=value[3];self.receiver_armed=value[1];self.status.set('Receiver armed' if value[1] else 'Receiver manually disarmed')
                 elif kind=='receiver_state':
                     if value[0] is self.client and value[2]>=self.state_revision:
-                        self.state_revision=value[2];self.receiver_armed=value[1];self.receiver_state.set('Receiver: Armed' if value[1] else 'Receiver: Disarmed')
+                        self.state_revision=value[2];self.receiver_armed=value[1]
                 elif kind=='connection':
                     if value[0] is self.client: self.connection.set(value[1])
                 elif kind=='transfer':
@@ -475,7 +472,6 @@ class Sender:
                             revision=info.get('state_revision',0)
                             if revision>=self.state_revision:
                                 self.state_revision=revision;self.receiver_armed=info['armed']
-                                self.receiver_state.set('Receiver: Armed' if info['armed'] else 'Receiver: Disarmed')
                 elif kind=='lost':
                     if value[0] is self.client: self.disconnect();self.status.set('Disconnected: '+value[1])
                 elif kind=='done': self.running=False;self.text.configure(state='normal');self.status.set(value)
@@ -486,10 +482,9 @@ class Sender:
             self.disconnect();self.status.set('Disconnected: no receiver heartbeat for 4 seconds')
         if self.tray and now-self.last_tray_check>=HEARTBEAT_SECONDS:
             self.last_tray_check=now;self.tray.check(self.root)
-        self.ssh_light.set(bool(self.client))
-        if not self.client:self.receiver_state.set('Receiver: Unavailable')
-        self.receiver_badge.configure(style='Tag.'+('Grey' if not self.client or self.receiver_armed is None else ('Green' if self.receiver_armed else 'Red'))+'.TLabel')
-        for button,enabled in [(self.connect_button,not(self.client or self.connecting or self.disconnecting or self.updating)),(self.disconnect_button,bool(self.client or self.connecting)),(self.start_button,bool(self.client) and not self.updating and (not self.running or not self.playback.stopped.is_set())),(self.pause_button,self.running and not self.playback.paused.is_set()),(self.stop_button,self.running),(self.arm_button,bool(self.client) and self.receiver_armed is False and not self.control_busy and not self.running),(self.disarm_button,bool(self.client) and self.receiver_armed is True and not self.control_busy)]:
+        self.network_toggle.set(bool(self.client),enabled=not (self.connecting or self.disconnecting or self.updating))
+        self.receiver_toggle.set(self.receiver_armed if self.client else None,enabled=bool(self.client) and self.receiver_armed is not None and not self.control_busy and not self.running and not self.updating)
+        for button,enabled in [(self.start_button,bool(self.client) and not self.updating and (not self.running or not self.playback.stopped.is_set())),(self.pause_button,self.running and not self.playback.paused.is_set()),(self.stop_button,self.running)]:
             button.state(['!disabled'] if enabled else ['disabled'])
         if not self.quit.is_set(): self.poll_after=self.root.after(50,self.poll)
 

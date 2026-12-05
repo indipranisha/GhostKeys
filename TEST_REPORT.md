@@ -7,3 +7,7 @@ The new updater regression rejects Python 3.10 before Git or installation change
 Use the stable release's `verification.json`, `TEST_REPORT.md` and `security-report.json` for exact final commits/trees, counts, skips, CI results, audit snapshots and artifacts. The shared RELEASE_WORKFLOW.md defines publication gates. README and INSTALLATION.md cover installation, OS permissions, Python/SSH migration and known-issue resolutions.
 
 These are developer acceptance/regression checks, not a participant study, physical all-hardware certification or an unlimited soak guarantee. No physical USB HID, firmware/UEFI or secure-desktop input is provided. The receiver wire protocol and saved configuration/credential-store identities are unchanged from 1.3.1.
+
+## 2.1.0 local cross-platform UI check (5 December 2026)
+
+81 tests passed, 3 platform skips on macOS Python 3.13; 26 focused controls/icon tests passed after the last status change. Native Windows GUI/input testing is pending. These results do not satisfy the native release gate.

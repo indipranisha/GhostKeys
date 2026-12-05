@@ -50,7 +50,7 @@ class ClipboardTests(unittest.TestCase):
         about(root,update);dialog=next(w for w in root.winfo_children() if isinstance(w,tk.Toplevel))
         labels=[w.cget('text') for w in descendants(dialog) if isinstance(w,ttk.Label)]
         self.assertFalse(any('Icons:' in text for text in labels))
-        self.assertIn('GhostKeys - Send text over SSH. Watch it type.',labels)
+        self.assertIn('GhostKeys - Sent text remotely. Effortlessly!',labels)
         self.assertEqual(dialog._about_logo.width(),64)
         buttons={w.cget('text'):w for w in descendants(dialog) if isinstance(w,ttk.Button)}
         for name in ('Open repository','Check for updates'):
