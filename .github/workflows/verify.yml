@@ -1,7 +1,7 @@
 name: Desktop verification
 on:
   push:
-    branches: [sender-linux, sender-windows, receiver-macos, receiver-linux, receiver-windows]
+    branches: [receiver-linux, 'work/receiver-linux-2.1.0']
   pull_request:
   workflow_dispatch:
 permissions:
