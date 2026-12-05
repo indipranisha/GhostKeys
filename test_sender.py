@@ -2,13 +2,13 @@ import threading
 import time
 import unittest
 from unittest.mock import patch
-from linux_sender import Playback,transmit
+from mac_sender import Playback,transmit
 from common import settings,normalize
 from connection import DEFAULTS
 class SenderTests(unittest.TestCase):
     def test_validation(self):
-        self.assertEqual(settings(400,0,0,0)[0],400)
-        for value in (401,float('nan')):
+        self.assertEqual(settings(800,0,0,0)[0],800)
+        for value in (801,float('nan')):
             with self.assertRaises(ValueError):settings(value,40,1,2)
         self.assertEqual(normalize(' a  b\r\n\r\n '),' a  b\n\n ')
     def test_pause_preserves_next_character(self):

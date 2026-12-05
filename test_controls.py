@@ -6,14 +6,14 @@ import tkinter as tk
 import unittest
 from unittest.mock import patch
 from connection import DEFAULTS
-from linux_sender import Sender
+from mac_sender import Sender
 from common import STATUS_TIMEOUT_SECONDS
 
 class SenderControlTests(unittest.TestCase):
  def setUp(self):
   try:self.root=tk.Tk();self.root.withdraw()
   except tk.TclError as error:raise unittest.SkipTest(str(error))
-  with patch('linux_sender.secrets_for',return_value=('','')),patch('linux_sender.load_config',return_value=DEFAULTS.copy()):self.app=Sender(self.root)
+  with patch('mac_sender.secrets_for',return_value=('','')),patch('mac_sender.load_config',return_value=DEFAULTS.copy()):self.app=Sender(self.root)
   class Client:
    def __init__(self):self.calls=[];self.armed=False;self.revision=0
    def request(self,path,data=None):
@@ -66,12 +66,12 @@ class SenderControlTests(unittest.TestCase):
   self.assertEqual(self.app.text.get(*self.app.text.tag_ranges('current')),'\n')
 
  def test_silent_receiver_clears_connected_and_armed(self):
-  self.app.receiver_armed=True;self.app.receiver_state.set('Receiver: Armed')
+  self.app.receiver_armed=True;self.app.receiver_toggle.set(True)
   self.app.health.seen(time.monotonic()-STATUS_TIMEOUT_SECONDS)
   self.app.poll()
   self.assertIsNone(self.app.client);self.assertIsNone(self.app.receiver_armed)
-  self.assertEqual(self.app.receiver_state.get(),'Receiver: Unavailable')
-  self.assertEqual(self.app.ssh_light.label.cget('text'),'SSH: Disconnected')
+  self.assertEqual(self.app.receiver_toggle.cget('text'),'Receiver: Unavailable')
+  self.assertEqual(self.app.network_toggle.cget('text'),'Network: Disconnected')
   self.assertNotIn('Disconnected',self.app.connection.get())
 
  def test_delayed_and_previous_connection_heartbeats_cannot_revive_status(self):
@@ -90,7 +90,7 @@ class SenderControlTests(unittest.TestCase):
   self.app.events.put(('heartbeat',(self.client,time.monotonic(),info)))
   self.app.poll()
   self.assertTrue(self.app.receiver_armed);self.assertTrue(self.app.health.fresh(time.monotonic()))
-  self.assertEqual(self.app.ssh_light.label.cget('text'),'SSH: Connected')
+  self.assertEqual(self.app.network_toggle.cget('text'),'Network: Connected')
   self.assertIn('Transferred:',self.app.connection.get())
 
  def test_monitor_polls_live_application_then_detects_quit(self):
@@ -106,7 +106,7 @@ class SenderControlTests(unittest.TestCase):
   dead.set();self.pump(lambda:self.app.client is None)
   self.assertGreaterEqual(len(times),2)
   self.assertLess(times[1]-times[0],1.8)
-  self.assertEqual(self.app.ssh_light.label.cget('text'),'SSH: Disconnected')
+  self.assertEqual(self.app.network_toggle.cget('text'),'Network: Disconnected')
 
  def test_transfer_totals_ignore_stale_peers_and_old_heartbeats(self):
   current={'words':2,'characters':8,'bytes':11}
@@ -120,7 +120,7 @@ class SenderControlTests(unittest.TestCase):
   self.app.disconnect()
   self.assertIn('2 words · 8 characters · 11 bytes',self.app.connection.get())
   self.assertNotIn('Disconnected',self.app.connection.get())
-  self.assertEqual(self.app.receiver_badge.cget('style'),'Tag.Grey.TLabel')
+  self.assertEqual(self.app.receiver_toggle.cget('style').endswith('Status.Grey.TButton'),True)
 
  def test_live_counts_cover_edits_paste_undo_clear_and_unicode(self):
   from ui import clipboard
@@ -170,7 +170,7 @@ class SenderControlTests(unittest.TestCase):
   from tkinter import ttk
   self.app.client=None
   before=self.app.config.copy();password=self.app.password;token=self.app.token
-  with patch('linux_sender.save_config') as save:
+  with patch('mac_sender.save_config') as save:
    dialog=self.app.settings_dialog();self.root.update()
    self.assertIs(self.app.settings_dialog(),dialog)
    widgets=dialog.field_widgets
@@ -216,7 +216,7 @@ class SenderControlTests(unittest.TestCase):
   self.app.client=None
   def buttons(widget):
    return [child for node in widget.winfo_children() for child in ([node] if isinstance(node,ttk.Button) else buttons(node))]
-  with patch('linux_sender.save_config') as save,patch('linux_sender.messagebox.showerror') as error:
+  with patch('mac_sender.save_config') as save,patch('mac_sender.messagebox.showerror') as error:
    dialog=self.app.settings_dialog()
    dialog.fields['host'].set('192.0.2.10')
    dialog.fields['username'].set('fixture');dialog.fields['token'].set('fixture-token')
@@ -235,7 +235,7 @@ class SenderControlTests(unittest.TestCase):
   self.app.client=None
   def buttons(widget):
    return [child for node in widget.winfo_children() for child in ([node] if isinstance(node,ttk.Button) else buttons(node))]
-  with patch('linux_sender.save_config') as save,patch('linux_sender.messagebox.showerror') as error:
+  with patch('mac_sender.save_config') as save,patch('mac_sender.messagebox.showerror') as error:
    dialog=self.app.settings_dialog()
    dialog.fields['host'].set('::1');dialog.fields['username'].set('fixture');dialog.fields['token'].set('fixture-token')
    next(w for w in buttons(dialog) if w.cget('text')=='Save').invoke()
@@ -244,7 +244,7 @@ class SenderControlTests(unittest.TestCase):
 
  def test_connect_ignores_any_legacy_ip_family_setting(self):
   self.app.client=None;self.app.config.update(host='192.0.2.10',username='fixture',ip_family='IPv6');self.app.token='fixture-token'
-  with patch('linux_sender.resolve_address',return_value='192.0.2.10') as resolve,patch('linux_sender.Tunnel') as tunnel:
+  with patch('mac_sender.resolve_address',return_value='192.0.2.10') as resolve,patch('mac_sender.Tunnel') as tunnel:
    tunnel.return_value.connect.side_effect=OSError('fixture connection stopped')
    self.app.connect();self.pump(lambda:not self.app.connecting)
    resolve.assert_called_once_with('192.0.2.10','IPv4')

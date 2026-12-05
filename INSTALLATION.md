@@ -1,40 +1,11 @@
-# Install GhostKeys — Linux sender
+# macOS sender installation
 
-Published desktop source version: **2.0.0**. The current working branch contains unreleased changes; no new package or release is published. GhostKeys is public under [Apache 2.0](LICENSE); keep [NOTICE](NOTICE) and [third-party notices](THIRD_PARTY_NOTICES.md) with redistributed copies.
+1. Install Homebrew (optional), Git, and Python 3.11+ with Tk. The installer uses Homebrew Python/Tk if the selected Python lacks Tk. Internet access is needed for the first dependency installation.
+2. Clone the public `sender-macos` role branch and run `./install.sh` as your ordinary user. Keep the checkout for future in-app updates.
+3. Double-click **GhostKeys Sender** in Applications or on the Desktop. If macOS asks for approval to open a downloaded app, use Finder's Open action. The sender needs network access, not Accessibility permission.
+4. On the destination computer, install the appropriate GhostKeys receiver, enable its SSH service and required input permissions, and launch it in the unlocked desktop session.
+5. Configure the receiver IPv4 address, SSH port, SSH username, password or key, receiver token and ports in sender Settings. Confirm the first SSH host fingerprint using a separate trusted channel.
 
-## Requirements
+The installer uses `~/.local/share/ghostkeys-sender` and creates `~/.local/bin/ghostkeys-sender`. Keychain stores credentials only when requested. `~/.config/ssh-hid-keyboard/sender.json` contains nonsecret settings; never share the receiver token or password publicly.
 
-Debian 13 or supported Debian/Ubuntu graphical desktop, Python 3.11+ with Tk, Git. Sender and receiver must reach each other over the network for SSH mode. A cable between two ordinary laptop USB host ports does not create a USB keyboard.
-
-## Download and click
-
-A signed, platform-tested click-to-install package for this role is **not yet available**. Use the terminal installation below. It creates a desktop/application-menu launcher that can be clicked for subsequent launches. Do not treat a source ZIP as a signed installer.
-
-## Terminal installation
-
-```sh
-sudo apt update && sudo apt install -y git
-git clone --branch sender-linux --depth 1 https://github.com/indipranisha/GhostKeys.git ghostkeys-sender-linux
-cd ghostkeys-sender-linux
-./install.sh
-```
-
-Run the installer as the desktop user who will run GhostKeys. Linux system package setup may ask for sudo; do not launch the finished app as root. Keep the checkout because current desktop in-app updates use its Git metadata.
-
-## First launch and permissions
-
-Launch GhostKeys Sender from the application menu. Unlock the Secret Service keyring to remember SSH credentials; otherwise use session-only credentials.
-
-In Sender Settings, enter the receiver IPv4 address, SSH username, password or key, token, and matching ports. Verify the receiver SSH host fingerprint before trusting it. Desktop senders still use manual setup; QR import in this working change is Android-only.
-
-## Update and troubleshooting
-
-Open About → Check for updates, stop/disconnect and disarm the receiver if prompted, then fully Quit and reopen. If an older checkout lacks the updater, use `git pull --ff-only` from this role branch and rerun its installer. Public read access does not need GitHub authentication. Do not discard local edits or configuration to force an update.
-
-- **Connection refused:** check the receiver IP, SSH service, firewall, TCP forwarding, receiver app, and matching ports.
-- **No typing:** confirm the receiver is armed, the intended editor is focused, and required OS input permissions are granted.
-- **Unexpected stop after a focus change:** inspect the destination, refocus the intended editor, and explicitly start a new send. Uncertain keystrokes are never replayed automatically.
-- **No update dot:** confirm network access and the original role checkout; a dot appears only for a newer compatible published release.
-- **Hidden window:** use the tray/menu-bar Show action or reopen the installed launcher.
-
-See [README](README.md), [test evidence](TEST_REPORT.md), and [releases](https://github.com/indipranisha/GhostKeys/releases). Packaged Linux update, signed macOS/Windows installers, and physical Bluetooth validation remain release gates.
+If a connection fails, verify IP reachability, SSH Remote Login, port and TCP forwarding. If GhostKeys reports a token or protocol mismatch, update the receiver and re-copy its token. If the launcher shows an old version, fully quit all sender instances and reopen it. To repair the installation, rerun `./install.sh` from the original checkout; do not delete the Keychain entries or settings unless you intend to reset them.
