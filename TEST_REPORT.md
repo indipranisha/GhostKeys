@@ -4,7 +4,7 @@ Date: 2026-12-05. This report covers the isolated `work/sender-ios-2.1.0` develo
 
 ## Passed
 
-- Xcode 26.6 with iOS 26.5 SDK: simulator build using `CODE_SIGNING_ALLOWED=NO` succeeded for arm64 and x86_64.
+- Xcode 26.6 with iOS 26.5 SDK: simulator build using `CODE_SIGNING_ALLOWED=NO` succeeded for arm64 and x86_64. The [exact-commit GitHub macOS runner](https://github.com/indipranisha/GhostKeys/actions/runs/47539961544) also passed an unsigned Release simulator build.
 - The app installed and launched on an iPhone 17 Pro iOS 26.5 simulator. Visual screenshot review found and resolved launch-screen letterboxing. The final screenshot shows the main controls, editable text area, and typing settings without clipping at the default font size.
 - Build-time inspection confirmed the SSH host key is checked against an explicitly provided OpenSSH public key. Password and receiver token are stored with device-only Keychain accessibility.
 - Source-level protocol inspection confirms each send uses the receiver's `begin`, `key`/`corrected_key`, and `stop` operations, with receiver feature checks. Spaces and line breaks travel as individual key operations. This is not a live interoperability result.
