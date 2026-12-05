@@ -1,13 +1,9 @@
-# GhostKeys 2.0.0 — sender-linux verification coverage
+# GhostKeys 2.1.0 — sender-linux validation
 
-Release acceptance runs the native role suite on Python 3.11 (the new support floor) and Python 3.13, with syntax and dependency consistency checks. Coverage includes protocol/ownership, manual arming, intended transfer counts, clipboard/settings, tray restore, launcher lifecycle/fallback, geometry/contrast and updater rollback as applicable to this role. Platform/permission skips are explicit and are not physical input tests.
+Release candidate checks on 5 December 2026 used Ubuntu X11 test environment, Python 3.11 and 3.13. The native role suite passed 82 tests, 4 skips; see [GitHub Actions run](https://github.com/indipranisha/GhostKeys/actions/runs/47516243219) for both matrix jobs, exact skips and artifacts. Syntax, dependency and installer script checks passed. The 3.13 job installed the sender and verified its launcher. Both jobs exercised real OpenSSH password, encrypted-key, host trust and forwarding acceptance against the candidate Linux receiver. Physical Linux desktop typing was not exercised.
 
-The new updater regression rejects Python 3.10 before Git or installation changes and preserves configuration/token files. Installers enforce the same floor and reject an existing old virtual environment before copying runtime files. Pillow 13 and, for senders, Paramiko 5.1 replace dependency versions with published advisories. Existing runtime tests are reused as the baseline; fresh native matrices validate the changed dependency set and final release commit.
+Pinned Python application dependencies were scanned with pip-audit, with no known vulnerabilities reported at the time of the scan. A redacted gitleaks scan found no secrets in the candidate role tree. These scans cannot prove the absence of vulnerabilities or secrets.
 
-Use the stable release's `verification.json`, `TEST_REPORT.md` and `security-report.json` for exact final commits/trees, counts, skips, CI results, audit snapshots and artifacts. The shared RELEASE_WORKFLOW.md defines publication gates. README and INSTALLATION.md cover installation, OS permissions, Python/SSH migration and known-issue resolutions.
+Automated checks cover protocol handling, settings, update safeguards, GUI state and launcher behavior relevant to this role. They do not certify every display, peripheral, operating system revision or physical input surface. Network mode requires SSH and a running user-session receiver; it is not a USB or Bluetooth HID device. Linux receiver input requires X11. The macOS applications are source-installed launchers and are not signed or notarized.
 
-These are developer acceptance/regression checks, not a participant study, physical all-hardware certification or an unlimited soak guarantee. No physical USB HID, firmware/UEFI or secure-desktop input is provided. The receiver wire protocol and saved configuration/credential-store identities are unchanged from 1.3.1.
-
-## 2.1.0 local cross-platform UI check (5 December 2026)
-
-82 tests passed, 4 platform skips on macOS Python 3.13; 26 focused controls/icon tests passed after the last status change. Native Linux GUI/input testing is pending. These results do not satisfy the native release gate.
+The stable release's verification manifest records the exact published commits, checksums and any final limits.
