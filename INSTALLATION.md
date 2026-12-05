@@ -1,6 +1,6 @@
 # Install GhostKeys — Linux receiver
 
-Published desktop source version: **2.0.0**. The current working branch contains unreleased changes; no new package or release is published. GhostKeys is public under [Apache 2.0](LICENSE); keep [NOTICE](NOTICE) and [third-party notices](THIRD_PARTY_NOTICES.md) with redistributed copies.
+This guide covers Linux receiver source version **2.1.0**. Check [GitHub releases](https://github.com/indipranisha/GhostKeys/releases) for the latest published build. GhostKeys is public under [Apache 2.0](LICENSE); keep [NOTICE](NOTICE) and [third-party notices](THIRD_PARTY_NOTICES.md) with redistributed copies.
 
 ## Requirements
 
@@ -25,7 +25,7 @@ Run the installer as the desktop user who will run GhostKeys. Linux system packa
 
 Launch GhostKeys Receiver from the application menu. Use an X11 session; Wayland input injection is unsupported. Enable an SSH server, TCP forwarding, and firewall access only for the intended sender.
 
-In Receiver Settings, set the existing SSH service port, receiver listener port, and SSH username used for QR pairing. QR contains only receiver IP, SSH username, and token. Copy/Refresh remain available. Keep QR and token private. Arm explicitly and use **Emergency stop** or Disarm to halt input. Auto-disarm idle minutes defaults to 0 (off). A focus change ends the typing session before the next key; confirm the target before a new send.
+In Receiver Settings, set the existing SSH service port, receiver listener port, and SSH username used for QR pairing. QR contains only receiver IP, SSH username, and token. Copy/Refresh remain available. Keep QR and token private. Arm explicitly and use Disarm to halt input. Auto-disarm idle minutes defaults to 0 (off). A focus change ends the typing session before the next key; confirm the target before a new send.
 
 ## Update and troubleshooting
 

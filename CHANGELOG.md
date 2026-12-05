@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.1.0 — Release candidate (unpublished)
+## 2.1.0 — Linux receiver desktop release
 
 - Add focus-guarded typing, masked token, pairing QR, reported sender details, and optional idle auto-disarm.
 - Update role-specific installation guidance and dependency notices.
