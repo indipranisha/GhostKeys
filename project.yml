@@ -1,0 +1,39 @@
+name: GhostKeysSender
+options:
+  bundleIdPrefix: dev.ghostkeys
+  deploymentTarget:
+    iOS: '16.0'
+packages:
+  SwiftNIO:
+    url: https://github.com/apple/swift-nio.git
+    from: 2.81.0
+  SwiftNIOSSH:
+    url: https://github.com/apple/swift-nio-ssh.git
+    exactVersion: 0.15.3
+targets:
+  GhostKeysSender:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources
+      - path: Resources
+        buildPhase: resources
+    dependencies:
+      - package: SwiftNIO
+        product: NIOCore
+      - package: SwiftNIO
+        product: NIOPosix
+      - package: SwiftNIOSSH
+        product: NIOSSH
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.ghostkeys.sender.ios
+        PRODUCT_NAME: GhostKeys Sender
+        MARKETING_VERSION: 2.1.0
+        CURRENT_PROJECT_VERSION: 2001000
+        SWIFT_VERSION: 5.0
+        TARGETED_DEVICE_FAMILY: 1,2
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: GhostKeys Sender
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_NSLocalNetworkUsageDescription: GhostKeys connects to the receiver over your local network through SSH.
