@@ -16,3 +16,15 @@ Created with ❤️ by [Prateek Dubey](http://prateekdubey.in).
 - [Known issues](KNOWN_ISSUES.md)
 
 - [2.1.1 release plan](RELEASE_PLAN_2.1.1.md)
+
+## Platform guides
+
+| Platform | Sender | Receiver |
+| --- | --- | --- |
+| Linux | [Guides](https://github.com/indipranisha/GhostKeys/blob/sender-linux/DOCUMENTATION.md) | [Guides](https://github.com/indipranisha/GhostKeys/blob/receiver-linux/DOCUMENTATION.md) |
+| macOS | [Guides](https://github.com/indipranisha/GhostKeys/blob/sender-macos/DOCUMENTATION.md) | [Guides](https://github.com/indipranisha/GhostKeys/blob/receiver-macos/DOCUMENTATION.md) |
+| Windows | [Guides](https://github.com/indipranisha/GhostKeys/blob/sender-windows/DOCUMENTATION.md) | [Guides](https://github.com/indipranisha/GhostKeys/blob/receiver-windows/DOCUMENTATION.md) |
+| Android candidate | [Guides](https://github.com/indipranisha/GhostKeys/blob/sender-android-candidate/DOCUMENTATION.md) | [Guides](https://github.com/indipranisha/GhostKeys/blob/receiver-android-candidate/DOCUMENTATION.md) |
+| iOS candidate | [Guides](https://github.com/indipranisha/GhostKeys/blob/sender-ios-candidate/DOCUMENTATION.md) | [Prototype guides](https://github.com/indipranisha/GhostKeys/blob/receiver-ios-candidate/DOCUMENTATION.md) |
+
+Mobile candidate branches are development builds, not stable device releases.
