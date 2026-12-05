@@ -1,7 +1,3 @@
-# How to install
+# Install Android receiver
 
-See [README](README.md) for this role’s platform requirements and installation commands. Use the matching role branch. Public source downloads require no GitHub token.
-
-Mobile candidates require the signing and device checks listed in [test results](TEST_REPORT.md). Simulator builds are not installable iPhone distribution packages. Android preview packages install separately from the official app.
-
-[Physical-phone test installation and SSH setup](PHONE_TEST_INSTALL.md).
+Follow [the phone test installation guide](PHONE_TEST_INSTALL.md) to install the APK, enable/select the GhostKeys input method, configure an external SSH server on the phone and grant the required installation permission. Android 12+ is required. No root or Accessibility service is needed. This receiver test APK is a separate app from the sender.

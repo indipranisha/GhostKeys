@@ -1,7 +1,3 @@
-# How to use
+# Use Android receiver
 
-Start the receiver and configure its input permission. Keep the token private. Start the sender, enter the receiver address, SSH username and credentials, verify the SSH host key, and connect. Arm the receiver, focus the destination field, paste text into the sender and start typing. Pause or stop before changing the destination. See [README](README.md) for role-specific controls and limitations.
-
-This mobile role remains a candidate; consult [test results](TEST_REPORT.md) before attempting remote use. iOS receiver remote delivery is not implemented.
-
-[Physical-phone test installation and SSH setup](PHONE_TEST_INSTALL.md).
+Start the external phone SSH service. Select GhostKeys as the active keyboard in the target field. Copy the current receiver token into the sender, configure the phone IPv4 address and SSH port, connect and Arm. Use a disposable text field for the first send and confirm repeated spaces and line breaks. Keep the keyboard selected and field focused. On an interruption, inspect the existing text before starting a new send. [Full setup and troubleshooting](PHONE_TEST_INSTALL.md).
