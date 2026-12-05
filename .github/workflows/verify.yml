@@ -1,7 +1,7 @@
 name: Desktop verification
 on:
   push:
-    branches: [sender-linux, sender-windows, receiver-macos, receiver-linux, receiver-windows]
+    branches: [receiver-macos, 'work/receiver-android-hid-brief']
   pull_request:
   workflow_dispatch:
 permissions:
