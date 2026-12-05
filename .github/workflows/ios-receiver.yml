@@ -1,0 +1,24 @@
+name: iOS receiver candidate
+on:
+  push:
+    branches: ['work/receiver-ios-2.1.0']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  simulator-build:
+    runs-on: macos-26-intel
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build unsigned simulator app and keyboard
+        run: |
+          xcodebuild -project GhostKeysReceiver.xcodeproj -scheme GhostKeysReceiver \
+            -configuration Release -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/GhostKeysReceiverDerivedData" CODE_SIGNING_ALLOWED=NO build
+      - name: Verify embedded keyboard permissions
+        run: |
+          extension="$RUNNER_TEMP/GhostKeysReceiverDerivedData/Build/Products/Release-iphonesimulator/GhostKeys Receiver.app/PlugIns/GhostKeys Keyboard.appex/Info.plist"
+          test -f "$extension"
+          test "$(plutil -extract CFBundleIdentifier raw -o - "$extension")" = 'dev.ghostkeys.receiver.ios.keyboard'
+          test "$(plutil -extract NSExtension.NSExtensionAttributes.RequestsOpenAccess raw -o - "$extension")" = false

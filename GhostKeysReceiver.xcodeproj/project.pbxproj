@@ -1,0 +1,446 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		529621E08DE39FA2A854A331 /* ghostkeys-logo.png in Resources */ = {isa = PBXBuildFile; fileRef = 1874518B1CA16969C6F12E78 /* ghostkeys-logo.png */; };
+		6BD9617B00C671DB54CCA622 /* GhostKeysReceiverApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A42AEEC716C522A6C31C3381 /* GhostKeysReceiverApp.swift */; };
+		93C5661571B239A2DF23F28B /* KeyboardViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5E580C1DB282DDCF3A5A08D /* KeyboardViewController.swift */; };
+		94216A7842FE0B3C7DD8E5A9 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 81AD82AC4CF396284305B0FE /* Assets.xcassets */; };
+		F448E2B8954700F473AAC967 /* GhostKeysKeyboard.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 016FBFDA607221EE6F4BEA24 /* GhostKeysKeyboard.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		38783E5C789D487DEF11C2BF /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = C061D1D340E6CFAE556E78CA /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = C469129BC43A85AB8B78045B;
+			remoteInfo = GhostKeysKeyboard;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		1540DE82D63A810EFC6E8DEA /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				F448E2B8954700F473AAC967 /* GhostKeysKeyboard.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		016FBFDA607221EE6F4BEA24 /* GhostKeysKeyboard.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = GhostKeysKeyboard.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		1874518B1CA16969C6F12E78 /* ghostkeys-logo.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "ghostkeys-logo.png"; sourceTree = "<group>"; };
+		5FCB83C1394560F2FA50F976 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		81AD82AC4CF396284305B0FE /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		A42AEEC716C522A6C31C3381 /* GhostKeysReceiverApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GhostKeysReceiverApp.swift; sourceTree = "<group>"; };
+		A5E580C1DB282DDCF3A5A08D /* KeyboardViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardViewController.swift; sourceTree = "<group>"; };
+		DB2DFA857E3AE1B346D9C265 /* GhostKeysReceiver.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = GhostKeysReceiver.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		022CC7698E7FE583E05CB983 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				81AD82AC4CF396284305B0FE /* Assets.xcassets */,
+				1874518B1CA16969C6F12E78 /* ghostkeys-logo.png */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		0CBAC74D16CD05F4197A46C9 = {
+			isa = PBXGroup;
+			children = (
+				BCE82C910EE63097767F84B8 /* AppSources */,
+				947F7609F78B5E22226D9EDE /* KeyboardSources */,
+				022CC7698E7FE583E05CB983 /* Resources */,
+				F9B3ACFD3F42B5866B10A635 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		947F7609F78B5E22226D9EDE /* KeyboardSources */ = {
+			isa = PBXGroup;
+			children = (
+				5FCB83C1394560F2FA50F976 /* Info.plist */,
+				A5E580C1DB282DDCF3A5A08D /* KeyboardViewController.swift */,
+			);
+			path = KeyboardSources;
+			sourceTree = "<group>";
+		};
+		BCE82C910EE63097767F84B8 /* AppSources */ = {
+			isa = PBXGroup;
+			children = (
+				A42AEEC716C522A6C31C3381 /* GhostKeysReceiverApp.swift */,
+			);
+			path = AppSources;
+			sourceTree = "<group>";
+		};
+		F9B3ACFD3F42B5866B10A635 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				016FBFDA607221EE6F4BEA24 /* GhostKeysKeyboard.appex */,
+				DB2DFA857E3AE1B346D9C265 /* GhostKeysReceiver.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		550E5FF67F27530E16CF6E33 /* GhostKeysReceiver */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E27BE735DE912564405A912C /* Build configuration list for PBXNativeTarget "GhostKeysReceiver" */;
+			buildPhases = (
+				6AAE5739F831E0FABDF86B55 /* Sources */,
+				BEF392CAC316AD39A6834826 /* Resources */,
+				1540DE82D63A810EFC6E8DEA /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				2199975DBA75EF523D4B2D7D /* PBXTargetDependency */,
+			);
+			name = GhostKeysReceiver;
+			packageProductDependencies = (
+			);
+			productName = GhostKeysReceiver;
+			productReference = DB2DFA857E3AE1B346D9C265 /* GhostKeysReceiver.app */;
+			productType = "com.apple.product-type.application";
+		};
+		C469129BC43A85AB8B78045B /* GhostKeysKeyboard */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C1866056F6F00C4DF4A9AD77 /* Build configuration list for PBXNativeTarget "GhostKeysKeyboard" */;
+			buildPhases = (
+				4148EA5D8FA5975FCE5DEAB6 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = GhostKeysKeyboard;
+			packageProductDependencies = (
+			);
+			productName = GhostKeysKeyboard;
+			productReference = 016FBFDA607221EE6F4BEA24 /* GhostKeysKeyboard.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		C061D1D340E6CFAE556E78CA /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+				};
+			};
+			buildConfigurationList = E8BBF35119B0DEB31D827C1B /* Build configuration list for PBXProject "GhostKeysReceiver" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 0CBAC74D16CD05F4197A46C9;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = F9B3ACFD3F42B5866B10A635 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				550E5FF67F27530E16CF6E33 /* GhostKeysReceiver */,
+				C469129BC43A85AB8B78045B /* GhostKeysKeyboard */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		BEF392CAC316AD39A6834826 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				94216A7842FE0B3C7DD8E5A9 /* Assets.xcassets in Resources */,
+				529621E08DE39FA2A854A331 /* ghostkeys-logo.png in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		4148EA5D8FA5975FCE5DEAB6 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				93C5661571B239A2DF23F28B /* KeyboardViewController.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		6AAE5739F831E0FABDF86B55 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6BD9617B00C671DB54CCA622 /* GhostKeysReceiverApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		2199975DBA75EF523D4B2D7D /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = C469129BC43A85AB8B78045B /* GhostKeysKeyboard */;
+			targetProxy = 38783E5C789D487DEF11C2BF /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		17EA184EFF4316992396C12C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		50625C27D9CC750C24446FA2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 2001000;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "GhostKeys Receiver";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 2.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.ghostkeys.receiver.ios;
+				PRODUCT_NAME = "GhostKeys Receiver";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		547887B86B20217A0C0172F4 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		757C085621E479343590501D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 2001000;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "GhostKeys Receiver";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 2.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.ghostkeys.receiver.ios;
+				PRODUCT_NAME = "GhostKeys Receiver";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		9D2638EF4621284DB2CC7FA3 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CURRENT_PROJECT_VERSION = 2001000;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = KeyboardSources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 2.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.ghostkeys.receiver.ios.keyboard;
+				PRODUCT_NAME = "GhostKeys Keyboard";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		AA354DBE083AC883EEF58E80 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CURRENT_PROJECT_VERSION = 2001000;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = KeyboardSources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 2.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.ghostkeys.receiver.ios.keyboard;
+				PRODUCT_NAME = "GhostKeys Keyboard";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		C1866056F6F00C4DF4A9AD77 /* Build configuration list for PBXNativeTarget "GhostKeysKeyboard" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9D2638EF4621284DB2CC7FA3 /* Debug */,
+				AA354DBE083AC883EEF58E80 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		E27BE735DE912564405A912C /* Build configuration list for PBXNativeTarget "GhostKeysReceiver" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				757C085621E479343590501D /* Debug */,
+				50625C27D9CC750C24446FA2 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		E8BBF35119B0DEB31D827C1B /* Build configuration list for PBXProject "GhostKeysReceiver" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				17EA184EFF4316992396C12C /* Debug */,
+				547887B86B20217A0C0172F4 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = C061D1D340E6CFAE556E78CA /* Project object */;
+}

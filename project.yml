@@ -1,0 +1,43 @@
+name: GhostKeysReceiver
+options:
+  bundleIdPrefix: dev.ghostkeys
+  deploymentTarget:
+    iOS: '16.0'
+targets:
+  GhostKeysReceiver:
+    type: application
+    platform: iOS
+    sources:
+      - path: AppSources
+      - path: Resources
+        buildPhase: resources
+    dependencies:
+      - target: GhostKeysKeyboard
+        embed: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.ghostkeys.receiver.ios
+        PRODUCT_NAME: GhostKeys Receiver
+        MARKETING_VERSION: 2.1.0
+        CURRENT_PROJECT_VERSION: 2001000
+        SWIFT_VERSION: 5.0
+        TARGETED_DEVICE_FAMILY: 1,2
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: GhostKeys Receiver
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+  GhostKeysKeyboard:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: KeyboardSources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.ghostkeys.receiver.ios.keyboard
+        PRODUCT_NAME: GhostKeys Keyboard
+        MARKETING_VERSION: 2.1.0
+        CURRENT_PROJECT_VERSION: 2001000
+        SWIFT_VERSION: 5.0
+        TARGETED_DEVICE_FAMILY: 1,2
+        APPLICATION_EXTENSION_API_ONLY: YES
+        GENERATE_INFOPLIST_FILE: NO
+        INFOPLIST_FILE: KeyboardSources/Info.plist
