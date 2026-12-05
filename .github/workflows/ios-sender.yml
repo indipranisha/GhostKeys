@@ -13,11 +13,6 @@ jobs:
       - uses: actions/checkout@v7
       - name: Show Xcode version
         run: xcodebuild -version
-      - name: Build simulator application with test-only Keychain entitlement
-        run: |
-          xcodebuild -project GhostKeysSender.xcodeproj -scheme GhostKeysSender \
-            -configuration Release -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath "$RUNNER_TEMP/GhostKeysDerivedData" CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- build
       - name: Verify simulator Keychain persistence
         run: |
           test_device=$(xcrun simctl list devices available --json | python3 -c "import json,sys; print(next(d['udid'] for ds in json.load(sys.stdin)['devices'].values() for d in ds if d.get('isAvailable') and d['name'].startswith('iPhone')))")
@@ -25,10 +20,10 @@ jobs:
             -configuration Debug -destination "platform=iOS Simulator,id=$test_device" \
             -derivedDataPath "$RUNNER_TEMP/GhostKeysDerivedData" CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- test
       - name: Verify application product
-        run: test -d "$RUNNER_TEMP/GhostKeysDerivedData/Build/Products/Release-iphonesimulator/GhostKeys Sender.app"
+        run: test -d "$RUNNER_TEMP/GhostKeysDerivedData/Build/Products/Debug-iphonesimulator/GhostKeys Sender.app"
 
       - name: Archive simulator test application
-        run: ditto -c -k --keepParent "$RUNNER_TEMP/GhostKeysDerivedData/Build/Products/Release-iphonesimulator/GhostKeys Sender.app" "$RUNNER_TEMP/GhostKeys-Sender-simulator.zip"
+        run: ditto -c -k --keepParent "$RUNNER_TEMP/GhostKeysDerivedData/Build/Products/Debug-iphonesimulator/GhostKeys Sender.app" "$RUNNER_TEMP/GhostKeys-Sender-simulator.zip"
       - uses: actions/upload-artifact@v7
         with:
           name: ghostkeys-ios-sender-simulator

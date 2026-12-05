@@ -136,10 +136,7 @@ private struct SettingsView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) { Button("Save") {
-                    model.profile = draftProfile
-                    model.password = draftPassword
-                    model.token = draftToken
-                    if model.save() { dismiss() } else { showInvalid = true }
+                    if model.applySettings(profile: draftProfile, password: draftPassword, token: draftToken) { dismiss() } else { showInvalid = true }
                 } }
             }
             .onAppear {

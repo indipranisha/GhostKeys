@@ -68,13 +68,22 @@ final class SenderModel: ObservableObject {
         password = SecretStore.read("ssh-password")
         token = SecretStore.read("receiver-token")
         wpm = UserDefaults.standard.integer(forKey: "wpm").nonzero(100)
-        countdownMs = UserDefaults.standard.integer(forKey: "countdown").nonzero(1000)
+        countdownMs = UserDefaults.standard.object(forKey: "countdown") as? Int ?? 1000
         randomPauses = UserDefaults.standard.bool(forKey: "randomPauses")
         pauseEvery = UserDefaults.standard.integer(forKey: "pauseEvery")
         minPauseMs = UserDefaults.standard.object(forKey: "minPauseMs") as? Int ?? 1000
         maxPauseMs = UserDefaults.standard.object(forKey: "maxPauseMs") as? Int ?? 2000
         introduceMistakes = UserDefaults.standard.bool(forKey: "introduceMistakes")
         mistakeRate = UserDefaults.standard.object(forKey: "mistakeRate") as? Int ?? 3
+    }
+    @discardableResult func applySettings(profile: ConnectionProfile, password: String, token: String) -> Bool {
+        let previousProfile = self.profile, previousPassword = self.password, previousToken = self.token
+        self.profile = profile; self.password = password; self.token = token
+        guard save() else {
+            self.profile = previousProfile; self.password = previousPassword; self.token = previousToken
+            return false
+        }
+        return true
     }
     @discardableResult func save() -> Bool {
         guard (1...65535).contains(profile.sshPort), (1...65535).contains(profile.receiverPort),
