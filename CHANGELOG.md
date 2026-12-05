@@ -5,6 +5,7 @@
 - Add an iPhone/iPad sender with native SwiftUI compose, connection, status, timing, Humanise, settings and About views.
 - Use SSH with password authentication, explicit host public-key pinning, bearer-token receiver requests and device-only Keychain storage for secrets.
 - Add send, pause/resume, stop, remote arm/disarm and receiver heartbeat status.
+- Keep the receiver lease alive during long countdowns and pauses; complete each SSH reply once if a channel times out or fails.
 - Fix initial simulator letterboxing with a generated launch screen. See TEST_REPORT.md for verified results and open release gates.
 
 The public stable release remains 2.0.1 until this candidate and the other platforms pass RELEASE_WORKFLOW.md.

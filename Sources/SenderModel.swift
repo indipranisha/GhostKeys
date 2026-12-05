@@ -146,11 +146,22 @@ final class SenderModel: ObservableObject {
         paused = value
     }
     private func shouldStop() -> Bool { control.lock(); defer { control.unlock() }; return stopped }
-    private func waitIfPaused() {
+    private func delay(_ seconds: Double, transport: SSHTransport) throws {
+        var remaining = seconds
+        var previous = ProcessInfo.processInfo.systemUptime
+        var lastHeartbeat = previous
         while true {
             control.lock(); let waiting = isPaused; let finished = stopped; control.unlock()
-            if !waiting || finished { return }
-            Thread.sleep(forTimeInterval: 0.05)
+            if finished || (!waiting && remaining <= 0) { return }
+            let now = ProcessInfo.processInfo.systemUptime
+            if !waiting { remaining -= now - previous }
+            previous = now
+            if now - lastHeartbeat >= 1 {
+                _ = try transport.request("heartbeat")
+                lastHeartbeat = ProcessInfo.processInfo.systemUptime
+                previous = lastHeartbeat
+            }
+            Thread.sleep(forTimeInterval: 0.025)
         }
     }
     func send() {
@@ -169,12 +180,11 @@ final class SenderModel: ObservableObject {
                 let reply = try transport.request("begin")
                 session = reply["session"] as? String
                 guard let session else { throw GhostKeysError.invalid("Receiver did not start a typing session") }
-                let deadline = Date().addingTimeInterval(Double(countdown) / 1000)
-                while Date() < deadline { if self.shouldStop() { break }; Thread.sleep(forTimeInterval: 0.025) }
+                try self.delay(Double(countdown) / 1000, transport: transport)
                 var index = 0
                 for char in normalized.unicodeScalars.map(String.init) {
                     if self.shouldStop() { break }
-                    self.waitIfPaused()
+                    try self.delay(0, transport: transport)
                     if self.shouldStop() { break }
                     let correction = errors && char.count == 1 && char.first?.isASCII == true && char.first?.isLetter == true && Int.random(in: 1...100) <= errorRate
                     if correction {
@@ -188,7 +198,7 @@ final class SenderModel: ObservableObject {
                     DispatchQueue.main.async { self.sentCharacters = count; self.status = "Sending · \(count) characters" }
                     let base = 60.0 / (Double(wpm) * 5.0)
                     let pause = random && every > 0 && index % every == 0 ? Double(Int.random(in: low...high)) / 1000 : 0
-                    Thread.sleep(forTimeInterval: base + pause)
+                    try self.delay(base + pause, transport: transport)
                 }
                 _ = try? transport.request("stop", data: ["session": session])
                 DispatchQueue.main.async { self.sending = false; self.paused = false; self.status = self.shouldStop() ? "Stopped" : "Completed" }

@@ -8,6 +8,7 @@ Date: 2026-12-05. This report covers the isolated `work/sender-ios-2.1.0` develo
 - The app installed and launched on an iPhone 17 Pro iOS 26.5 simulator. Visual screenshot review found and resolved launch-screen letterboxing. The final screenshot shows the main controls, editable text area, and typing settings without clipping at the default font size.
 - Build-time inspection confirmed the SSH host key is checked against an explicitly provided OpenSSH public key. Password and receiver token are stored with device-only Keychain accessibility.
 - Source-level protocol inspection confirms each send uses the receiver's `begin`, `key`/`corrected_key`, and `stop` operations, with receiver feature checks. Spaces and line breaks travel as individual key operations. This is not a live interoperability result.
+- Source review found and fixed two lifecycle risks: long pauses could outlast the receiver lease, and a timed-out SSH child channel could complete the same response promise twice. The revised code builds; live timeout and long-pause tests remain open.
 
 ## Open gates
 

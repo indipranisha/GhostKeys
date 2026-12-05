@@ -45,6 +45,7 @@ private final class HTTPReplyHandler: ChannelInboundHandler {
     private let request: String
     private let completion: EventLoopPromise<Data>
     private var response = Data()
+    private var completed = false
     init(request: String, completion: EventLoopPromise<Data>) {
         self.request = request
         self.completion = completion
@@ -59,15 +60,27 @@ private final class HTTPReplyHandler: ChannelInboundHandler {
         let part = unwrapInboundIn(data)
         guard part.type == .channel else { return }
         if case .byteBuffer(let buffer) = part.data { response.append(contentsOf: buffer.readableBytesView) }
-        if response.count > 70_000 { completion.fail(GhostKeysError.invalid("Receiver reply exceeded size limit")); context.close(promise: nil) }
+        if response.count > 70_000 {
+            finish(error: GhostKeysError.invalid("Receiver reply exceeded size limit"))
+            context.close(promise: nil)
+        }
     }
     func channelInactive(context: ChannelHandlerContext) {
-        completion.succeed(response)
+        finish()
         context.fireChannelInactive()
     }
     func errorCaught(context: ChannelHandlerContext, error: Error) {
-        completion.fail(error)
+        finish(error: error)
         context.close(promise: nil)
+    }
+    func timeout(_ channel: Channel) {
+        finish(error: GhostKeysError.invalid("Receiver did not reply in time"))
+        channel.close(promise: nil)
+    }
+    private func finish(error: Error? = nil) {
+        guard !completed else { return }
+        completed = true
+        if let error { completion.fail(error) } else { completion.succeed(response) }
     }
 }
 
@@ -122,17 +135,15 @@ final class SSHTransport {
         let request = "POST /\(path) HTTP/1.1\r\nHost: 127.0.0.1\r\nAuthorization: Bearer \(token)\r\nContent-Type: application/json\r\nContent-Length: \(body.count)\r\nConnection: close\r\n\r\n\(json)"
         let promise = parent.eventLoop.makePromise(of: Channel.self)
         let reply = parent.eventLoop.makePromise(of: Data.self)
+        let handler = HTTPReplyHandler(request: request, completion: reply)
         let origin = try parent.localAddress ?? SocketAddress(ipAddress: "127.0.0.1", port: 0)
         let channelType = SSHChannelType.DirectTCPIP(targetHost: "127.0.0.1", targetPort: receiverPort, originatorAddress: origin)
         ssh.createChannel(promise, channelType: .directTCPIP(channelType)) { child, kind in
             guard case .directTCPIP = kind else { return child.eventLoop.makeFailedFuture(GhostKeysError.invalid("Unexpected SSH channel")) }
-            return child.pipeline.addHandler(HTTPReplyHandler(request: request, completion: reply))
+            return child.pipeline.addHandler(handler)
         }
         let child = try promise.futureResult.wait()
-        let timer = child.eventLoop.scheduleTask(in: .seconds(8)) {
-            reply.fail(GhostKeysError.invalid("Receiver did not reply in time"))
-            child.close(promise: nil)
-        }
+        let timer = child.eventLoop.scheduleTask(in: .seconds(8)) { handler.timeout(child) }
         defer { timer.cancel(); child.close(promise: nil) }
         let raw = try reply.futureResult.wait()
         guard let marker = raw.range(of: Data("\r\n\r\n".utf8)),
