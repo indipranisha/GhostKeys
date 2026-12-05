@@ -4,6 +4,8 @@
 
 The Network connected/disconnected glyphs were replaced with native Android vector paths from the same pinned Lucide plug/unplug artwork used by the Mac receiver. No connection state, handler or color logic changed. Offline `testDebugUnitTest`, `compileDebugAndroidTestKotlin`, `lintDebug` and `assembleRelease` completed successfully. The Android 16-only local test APK at `/Users/prateekdubey/Downloads/GhostKeys-Android16-UI-test.apk` was signed with the existing GhostKeys release certificate and passed APK signature verification. No device was connected for an on-phone visual or functional check of this refinement.
 
+For the planned full-platform release, the candidate minimum was restored from API 36 to API 31. Offline JVM tests, instrumentation-test compilation, lint and release assembly passed. The signed local candidate at `/Users/prateekdubey/Downloads/GhostKeys-Android12-2.1.0-candidate.apk` reports minSdk 31 and the existing signing certificate. Android 12 device/emulator behavior after this change is not yet verified.
+
 Date: 1 December 2026. Base: `sender-android` at `429b249fc911e06b5071d48500bb54b3baf94bec`. This report records the local pre-release redesign verification. The published 2.0.0 APK was its baseline. The persistent working copy is `/Users/prateekdubey/Documents/ChatGPT/GhostKeys-Android-Sender`; its companion evidence bundle is [GhostKeys-Android-Sender-Redesign-QA](/Users/prateekdubey/Documents/ChatGPT/GhostKeys-Android-Sender-Redesign-QA/INDEX.md). The local QA phase used version `2.0.0` / code `2000000`. The subsequent owner-authorized release advances Android to `2.0.1` / `2000001`; this historical local evidence must be supplemented by the exact-commit CI and signed-upgrade checks.
 
 ## 1. Executive summary

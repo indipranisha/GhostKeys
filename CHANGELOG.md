@@ -2,6 +2,7 @@
 
 ## 2.1.0 — Release candidate (unpublished)
 
+- Restore the Android 12 / API 31 minimum for the full-platform release candidate; keep target/compile API 36.
 - Remove the Android sender About screen's test-only Previous versions dropdown and its unused release-history fetch.
 - Match Network connect/disconnect glyphs to the Mac receiver using fresh Lucide plug/unplug vectors; retain existing status logic and colors.
 

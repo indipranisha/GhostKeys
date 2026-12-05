@@ -4,11 +4,11 @@ Sent text remotely. Effortlessly!
 
 > **Unreleased working branch:** SSH remains the default. Android-only Bluetooth HID beta, QR import, public token-free update checks, connection controls, 800 WPM setting and counters are in source. The debug APK is not signed for upgrading an official installation. Physical Bluetooth pairing, production-signed upgrade and recovery are not yet verified or published.
 
-This local UI test build requires Android 16 (API 36). Restore and retest the Android 12+ support floor before the full release. This branch contains only the Android sender. Receiver branches: `receiver-macos`, `receiver-windows`, `receiver-linux`; desktop senders: `sender-linux`, `sender-windows`. The repository is public and GhostKeys is open source under the [Apache License 2.0](LICENSE). Preserve the developer attribution in [NOTICE](NOTICE) when redistributing it. Third-party components and assets retain their own notices.
+This 2.1.0 candidate targets Android 12 and newer (API 31+). It remains unreleased until device and cross-platform release checks pass. This branch contains only the Android sender. Receiver branches: `receiver-macos`, `receiver-windows`, `receiver-linux`; desktop senders: `sender-linux`, `sender-windows`. The repository is public and GhostKeys is open source under the [Apache License 2.0](LICENSE). Preserve the developer attribution in [NOTICE](NOTICE) when redistributing it. Third-party components and assets retain their own notices.
 
 ## Android Sender redesign
 
-Version **2.1.0 candidate** implements the Screen 2 redesign and Android 12+ support floor. The Android 16-only local test build uses the same Network plug/unplug symbols as the Mac receiver. See [implementation and QA results](REDESIGN_QA.md). The published 2.0.0 APK is the previous UI baseline. Debug APKs use a development certificate and cannot upgrade the official production installation.
+Version **2.1.0 candidate** implements the Screen 2 redesign and Android 12+ support floor. It uses the same Network plug/unplug symbols as the Mac receiver. See [implementation and QA results](REDESIGN_QA.md). The published 2.0.1 APK is the previous stable baseline. Debug APKs use a development certificate and cannot upgrade the official production installation.
 
 ## Install or update
 
@@ -82,7 +82,7 @@ The native Android system splash is retained. The app-controlled logo transition
 
 ## Historical published 2.0.0 baseline (previous UI)
 
-Install the official signed 2.0.0 APK over 1.3.1; **do not uninstall first**. The application ID and production certificate remain unchanged, preserving the encrypted profile and trusted SSH host. That published artifact supports Android 8.0+ (API 26). The **current unreleased test build temporarily requires Android 16 (API 36)** while this UI is being evaluated; the planned supported floor remains Android 12 (API 31) for the later full build. The separate upgrade harness verifies real production package upgrades and reconnection on API 26/35/36; final results and exact commits are attached to the stable release as verification.json.
+Install the official signed 2.0.1 APK over 1.3.1; **do not uninstall first**. The application ID and production certificate remain unchanged, preserving the encrypted profile and trusted SSH host. That published artifact supports Android 8.0+ (API 26). The unreleased 2.1.0 candidate requires Android 12 (API 31) or newer. The separate upgrade harness verifies real production package upgrades and reconnection on representative APIs; final results and exact commits must accompany a stable release.
 
 This release publishes the compact connection/clipboard controls, Timing/Humanise tabs, compact settings/preference input frames and dark grey system navigation foreground. Visible action backgrounds fit their content with 2% padding per side, captions are 20% smaller and existing images 25% smaller. Android's minimum touch layout remains independent of the small background. Humanise option-row gaps are 70% smaller and Remember secrets text is 40% smaller. Input labels are outside their 33.6dp minimum frames so values can remain readable and accessibility text can grow.
 
