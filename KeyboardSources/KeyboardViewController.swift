@@ -6,7 +6,9 @@ final class KeyboardViewController: UIInputViewController {
     private var shifted = false
     private var numbers = false
     private let remote = RelayClient()
-    private let receiver = ReceiverProtocol()
+    // Keep arming for the extension process lifetime, including controller recreation.
+    private static let sharedReceiver = ReceiverProtocol()
+    private let receiver = KeyboardViewController.sharedReceiver
     private let relayStatus = UILabel()
     private var relayURL: URL?
     private var relayToken = ""
