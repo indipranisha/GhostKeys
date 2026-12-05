@@ -54,6 +54,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             data=json.loads(self.rfile.read(n))
             if not isinstance(data,dict):raise ValueError('Invalid request')
             if self.server.keyboard_side:
+                if self.path == '/health':return self.reply(200,{'ready':True})
                 if self.path != '/poll':raise ValueError('Unknown operation')
                 device=data.get('device','')
                 if not isinstance(device,str) or not 16<=len(device)<=128:raise ValueError('Invalid keyboard identity')

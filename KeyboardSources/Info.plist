@@ -16,8 +16,6 @@
     <string>$(CURRENT_PROJECT_VERSION)</string>
     <key>CFBundleDisplayName</key>
     <string>GhostKeys Keyboard</string>
-    <key>NSLocalNetworkUsageDescription</key>
-    <string>GhostKeys receives remote typing commands from your private HTTPS relay.</string>
     <key>NSExtension</key>
     <dict>
         <key>NSExtensionPointIdentifier</key>

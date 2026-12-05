@@ -16,6 +16,12 @@ class RelayTests(unittest.TestCase):
   b=relay.Broker();b.poll('a'*32)
   with self.assertRaises(ValueError):b.request('/key',{'char':'x'})
   self.assertIsNone(b.pending)
+ def test_health_does_not_claim_keyboard_lease(self):
+  b=relay.Broker();s=relay.server(('127.0.0.1',0),b,'k'*32,True)
+  threading.Thread(target=s.serve_forever,daemon=True).start()
+  try:
+   c=http.client.HTTPConnection(*s.server_address);c.request('POST','/health','{}',{'Authorization':'Bearer '+'k'*32});r=c.getresponse();self.assertEqual(r.status,200);self.assertTrue(json.loads(r.read())['ready']);c.close();self.assertIsNone(b.keyboard)
+  finally:s.shutdown();s.server_close()
  def test_wrong_keyboard(self):
   b=relay.Broker();b.poll('a'*32)
   with self.assertRaises(ValueError):b.poll('b'*32)

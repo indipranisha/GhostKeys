@@ -14,6 +14,7 @@ private struct ReceiverHome: View {
     @State private var relay = ""
     @State private var token = ""
     @State private var notice = ""
+    @State private var probe = RelayProbe()
 
     private let teal = Color(red: 26 / 255, green: 158 / 255, blue: 143 / 255)
 
@@ -53,6 +54,10 @@ private struct ReceiverHome: View {
                         TextField("https://relay.example:8766", text: $relay).keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
                         SecureField("Keyboard relay token", text: $token)
                         Text("Use a trusted HTTPS certificate. The relay runs on your Mac/Linux SSH host. Enable Full Access for GhostKeys Keyboard, select it in the target field, then tap Paste relay and Remote. Settings stay in keyboard memory only. Typed document content is never read or uploaded.").font(.caption)
+                        Button("Check relay access") {
+                            notice = "Checking relay…"
+                            probe.check(relay, token: token) { notice = $0 }
+                        }
                         Button("Copy relay settings") {
                             guard let url = URL(string: relay), url.scheme == "https", url.host != nil, token.count >= 32,
                                   let data = try? JSONSerialization.data(withJSONObject: ["relay_url":relay,"token":token]),

@@ -16,6 +16,8 @@ jobs:
           python3 -m unittest discover -s tests -v
           swiftc KeyboardSources/ReceiverProtocol.swift tests/protocol.swift -o "$RUNNER_TEMP/protocol-test"
           "$RUNNER_TEMP/protocol-test"
+          swiftc AppSources/RelayProbe.swift tests/probe.swift -o "$RUNNER_TEMP/probe-test"
+          "$RUNNER_TEMP/probe-test"
       - name: Build unsigned simulator app and keyboard
         run: |
           xcodebuild -project GhostKeysReceiver.xcodeproj -scheme GhostKeysReceiver \
@@ -25,6 +27,8 @@ jobs:
         run: |
           extension="$RUNNER_TEMP/GhostKeysReceiverDerivedData/Build/Products/Release-iphonesimulator/GhostKeys Receiver.app/PlugIns/GhostKeys Keyboard.appex/Info.plist"
           test -f "$extension"
+          app="$RUNNER_TEMP/GhostKeysReceiverDerivedData/Build/Products/Release-iphonesimulator/GhostKeys Receiver.app"
+          test -n "$(plutil -extract NSLocalNetworkUsageDescription raw -o - "$app/Info.plist")"
           test "$(plutil -extract CFBundleIdentifier raw -o - "$extension")" = 'dev.ghostkeys.receiver.ios.keyboard'
           test "$(plutil -extract NSExtension.NSExtensionAttributes.RequestsOpenAccess raw -o - "$extension")" = true
 

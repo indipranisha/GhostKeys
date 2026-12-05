@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		2B4C9A9BC04785BE18775422 /* RelayProbe.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF1F13CF49F8FC20238039A9 /* RelayProbe.swift */; };
 		529621E08DE39FA2A854A331 /* ghostkeys-logo.png in Resources */ = {isa = PBXBuildFile; fileRef = 1874518B1CA16969C6F12E78 /* ghostkeys-logo.png */; };
 		6BD9617B00C671DB54CCA622 /* GhostKeysReceiverApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A42AEEC716C522A6C31C3381 /* GhostKeysReceiverApp.swift */; };
 		93C5661571B239A2DF23F28B /* KeyboardViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5E580C1DB282DDCF3A5A08D /* KeyboardViewController.swift */; };
@@ -49,6 +50,7 @@
 		A42AEEC716C522A6C31C3381 /* GhostKeysReceiverApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GhostKeysReceiverApp.swift; sourceTree = "<group>"; };
 		A5E580C1DB282DDCF3A5A08D /* KeyboardViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardViewController.swift; sourceTree = "<group>"; };
 		DB2DFA857E3AE1B346D9C265 /* GhostKeysReceiver.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = GhostKeysReceiver.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		DF1F13CF49F8FC20238039A9 /* RelayProbe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RelayProbe.swift; sourceTree = "<group>"; };
 		F987897FFA8AA4A8ECB9618F /* ReceiverProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReceiverProtocol.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -87,6 +89,7 @@
 			isa = PBXGroup;
 			children = (
 				A42AEEC716C522A6C31C3381 /* GhostKeysReceiverApp.swift */,
+				DF1F13CF49F8FC20238039A9 /* RelayProbe.swift */,
 			);
 			path = AppSources;
 			sourceTree = "<group>";
@@ -199,6 +202,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				6BD9617B00C671DB54CCA622 /* GhostKeysReceiverApp.swift in Sources */,
+				2B4C9A9BC04785BE18775422 /* RelayProbe.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -284,6 +288,7 @@
 				CURRENT_PROJECT_VERSION = 2001001;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "GhostKeys Receiver";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "GhostKeys connects to your private relay so the selected keyboard can receive remote typing commands.";
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -362,6 +367,7 @@
 				CURRENT_PROJECT_VERSION = 2001001;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "GhostKeys Receiver";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "GhostKeys connects to your private relay so the selected keyboard can receive remote typing commands.";
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",

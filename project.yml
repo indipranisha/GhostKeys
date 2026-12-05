@@ -25,6 +25,7 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: GhostKeys Receiver
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_NSLocalNetworkUsageDescription: GhostKeys connects to your private relay so the selected keyboard can receive remote typing commands.
   GhostKeysKeyboard:
     type: app-extension
     platform: iOS
