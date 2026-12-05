@@ -15,7 +15,8 @@ import ipaddress
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from tkinter import ttk
-from ui import theme, header, card, about, bind_clipboard, ConnectionLight, StatusTag, Button, show_window
+from ui import theme, header, card, about, bind_clipboard, Button, StatusToggle, show_window
+from button_icons import image as button_image
 from network import machine_info, details, transfer_details
 from receiver_settings import Listener, load as load_preferences, validate as validate_preferences, config_path as preferences_path
 from common import normalize, LEASE_SECONDS, HEARTBEAT_SECONDS, TransferStats
@@ -195,23 +196,23 @@ def run_receiver(commands,instance):
     theme(root);root.minsize(780,350);root.geometry('800x350')
     state_card=ttk.Frame(root,style='Card.TFrame',padding=10);state_card.pack(fill='x',padx=16,pady=(0,8))
     connection=tk.StringVar(value=details(None,listener.server.info.get('ip'),'—',listener.port,preferences['ssh_port'])+'\n'+transfer_details(gate.transfer.snapshot()))
-    indicators=ttk.Frame(state_card,style='Card.TFrame');indicators.pack(side='left')
-    ssh_light=ConnectionLight(indicators);ssh_light.pack(side='left',padx=(0,10))
-    state_label=StatusTag(indicators);state_label.receiver(False);state_label.pack(side='left')
-    actions=ttk.Frame(state_card,style='Card.TFrame');actions.pack(side='right')
-    arm_button=Button(actions,text='Arm receiver',style='Primary.TButton',command=gate.arm);arm_button.pack(side='left',padx=(0,8))
-    disarm_button=Button(actions,text='Disarm',style='Danger.TButton',command=gate.disarm);disarm_button.pack(side='left')
-    disconnect_button=Button(actions,text='Disconnect',command=gate.disconnect);disconnect_button.pack(side='left',padx=(8,0))
-    Button(actions,text='Emergency stop',style='Danger.TButton',command=gate.disarm).pack(side='left',padx=(8,0))
+    indicators=ttk.Frame(state_card,style='Card.TFrame');indicators.pack(fill='x')
+    indicators.columnconfigure(0,weight=1,uniform='status');indicators.columnconfigure(1,weight=1,uniform='status')
+    network_toggle=StatusToggle(indicators,'Network',lambda:gate.disconnect() if not updating else None)
+    network_toggle.grid(row=0,column=0,sticky='ew',padx=(0,5))
+    receiver_toggle=StatusToggle(indicators,'Receiver',lambda:(gate.disarm() if gate.armed else gate.arm()) if not updating else None)
+    receiver_toggle.grid(row=0,column=1,sticky='ew',padx=(5,0))
     token_card=card(root,'Receiver token · share privately');token_card.pack(fill='x',padx=16,pady=(0,8))
     token_row=ttk.Frame(token_card,style='Card.TFrame');token_row.pack(fill='x')
     token_value=tk.StringVar(value=token)
     entry=ttk.Entry(token_row,textvariable=token_value,state='readonly',show='•');entry.pack(side='left',fill='x',expand=True,padx=(0,10));bind_clipboard(entry)
-    def reveal_token(show):entry.configure(show='' if show else '•')
+    def reveal_token(show):
+        entry.configure(show='' if show else '•')
+        reveal_button.configure(image=button_image(token_row,'eye_off' if show else 'eye'))
     entry.bind('<Enter>',lambda event:reveal_token(True));entry.bind('<Leave>',lambda event:reveal_token(False))
-    reveal_button=Button(token_row,text='Show',tooltip='Reveal token',command=lambda:reveal_token(entry.cget('show')!=''))
+    reveal_button=Button(token_row,text='',icon='eye',tooltip='Show or hide token',style='Icon.TButton',command=lambda:reveal_token(entry.cget('show')!=''))
     reveal_button.pack(side='left',padx=(0,6))
-    notice=tk.StringVar(value='Arming persists until Disarm or Quit.')
+    notice=tk.StringVar(value='Arming persists until you click Receiver: Armed or Quit.')
     qr_window=None
     def copy_token():
         try:
@@ -241,7 +242,7 @@ def run_receiver(commands,instance):
             ttk.Label(window,text='Contains receiver IP, SSH username and token. Keep this code private.',wraplength=320).pack(padx=18,pady=(0,12))
             Button(window,text='Close',command=window.destroy).pack(pady=(0,18))
         except (ValueError,ImportError) as error:messagebox.showerror('Pairing QR',str(error),parent=root)
-    Button(token_row,text='QR',tooltip='Show pairing QR code',command=show_qr).pack(side='left',padx=(6,0))
+    Button(token_row,text='',icon='qr',tooltip='Show pairing QR code',style='Icon.TButton',command=show_qr).pack(side='left',padx=(6,0))
     network=ttk.Frame(root,style='Card.TFrame',padding=10);network.pack(fill='x',padx=16,pady=(0,8))
     ttk.Label(network,textvariable=connection,style='Muted.TLabel',wraplength=650,justify='left').pack(anchor='w')
     sender_summary=tk.StringVar(value='Sender: none connected')
@@ -311,7 +312,7 @@ def run_receiver(commands,instance):
         Button(buttons,text='Save',style='Primary.TButton',command=apply).pack(side='left')
         dialog.grab_set()
     first=root.winfo_children()[0]
-    header(root,'Receiver  /  Keyboard input',[('Settings',settings_dialog),('About',lambda:about(root,update)),('Quit receiver',close)])
+    header(root,f'Receiver | v{version}',[('Settings',settings_dialog),('About',lambda:about(root,update)),('Quit',close)])
     root.winfo_children()[-1].pack_configure(before=first)
     root.update_idletasks()
     compact_height=max(350,root.winfo_reqheight())
@@ -342,11 +343,8 @@ def run_receiver(commands,instance):
         with gate.lock:
             gate.expire()
 
-            state_label.receiver(gate.armed)
-            ssh_light.set(bool(gate.owner))
-            arm_button.state(['disabled'] if gate.armed or updating else ['!disabled'])
-            disarm_button.state(['!disabled'] if gate.armed and not updating else ['disabled'])
-            disconnect_button.state(['!disabled'] if gate.owner and not updating else ['disabled'])
+            network_toggle.set(bool(gate.owner),enabled=bool(gate.owner) and not updating)
+            receiver_toggle.set(gate.armed,enabled=not updating)
             refresh_button.state(['disabled'] if updating else ['!disabled'])
             now=time.monotonic()
             if not updating and now-last_time>=HEARTBEAT_SECONDS:
