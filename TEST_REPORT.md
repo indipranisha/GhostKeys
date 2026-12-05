@@ -7,3 +7,5 @@ Pinned Python application dependencies were scanned with pip-audit, with no know
 Automated checks cover protocol handling, settings, update safeguards, GUI state and launcher behavior relevant to this role. They do not certify every display, peripheral, operating system revision or physical input surface. Network mode requires SSH and a running user-session receiver; it is not a USB or Bluetooth HID device. Linux receiver input requires X11. The macOS applications are source-installed launchers and are not signed or notarized.
 
 The stable release's verification manifest records the exact published commits, checksums and any final limits.
+
+A headless Python 3.11 run intermittently returned a nonzero Launch Services status before its temporary test bundle was registered. The launcher test now retries the same Finder link and requires the fixture process to write its launch marker. The targeted test passed on the local Mac after this change; the final GitHub matrix must also pass before release.

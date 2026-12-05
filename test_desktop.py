@@ -41,7 +41,12 @@ class LauncherTests(unittest.TestCase):
   link=self.locations['desktop']/'GhostKeys Launcher-Test.app';self.assertTrue(link.is_symlink())
   with (link/'Contents/Info.plist').open('rb') as file:info=plistlib.load(file)
   self.assertEqual(info['CFBundleIconFile'],'app.icns')
-  subprocess.run(['open','-n','-W',str(link),'--args','argument with spaces'],check=True,timeout=20)
+  # Launch Services can fail its first registration attempt for a new temp bundle.
+  # The marker, rather than open(1)'s exit code, proves the desktop link ran.
+  for _ in range(3):
+   result=subprocess.run(['open','-n','-W',str(link),'--args','argument with spaces'],capture_output=True,text=True,timeout=20)
+   if self.marker.exists():break
+  self.assertTrue(self.marker.exists(),f'Finder link did not launch: {result.stderr}')
   self.assertEqual(json.loads(self.marker.read_text()),['argument with spaces'])
  def test_windows_shortcut_launches_pythonw(self):
   if sys.platform!='win32' or not Path('app-icon.ico').exists():self.skipTest('Requires Windows role assets')
