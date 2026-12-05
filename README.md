@@ -2,13 +2,13 @@
 
 # GhostKeys — macOS Sender
 
-**Version 2.1.0 candidate.** This is a development branch for a new installation role. It is not a published stable release.
+**Version 2.1.0.** This is the separate macOS sender installation role. The 2.1.0 desktop release also includes macOS and Linux receivers and the Linux sender; it does not include new Android, Windows or iOS builds.
 
 GhostKeys sends pasted text over an authenticated SSH tunnel to a GhostKeys receiver. It preserves spaces and line breaks, offers 1–800 WPM pacing, countdown, fixed or random character pauses, optional corrected typing mistakes, live text highlighting, and acknowledged transfer counts. The Network and Receiver ovals control connection and arming. The receiver must be running and accessible through an SSH server; this sender does not create a USB or Bluetooth keyboard.
 
 ## Install on a Mac
 
-For this unpublished candidate, run `./install.sh` from this checkout. After the role branch is published, install Git and Python 3.11+ with Tk, then run:
+Install Git and Python 3.11+ with Tk, then run:
 
 ```sh
 git clone --branch sender-macos https://github.com/indipranisha/GhostKeys.git GhostKeys-macOS-Sender

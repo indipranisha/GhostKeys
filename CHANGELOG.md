@@ -1,11 +1,11 @@
 # Changelog
 
-## 2.1.0 — Release candidate (unpublished)
+## 2.1.0 — macOS sender desktop release
 
 - Add a separate macOS sender role with SSH transport, Keychain-backed secrets, clickable launcher, Network/Receiver status ovals, matching Lucide icons and 800 WPM validation.
 
 - Update role-specific installation guidance and public-repository setup instructions.
-- Sender features and UI remain unchanged.
+- Preserve the existing sender protocol, acknowledged progress, independent Timing/Humanise options, pause/resume, and stop controls.
 
 ## 2.0.1 — Desktop update discovery
 
