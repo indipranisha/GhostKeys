@@ -1,13 +1,13 @@
 # GhostKeys — iOS sender
 
-**Version 2.1.0 development candidate.** This branch contains the iPhone and iPad sender only. It sends text to a GhostKeys receiver over an authenticated SSH connection. It does not make the phone a Bluetooth or USB keyboard. GhostKeys is open source under Apache 2.0; preserve the attribution in [NOTICE](NOTICE).
+**Version 2.1.1 test candidate.** This branch contains the iPhone and iPad sender only. It sends text to a GhostKeys receiver over an authenticated SSH connection. It does not make the phone a Bluetooth or USB keyboard. GhostKeys is open source under Apache 2.0; preserve the attribution in [NOTICE](NOTICE).
 
 ## Build and install
 
 Requirements: Xcode 26.6, iOS 16 or newer, a reachable receiver with SSH password authentication and TCP forwarding enabled, and the receiver token. Install XcodeGen (`brew install xcodegen`), run `xcodegen generate`, open `GhostKeysSender.xcodeproj`, select your device and signing team, then Build and Run. For a simulator-only build, run:
 
 ```sh
-xcodebuild -project GhostKeysSender.xcodeproj -scheme GhostKeysSender -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+xcodebuild -project GhostKeysSender.xcodeproj -scheme GhostKeysSender -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- build
 ```
 
 Apple device installation requires your own valid signing identity. No signed IPA is provided by this branch.
@@ -22,7 +22,7 @@ The password and token use the device Keychain with the This Device Only accessi
 
 ## Known limits and validation
 
-The iOS simulator build has passed, but device signing, real SSH interoperability, physical-device UI and accessibility tests remain open. Only password authentication is implemented; SSH key authentication and QR import are not in this candidate. A compatible receiver must support `persistent_arming_v2`, `remote_arm`, `transfer_stats_v1` and `corrected_key`. See [TEST_REPORT.md](TEST_REPORT.md). This is not a stable release.
+Simulator and unsigned device-target compilation passed. Native SSH password authentication, pinned-host verification, forwarding, text requests and changed-key rejection passed against an isolated recording fixture. Simulator Keychain persistence and rejected-settings isolation tests passed. Physical-device signing, complete physical receiver interoperability, UI and accessibility acceptance remain open. Only password authentication is implemented; SSH key authentication and QR import are not in this candidate. A compatible receiver must support `persistent_arming_v2`, `remote_arm`, `transfer_stats_v1` and `corrected_key`. See [TEST_REPORT.md](TEST_REPORT.md). This is not a stable release.
 
 ## Documentation
 

@@ -1,4 +1,9 @@
-# 2.1.1
+# 2.1.1 — mobile test updates
+
+- Schedule SSH channel creation on the network event loop with a bounded timeout.
+- Report Keychain save failures and preserve active settings when a draft is rejected.
+- Preserve a valid zero countdown across reload.
+- Add two simulator settings/credential regression tests and a tested simulator installer.
 
 - Add linked creator attribution and installation, usage, known-issue and documentation index guides.
 - Keep mobile candidates separate from validated stable desktop packages.
