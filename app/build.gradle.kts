@@ -17,7 +17,29 @@ android {
     buildFeatures { compose = true; buildConfig = true }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = "17" }
-    buildTypes { release { isMinifyEnabled = false } }
+    buildTypes {
+        getByName("debug") {
+            val preview = providers.gradleProperty("ghostkeysPreview").orNull == "true"
+            buildConfigField("boolean", "IS_PREVIEW", preview.toString())
+            if (preview) {
+                applicationIdSuffix = ".preview"
+                manifestPlaceholders["appLabel"] = "GhostKeys Preview"
+            } else {
+                manifestPlaceholders["appLabel"] = "GhostKeys"
+            }
+        }
+        getByName("release") {
+            isMinifyEnabled = false
+            val preview = providers.gradleProperty("ghostkeysPreview").orNull == "true"
+            buildConfigField("boolean", "IS_PREVIEW", preview.toString())
+            if (preview) {
+                applicationIdSuffix = ".preview"
+                manifestPlaceholders["appLabel"] = "GhostKeys Preview"
+            } else {
+                manifestPlaceholders["appLabel"] = "GhostKeys"
+            }
+        }
+    }
     packaging {
         // Retain the previous APK download size when raising minSdk to 31.
         dex { useLegacyPackaging = true }

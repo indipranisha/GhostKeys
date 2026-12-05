@@ -216,7 +216,7 @@ class MainActivity:ComponentActivity() {
       Column(Modifier.align(Alignment.TopCenter).widthIn(max=840.dp).fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
         Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
             Image(painterResource(R.drawable.ghostkeys_logo),"GhostKeys logo",Modifier.size(40.dp))
-            Column(Modifier.weight(1f).padding(start=8.dp)) { Text("GhostKeys",style=MaterialTheme.typography.titleLarge);Text("Sender | v${BuildConfig.VERSION_NAME}",fontSize=11.sp,color=SenderDesign.Secondary) }
+            Column(Modifier.weight(1f).padding(start=8.dp)) { Text("GhostKeys",style=MaterialTheme.typography.titleLarge);Text("Sender${if(BuildConfig.IS_PREVIEW) " Preview" else ""} | v${BuildConfig.VERSION_NAME}",fontSize=11.sp,color=SenderDesign.Secondary) }
             IconButton(onClick={focusManager.clearFocus();settings=true},enabled=!s.downloading) { Icon(painterResource(R.drawable.icon_settings_vector),"Settings",Modifier.size(28.dp),tint=Color(0xff88949a)) }
             Box {
                 IconButton(onClick={focusManager.clearFocus();about=true}) { Icon(painterResource(R.drawable.icon_about_vector),"About",Modifier.size(28.dp),tint=Color(0xff7952b3)) }
@@ -492,7 +492,7 @@ class MainActivity:ComponentActivity() {
         Text(s.updateStatus,fontSize=12.sp,color=Muted)
         FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
             GButton("Repository",{context.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://github.com/indipranisha/GhostKeys")))})
-            GButton(if(s.update!=null)"Update" else "Check updates",{if(s.update!=null)vm.installUpdate() else vm.checkUpdate(true)},!s.downloading)
+            if(!BuildConfig.IS_PREVIEW) GButton(if(s.update!=null)"Update" else "Check updates",{if(s.update!=null)vm.installUpdate() else vm.checkUpdate(true)},!s.downloading)
         }
     }},confirmButton={})
 }

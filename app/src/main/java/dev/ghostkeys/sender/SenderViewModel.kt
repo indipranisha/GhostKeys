@@ -243,6 +243,10 @@ class SenderViewModel(application: Application): AndroidViewModel(application) {
         checkUpdate()
     }
     fun checkUpdate(force:Boolean=false) {
+        if(BuildConfig.IS_PREVIEW) {
+            mutable.update { it.copy(update=null,updateStatus="Preview build. Install newer previews manually.") }
+            return
+        }
         if(checking || !force && System.currentTimeMillis()<nextCheck)return
         checking=true;nextCheck=System.currentTimeMillis()+60000
         viewModelScope.launch {
