@@ -1,6 +1,6 @@
 # GhostKeys 2.1.0 — sender-windows validation
 
-Native GitHub Windows runner checks on Python 3.11 and 3.13 passed. The final candidate [Actions run](https://github.com/indipranisha/GhostKeys/actions/runs/47539840608) passed the role suite (81 tests, 3 platform skips on Python 3.13), PowerShell script parsing, Python syntax, dependency consistency, and a click-wrapper role installation with a verified 2.1.0 launcher.
+Native GitHub Windows runner checks on Python 3.11 and 3.13 passed. The final candidate [Actions run](https://github.com/indipranisha/GhostKeys/actions/runs/47540630790) passed the role suite (81 tests, 3 platform skips on Python 3.13), PowerShell script parsing, Python syntax, dependency consistency, and a click-wrapper role installation with a verified 2.1.0 launcher.
 
 Pinned application requirements were scanned with pip-audit, which reported no known vulnerabilities at the time of the scan. A redacted gitleaks scan found no secrets in the candidate tree. These scans do not prove zero risk.
 
