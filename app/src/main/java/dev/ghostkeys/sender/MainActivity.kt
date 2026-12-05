@@ -484,7 +484,7 @@ class MainActivity:ComponentActivity() {
         IconButton(onClick=onClose) { Icon(painterResource(R.drawable.action_close),"Close About",Modifier.size(28.dp),tint=Red) }
     }},text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)) {
         Text("Sent text remotely. Effortlessly!")
-        Text("Developer: Progressive Prateek (@indipranisha)",fontSize=12.sp,color=Muted)
+        Row { Text("Created with ❤️ by ",fontSize=12.sp,color=Muted);TextButton(onClick={context.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("http://prateekdubey.in")))}) { Text("Prateek Dubey",fontSize=12.sp) } }
         TextButton(onClick={openDeveloperLinkedIn(context)},modifier=Modifier.fillMaxWidth()) {
             Icon(painterResource(R.drawable.sender_brand_linkedin),null,Modifier.size(18.dp))
             Spacer(Modifier.width(6.dp));Text("Developer on LinkedIn",fontSize=12.sp)
