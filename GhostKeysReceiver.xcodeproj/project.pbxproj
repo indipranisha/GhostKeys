@@ -11,7 +11,9 @@
 		6BD9617B00C671DB54CCA622 /* GhostKeysReceiverApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A42AEEC716C522A6C31C3381 /* GhostKeysReceiverApp.swift */; };
 		93C5661571B239A2DF23F28B /* KeyboardViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5E580C1DB282DDCF3A5A08D /* KeyboardViewController.swift */; };
 		94216A7842FE0B3C7DD8E5A9 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 81AD82AC4CF396284305B0FE /* Assets.xcassets */; };
+		DF04817BC2FCA51434D46E6A /* ReceiverProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = F987897FFA8AA4A8ECB9618F /* ReceiverProtocol.swift */; };
 		F448E2B8954700F473AAC967 /* GhostKeysKeyboard.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 016FBFDA607221EE6F4BEA24 /* GhostKeysKeyboard.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		F85600C731FB2591B7E0EDD7 /* RelayClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C6E9374692C6243204B2159 /* RelayClient.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -43,9 +45,11 @@
 		1874518B1CA16969C6F12E78 /* ghostkeys-logo.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "ghostkeys-logo.png"; sourceTree = "<group>"; };
 		5FCB83C1394560F2FA50F976 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		81AD82AC4CF396284305B0FE /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		9C6E9374692C6243204B2159 /* RelayClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RelayClient.swift; sourceTree = "<group>"; };
 		A42AEEC716C522A6C31C3381 /* GhostKeysReceiverApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GhostKeysReceiverApp.swift; sourceTree = "<group>"; };
 		A5E580C1DB282DDCF3A5A08D /* KeyboardViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardViewController.swift; sourceTree = "<group>"; };
 		DB2DFA857E3AE1B346D9C265 /* GhostKeysReceiver.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = GhostKeysReceiver.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F987897FFA8AA4A8ECB9618F /* ReceiverProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReceiverProtocol.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -73,6 +77,8 @@
 			children = (
 				5FCB83C1394560F2FA50F976 /* Info.plist */,
 				A5E580C1DB282DDCF3A5A08D /* KeyboardViewController.swift */,
+				F987897FFA8AA4A8ECB9618F /* ReceiverProtocol.swift */,
+				9C6E9374692C6243204B2159 /* RelayClient.swift */,
 			);
 			path = KeyboardSources;
 			sourceTree = "<group>";
@@ -183,6 +189,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				93C5661571B239A2DF23F28B /* KeyboardViewController.swift in Sources */,
+				DF04817BC2FCA51434D46E6A /* ReceiverProtocol.swift in Sources */,
+				F85600C731FB2591B7E0EDD7 /* RelayClient.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -5,6 +5,35 @@ final class KeyboardViewController: UIInputViewController {
     private let stack = UIStackView()
     private var shifted = false
     private var numbers = false
+    private let remote = RelayClient()
+    private let receiver = ReceiverProtocol()
+    private let relayStatus = UILabel()
+    private var relayURL: URL?
+    private var relayToken = ""
+    private var remoteEnabled = false
+    private var document: UUID?
+
+    override func viewWillDisappear(_ animated: Bool) {
+        remote.stop(); receiver.stop(); remoteEnabled = false
+        super.viewWillDisappear(animated)
+    }
+    override func textWillChange(_ textInput: UITextInput?) { receiver.session = nil }
+    @objc private func pasteRelay() {
+        guard hasFullAccess else { relayStatus.text = "Enable Full Access in iOS Keyboard settings"; return }
+        guard let text = UIPasteboard.general.string, let data = text.data(using: .utf8),
+              let value = try? JSONSerialization.jsonObject(with: data) as? [String: String],
+              let raw = value["relay_url"], let url = URL(string: raw), url.scheme == "https",
+              let token = value["token"], token.count >= 32 else { relayStatus.text = "Copy relay settings in GhostKeys Receiver first"; return }
+        remote.stop(); receiver.stop(); remoteEnabled = false
+        relayURL = url; relayToken = token
+        relayStatus.text = "Relay configured. Tap Remote to enable."
+    }
+    @objc private func toggleRemote() {
+        if remoteEnabled { remote.stop(); receiver.stop(); remoteEnabled = false; relayStatus.text = "Remote input disabled"; return }
+        guard hasFullAccess, let relayURL else { relayStatus.text = "Enable Full Access, then paste relay settings"; return }
+        remoteEnabled = true
+        remote.start(url: relayURL, token: relayToken)
+    }
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -19,6 +48,21 @@ final class KeyboardViewController: UIInputViewController {
             stack.topAnchor.constraint(equalTo: view.topAnchor, constant: 8),
             stack.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -8)
         ])
+        receiver.insert = { [weak self] text in self?.textDocumentProxy.insertText(text) }
+        receiver.delete = { [weak self] in self?.textDocumentProxy.deleteBackward() }
+        receiver.available = { [weak self] in guard let self else { return false }; return self.remoteEnabled && self.hasFullAccess && self.view.window != nil }
+        remote.handle = { [weak self] path, data in
+            guard let self else { throw NSError(domain: "GhostKeys", code: 1) }
+            if path == "/begin" { self.document = self.textDocumentProxy.documentIdentifier }
+            if path == "/key" || path == "/corrected_key" {
+                guard self.document == self.textDocumentProxy.documentIdentifier else { self.receiver.stop(); throw NSError(domain: "GhostKeys", code: 2, userInfo: [NSLocalizedDescriptionKey:"Target field changed; restart the send"]) }
+            }
+            return try self.receiver.process(path, data)
+        }
+        remote.status = { [weak self] message in
+            self?.relayStatus.text = message
+            if !message.hasPrefix("Relay connected") { self?.receiver.stop(); self?.remoteEnabled = false }
+        }
         renderKeys()
     }
 
@@ -27,6 +71,15 @@ final class KeyboardViewController: UIInputViewController {
             stack.removeArrangedSubview($0)
             $0.removeFromSuperview()
         }
+        let controls = UIStackView(); controls.axis = .horizontal; controls.distribution = .fillEqually
+        let paste = key("Paste relay", id: "pasteRelay", label: "Paste relay settings")
+        paste.addTarget(self, action: #selector(pasteRelay), for: .touchUpInside)
+        let toggle = key("Remote", id: "remote", label: "Enable or disable remote input")
+        toggle.addTarget(self, action: #selector(toggleRemote), for: .touchUpInside)
+        controls.addArrangedSubview(paste); controls.addArrangedSubview(toggle); stack.addArrangedSubview(controls)
+        relayStatus.text = remoteEnabled ? "Relay connected" : "Remote input disabled"
+        relayStatus.font = .systemFont(ofSize: 11); relayStatus.numberOfLines = 2
+        stack.addArrangedSubview(relayStatus)
         let rows = numbers
             ? ["1234567890", "@#$%&-+()/", ".,?!'\""]
             : ["qwertyuiop", "asdfghjkl", "zxcvbnm"]
@@ -79,6 +132,8 @@ final class KeyboardViewController: UIInputViewController {
 
     @objc private func keyPressed(_ sender: UIButton) {
         guard let id = sender.accessibilityIdentifier else { return }
+        if id == "pasteRelay" || id == "remote" { return }
+        receiver.session = nil
         switch id {
         case "shift":
             shifted.toggle()

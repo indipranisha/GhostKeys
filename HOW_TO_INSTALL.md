@@ -1,5 +1,3 @@
-# How to install
+# How To Install
 
-See [README](README.md) for this role’s platform requirements and installation commands. Use the matching role branch. Public source downloads require no GitHub token.
-
-Mobile candidates require the signing and device checks listed in [test results](TEST_REPORT.md). Simulator builds are not installable iPhone distribution packages. Android preview packages install separately from the official app.
+See [transport setup](TRANSPORT_SETUP.md) for installation, Full Access permission, HTTPS/SSH configuration, operation and known issues. The remote transport is implemented and simulator-tested; physical-device acceptance remains open.

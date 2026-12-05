@@ -11,6 +11,10 @@ struct GhostKeysReceiverApp: App {
 
 private struct ReceiverHome: View {
     @State private var sample = ""
+    @State private var relay = ""
+    @State private var token = ""
+    @State private var notice = ""
+
     private let teal = Color(red: 26 / 255, green: 158 / 255, blue: 143 / 255)
 
     var body: some View {
@@ -45,11 +49,19 @@ private struct ReceiverHome: View {
                     }
 
                     card {
-                        Label("Network receiver pending", systemImage: "network.slash")
-                            .font(.headline)
-                        Text("This candidate verifies the iOS custom keyboard and local text insertion. Remote SSH delivery is unavailable until a supported transport and device test are completed.")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                        Label("HTTPS relay settings", systemImage: "network").font(.headline)
+                        TextField("https://relay.example:8766", text: $relay).keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
+                        SecureField("Keyboard relay token", text: $token)
+                        Text("Use a trusted HTTPS certificate. The relay runs on your Mac/Linux SSH host. Enable Full Access for GhostKeys Keyboard, select it in the target field, then tap Paste relay and Remote. Settings stay in keyboard memory only. Typed document content is never read or uploaded.").font(.caption)
+                        Button("Copy relay settings") {
+                            guard let url = URL(string: relay), url.scheme == "https", url.host != nil, token.count >= 32,
+                                  let data = try? JSONSerialization.data(withJSONObject: ["relay_url":relay,"token":token]),
+                                  let text = String(data:data, encoding:.utf8) else { notice = "Enter HTTPS URL and a token of at least 32 characters"; return }
+                            UIPasteboard.general.setItems([["public.utf8-plain-text":text]], options: [.localOnly:true,.expirationDate:Date().addingTimeInterval(120)])
+                            notice = "Copied privately for 2 minutes. Paste only into GhostKeys Keyboard."
+                        }
+                        Text(notice).font(.caption)
+
                     }
                     HStack { Text("Created with ❤️ by"); Link("Prateek Dubey", destination: URL(string: "http://prateekdubey.in")!) }
                     Text("GhostKeys - Sent text remotely. Effortlessly!")
