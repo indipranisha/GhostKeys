@@ -1,8 +1,10 @@
 # GhostKeys — Android verification coverage
 
-## Android Sender 2.0.1 redesign
+## Android Sender 2.1.0 candidate
 
-See [REDESIGN_QA.md](REDESIGN_QA.md) for the current Android 12+ working-copy implementation, executed checks, measured baseline comparison and remaining limits. The implementation began as an unreleased 2.0.0 working copy and is being advanced to 2.0.1 for a production-signed in-app update. See the new release evidence for exact 2.0.1 results. The results below describe the unchanged historical published release, not validation of this working copy.
+The [exact-source GitHub Actions run](https://github.com/indipranisha/GhostKeys/actions/runs/47539565802) passed JVM tests, lint, debug/release assembly, instrumentation package assembly, and device tests on Android 12/API 31, Android 15/API 35 and Android 16/API 36 emulators. The release APK from this source gate is unsigned. Existing Bluetooth HID behavior cannot be certified on an emulator; physical pairing and repeated-session testing remain open. The production signing key used for prior official APKs is not available in this workspace, so an in-app upgrade artifact has not been published. Do not install a debug APK over the official app.
+
+See [REDESIGN_QA.md](REDESIGN_QA.md) for the UI and resource assessment. This branch remains a candidate until signed upgrade and applicable physical-device gates pass.
 
 ## Historical published 2.0.0 verification
 
