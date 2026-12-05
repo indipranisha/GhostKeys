@@ -225,7 +225,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 2001000;
+				CURRENT_PROJECT_VERSION = 2001001;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "GhostKeys Sender";
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "GhostKeys connects to the receiver over your local network through SSH.";
@@ -248,7 +248,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 2001000;
+				CURRENT_PROJECT_VERSION = 2001001;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "GhostKeys Sender";
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "GhostKeys connects to the receiver over your local network through SSH.";
