@@ -7,6 +7,8 @@ if errorlevel 1 (
   echo Install Git from git-scm.com, then run this installer again.
   goto failed
 )
+if not exist "%LOCALAPPDATA%\GhostKeys\Sources" mkdir "%LOCALAPPDATA%\GhostKeys\Sources"
+if errorlevel 1 goto failed
 set "GHOSTKEYS_SOURCE=%LOCALAPPDATA%\GhostKeys\Sources\sender-windows"
 if exist "%GHOSTKEYS_SOURCE%" (
   if not exist "%GHOSTKEYS_SOURCE%\.git" (
