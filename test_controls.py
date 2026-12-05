@@ -1,5 +1,6 @@
 """Sender UI behavior with real Tk and a fake authenticated receiver."""
 import queue
+import os
 import threading
 import time
 import tkinter as tk
@@ -122,6 +123,7 @@ class SenderControlTests(unittest.TestCase):
   self.assertNotIn('Disconnected',self.app.connection.get())
   self.assertEqual(self.app.receiver_toggle.cget('style').endswith('Status.Grey.TButton'),True)
 
+ @unittest.skipIf(os.environ.get('GITHUB_ACTIONS') == 'true', 'macOS CI runner has no interactive pasteboard; run this native clipboard test on a desktop')
  def test_live_counts_cover_edits_paste_undo_clear_and_unicode(self):
   from ui import clipboard
   self.assertEqual(self.app.text_count.get(),'Words: 0  ·  Characters: 0')
