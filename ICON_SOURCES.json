@@ -29,5 +29,28 @@
     "source": "ghostkeys-logo.svg",
     "project": "https://superdesign.dev/teams/1b3e3ec2-3273-41d6-8bea-3557b493c8f9/projects/c97dd16d-e0a6-4c80-ae53-986f1284008d",
     "draft": "abd9d482-0fbc-45ac-ae1b-974277c16fad"
+  },
+  "receiver_lucide": {
+    "repository": "lucide-icons/lucide",
+    "revision": "2f44fd7ca3943a86f73de4416ab316c8261eb232",
+    "bundled": "lucide_icons.py",
+    "rendered_size_px": 28,
+    "icons": {
+      "connect": "plug",
+      "disconnect": "unplug",
+      "arm": "shield-check",
+      "disarm": "shield-x",
+      "settings": "settings",
+      "about": "info",
+      "quit": "power",
+      "copy": "copy",
+      "update": "refresh-cw",
+      "qr": "qr-code",
+      "eye": "eye",
+      "eye_off": "eye-off",
+      "minimize": "minimize-2",
+      "save": "save",
+      "cancel": "x"
+    }
   }
 }

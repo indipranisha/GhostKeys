@@ -165,3 +165,7 @@ Versions use Semantic Versioning. Before 1.0, a minor release may change the net
 ## 0.8.0
 
 - Initial separate Windows/Linux senders and macOS/Windows/Linux receivers over an SSH-forwarded loopback protocol.
+
+## 2.1.0 candidate local icon/status update
+
+- Use matching Lucide receiver controls, smooth Network/Receiver status ovals, icon-only QR/eye controls and current version in the header.

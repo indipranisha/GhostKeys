@@ -22,16 +22,17 @@ class Button(_Button):
     def __init__(self,master=None,**kwargs):
         tooltip=kwargs.pop('tooltip',None) or kwargs.get('text','')
         icon=kwargs.pop('icon',None)
+        corner_radius=kwargs.pop('corner_radius',BUTTON_CORNER_RADIUS)
         if icon:kwargs['image']=button_image(master,icon)
         name=_ICON_NAMES.get(kwargs.get('text'))
         if name and 'image' not in kwargs:
             kwargs['image']=button_image(master,name);kwargs['compound']='left'
         super().__init__(master,**kwargs)
-        self.configure(style=rounded_button_style(self.master,str(self.cget('style') or 'TButton')))
+        self.configure(style=rounded_button_style(self.master,str(self.cget('style') or 'TButton'),corner_radius))
         self.tooltip=ToolTip(self,tooltip)
 
-def rounded_button_style(parent,base_style):
-    """Retain ttk button behavior and palette with a fixed 4px corner radius."""
+def rounded_button_style(parent,base_style,radius=BUTTON_CORNER_RADIUS):
+    """Retain ttk button behavior and palette with the requested corner radius."""
     import base64
     from io import BytesIO
     from PIL import Image,ImageDraw
@@ -52,17 +53,21 @@ def rounded_button_style(parent,base_style):
                         photo.name=None
             cache.clear()
         owner.bind('<Destroy>',dispose,add='+')
-    key=(base_style,backdrop)
+    key=(base_style,backdrop,radius)
     if key in cache:return cache[key][0]
     name='RoundedButton'+str(next(_button_style_ids))+'.'+base_style
     element=name+'.face';photos=[]
     def rgba(color):return tuple(channel//257 for channel in parent.winfo_rgb(color))+(255,)
+    # Keep the oval's 20 px endcaps intact; only its centre may stretch.
+    width,height,border=(64,44,20) if radius>=12 else (32,28,8)
+    scale=4
     for state in ((),('active',),('pressed',),('disabled',)):
-        image=Image.new('RGBA',(96,96),rgba(backdrop));draw=ImageDraw.Draw(image)
-        draw.rounded_rectangle((0,0,95,95),radius=BUTTON_CORNER_RADIUS*4,fill=rgba(style.lookup(base_style,'background',state)))
-        data=BytesIO();image.resize((24,24),Image.Resampling.LANCZOS).save(data,format='PNG')
+        image=Image.new('RGBA',(width*scale,height*scale),rgba(backdrop));draw=ImageDraw.Draw(image)
+        draw.rounded_rectangle((0,0,width*scale-1,height*scale-1),radius=radius*scale,
+                               fill=rgba(style.lookup(base_style,'background',state)))
+        data=BytesIO();image.resize((width,height),Image.Resampling.LANCZOS).save(data,format='PNG')
         photos.append(tk.PhotoImage(master=owner,data=base64.b64encode(data.getvalue())))
-    style.element_create(element,'image',photos[0],('disabled',photos[3]),('pressed',photos[2]),('active',photos[1]),border=6,padding=0,width=0,height=0,sticky='nswe')
+    style.element_create(element,'image',photos[0],('disabled',photos[3]),('pressed',photos[2]),('active',photos[1]),border=border,padding=0,width=0,height=0,sticky='nswe')
     style.layout(name,[(element,{'sticky':'nswe','children':[
         ('Button.focus',{'sticky':'nswe','children':[
             ('Button.padding',{'sticky':'nswe','children':[
@@ -232,6 +237,11 @@ def theme(root):
     style.configure('Danger.TButton',foreground='#a02332',background='#fff0ef')
     style.configure('Compact.TButton',padding=(7,3),font=('TkDefaultFont',9),width=0)
     style.configure('Icon.TButton',padding=(5,4),width=0)
+    for name,foreground,background in [('Green','#11633f','#e4f4e9'),('Red','#9d2434','#fdecef')]:
+        key=f'Status.{name}.TButton'
+        style.configure(key,foreground=foreground,background=background,padding=(12,8),font=('TkDefaultFont',10,'bold'))
+        style.map(key,foreground=[('disabled',foreground),('!disabled',foreground)],
+                  background=[('disabled',background),('pressed',background),('active',background)])
     for name,foreground,background in [('Green','#11633f','#e4f4e9'),('Red','#9d2434','#fdecef'),('Grey','#52616b','#e9eef1')]:
         style.configure(f'Tag.{name}.TLabel',foreground=foreground,background=background,padding=(8,4),font=('TkDefaultFont',10,'bold'))
     style.configure('TEntry',padding=3,fieldbackground='white')
@@ -284,7 +294,7 @@ def about(root,on_update=None):
             except tk.TclError:pass
             dialog._about_logo.name=None
     dialog.bind('<Destroy>',dispose,add='+')
-    ttk.Label(box,text='GhostKeys - Send text over SSH. Watch it type.').pack(anchor='w',pady=(12,6))
+    ttk.Label(box,text='GhostKeys - Sent text remotely. Effortlessly!').pack(anchor='w',pady=(12,6))
     ttk.Label(box,text=f'Developer: {DEVELOPER}',style='Muted.TLabel').pack(anchor='w',pady=(0,12))
     status=getattr(root,'_update_status',None)
     if status is not None:ttk.Label(box,textvariable=status,style='Muted.TLabel',wraplength=430).pack(anchor='w',pady=(0,10))
@@ -361,6 +371,23 @@ class ConnectionLight(ttk.Frame):
         self.label=StatusTag(self,text='SSH: Disconnected',style='Tag.Red.TLabel');self.label.pack(side='left')
     def set(self,connected):
         self.label.configure(text='SSH: '+('Connected' if connected else 'Disconnected'),style='Tag.'+('Green' if connected else 'Red')+'.TLabel')
+
+class StatusToggle(Button):
+    """Android-style status oval; the network side can only disconnect an existing peer."""
+    def __init__(self,parent,kind,command):
+        self.kind=kind
+        tooltip='Disconnect the connected sender' if kind=='Network' else 'Arm or disarm receiver'
+        super().__init__(parent,text='',tooltip=tooltip,command=command,style='Status.Red.TButton',corner_radius=20)
+        self.set(False)
+    def set(self,active,enabled=True):
+        if getattr(self,'_last_state',None)==(active,enabled):return
+        self._last_state=(active,enabled)
+        state=('Connected' if active else 'Disconnected') if self.kind=='Network' else ('Armed' if active else 'Disarmed')
+        icon=('connect' if active else 'disconnect') if self.kind=='Network' else ('arm' if active else 'disarm')
+        color='Green' if active else 'Red'
+        self.configure(text=f'{self.kind}: {state}',image=button_image(self,icon),compound='left',
+                       style=rounded_button_style(self.master,f'Status.{color}.TButton',20))
+        self.state(['!disabled'] if enabled else ['disabled'])
 
 def show_window(root):
     root.deiconify();root.state('normal');root.lift()
