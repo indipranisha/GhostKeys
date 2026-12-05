@@ -49,7 +49,7 @@ jobs:
           test "$(cat "$HOME/.local/share/ssh-hid-keyboard/VERSION")" = 2.1.1
       - uses: actions/checkout@v7
         with:
-          ref: work/receiver-linux-2.1.1
+          ref: receiver-linux
           path: receiver-source
       - name: Modern OpenSSH password, encrypted key and host trust acceptance
         shell: bash
