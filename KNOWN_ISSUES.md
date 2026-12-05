@@ -1,5 +1,11 @@
-# Known issues
+# iOS sender known issues
 
-See [test results](TEST_REPORT.md) for measured coverage, skips and remaining checks. Network mode requires a reachable SSH service; hotspot client isolation can prevent connections. macOS requires Accessibility permission; Linux input requires X11. Tokens must remain private.
+- Physical iPhone installation and complete physical receiver interoperability remain unverified. Device distribution needs Apple signing/provisioning.
+- The simulator app has test-only Keychain entitlements; device builds use the normal signing team. Failed secret saves now show an error.
+- Current authentication is password-based; private-key and keyboard-interactive authentication are not implemented in this candidate. Do not weaken a server policy to accommodate the test app.
+- The trusted host public key must be a supported Ed25519/ECDSA key verified through a trusted source. Changed keys are rejected.
+- This build provides Network sending, not Bluetooth HID sending.
+- Test packages are installed manually; the About update link opens GitHub rather than silently replacing an iOS app.
+- High-WPM throughput, long-duration battery, extensive font/device matrices and physical lifecycle behaviour are not certified.
 
-Android official updates need the original signing identity. Physical Bluetooth tests and phone interoperability remain open. iOS needs Apple signing for device distribution; the receiver keyboard prototype has no network transport. These builds are not included as stable mobile binaries.
+[Installation](TEST_BUILD_INSTALL.md) · [Test evidence](TEST_REPORT.md).

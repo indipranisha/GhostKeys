@@ -1,5 +1,3 @@
-# How to use
+# Use iOS sender
 
-Start the receiver and configure its input permission. Keep the token private. Start the sender, enter the receiver address, SSH username and credentials, verify the SSH host key, and connect. Arm the receiver, focus the destination field, paste text into the sender and start typing. Pause or stop before changing the destination. See [README](README.md) for role-specific controls and limitations.
-
-This mobile role remains a candidate; consult [test results](TEST_REPORT.md) before attempting remote use. iOS receiver remote delivery is not implemented.
+Open Settings. Enter the receiver SSH host, SSH port, username/password, receiver port and current receiver token. Paste the complete trusted OpenSSH host public-key line, verified through a trusted channel; a fingerprint alone is not the key. Save, connect using the Network control, arm the receiver, enter text and set typing preferences. Focus the destination on the receiver before Send. On a connection/acknowledgement error, review the text before restarting. The current test sender supports SSH password authentication and supported Ed25519/ECDSA host keys. [Test installation](TEST_BUILD_INSTALL.md).
