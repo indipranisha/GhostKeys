@@ -28,7 +28,7 @@ jobs:
         shell: bash
         run: |
           python -m pip check
-          python -m pip list --format=json > python-environment.json
+          python -m pip list --format=json > "$RUNNER_TEMP/python-environment.json"
       - name: Parse installer shell scripts
         shell: bash
         run: for file in *.sh; do bash -n "$file"; done
@@ -39,7 +39,7 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          xvfb-run -a python -m unittest discover -v 2>&1 | tee test-results.txt
+          xvfb-run -a python -m unittest discover -v 2>&1 | tee "$RUNNER_TEMP/test-results.txt"
       - name: Install sender and verify launcher
         if: matrix.python == '3.13'
         run: |
@@ -61,7 +61,7 @@ jobs:
         with:
           name: sender-linux-test-results-${{ matrix.python }}
           path: |
-            test-results.txt
-            python-environment.json
+            ${{ runner.temp }}/test-results.txt
+            ${{ runner.temp }}/python-environment.json
             /tmp/gk-ssh/receiver.log
             /tmp/gk-ssh/sshd.log
