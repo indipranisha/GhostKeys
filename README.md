@@ -12,7 +12,7 @@ This branch contains only the Android receiver. Version 2.1.0 is an **unreleased
 4. Install and configure a separate SSH server on the phone. Confirm it accepts connections from the sender over the same trusted network and forwards `127.0.0.1:8765` on the phone through SSH. The Android receiver is bound to loopback only.
 5. In the sender, enter the phone's network address, the SSH server's username and port, and the receiver token displayed in GhostKeys Receiver. Keep the token private. Arm the receiver, focus a supported text field, and start sending.
 
-The receiver port can be changed in the app while its keyboard service is stopped. Reselect the GhostKeys keyboard to restart the listener on the saved port. Refreshing the token disconnects the current sender. Arming persists after a sender disconnect and ends only on manual disarm or when the keyboard service is stopped.
+The receiver port can be changed in the app while its keyboard service is stopped. Reselect the GhostKeys keyboard to restart the listener on the saved port. Refreshing the token disconnects the current sender. Arming persists after a sender disconnect and keyboard focus changes; it ends on manual disarm or when Android ends the app process.
 
 ## Limits and security
 
@@ -24,6 +24,6 @@ The receiver port can be changed in the app while its keyboard service is stoppe
 
 ## Candidate status
 
-The debug APK compiles locally. Device pairing, end-to-end typing, Android 12 compatibility, visual usability and signed upgrade have **not yet been verified**. Do not publish this branch as a stable release until the gates in [RELEASE_WORKFLOW.md](RELEASE_WORKFLOW.md) pass.
+The debug and unsigned release APKs compile locally. An Android 15 emulator test verified token controls, typing, Space, Return and corrected-key behavior through a local forward. Actual SSH interoperability on a phone, Android 12 compatibility, broader usability and signed upgrade have **not yet been verified**. See [TEST_REPORT.md](TEST_REPORT.md). Do not publish this branch as a stable release until the gates in [RELEASE_WORKFLOW.md](RELEASE_WORKFLOW.md) pass.
 
 GhostKeys is licensed under Apache 2.0. Developer: Prateek Dubey. Repository: [indipranisha/GhostKeys](https://github.com/indipranisha/GhostKeys).

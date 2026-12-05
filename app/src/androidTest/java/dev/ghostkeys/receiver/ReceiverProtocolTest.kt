@@ -20,11 +20,14 @@ class ReceiverProtocolTest {
         assertTrue(reply.getJSONArray("features").toString().contains("persistent_arming_v2"))
         assertFails { ReceiverRuntime.process("/connect", "Bearer $old", second) }
         assertFalse(ReceiverRuntime.armed())
-        assertFails { ReceiverRuntime.process("/arm", "Bearer $old", first) }
+        ReceiverRuntime.process("/arm", "Bearer $old", first)
+        assertTrue(ReceiverRuntime.armed())
         assertTrue(ReceiverRuntime.rotateToken(context))
         assertNotEquals(old, ReceiverRuntime.token())
         assertFails { ReceiverRuntime.process("/heartbeat", "Bearer $old", first) }
         assertFalse(ReceiverRuntime.connected())
+        assertTrue(ReceiverRuntime.armed())
+        ReceiverRuntime.disarm()
     }
 
     private fun assertFails(block: () -> Unit) {

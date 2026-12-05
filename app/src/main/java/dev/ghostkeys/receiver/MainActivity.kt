@@ -4,112 +4,206 @@ import android.app.Activity
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
 import android.text.InputType
-import android.text.method.PasswordTransformationMethod
 import android.view.Gravity
 import android.view.ViewGroup
+import android.view.inputmethod.InputMethodManager
 import android.widget.Button
 import android.widget.EditText
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
-import android.view.inputmethod.InputMethodManager
 
 class MainActivity : Activity() {
     private val clock = Handler(Looper.getMainLooper())
+    private lateinit var networkTag: TextView
+    private lateinit var receiverTag: TextView
     private lateinit var status: TextView
     private lateinit var transfer: TextView
-    private lateinit var token: EditText
+    private lateinit var token: TextView
     private lateinit var arm: Button
+    private var tokenVisible = false
+    private val teal = Color.parseColor("#1A9E8F")
+    private val ink = Color.parseColor("#253C3A")
+    private val muted = Color.parseColor("#617571")
+    private val page = Color.parseColor("#F0F4F3")
+    private val green = Color.parseColor("#167451")
+    private val red = Color.parseColor("#B53A36")
+    private val gray = Color.parseColor("#737B80")
     private val refresh = object : Runnable {
         override fun run() {
-            status.text = "Network: ${if (ReceiverRuntime.connected()) "Connected" else "Disconnected"}  ·  Receiver: ${if (ReceiverRuntime.listening()) "Available" else "Unavailable"}\n${ReceiverRuntime.status()}"
-            transfer.text = "Transferred: ${ReceiverRuntime.transfer()}"
+            setTag(networkTag, "Network: ${if (ReceiverRuntime.connected()) "Connected" else "Disconnected"}", ReceiverRuntime.connected())
+            val available = ReceiverRuntime.listening()
+            setTag(receiverTag, "Receiver: ${if (available) { if (ReceiverRuntime.armed()) "Armed" else "Disarmed" } else "Unavailable"}", available && ReceiverRuntime.armed(), available)
+            status.text = ReceiverRuntime.status()
+            transfer.text = "${ReceiverRuntime.transfer()} acknowledged"
             arm.text = if (ReceiverRuntime.armed()) "Disarm receiver" else "Arm receiver"
-            arm.isEnabled = ReceiverRuntime.listening()
+            styleButton(arm, if (ReceiverRuntime.armed()) gray else teal)
             clock.postDelayed(this, 1_000)
         }
     }
 
     private val Int.dp: Int get() = (this * resources.displayMetrics.density).toInt()
-    private fun label(text: String, size: Float = 14f): TextView = TextView(this).apply {
+    private fun background(fill: Int, border: Int? = null, radius: Int = 12) = GradientDrawable().apply {
+        setColor(fill)
+        cornerRadius = radius.dp.toFloat()
+        if (border != null) setStroke(1.dp, border)
+    }
+    private fun label(text: String, size: Float = 14f, color: Int = ink): TextView = TextView(this).apply {
         this.text = text
         textSize = size
-        setPadding(0, 8.dp, 0, 8.dp)
+        setTextColor(color)
+        includeFontPadding = false
     }
-    private fun button(text: String, action: () -> Unit): Button = Button(this).apply {
+    private fun button(text: String, fill: Int = teal, action: () -> Unit): Button = Button(this).apply {
         this.text = text
+        setAllCaps(false)
+        minHeight = 48.dp
+        styleButton(this, fill)
         setOnClickListener { action() }
     }
+    private fun styleButton(button: Button, fill: Int) {
+        button.background = background(fill, radius = 8)
+        button.setTextColor(Color.WHITE)
+        button.textSize = 14f
+        button.setTypeface(null, Typeface.BOLD)
+    }
     private fun notify(message: String) = Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+    private fun card(parent: LinearLayout): LinearLayout = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(14.dp, 14.dp, 14.dp, 14.dp)
+        background = background(Color.WHITE, Color.parseColor("#E0E0E0"), 14)
+        val margins = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        margins.bottomMargin = 10.dp
+        parent.addView(this, margins)
+    }
+    private fun row(parent: LinearLayout): LinearLayout = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        parent.addView(this, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+    }
+    private fun addWeighted(row: LinearLayout, view: android.view.View, left: Int = 0, right: Int = 0) {
+        val params = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        params.setMargins(left.dp, 0, right.dp, 0)
+        row.addView(view, params)
+    }
+    private fun setTag(tag: TextView, text: String, active: Boolean, available: Boolean = true) {
+        val foreground = if (!available) gray else if (active) green else red
+        val fill = if (!available) Color.parseColor("#F5F5F5") else if (active) Color.parseColor("#EAF7F0") else Color.parseColor("#FFF1F0")
+        tag.text = text
+        tag.setTextColor(foreground)
+        tag.background = background(fill, foreground, 20)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         ReceiverRuntime.initialize(this)
+        window.statusBarColor = page
+        window.navigationBarColor = page
+        window.decorView.systemUiVisibility = android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         val column = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(20.dp, 16.dp, 20.dp, 24.dp)
+            setPadding(16.dp, 16.dp, 16.dp, 24.dp)
+            setBackgroundColor(page)
         }
-        val scroll = ScrollView(this).apply { addView(column) }
-        setContentView(scroll)
-        column.addView(label("GhostKeys", 27f))
-        column.addView(label("Receiver | v2.1.0", 15f))
-        status = label("")
-        column.addView(status)
+        setContentView(ScrollView(this).apply { addView(column) })
+
+        val header = row(column)
+        header.gravity = Gravity.CENTER_VERTICAL
+        header.addView(ImageView(this).apply {
+            setImageResource(R.drawable.ghostkeys_logo)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            contentDescription = "GhostKeys logo"
+        }, LinearLayout.LayoutParams(54.dp, 54.dp))
+        val heading = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(10.dp, 0, 0, 0) }
+        heading.addView(label("GhostKeys", 24f, ink).apply { setTypeface(null, Typeface.BOLD) })
+        heading.addView(label("Receiver | v2.1.0", 12f, muted))
+        header.addView(heading)
+        column.addView(label("", 1f), LinearLayout.LayoutParams(1, 10.dp))
+
+        val stateCard = card(column)
+        val chips = row(stateCard)
+        networkTag = label("Network: Disconnected", 12f).apply { gravity = Gravity.CENTER; setPadding(8.dp, 10.dp, 8.dp, 10.dp) }
+        receiverTag = label("Receiver: Unavailable", 12f).apply { gravity = Gravity.CENTER; setPadding(8.dp, 10.dp, 8.dp, 10.dp) }
+        addWeighted(chips, networkTag, right = 4)
+        addWeighted(chips, receiverTag, left = 4)
+        status = label("", 12f, muted)
+        stateCard.addView(status, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = 10.dp })
+        val actions = row(stateCard)
         arm = button("Arm receiver") {
             try { if (ReceiverRuntime.armed()) ReceiverRuntime.disarm() else ReceiverRuntime.arm() }
             catch (error: Exception) { notify(error.message ?: "Could not change receiver state") }
         }
-        column.addView(arm)
-        column.addView(button("Disconnect sender") { ReceiverRuntime.disconnect(); notify("Sender disconnected") })
-        transfer = label("")
-        column.addView(transfer)
-        column.addView(label("Private receiver token"))
-        token = EditText(this).apply {
-            setText(ReceiverRuntime.token())
-            transformationMethod = PasswordTransformationMethod.getInstance()
-            isSingleLine = true
-            isFocusable = false
+        addWeighted(actions, arm, right = 4)
+        addWeighted(actions, button("Disconnect", gray) { ReceiverRuntime.disconnect(); notify("Sender disconnected") }, left = 4)
+        transfer = label("", 12f, muted)
+        stateCard.addView(transfer, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = 10.dp })
+
+        val tokenCard = card(column)
+        tokenCard.addView(label("Receiver token · share privately", 14f).apply { setTypeface(null, Typeface.BOLD) })
+        token = label("••••••••••••••••••••••••••••••••", 16f, ink).apply {
+            contentDescription = "Receiver token hidden"
+            setPadding(0, 12.dp, 0, 10.dp)
         }
-        column.addView(token)
-        val tokenButtons = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        tokenButtons.addView(button("Show") {
-            token.transformationMethod = if (token.transformationMethod == null) PasswordTransformationMethod.getInstance() else null
-        }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        tokenButtons.addView(button("Copy") {
+        tokenCard.addView(token)
+        val tokenButtons = row(tokenCard)
+        addWeighted(tokenButtons, button("Show", gray) {
+            tokenVisible = !tokenVisible
+            token.text = if (tokenVisible) ReceiverRuntime.token() else "••••••••••••••••••••••••••••••••"
+            token.contentDescription = if (tokenVisible) "Receiver token visible" else "Receiver token hidden"
+        }, right = 3)
+        addWeighted(tokenButtons, button("Copy", teal) {
             (getSystemService(CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("GhostKeys receiver token", ReceiverRuntime.token()))
             notify("Token copied")
-        }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        tokenButtons.addView(button("Refresh") {
+        }, left = 3, right = 3)
+        addWeighted(tokenButtons, button("Refresh", gray) {
             if (ReceiverRuntime.rotateToken(this)) {
-                token.setText(ReceiverRuntime.token())
+                tokenVisible = false
+                token.text = "••••••••••••••••••••••••••••••••"
+                token.contentDescription = "Receiver token hidden"
                 notify("Token refreshed; reconnect the sender")
             } else notify("Token could not be saved")
-        }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        column.addView(tokenButtons)
-        column.addView(label("Local receiver port"))
+        }, left = 3)
+
+        val settingsCard = card(column)
+        settingsCard.addView(label("Local receiver port", 14f).apply { setTypeface(null, Typeface.BOLD) })
         val port = EditText(this).apply {
             inputType = InputType.TYPE_CLASS_NUMBER
             setText(ReceiverRuntime.port().toString())
+            textSize = 15f
+            setSingleLine(true)
         }
-        column.addView(port)
-        column.addView(button("Save port") {
+        settingsCard.addView(port)
+        settingsCard.addView(button("Save port") {
             val parsed = port.text.toString().toIntOrNull()
-            if (parsed != null && ReceiverRuntime.setPort(this, parsed)) notify("Port saved. Reselect GhostKeys keyboard to restart the listener.")
+            if (parsed != null && ReceiverRuntime.setPort(this, parsed)) notify("Port saved. Reselect the keyboard to restart the listener.")
             else notify("Use port 1024–65535. Stop the keyboard before changing its port.")
         })
-        column.addView(label("Enable GhostKeys in Android keyboard settings, select it as the active keyboard, then focus the destination text field. Install and configure a separate SSH server on this phone to forward to 127.0.0.1:${ReceiverRuntime.port()}."))
-        column.addView(button("Enable keyboard") { startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)) })
-        column.addView(button("Choose keyboard") {
-            (getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager).showInputMethodPicker()
-        })
+
+        val guideCard = card(column)
+        guideCard.addView(label("Set up keyboard", 14f).apply { setTypeface(null, Typeface.BOLD) })
+        guideCard.addView(label("Enable GhostKeys, choose it as the active keyboard, then focus a text field. A separate SSH server on this phone must forward to 127.0.0.1:${ReceiverRuntime.port()}.", 12f, muted).apply { setPadding(0, 8.dp, 0, 10.dp) })
+        val setup = row(guideCard)
+        addWeighted(setup, button("Enable", gray) { startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)) }, right = 4)
+        addWeighted(setup, button("Choose", teal) { (getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager).showInputMethodPicker() }, left = 4)
     }
 
     override fun onResume() { super.onResume(); clock.post(refresh) }
-    override fun onPause() { clock.removeCallbacks(refresh); super.onPause() }
+    override fun onPause() {
+        clock.removeCallbacks(refresh)
+        tokenVisible = false
+        if (::token.isInitialized) {
+            token.text = "••••••••••••••••••••••••••••••••"
+            token.contentDescription = "Receiver token hidden"
+        }
+        super.onPause()
+    }
 }

@@ -119,13 +119,12 @@ object ReceiverRuntime {
         listener?.close()
         listener = null
         keyboard = null
-        disarm()
+        endSession()
         disconnect()
         status = "Select GhostKeys as the active keyboard to start the receiver."
     }
 
     fun arm() = synchronized(lock) {
-        if (keyboard == null || listener?.isClosed != false) throw IllegalStateException("Receiver keyboard unavailable")
         if (!armed) { armed = true; stateRevision++ }
     }
 
