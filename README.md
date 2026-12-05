@@ -28,3 +28,9 @@ Apple does not permit a custom keyboard in every context, including secure passw
 - No finished app icon or App Store packaging.
 
 The source is [Apache 2.0 licensed](LICENSE). See [test evidence](TEST_REPORT.md) and the [GhostKeys repository](https://github.com/indipranisha/GhostKeys).
+
+## Documentation
+
+[All guides](DOCUMENTATION.md) · [Install](HOW_TO_INSTALL.md) · [Use](HOW_TO_USE.md) · [Known issues](KNOWN_ISSUES.md)
+
+Created with ❤️ by [Prateek Dubey](http://prateekdubey.in).

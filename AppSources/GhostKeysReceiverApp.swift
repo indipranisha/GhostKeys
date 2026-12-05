@@ -25,7 +25,7 @@ private struct ReceiverHome: View {
                             .accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 3) {
                             Text("GhostKeys").font(.title2.bold())
-                            Text("Receiver | v2.1.0").foregroundStyle(.secondary)
+                            Text("Receiver | v2.1.1").foregroundStyle(.secondary)
                         }
                     }
                     .padding(.bottom, 4)
@@ -51,6 +51,7 @@ private struct ReceiverHome: View {
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                     }
+                    HStack { Text("Created with ❤️ by"); Link("Prateek Dubey", destination: URL(string: "http://prateekdubey.in")!) }
                     Text("GhostKeys - Sent text remotely. Effortlessly!")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
