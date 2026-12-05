@@ -9,7 +9,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
@@ -40,6 +40,12 @@ jobs:
         run: |
           set -o pipefail
           xvfb-run -a python -m unittest discover -v 2>&1 | tee test-results.txt
+      - name: Install sender and verify launcher
+        if: matrix.python == '3.13'
+        run: |
+          ./install.sh
+          test -x "$HOME/.local/bin/ssh-hid-keyboard"
+          test "$(cat "$HOME/.local/share/ssh-hid-keyboard/VERSION")" = 2.1.0
       - uses: actions/checkout@v7
         with:
           ref: work/receiver-linux-2.1.0
