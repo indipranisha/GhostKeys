@@ -1,3 +1,11 @@
+# 2.2.2 — Android UI / naming review build (not a stable release)
+
+- Make the full connection/arming ovals the controls, with no nested switches; replace SSH Start/Stop buttons with one oval beside Built-in SSH.
+- Add offline private pairing QR in the exact existing v1 sender schema: IP, SSH username and token only. The password is never encoded; ports remain manual.
+- Reduce token action faces by exactly 15% and glyphs to 85% of the intended size while preserving 48dp hit targets.
+- Match Android Sender About structure and action assets; creator attribution is a hyperlink, not a button.
+- Confirm role-specific installed app names across all ten canonical branches; Android Sender's regular label becomes GhostKeys Sender.
+
 # 2.2.1 — Android receiver UI review build (not yet a stable release)
 
 - Reuse Mac receiver navy/teal palette, pale action buttons, 4dp button corners, logo and the same pinned Lucide icon family as crisp Android vector drawables.

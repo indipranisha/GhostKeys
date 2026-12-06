@@ -12,8 +12,8 @@ android {
         manifestPlaceholders["appLabel"] = if (receiverPreview) "GhostKeys Receiver Preview" else "GhostKeys Receiver"
         minSdk = 31
         targetSdk = 36
-        versionCode = 2002001
-        versionName = "2.2.1"
+        versionCode = 2002002
+        versionName = "2.2.2"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildFeatures { buildConfig = true }
@@ -29,6 +29,7 @@ android {
     testOptions { unitTests.isReturnDefaultValues = true }
 }
 dependencies {
+    implementation("com.google.zxing:core:3.5.4")
     implementation("org.apache.sshd:sshd-core:2.20.1")
     implementation("org.slf4j:slf4j-nop:1.7.36")
     testImplementation("com.github.mwiede:jsch:2.28.0")

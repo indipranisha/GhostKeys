@@ -1,3 +1,9 @@
+# Android receiver 2.2.2 refinement review build
+
+Eight JVM tests pass. API35 full suite with screenshots: nine passed, one opt-in physical test skipped (24.406s). Final targeted UI/QR/snapshot tests: three passed at default size (6.072s) and 320dp / 130% font scale (6.070s). QR privacy and five-key legacy sender compatibility were checked by decoding the generated and displayed bitmap. Actual camera scanning on another physical sender has not been newly tested. Current hosted/phone results are recorded in UI_REDESIGN.md when complete.
+
+## Previous UI evidence
+
 # Android receiver 2.2.1 UI review build
 
 Reuses the Mac receiver design. See [UI redesign, screenshots and current validation](UI_REDESIGN.md). This is not a new stable release; stable 2.2.0 remains published. Runtime protocol, forwarding, host-key and credential-storage code are unchanged. UI/lifecycle changes receive fresh tests.

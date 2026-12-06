@@ -29,7 +29,7 @@ class ReceiverUiTest {
             instrumentation.runOnMainSync {
                 val root = activity!!.findViewById<ViewGroup>(android.R.id.content)
                 val icons = descendants(root).filterIsInstance<ImageButton>()
-                for (name in listOf("Settings", "About", "Quit", "Show token", "Copy token", "Refresh token")) {
+                for (name in listOf("Settings", "About", "Quit", "Show token", "Copy token", "Refresh token", "Pairing QR")) {
                     val action = icons.single { it.contentDescription == name }
                     val minimum = (48 * context.resources.displayMetrics.density).toInt()
                     assertTrue("$name touch width", action.width >= minimum)
@@ -37,6 +37,8 @@ class ReceiverUiTest {
                     assertNotNull("$name uses a drawable", action.drawable)
                     assertEquals(name, action.tooltipText.toString())
                 }
+                assertTrue("No nested switch widgets", descendants(root).none { it is android.widget.Switch })
+                assertEquals("One whole-oval SSH action", 1, descendants(root).filterIsInstance<ReceiverStatusControl>().count { it.contentDescription.toString().startsWith("SSH:") })
                 assertTrue("Account editing must be outside the dashboard", descendants(root).filterIsInstance<EditText>().isEmpty())
                 val aboutAction = icons.single { it.contentDescription == "About" }
                 aboutAction.performClick()
@@ -45,6 +47,11 @@ class ReceiverUiTest {
                 repeat(5) { aboutAction.performClick() }
                 assertSame("Only one About dialog", about, aboutField.get(activity))
                 assertTrue(about!!.isShowing)
+                val aboutViews = descendants(about!!.window!!.decorView)
+                assertFalse("Creator is a link, not a button", aboutViews.filterIsInstance<android.widget.Button>().any { it.text.toString().contains("Prateek Dubey") })
+                val credit = aboutViews.filterIsInstance<android.widget.TextView>().single { it.text.toString().contains("Created with") }
+                assertTrue(credit.text is android.text.Spanned)
+                assertEquals(1, (credit.text as android.text.Spanned).getSpans(0, credit.text.length, android.text.style.ClickableSpan::class.java).size)
                 descendants(about!!.window!!.decorView).single { it.contentDescription == "Close about" }.performClick()
                 val settingsAction = icons.single { it.contentDescription == "Settings" }
                 settingsAction.performClick()

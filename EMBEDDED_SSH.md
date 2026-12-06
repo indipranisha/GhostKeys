@@ -43,3 +43,9 @@ A plain `ssh user@phone` attempts to open a shell and is intentionally rejected.
 Public metadata update checks require no GitHub token. The former isolated Preview package is for testing and does not migrate into the regular app; install the regular stable APK and configure it separately. Stable receiver updates are only offered when a compatible newer stable asset exists.
 
 For the published 2.2.0 UI, the SSH account button is labelled **Settings** inside the Built-in SSH section. In the 2.2.1 UI review build, use the header gear → **SSH account settings**. Keyboard Enable/Choose, Receiver Port and host-key fingerprint actions are also in the header Settings window.
+
+## Pair with a sender QR scanner (2.2.2 review UI)
+
+Tap the QR icon beside the masked token. The code is generated offline and contains only the current Wi-Fi IPv4 address, configured SSH username and receiver token, in the existing `ghostkeys-ssh` v1 format. No SSH password or port fields are encoded, so strict existing sender parsers remain compatible. Scan in Sender Settings; check the separately displayed SSH and Receiver ports and enter the password yourself. The sender still requires Save before committing the draft. Passwords and host-key trust are not imported or bypassed.
+
+Treat the QR as a secret because it includes the receiver token. The dialog blocks screenshots and closes when backgrounded. No QR file is exported or logged. Refreshing the token invalidates a previous QR, and a new code is generated when reopened.

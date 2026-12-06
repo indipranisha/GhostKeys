@@ -46,6 +46,14 @@ internal object ReceiverDesign {
         contentDescription = title; tooltipText = title
         setOnClickListener { action() }
     }
+    fun compactIconButton(c: Context, title: String, resource: Int, color: Int = teal, action: () -> Unit) = iconButton(c, title, resource, color, action).apply {
+        // 85% glyph and face, with the same accessible 48dp touch target.
+        scaleType = ImageView.ScaleType.FIT_CENTER
+        val padding = ((48f - 22f * .85f) / 2 * c.resources.displayMetrics.density + .5f).toInt()
+        setPadding(padding, padding, padding, padding)
+        val face = RippleDrawable(ColorStateList.valueOf(Color.parseColor("#26087E74")), shape(c, ReceiverDesign.action, 4), null)
+        background = android.graphics.drawable.InsetDrawable(face, .075f)
+    }
     fun iconButton(c: Context, title: String, resource: Int, color: Int = teal, action: () -> Unit) = ImageButton(c).apply {
         setImageDrawable(icon(c, resource, color, 22)); scaleType = ImageView.ScaleType.CENTER
         minimumWidth = dp(c, 48); minimumHeight = dp(c, 48)
@@ -55,28 +63,24 @@ internal object ReceiverDesign {
     }
 }
 
-/** Read-only switch indicator: only confirmed receiver state changes its position/color. */
+/** The entire capsule is the confirmed-state control; there is no nested switch. */
 internal class ReceiverStatusControl(c: Context, private val title: String, resource: Int, action: () -> Unit) : LinearLayout(c) {
     private val icon = ImageView(c)
     private val caption = ReceiverDesign.text(c, title, 12f)
-    private val toggle = Switch(c).apply { isClickable = false; isFocusable = false; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO; setShowText(false); switchMinWidth = ReceiverDesign.dp(c, 34) }
+    private var activeState = false
     init {
-        orientation = VERTICAL; gravity = Gravity.CENTER_VERTICAL
-        minimumHeight = ReceiverDesign.dp(c, 76)
-        setPadding(ReceiverDesign.dp(c, 10), ReceiverDesign.dp(c, 8), ReceiverDesign.dp(c, 8), ReceiverDesign.dp(c, 8))
+        orientation = HORIZONTAL; gravity = Gravity.CENTER
+        minimumHeight = ReceiverDesign.dp(c, 48)
+        setPadding(ReceiverDesign.dp(c, 10), ReceiverDesign.dp(c, 10), ReceiverDesign.dp(c, 10), ReceiverDesign.dp(c, 10))
         icon.setImageDrawable(ReceiverDesign.icon(c, resource, ReceiverDesign.ink, 18))
-        val top = LinearLayout(c).apply { orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        top.addView(icon, LayoutParams(ReceiverDesign.dp(c, 16), ReceiverDesign.dp(c, 16)))
-        top.addView(ReceiverDesign.text(c, title, 11f).apply { importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f).apply { leftMargin = ReceiverDesign.dp(c, 5) })
-        top.addView(toggle, LayoutParams(ReceiverDesign.dp(c, 56), ReceiverDesign.dp(c, 32)))
-        addView(top, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
-        caption.setSingleLine(true); caption.textSize = 12f
-        addView(caption, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+        addView(icon, LayoutParams(ReceiverDesign.dp(c, 18), ReceiverDesign.dp(c, 18)))
+        caption.maxLines = 2; caption.gravity = Gravity.CENTER_VERTICAL
+        addView(caption, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { leftMargin = ReceiverDesign.dp(c, 7) })
         caption.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         isClickable = true; isFocusable = true; setOnClickListener { action() }
         accessibilityDelegate = object : View.AccessibilityDelegate() {
             override fun onInitializeAccessibilityNodeInfo(host: View, info: android.view.accessibility.AccessibilityNodeInfo) {
-                super.onInitializeAccessibilityNodeInfo(host, info); info.className = "android.widget.Switch"; info.isCheckable = true; info.isChecked = toggle.isChecked
+                super.onInitializeAccessibilityNodeInfo(host, info); info.className = "android.widget.ToggleButton"; info.isCheckable = true; info.isChecked = activeState
             }
         }
     }
@@ -84,17 +88,14 @@ internal class ReceiverStatusControl(c: Context, private val title: String, reso
     fun render(state: String, active: Boolean, available: Boolean = true) {
         val next = Triple(state, active, available)
         if (lastRender == next) return
-        lastRender = next
+        lastRender = next; activeState = active
         val color = if (!available) ReceiverDesign.gray else if (active) ReceiverDesign.green else ReceiverDesign.red
         val fill = Color.parseColor(if (!available) "#E9EEF1" else if (active) "#E4F4E9" else "#FDECEF")
-        caption.text = state; caption.setTextColor(color)
-        val resource = if (title == "Network") { if (active) R.drawable.ic_plug else R.drawable.ic_unplug } else { if (active) R.drawable.ic_shield_check else R.drawable.ic_shield_x }
+        caption.text = "$title: $state"; caption.setTextColor(color)
+        val resource = when (title) { "Network", "SSH" -> if (active) R.drawable.ic_plug else R.drawable.ic_unplug; else -> if (active) R.drawable.ic_shield_check else R.drawable.ic_shield_x }
         icon.setImageDrawable(ReceiverDesign.icon(context, resource, color, 18))
-        toggle.isChecked = active
-        toggle.thumbTintList = ColorStateList.valueOf(color)
-        toggle.trackTintList = ColorStateList.valueOf(Color.parseColor(if (!available) "#C7D0D5" else if (active) "#B5DCC4" else "#E9BAC3"))
-        background = ReceiverDesign.shape(context, fill, 24)
+        background = RippleDrawable(ColorStateList.valueOf(Color.parseColor("#18087E74")), ReceiverDesign.shape(context, fill, 24), null)
         contentDescription = "$title: $state"; stateDescription = state
-        tooltipText = if (title == "Network") "Disconnect sender" else "Arm or disarm receiver"
+        tooltipText = when (title) { "Network" -> "Disconnect sender"; "SSH" -> if (active) "Stop SSH" else "Start SSH"; else -> "Arm or disarm receiver" }
     }
 }

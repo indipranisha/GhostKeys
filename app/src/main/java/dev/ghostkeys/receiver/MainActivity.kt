@@ -39,8 +39,7 @@ class MainActivity : Activity() {
     private lateinit var sshStatus: TextView
     private lateinit var sshSummary: TextView
     private var wifiAddress: String? = null
-    private lateinit var sshStart: Button
-    private lateinit var sshStop: Button
+    private lateinit var sshToggle: ReceiverStatusControl
     private lateinit var sshSettings: Button
     private var pendingSshStart = false
     private var sshDialog: android.app.Dialog? = null
@@ -71,13 +70,18 @@ class MainActivity : Activity() {
     private lateinit var eyeButton: android.widget.ImageButton
     private var settingsWindow: android.app.AlertDialog? = null
     private var aboutWindow: android.app.AlertDialog? = null
+    private var qrWindow: android.app.AlertDialog? = null
+    private var aboutUpdateStatus: TextView? = null
+    private var aboutUpdateButton: Button? = null
     private var update: ReceiverUpdates.Release? = null
     private var updateChecking = false
+    private var updateStatusMessage = "Check for updates"
     private var lastUpdateCheck = -21_600_000L
     private fun checkUpdates(manual: Boolean = false) {
         val now = android.os.SystemClock.elapsedRealtime()
         if (updateChecking || (!manual && now - lastUpdateCheck < 21_600_000L)) return
         updateChecking = true; lastUpdateCheck = now
+        if (manual) { aboutUpdateStatus?.text = "Checking for updates…"; aboutUpdateButton?.isEnabled = false }
         kotlin.concurrent.thread(name = "ghostkeys-update-check", isDaemon = true) {
             val result = runCatching { ReceiverUpdates.check() }
             runOnUiThread {
@@ -87,7 +91,12 @@ class MainActivity : Activity() {
                     else lastUpdateCheck = android.os.SystemClock.elapsedRealtime() - 21_540_000L
                     updateDot.visibility = if (update != null) android.view.View.VISIBLE else android.view.View.GONE
                     aboutButton.contentDescription = if (update != null) "About; update available" else "About"
-                    if (manual) notify(result.exceptionOrNull()?.message ?: update?.let { "Version ${it.version} is available" } ?: "Up to date")
+                    val message = result.exceptionOrNull()?.message ?: update?.let { "Version ${it.version} is available" } ?: "Up to date"
+                    updateStatusMessage = message
+                    aboutUpdateStatus?.text = message
+                    aboutUpdateButton?.text = if (update != null) "Update" else "Check updates"
+                    aboutUpdateButton?.isEnabled = true
+                    if (manual) notify(message)
                 }
             }
         }
@@ -110,14 +119,13 @@ class MainActivity : Activity() {
             status.text = ReceiverRuntime.status()
             transfer.text = "${ReceiverRuntime.transfer()} acknowledged"
             sshStatus.text = SshStatus.message
+            sshStatus.visibility = if (SshStatus.running || (!SshStatus.active && SshStatus.message == "SSH server stopped")) android.view.View.GONE else android.view.View.VISIBLE
             val login = SshSettings.load(this@MainActivity)
             sshSummary.text = "Receiver IP: ${wifiAddress ?: "Not available"}\n" +
                 "SSH Port: ${login?.port ?: 8022}   ·   Receiver Port: ${ReceiverRuntime.port()}\n" +
                 "Username: ${login?.username ?: "Set up in Settings"}"
-            sshStart.isEnabled = !SshStatus.active
-            sshStop.isEnabled = SshStatus.active
-            sshStart.alpha = if (sshStart.isEnabled) 1f else .55f
-            sshStop.alpha = if (sshStop.isEnabled) 1f else .55f
+            sshToggle.render(if (SshStatus.running) "Running" else if (SshStatus.active) { if (SshStatus.message.startsWith("Stopping")) "Stopping…" else "Starting…" } else "Stopped", SshStatus.running, !SshStatus.active || SshStatus.running)
+            sshToggle.isEnabled = !SshStatus.active || SshStatus.running
             if (::sshSettings.isInitialized) sshSettings.isEnabled = !SshStatus.active
             clock.postDelayed(this, 1_000)
         }
@@ -194,24 +202,81 @@ class MainActivity : Activity() {
             dialog.window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
         }
     }
+    private fun openPairingQr() {
+        hideToken()
+        if (qrWindow?.isShowing == true) return
+        val login = SshSettings.load(this) ?: return notify("Configure the SSH account in Settings first")
+        val currentIp = runCatching { dev.ghostkeys.receiver.ssh.LocalAddress.wifi(applicationContext) }.getOrNull().also { wifiAddress = it }
+        val payload = try { ReceiverPairing.payload(currentIp.orEmpty(), login.username, ReceiverRuntime.token()) }
+            catch (error: IllegalArgumentException) { notify(error.message ?: "Pairing is unavailable"); return }
+        val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(20.dp, 16.dp, 20.dp, 20.dp) }
+        val heading = row(content)
+        heading.addView(label("Pair sender", 20f).apply { typeface = Typeface.DEFAULT_BOLD }, LinearLayout.LayoutParams(0, -2, 1f))
+        heading.addView(ReceiverDesign.iconButton(this, "Close pairing QR", R.drawable.ic_x, ReceiverDesign.red) { qrWindow?.dismiss() }, LinearLayout.LayoutParams(48.dp, 48.dp))
+        val image = ImageView(this).apply { contentDescription = "Private GhostKeys pairing QR"; adjustViewBounds = true; scaleType = ImageView.ScaleType.FIT_CENTER }
+        content.addView(image, LinearLayout.LayoutParams(-1, 260.dp).apply { topMargin = 10.dp; bottomMargin = 10.dp })
+        content.addView(label("Scan from Sender Settings. The QR includes only IP, SSH username and receiver token. Enter the SSH password yourself.", 12f, muted))
+        content.addView(label("SSH Port: ${login.port} · Receiver Port: ${ReceiverRuntime.port()}\nCheck these ports in the sender after scanning.", 12f).apply { setPadding(0, 10.dp, 0, 0) })
+        var bitmap: android.graphics.Bitmap? = null
+        val dialog = android.app.AlertDialog.Builder(this).setView(ScrollView(this).apply { addView(content) }).create()
+        qrWindow = dialog
+        dialog.setOnDismissListener { image.setImageDrawable(null); bitmap?.recycle(); bitmap = null; qrWindow = null }
+        dialog.window?.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+        dialog.show()
+        dialog.window?.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+        dialog.window?.setBackgroundDrawable(ReceiverDesign.shape(this, Color.WHITE, 16))
+        kotlin.concurrent.thread(name = "ghostkeys-pairing-qr", isDaemon = true) {
+            val result = runCatching {
+                val matrix = ReceiverPairing.matrix(payload, 768)
+                val pixels = IntArray(matrix.width * matrix.height) { index -> if (matrix[index % matrix.width, index / matrix.width]) Color.BLACK else Color.WHITE }
+                android.graphics.Bitmap.createBitmap(pixels, matrix.width, matrix.height, android.graphics.Bitmap.Config.ARGB_8888)
+            }
+            runOnUiThread {
+                if (dialog.isShowing && !isDestroyed) result.fold({ value ->
+                    bitmap = value; image.setImageDrawable(android.graphics.drawable.BitmapDrawable(resources, value).apply { isFilterBitmap = false })
+                }, { dialog.dismiss(); notify("Could not generate pairing QR") })
+                else result.getOrNull()?.recycle()
+            }
+        }
+    }
     private fun openAbout() {
         hideToken()
         if (aboutWindow?.isShowing == true) return
         val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(20.dp, 16.dp, 20.dp, 20.dp) }
         val heading = row(content)
-        heading.addView(ImageView(this).apply { setImageResource(R.drawable.ghostkeys_logo); scaleType = ImageView.ScaleType.FIT_CENTER; importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO }, LinearLayout.LayoutParams(44.dp, 44.dp))
-        heading.addView(label("GhostKeys", 22f).apply { setPadding(10.dp, 0, 0, 0); typeface = Typeface.DEFAULT_BOLD }, LinearLayout.LayoutParams(0, -2, 1f))
+        heading.addView(ImageView(this).apply { setImageResource(R.drawable.ghostkeys_logo); scaleType = ImageView.ScaleType.FIT_CENTER; importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO }, LinearLayout.LayoutParams(56.dp, 56.dp))
+        val brand = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(10.dp, 0, 0, 0) }
+        brand.addView(label("GhostKeys", 21f).apply { typeface = Typeface.DEFAULT_BOLD })
+        brand.addView(label("Version ${BuildConfig.VERSION_NAME}", 13f, muted).apply { setPadding(0, 4.dp, 0, 0) })
+        heading.addView(brand, LinearLayout.LayoutParams(0, -2, 1f))
         heading.addView(ReceiverDesign.iconButton(this, "Close about", R.drawable.ic_x, ReceiverDesign.red) { aboutWindow?.dismiss() }, LinearLayout.LayoutParams(48.dp, 48.dp))
-        content.addView(label("Receiver | v${BuildConfig.VERSION_NAME}", 12f, muted).apply { setPadding(0, 12.dp, 0, 8.dp) })
-        content.addView(label("Sent text remotely. Effortlessly!", 14f))
-        content.addView(label("Created with ❤️ by", 13f, muted).apply { setPadding(0, 18.dp, 0, 4.dp) })
-        content.addView(ReceiverDesign.button(this, "Prateek Dubey", R.drawable.ic_external_link) { openLink("http://prateekdubey.in") })
-        val links = row(content).apply { setPadding(0, 12.dp, 0, 0) }
-        addWeighted(links, ReceiverDesign.button(this, "Update", R.drawable.ic_download, primary = true) { update?.let { openLink(it.url) } ?: checkUpdates(true) }, right = 4)
-        addWeighted(links, ReceiverDesign.button(this, "Repository", R.drawable.ic_external_link) { openLink("https://github.com/indipranisha/GhostKeys") }, left = 4)
-        content.addView(label("Open source · Apache 2.0\nAndroid confirms all APK updates.", 12f, muted).apply { setPadding(0, 12.dp, 0, 0) })
+        content.addView(label("Sent text remotely. Effortlessly!", 14f).apply { setPadding(0, 16.dp, 0, 10.dp) })
+        val credit = android.text.SpannableString("Created with ❤️ by Prateek Dubey")
+        credit.setSpan(object : android.text.style.ClickableSpan() {
+            override fun onClick(view: android.view.View) { openLink("http://prateekdubey.in") }
+            override fun updateDrawState(state: android.text.TextPaint) { state.color = teal; state.isUnderlineText = true }
+        }, credit.indexOf("Prateek Dubey"), credit.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        content.addView(label("", 12f, muted).apply { text = credit; movementMethod = android.text.method.LinkMovementMethod.getInstance(); highlightColor = Color.TRANSPARENT; minHeight = 40.dp; gravity = Gravity.CENTER_VERTICAL })
+        content.addView(label("Developer on LinkedIn", 12f, teal).apply {
+            minHeight = 40.dp; gravity = Gravity.CENTER_VERTICAL; contentDescription = "Developer on LinkedIn"
+            setCompoundDrawables(ReceiverDesign.icon(this@MainActivity, R.drawable.sender_brand_linkedin, teal, 18), null, null, null); compoundDrawablePadding = 6.dp
+            background = ReceiverDesign.shape(this@MainActivity, Color.TRANSPARENT, 4)
+            setOnClickListener { openLink("https://www.linkedin.com/in/progressiveprateek/") }
+        })
+        aboutUpdateStatus = label(if (updateChecking) "Checking for updates…" else updateStatusMessage, 12f, muted)
+        content.addView(aboutUpdateStatus, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 8.dp; bottomMargin = 10.dp })
+        val links = row(content)
+        if (resources.configuration.screenWidthDp < 360 || resources.configuration.fontScale > 1.3f) links.orientation = LinearLayout.VERTICAL
+        fun senderButton(title: String, resource: Int, action: () -> Unit): Button = ReceiverDesign.button(this, title, action = action).apply {
+            val image = getDrawable(resource)!!.mutate(); image.setBounds(0, 0, 18.dp, 18.dp)
+            setCompoundDrawables(image, null, null, null); compoundDrawablePadding = 5.dp
+            background = android.graphics.drawable.InsetDrawable(android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(0x22087e74), ReceiverDesign.shape(this@MainActivity, ReceiverDesign.action, 4), null), 0, 4.dp, 0, 4.dp)
+        }
+        links.addView(senderButton("Repository", R.drawable.sender_about_repository) { openLink("https://github.com/indipranisha/GhostKeys") }, LinearLayout.LayoutParams(-2, -2).apply { rightMargin = 6.dp })
+        aboutUpdateButton = senderButton(if (update != null) "Update" else "Check updates", R.drawable.sender_about_update) { update?.let { openLink(it.url) } ?: checkUpdates(true) }.apply { isEnabled = !updateChecking }
+        links.addView(aboutUpdateButton, LinearLayout.LayoutParams(-2, -2))
         aboutWindow = android.app.AlertDialog.Builder(this).setView(ScrollView(this).apply { addView(content) }).create().also { dialog ->
-            dialog.setOnDismissListener { aboutWindow = null }; dialog.show()
+            dialog.setOnDismissListener { aboutWindow = null; aboutUpdateStatus = null; aboutUpdateButton = null }; dialog.show()
             dialog.window?.setBackgroundDrawable(ReceiverDesign.shape(this, Color.WHITE, 16))
         }
     }
@@ -289,7 +354,7 @@ class MainActivity : Activity() {
             background = ReceiverDesign.shape(this@MainActivity, Color.parseColor("#F7F9FC"), 6, ReceiverDesign.border)
         }
         tokenRow.addView(token, LinearLayout.LayoutParams(0, -2, 1f).apply { rightMargin = 6.dp })
-        eyeButton = ReceiverDesign.iconButton(this, "Show token", R.drawable.ic_eye) {
+        eyeButton = ReceiverDesign.compactIconButton(this, "Show token", R.drawable.ic_eye) {
             tokenVisible = !tokenVisible
             token.text = if (tokenVisible) ReceiverRuntime.token() else "••••••••••••••••••••"
             token.contentDescription = if (tokenVisible) "Receiver token visible" else "Receiver token hidden"
@@ -298,23 +363,26 @@ class MainActivity : Activity() {
             eyeButton.tooltipText = eyeButton.contentDescription
         }
         tokenRow.addView(eyeButton, LinearLayout.LayoutParams(48.dp, 48.dp).apply { rightMargin = 4.dp })
-        tokenRow.addView(ReceiverDesign.iconButton(this, "Copy token", R.drawable.ic_copy) {
+        tokenRow.addView(ReceiverDesign.compactIconButton(this, "Copy token", R.drawable.ic_copy) {
             val clip = ClipData.newPlainText("GhostKeys receiver token", ReceiverRuntime.token())
             clip.description.extras = android.os.PersistableBundle().apply { putBoolean("android.content.extra.IS_SENSITIVE", true) }
             (getSystemService(CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(clip); notify("Token copied")
         }, LinearLayout.LayoutParams(48.dp, 48.dp).apply { rightMargin = 4.dp })
-        tokenRow.addView(ReceiverDesign.iconButton(this, "Refresh token", R.drawable.ic_refresh_cw) {
+        tokenRow.addView(ReceiverDesign.compactIconButton(this, "Refresh token", R.drawable.ic_refresh_cw) {
             if (ReceiverRuntime.rotateToken(this)) { hideToken(); notify("Token refreshed; reconnect the sender") } else notify("Token could not be saved")
         }, LinearLayout.LayoutParams(48.dp, 48.dp))
 
+        tokenRow.addView(ReceiverDesign.compactIconButton(this, "Pairing QR", R.drawable.ic_qr_code) { openPairingQr() }, LinearLayout.LayoutParams(48.dp, 48.dp).apply { leftMargin = 4.dp })
+
         val sshCard = card(column)
-        title(sshCard, "Built-in SSH")
-        sshStatus = label(SshStatus.message, 12f, muted).apply { setPadding(0, 0, 0, 10.dp) }
+        val sshHeading = row(sshCard)
+        sshHeading.addView(label("Built-in SSH", 13f).apply { typeface = Typeface.DEFAULT_BOLD }, LinearLayout.LayoutParams(0, -2, 1f))
+        sshToggle = ReceiverStatusControl(this, "SSH", R.drawable.ic_plug) {
+            if (SshStatus.running) stopService(Intent(this, SshServerService::class.java)) else if (!SshStatus.active) startSsh()
+        }
+        sshHeading.addView(sshToggle, LinearLayout.LayoutParams(-2, -2))
+        sshStatus = label(SshStatus.message, 12f, muted).apply { setPadding(0, 8.dp, 0, 0) }
         sshCard.addView(sshStatus)
-        val sshActions = row(sshCard)
-        sshStart = ReceiverDesign.button(this, "Start SSH", R.drawable.ic_plug, primary = true) { startSsh() }
-        sshStop = ReceiverDesign.button(this, "Stop SSH", R.drawable.ic_unplug, danger = true) { stopService(Intent(this, SshServerService::class.java)) }
-        addWeighted(sshActions, sshStart, right = 4); addWeighted(sshActions, sshStop, left = 4)
 
         val infoCard = card(column)
         title(infoCard, "Connection details")
@@ -337,11 +405,11 @@ class MainActivity : Activity() {
     override fun onPause() {
         super.onPause()
         clock.removeCallbacks(refresh)
-        hideToken()
+        hideToken(); qrWindow?.dismiss()
     }
     override fun onDestroy() {
         clock.removeCallbacks(refresh)
-        settingsWindow?.dismiss(); aboutWindow?.dismiss(); sshDialog?.dismiss()
+        settingsWindow?.dismiss(); aboutWindow?.dismiss(); sshDialog?.dismiss(); qrWindow?.dismiss()
         super.onDestroy()
     }
 }

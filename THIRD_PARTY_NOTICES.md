@@ -19,3 +19,9 @@ The existing GhostKeys logo is retained from the project assets. No new raster, 
 ## Lucide receiver icons
 
 Native Android vector drawables reuse the Mac receiver’s pinned Lucide icon family at revision `2f44fd7ca3943a86f73de4416ab316c8261eb232`. Geometry and source metadata are recorded in [RECEIVER_ICON_SOURCES.json](RECEIVER_ICON_SOURCES.json); the full upstream license is bundled in APK `assets/licenses/LUCIDE-LICENSE.txt`. No downloaded icon font or runtime asset service is required.
+
+## Pairing QR encoder and shared About icons
+
+ZXing core 3.5.4 is bundled for offline QR generation, under Apache-2.0. Exact upstream LICENSE/NOTICE files are in APK assets/licenses/ZXING-*.txt. No camera, extra network permission or external QR service is introduced. An OSV query returned no known advisory matches at assessment time; this is not a security certification.
+
+About reuses the Android Sender's Fluent update/repository PNGs (Microsoft Fluent UI System Icons revision a3de63245b4fa49c30e20d9838593a105affe774, MIT) and LinkedIn vector. The Microsoft permission/copyright notice is bundled in assets/licenses/FLUENT-MIT.txt; The LinkedIn glyph reuses the sender's Tabler brand vector (revision 61253b1946364dd4bb187b423eb43ff5b52ed8fd); its complete MIT notice is bundled in assets/licenses/TABLER-LICENSE.txt.

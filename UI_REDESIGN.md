@@ -1,4 +1,4 @@
-# Android receiver UI refresh — 2.2.1 review build
+# Android receiver UI reviews — 2.2.1 / 2.2.2
 
 The running regular Android receiver was the requested target. Mac receiver source in `ui.py` and pinned `ICON_SOURCES.json.receiver_lucide` supplied the visual reference. No Figma or new design service was required.
 
@@ -43,3 +43,13 @@ The exact normal-package CI release APK from implementation commit `d593c1821be9
 - The regular receiver uses its configured LAN address / SSH8023 / Receiver8765 in this test setup. The Mac sender uses Local18765 to coexist with the independent Mac receiver. Private credentials are not logged or included in this document.
 
 Remaining limits: no new OEM longevity, battery/CPU/RAM or sustained-throughput benchmark. Existing application light-theme behavior retained; this task does not introduce a dark theme.
+
+## 2.2.2 requested refinements
+
+Whole ovals are now ToggleButton-accessible controls, with no nested Android Switch widgets. Confirmed operation state drives their color. SSH Start/Stop is a single oval in the Built-in SSH heading row. Token reveal/copy/refresh/QR faces use 7.5% inset per edge (85% visible size), retaining 48dp tap targets; glyph sizing also uses 85%.
+
+The QR is generated offline with ZXing core 3.5.4. Eight JVM tests pass, including QR encode/decode and exact five-key v1 schema checks. API35 full suite with snapshots: nine passed, one opt-in physical fixture skipped (24.406s). The QR UI test validates secure-window flag, decode of the displayed bitmap, no password, and bitmap cleanup. An initial test asserted cleanup before the asynchronous Android dismiss callback; waiting for the UI idle queue corrected the test timing.
+
+About reuses Android Sender's logo/title/version layout, tagline, inline creator hyperlink, LinkedIn link, update status and exact action PNGs. Its buttons match the sender's pale, compact 4dp style and no longer stretch full width. All ten branches have the installed-role naming contract; platform display-name source metadata was audited, and existing desktop/iOS names were retained. Android Sender's compiled regular app label is GhostKeys Sender. Desktop launcher tests: three passed, Windows-only case skipped on macOS. Native Windows/iOS packages are not newly rebuilt for unchanged metadata.
+
+Final 2.2.2 targeted UI/QR/snapshot rerun passed at the normal viewport (6.072s), and at 320dp with 130% font scaling (6.070s). Source application label audit passed for all ten role branches. Hosted/device validation follows the committed implementation.
