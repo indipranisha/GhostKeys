@@ -26,3 +26,5 @@ Created with ❤️ by [Prateek Dubey](http://prateekdubey.in).
 - [Android receiver 2.2.0 stable release plan](RELEASE_PLAN_2.2.0.md)
 
 - [Receiver UI redesign and validation](UI_REDESIGN.md)
+
+[Release 2.3.0: installation, changes and validation limits](RELEASE_2.3.0.md).

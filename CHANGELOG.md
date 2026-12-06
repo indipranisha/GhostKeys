@@ -1,5 +1,9 @@
 # 2.2.2 — Android UI / naming review build (not a stable release)
 
+## 2.3.0
+
+Synchronized platform versions; receiver-paced humanised batching, 2–64 character jobs, retained settings and cancellation safeguards. See [release details](RELEASE_2.3.0.md). iOS builds remain hardware-untested.
+
 - Make the full connection/arming ovals the controls, with no nested switches; replace SSH Start/Stop buttons with one oval beside Built-in SSH.
 - Add offline private pairing QR in the exact existing v1 sender schema: IP, SSH username and token only. The password is never encoded; ports remain manual.
 - Reduce token action faces by exactly 15% and glyphs to 85% of the intended size while preserving 48dp hit targets.
