@@ -1,6 +1,5 @@
 """Sender UI behavior with real Tk and a fake authenticated receiver."""
 import queue
-import os
 import threading
 import time
 import tkinter as tk
@@ -123,7 +122,6 @@ class SenderControlTests(unittest.TestCase):
   self.assertNotIn('Disconnected',self.app.connection.get())
   self.assertEqual(self.app.receiver_toggle.cget('style').endswith('Status.Grey.TButton'),True)
 
- @unittest.skipIf(os.environ.get('GITHUB_ACTIONS') == 'true', 'macOS CI runner has no interactive pasteboard; run this native clipboard test on a desktop')
  def test_live_counts_cover_edits_paste_undo_clear_and_unicode(self):
   from ui import clipboard
   self.assertEqual(self.app.text_count.get(),'Words: 0  ·  Characters: 0')
@@ -157,7 +155,7 @@ class SenderControlTests(unittest.TestCase):
  def test_humanise_tab_groups_random_pauses_and_mistakes(self):
   from tkinter import ttk
   tabs=self.app.preference_tabs
-  self.assertEqual([tabs.tab(tab,'text') for tab in tabs.tabs()],['Timing','Humanise'])
+  self.assertEqual([tabs.tab(tab,'text') for tab in tabs.tabs()],['Timing','Humanise','Batch'])
   page=tabs.nametowidget(tabs.tabs()[1])
   def descendants(widget):
    return [child for node in widget.winfo_children() for child in [node,*descendants(node)]]
@@ -266,5 +264,24 @@ class SenderControlTests(unittest.TestCase):
   self.assertEqual(str(style.lookup(tabstyle,'padding',('selected',))),str(style.lookup(tabstyle,'padding',('!selected',))))
   photos=list(tabs.photos);tabs.destroy()
   self.assertTrue(all(photo.name is None for photo in photos))
+
+ def test_batch_toggle_locks_humanise_without_erasing_preferences(self):
+  self.app.values['frequency'].set('7');self.app.values['pause_min'].set('100')
+  self.app.values['pause_max'].set('250');self.app.mistakes.set(True)
+  self.app.typing_mode.set('batch');self.app.batch_size.set('64');self.root.update()
+  controls=[]
+  def visit(widget):
+   from tkinter import ttk
+   for child in widget.winfo_children():
+    if isinstance(child,(ttk.Entry,ttk.Spinbox,ttk.Checkbutton)):controls.append(child)
+    visit(child)
+  visit(self.app.humanise_page)
+  self.assertTrue(controls);self.assertTrue(all(c.instate(['disabled']) for c in controls))
+  config=self.app.timing();self.assertEqual(config['batch_size'],64)
+  self.assertEqual(config['frequency'],7);self.assertTrue(config['mistakes'])
+  self.app.typing_mode.set('char');self.root.update()
+  self.assertTrue(all(not c.instate(['disabled']) for c in controls))
+  self.assertEqual(self.app.values['frequency'].get(),'7')
+  self.assertTrue(self.app.batch_size_entry.instate(['disabled']))
 
 if __name__=='__main__':unittest.main()
