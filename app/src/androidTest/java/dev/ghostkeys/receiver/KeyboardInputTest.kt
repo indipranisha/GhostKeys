@@ -86,7 +86,7 @@ class KeyboardInputTest {
                 } finally { channel.disconnect() }
             }
             request("/connect")
-            val session = request("/begin").getString("session")
+            var session = request("/begin").getString("session")
             for (char in "A  B\nC") request("/key", JSONObject().put("session", session).put("char", char.toString()))
             val result = request("/corrected_key", JSONObject().put("session", session).put("wrong", "x").put("char", "d"))
             var text = ""
@@ -97,6 +97,28 @@ class KeyboardInputTest {
             assertEquals("A  B\nCd", text)
             val stats = result.getJSONObject("transfer")
             assertEquals(7, stats.getInt("characters")); assertEquals(3, stats.getInt("words"))
+            request("/stop",JSONObject().put("session",session))
+            instrumentation.runOnMainSync {
+                val content=activity!!.findViewById<ViewGroup>(android.R.id.content)
+                (content.getChildAt(0) as EditText).setText("")
+            }
+            Thread.sleep(250)
+            session=request("/begin").getString("session")
+            val intended="A  b\nCd😀"
+            val options=JSONObject().put("wpm",800).put("frequency",4).put("pause_min",30).put("pause_max",50)
+                .put("random_pauses",true).put("mistakes",true).put("mistake_rate",100)
+            val job=request("/batch_submit",JSONObject().put("session",session).put("index",0).put("text",intended).put("options",options).put("final",true))
+            var progress=job
+            val batchDeadline=System.currentTimeMillis()+8000
+            while(progress.getString("state")=="running" && System.currentTimeMillis()<batchDeadline) {
+                Thread.sleep(70);progress=request("/batch_status",JSONObject().put("session",session).put("id",job.getString("id")))
+            }
+            assertEquals(progress.optString("error"),"done",progress.getString("state"))
+            assertEquals(8,progress.getInt("applied"))
+            instrumentation.runOnMainSync {
+                val content=activity!!.findViewById<ViewGroup>(android.R.id.content)
+                assertEquals(intended,(content.getChildAt(0) as EditText).text.toString())
+            }
             instrumentation.runOnMainSync { activity!!.finish() }
             val closed = activity!!
             val closedDeadline = System.currentTimeMillis() + 5_000

@@ -45,6 +45,10 @@ object ReceiverRuntime {
     private var words = 0L
     private var textBytes = 0L
     private var inWord = false
+    private val jobs = BatchJobs(lock, { sid ->
+        if(owner==null || System.currentTimeMillis()-lastSeen>=LEASE_MS) { disconnect();error("Sender expired; reconnect") }
+        check(armed && session==sid && keyboard!=null) { "Session ended; start a new send" }
+    }, { char,wrong,sid -> applyBatchInput(char,wrong,sid) }, { stats() })
     private var port = if (BuildConfig.IS_PREVIEW) 8766 else 8765
     private var status = "Select GhostKeys as the active keyboard to start the receiver."
 
@@ -161,7 +165,7 @@ object ReceiverRuntime {
         owner = null
     }
 
-    private fun endSession() { session = null; sessionFocusRevision = null }
+    private fun endSession() { jobs.cancel(); session = null; sessionFocusRevision = null }
 
     private fun stats() = JSONObject().put("characters", characters).put("words", words).put("bytes", textBytes)
 
@@ -177,7 +181,7 @@ object ReceiverRuntime {
         .put("port", port).put("bytes", transmittedBytes).put("armed", armed)
         .put("online", keyboard != null).put("state_revision", stateRevision)
         .put("version", VERSION).put("ip", "127.0.0.1")
-        .put("features", JSONArray(listOf("persistent_arming_v2", "corrected_key", "remote_arm", "transfer_stats_v1")))
+        .put("features", JSONArray(listOf("persistent_arming_v2", "corrected_key", "remote_arm", "transfer_stats_v1", "humanised_batch_v2")))
 
     private fun applyKey(char: String) {
         if (char.codePointCount(0, char.length) != 1 || char.any { it.code < 32 && it != '\n' || it.code == 127 })
@@ -206,6 +210,38 @@ object ReceiverRuntime {
         failure?.let { endSession(); throw IllegalStateException(it) }
     }
 
+    private fun applyBatchInput(char:String,wrong:String?,sid:String) {
+        fun input(value:String,backspace:Boolean=false,intended:Boolean=false) {
+            val finished=CountDownLatch(1)
+            val cancelled=java.util.concurrent.atomic.AtomicBoolean(false)
+            var failure:Exception?=null
+            main.post {
+                try {
+                    synchronized(lock) {
+                        if(cancelled.get())return@synchronized
+                        if(owner==null || System.currentTimeMillis()-lastSeen>=LEASE_MS) { disconnect();error("Sender expired") }
+                        check(armed && session==sid) { "Session ended" }
+                        val service=keyboard ?: error("Keyboard unavailable")
+                        check(service.focusRevision==sessionFocusRevision) { "Destination focus changed" }
+                        val current=service.currentInputConnection ?: error("Focus a supported text field")
+                        val accepted=if(backspace)current.deleteSurroundingText(1,0) else {
+                            val code=when(value){" "->KeyEvent.KEYCODE_SPACE;"\n"->KeyEvent.KEYCODE_ENTER;else->null}
+                            if(code==null)current.commitText(value,1) else current.sendKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN,code)) && current.sendKeyEvent(KeyEvent(KeyEvent.ACTION_UP,code))
+                        }
+                        check(accepted) { "Destination rejected input" }
+                        transmittedBytes+=if(backspace)1 else value.toByteArray(StandardCharsets.UTF_8).size
+                        if(intended)record(value)
+                    }
+                } catch(e:Exception) { failure=e }
+                finally { finished.countDown() }
+            }
+            if(!finished.await(2,TimeUnit.SECONDS)) { cancelled.set(true);synchronized(lock){endSession()};error("Keyboard input timed out; inspect destination") }
+            failure?.let { synchronized(lock){endSession()};throw it }
+        }
+        if(wrong!=null) { input(wrong);Thread.sleep(80);input("",backspace=true);Thread.sleep(60) }
+        input(char,intended=true)
+    }
+
     private fun record(char: String) {
         characters++
         textBytes += char.toByteArray(StandardCharsets.UTF_8).size
@@ -213,7 +249,29 @@ object ReceiverRuntime {
         else if (!inWord) { words++; inWord = true }
     }
 
-    fun process(path: String, auth: String, data: JSONObject): JSONObject = synchronized(lock) {
+    private fun beginOnMain(auth:String,data:JSONObject):JSONObject {
+        val done=CountDownLatch(1);val cancelled=java.util.concurrent.atomic.AtomicBoolean(false)
+        var reply:JSONObject?=null;var failure:Exception?=null
+        main.post {
+            try { synchronized(lock) {
+                if(cancelled.get())return@synchronized
+                require(MessageDigest.isEqual(auth.toByteArray(StandardCharsets.UTF_8),("Bearer "+token).toByteArray(StandardCharsets.UTF_8))) { "Invalid token" }
+                touch(data.optString("client_id",""))
+                check(armed && session==null) { "Arm receiver and stop any previous session" }
+                val service=keyboard ?: error("Receiver keyboard unavailable")
+                check(service.currentInputConnection!=null) { "Focus a supported field with GhostKeys selected" }
+                sessionFocusRevision=service.focusRevision;jobs.begin();session=UUID.randomUUID().toString().replace("-","")
+                reply=JSONObject().put("session",session).put("transfer",stats())
+            } } catch(e:Exception){failure=e}finally{done.countDown()}
+        }
+        if(!done.await(2,TimeUnit.SECONDS)){cancelled.set(true);error("Keyboard did not start; no automatic retry")}
+        failure?.let{throw it};return reply ?: error("Keyboard session cancelled")
+    }
+
+    fun process(path:String,auth:String,data:JSONObject):JSONObject {
+      if(path=="/begin")return beginOnMain(auth,data)
+      return synchronized(lock) {
+
         if (!MessageDigest.isEqual(auth.toByteArray(StandardCharsets.UTF_8),
                 "Bearer $token".toByteArray(StandardCharsets.UTF_8))) throw IllegalArgumentException("Invalid token")
         val client = data.optString("client_id", "")
@@ -227,24 +285,14 @@ object ReceiverRuntime {
         } else {
             touch(client)
             when (path) {
+                "/batch_submit" -> return@synchronized jobs.submit(data).put("transfer",stats())
+                "/batch_status" -> return@synchronized jobs.snapshot(data.getString("session"),data.getString("id"))
+                "/batch_control" -> { require(data.get("paused") is Boolean);return@synchronized jobs.control(data.getString("session"),data.getBoolean("paused")) }
                 "/heartbeat" -> Unit
                 "/arm" -> { arm(); reply.put("armed", armed).put("state_revision", stateRevision) }
                 "/disarm" -> { disarm(); reply.put("armed", armed).put("state_revision", stateRevision) }
-                "/begin" -> {
-                    if (!armed) throw IllegalArgumentException("Receiver is Disarmed")
-                    if (session != null) throw IllegalArgumentException("A typing session is already active")
-                    val service = keyboard ?: throw IllegalStateException("Receiver keyboard unavailable")
-                    val latch = CountDownLatch(1)
-                    main.post {
-                        sessionFocusRevision = if (service.currentInputConnection != null) service.focusRevision else null
-                        latch.countDown()
-                    }
-                    if (!latch.await(2, TimeUnit.SECONDS) || sessionFocusRevision == null)
-                        throw IllegalStateException("Focus a supported text field with GhostKeys keyboard selected")
-                    session = UUID.randomUUID().toString().replace("-", "")
-                    reply.put("session", session)
-                }
                 "/key", "/corrected_key" -> {
+                    check(!jobs.busy) { "Batch already active" }
                     if (!armed || session == null || data.optString("session") != session)
                         throw IllegalArgumentException("Session ended; start a new send")
                     val char = data.optString("char", "")
@@ -278,6 +326,7 @@ object ReceiverRuntime {
             for (key in info.keys()) reply.put(key, info.get(key))
         }
         reply.put("transfer", stats())
+      }
     }
 
     private fun readLine(input: BufferedInputStream): String {

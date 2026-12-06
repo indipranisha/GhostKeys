@@ -45,3 +45,10 @@
 - Added private token generation and rotation, manual persistent arming, one-sender connection lease, focused-field typing, Space and Return key events, corrected-key acknowledgement and transfer counters.
 - Added receiver controls for keyboard selection, token copy and visibility, and configurable local port.
 - Debug compilation and Android lint pass. End-to-end device and signed release gates remain open.
+
+## Unreleased — cross-platform humanised batches
+
+- Added explicit Character/Batch mode and 2–64 character jobs to senders.
+- Receivers pace jobs locally with randomized pauses and corrected mistakes; stop/disarm/focus/session safeguards retained.
+- Humanise becomes read-only in Batch mode without discarding its values.
+- iOS roles compile only and remain hardware untested; no stable release is asserted.

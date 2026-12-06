@@ -40,3 +40,9 @@ Navy/teal Mac receiver styling, the same pinned Lucide icon family as native And
 [Installed Sender/Receiver application names](APP_NAMING.md).
 
 The entire Network/Receiver oval is clickable; Built-in SSH has one confirmed-state oval for Start/Stop. Pairing QR includes only IPv4, SSH username and the receiver token. Set SSH/Receiver ports separately and enter the password in the sender. About mirrors Android Sender, with inline creator links and compact update/repository actions.
+
+## Humanised batching across platforms
+
+Character/Batch mode, 2–64 character jobs, receiver-side timing and retained read-only Humanise settings are described in [BATCH_PROTOCOL.md](BATCH_PROTOCOL.md). Update both endpoints to negotiate `humanised_batch_v2`; older Character connections remain supported. [iOS Sender and Receiver remain hardware untested](IOS_HARDWARE_TESTING.md).
+
+Build evidence and limitations: [BATCH_BUILD_REPORT.md](BATCH_BUILD_REPORT.md).

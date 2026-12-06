@@ -32,3 +32,7 @@ Requires JDK 17 and Android SDK 36: `./gradlew :app:testDebugUnitTest :app:lintD
 For the published 2.2.0 UI, the SSH account button is labelled **Settings** inside the Built-in SSH section. In the 2.2.1 UI review build, use the header gear → **SSH account settings**. Keyboard Enable/Choose, Receiver Port and host-key fingerprint actions are also in the header Settings window.
 
 After updating, Android may reselect its standard keyboard. Choose GhostKeys again if the receiver is unavailable, and Start SSH if it is stopped. Updates preserve the account/token/host key but do not automatically arm input or restart the server.
+
+## Humanised batch mode
+
+Update both role branches and reconnect to negotiate receiver-paced jobs. In the sender, use the Batch tab to choose Character or Batch and 2–64 characters. Humanise remains active but read-only in Batch mode. See [BATCH_PROTOCOL.md](BATCH_PROTOCOL.md). [iOS hardware testing is outstanding](IOS_HARDWARE_TESTING.md).
