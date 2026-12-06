@@ -14,7 +14,7 @@ Created with ❤️ by [Prateek Dubey](http://prateekdubey.in).
 
 - [2.1.2 release plan](RELEASE_PLAN_2.1.2.md)
 
-[Physical-phone test installation and SSH setup](PHONE_TEST_INSTALL.md).
+[Physical-phone installation and built-in SSH setup](PHONE_TEST_INSTALL.md).
 
 - [Downloads and setup](DOWNLOADS.md)
 - [2.1.2 maintenance changes](MAINTENANCE_2.1.2.md)
@@ -22,3 +22,5 @@ Created with ❤️ by [Prateek Dubey](http://prateekdubey.in).
 
 - [Built-in SSH setup and security restrictions](EMBEDDED_SSH.md)
 - [Third-party notices](THIRD_PARTY_NOTICES.md)
+
+- [Android receiver 2.2.0 stable release plan](RELEASE_PLAN_2.2.0.md)

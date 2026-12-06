@@ -1,7 +1,9 @@
-# GhostKeys Android receiver 2.2.0 preview
+# GhostKeys Android receiver 2.2.0 stable
 
-[Download signed candidate / isolated preview](https://github.com/indipranisha/GhostKeys/releases/tag/v2.2.0-android-receiver.1).
+[Download the signed regular receiver APK](https://github.com/indipranisha/GhostKeys/releases/download/v2.2.0/GhostKeys-2.2.0-android-receiver.apk) · [Release notes and checksums](https://github.com/indipranisha/GhostKeys/releases/tag/v2.2.0)
 
-This feature preview adds the built-in SSH service. It does not advance the stable family release beyond 2.1.2. Install the normal receiver APK over the existing owner-signed receiver, or use the separately labelled Preview APK to keep your current app unchanged. Preview uses Receiver Port 8766 and separate settings; normal defaults to 8765.
+Android 12 or newer. No Termux, root or GitHub token is required. Existing regular receivers can discover this release through **About → Update**; Android asks you to confirm installation. The updater does not silently install apps.
 
-Both APKs are for Android 12+. Public download needs no GitHub token. See [installation](HOW_TO_INSTALL.md), [embedded SSH setup](EMBEDDED_SSH.md), [known issues](KNOWN_ISSUES.md) and [test evidence](TEST_REPORT.md). Checksums/signature and exact source verification accompany the release. Do not mistake the test-only instrumentation APK for a user application.
+Install over your existing owner-signed regular receiver to preserve its private token/settings. The stable package is `dev.ghostkeys.receiver`, default Receiver Port **8765**. The old isolated Preview app is a different package, with separate settings/token/host key and default Receiver Port **8766**. It does not become the regular app through an update. No Preview APK is needed for normal use.
+
+See [installation and migration](HOW_TO_INSTALL.md), [built-in SSH setup](EMBEDDED_SSH.md), [usage](HOW_TO_USE.md), [known issues](KNOWN_ISSUES.md) and [test evidence](TEST_REPORT.md). The release includes the APK signing certificate fingerprint, SHA-256 checksums and source/build verification.

@@ -12,7 +12,7 @@ Tap **Start SSH** from the visible receiver app. Allow notifications and Local N
 
 Sender settings:
 
-| Field | Normal candidate | Isolated preview |
+| Field | Regular stable receiver | Isolated preview |
 |---|---|---|
 | Receiver IP | Phone's Wi-Fi IPv4 address | Same phone IP |
 | SSH Port | Your configured port, default 8022 | Choose a free port, e.g. 8023 |
@@ -40,4 +40,4 @@ A plain `ssh user@phone` attempts to open a shell and is intentionally rejected.
 - **Disconnected after hiding/changing editor:** start a fresh typing session after checking acknowledged text. Focus invalidation does not disarm the receiver.
 - **Service stopped by Android:** reopen the app and Start SSH. Keep the phone awake while typing; OEM background/battery restrictions remain possible. No silent restart is attempted.
 
-Public metadata update checks require no GitHub token. Preview packages are updated manually. Stable receiver updates are only offered when a compatible newer stable asset exists.
+Public metadata update checks require no GitHub token. The former isolated Preview package is for testing and does not migrate into the regular app; install the regular stable APK and configure it separately. Stable receiver updates are only offered when a compatible newer stable asset exists.

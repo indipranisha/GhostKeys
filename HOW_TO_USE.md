@@ -6,4 +6,4 @@ Enable/select the correct GhostKeys keyboard, arm the receiver and focus a suppo
 
 Closing the receiver window leaves the explicitly started SSH foreground service running. **Stop SSH** or the notification's **Stop** closes it. SSH state and keyboard arming are independent; stopping SSH does not disarm. A process kill resets in-memory arming; saved account/token/host key survive normal signed updates.
 
-The server provides tunnelling to GhostKeys only. It cannot execute Android shell commands or access your files through SSH. Do not open its port on an Internet router. Candidate builds are for testing; physical phone/OEM background restrictions remain documented in [known issues](KNOWN_ISSUES.md).
+The server provides tunnelling to GhostKeys only. It cannot execute Android shell commands or access your files through SSH. Do not open its port on an Internet router. Physical phone/OEM background restrictions remain documented in [known issues](KNOWN_ISSUES.md).

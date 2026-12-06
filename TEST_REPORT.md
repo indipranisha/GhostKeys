@@ -1,6 +1,8 @@
-# Built-in SSH feature preview — 2.2.0
+# Built-in SSH — Android receiver 2.2.0 stable
 
-Status: feature candidate; stable platform family remains 2.1.2.
+Status: regular Android receiver stable promotion. Other platform binaries remain unchanged.
+
+The user confirmed successful normal Wi-Fi connection with the built-in SSH Preview after setting its Receiver Port to 8766. This is user-reported acceptance, distinct from automated physical authentication/token tests. Stable uses the same validated application code, regular package ID and default Receiver Port 8765. Promotion changes documentation only; relevant existing test evidence is reused. API35 emulator upgrade verification passed: the owner-signed regular 2.1.2 APK was upgraded in place to the regular 2.2.0 APK, preserving the generated private token and a custom Receiver Port (18765). No Preview package was needed. Stable update discovery verification is recorded in the release verification asset.
 
 ## Current verification (2026-12-06)
 

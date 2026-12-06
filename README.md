@@ -1,14 +1,14 @@
-# GhostKeys — Android receiver 2.2.0 preview
+# GhostKeys — Android receiver 2.2.0
 
 Sent text remotely. Effortlessly!
 
 Created with ❤️ by [Prateek Dubey](http://prateekdubey.in).
 
-This branch contains only the Android 12+ receiver. **2.2.0 is a feature preview, not a new stable family release.** The stable desktop/Android sender family remains 2.1.2. Existing senders are compatible with the same receiver protocol.
+This branch contains the stable Android 12+ receiver **2.2.0**, with its own SSH server. **Termux is not required.** Existing GhostKeys 2.1.2 senders remain compatible; this receiver-only release does not change other platform builds.
 
 ## Built-in SSH — no Termux required
 
-1. Install the matching signed candidate from [Downloads](DOWNLOADS.md). An optional separate preview package can coexist with your current receiver.
+1. Install the signed regular receiver from [Downloads](DOWNLOADS.md), or use **About → Update** in an older regular receiver. Keep the existing app installed to preserve its settings.
 2. Open **Built-in SSH server → Settings**. Choose an app-specific username, port (default **8022**) and password of 12–256 characters. Save. A blank password on later edits retains the existing password; Cancel discards the draft.
 3. Tap **Start SSH** and allow notifications and, when requested on Android 17+, **Local Network** access. A persistent notification shows that the server is enabled and has a **Stop** action. The app never starts SSH automatically after boot or process death.
 4. In your sender, use the phone's displayed Wi-Fi IPv4 address, this SSH username/password and SSH port, the receiver port, and the separate receiver token. Copy the host-key fingerprint and verify the sender's prompt.
@@ -18,10 +18,11 @@ The SSH login is **not** an Android/root/Termux account. It cannot open a shell,
 
 The SSH host private key stays in Android Keystore. Passwords are stored as salted PBKDF2-HMAC-SHA256 verifiers, never plaintext. Stop SSH before editing login/port settings. Closing the receiver window does not stop an explicitly started foreground server; use **Stop SSH** or the notification's **Stop** action. Arming is independent of server lifecycle.
 
-## Preview versus normal candidate
+## Upgrade and migration
 
-- Normal candidate: `dev.ghostkeys.receiver`, Receiver Port **8765** by default. Signed updates preserve the existing receiver token/settings; no automatic SSH account is created.
-- Isolated preview: `dev.ghostkeys.receiver.preview`, labelled **GhostKeys Receiver Preview**, Receiver Port **8766** by default, separate token/settings/host key. It does not replace your current keyboard or import credentials. Choose an unused SSH port such as **8023** if Termux still uses 8022.
+- Stable regular receiver: `dev.ghostkeys.receiver`, Receiver Port **8765** by default. Signed updates preserve the existing receiver token/settings; no automatic SSH account is created.
+- Previous isolated test preview: `dev.ghostkeys.receiver.preview`, labelled **GhostKeys Receiver Preview**, Receiver Port **8766** by default, separate token/settings/host key. It does not replace your current keyboard or import credentials. Choose an unused SSH port such as **8023** if Termux still uses 8022.
+- If you tested Preview, install the regular receiver separately, create its login and copy its own token. Preview settings are not imported. The regular Receiver Port defaults to **8765**, not Preview’s 8766; match the actual value displayed in your regular app.
 - The embedded server has its own host key, different from Termux. During migration use a separate SSH port and verify the new fingerprint. Do not disable host-key verification or accept an unexplained changed key.
 
 ## Installation, permissions and known limits

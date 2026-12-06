@@ -1,5 +1,7 @@
-# 2.2.0 Android receiver preview
+# 2.2.0 — Android receiver stable
 
+- Promote the verified embedded SSH functionality into the regular owner-signed receiver; Termux is no longer required.
+- Publish the stable regular APK with update discovery for older regular receivers and a migration guide for Preview users.
 - Add a restricted embedded SSH server with app-specific username/password settings, persistent Android Keystore host identity and salted password verifiers.
 - Add explicit Start/Stop and a visible foreground notification; no automatic boot/process-death restart.
 - Allow only token-protected GhostKeys loopback forwarding; reject terminal, command, file-transfer and other forwarding channels.
