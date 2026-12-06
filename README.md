@@ -42,3 +42,5 @@ See [INSTALLATION.md](INSTALLATION.md) for setup and troubleshooting, [TEST_REPO
 [All guides](DOCUMENTATION.md) · [Install](HOW_TO_INSTALL.md) · [Use](HOW_TO_USE.md) · [Known issues](KNOWN_ISSUES.md)
 
 Created with ❤️ by [Prateek Dubey](http://prateekdubey.in).
+
+[Installed Sender/Receiver application names](APP_NAMING.md).
