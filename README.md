@@ -1,5 +1,7 @@
 <p align="center"><img src="ghostkeys-logo.svg" width="96" height="96" alt="GhostKeys logo"></p>
 
+**[Download and install GhostKeys](DOWNLOADS.md)**
+
 # GhostKeys — macOS Sender
 
 **Version 2.1.0.** This is the separate macOS sender installation role. The 2.1.0 desktop release also includes macOS and Linux receivers and the Linux sender; it does not include new Android, Windows or iOS builds.

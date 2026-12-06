@@ -1,7 +1,7 @@
 name: macOS sender verification
 on:
   push:
-    branches: [sender-macos, 'work/sender-macos-2.1.1']
+    branches: [sender-macos]
   pull_request:
   workflow_dispatch:
 permissions:
