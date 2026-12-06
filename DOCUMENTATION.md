@@ -28,3 +28,7 @@ Created with ❤️ by [Prateek Dubey](http://prateekdubey.in).
 | iOS candidate | [Guides](https://github.com/indipranisha/GhostKeys/blob/sender-ios/DOCUMENTATION.md) | [Prototype guides](https://github.com/indipranisha/GhostKeys/blob/receiver-ios/DOCUMENTATION.md) |
 
 Mobile candidate branches are development builds, not stable device releases.
+
+- [Downloads and setup](DOWNLOADS.md)
+- [2.1.2 maintenance changes](MAINTENANCE_2.1.2.md)
+- [Archived branch tips](BRANCH_ARCHIVE.json)
