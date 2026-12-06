@@ -10,8 +10,8 @@ android {
         applicationId = "dev.ghostkeys.sender"
         minSdk = 31
         targetSdk = 36
-        versionCode = 2001002
-        versionName = "2.1.2"
+        versionCode = 2002002
+        versionName = "2.2.2"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildFeatures { compose = true; buildConfig = true }
@@ -23,9 +23,9 @@ android {
             buildConfigField("boolean", "IS_PREVIEW", preview.toString())
             if (preview) {
                 applicationIdSuffix = ".preview"
-                manifestPlaceholders["appLabel"] = "GhostKeys Preview"
+                manifestPlaceholders["appLabel"] = "GhostKeys Sender Preview"
             } else {
-                manifestPlaceholders["appLabel"] = "GhostKeys"
+                manifestPlaceholders["appLabel"] = "GhostKeys Sender"
             }
         }
         getByName("release") {
@@ -34,9 +34,9 @@ android {
             buildConfigField("boolean", "IS_PREVIEW", preview.toString())
             if (preview) {
                 applicationIdSuffix = ".preview"
-                manifestPlaceholders["appLabel"] = "GhostKeys Preview"
+                manifestPlaceholders["appLabel"] = "GhostKeys Sender Preview"
             } else {
-                manifestPlaceholders["appLabel"] = "GhostKeys"
+                manifestPlaceholders["appLabel"] = "GhostKeys Sender"
             }
         }
     }

@@ -111,3 +111,9 @@ The test-only Previous versions control has been removed from About. Android nor
 [All guides](DOCUMENTATION.md) · [Install](HOW_TO_INSTALL.md) · [Use](HOW_TO_USE.md) · [Known issues](KNOWN_ISSUES.md)
 
 Created with ❤️ by [Prateek Dubey](http://prateekdubey.in).
+
+[Installed Sender/Receiver application names](APP_NAMING.md).
+
+## 2.2.2 naming review build
+
+The regular installed app label is now **GhostKeys Sender**, with the same package ID and saved settings. Isolated testing flavor is **GhostKeys Sender Preview**. The published stable Sender remains 2.1.2 until a new release is explicitly published; this source review build does not claim a new stable release.
