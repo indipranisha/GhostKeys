@@ -27,6 +27,15 @@ class CheckTests(UpdaterTests):
         self.assertEqual((self.app/'VERSION').read_text(),'0.0.0\n')
         (self.app/'VERSION').write_text('1.3.0\n')
         self.assertIsNone(update_check.check(self.app))
+    def test_registered_role_check_allows_other_local_branch_without_mutation(self):
+        role=update_check.BRANCH
+        self.git('tag',f'{role}/v1.3.0');self.git('push','origin','--tags')
+        self.git('switch','-c','historical-local-checkout')
+        head=self.git('rev-parse','HEAD')
+        self.assertEqual(update_check.check(self.app),'1.3.0')
+        self.assertEqual(self.git('branch','--show-current'),'historical-local-checkout')
+        self.assertEqual(self.git('rev-parse','HEAD'),head)
+
     def test_wrong_role_and_missing_source(self):
         (self.app/'update-source.json').write_text(json.dumps({'branch':'wrong','source':str(self.source)}))
         with self.assertRaisesRegex(update_check.UpdateError,'another installation role'):update_check.check(self.app)
