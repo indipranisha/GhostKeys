@@ -36,6 +36,12 @@ class NetworkUiTest {
                 compose.waitUntil(15000) { vm.state.value.hostPrompt!=null || vm.state.value.connected || !vm.state.value.busy }
                 if(cycle==0) {
                     assertNotNull("First host must require explicit trust",vm.state.value.hostPrompt)
+                    // The prompt's model state precedes the dialog's merged
+                    // semantics tree on slower devices. Require the real trust
+                    // button to be visible/enabled before explicitly accepting.
+                    compose.waitUntil(10000) {
+                        runCatching { compose.onNodeWithText("Trust host").assertIsDisplayed().assertIsEnabled() }.isSuccess
+                    }
                     compose.onNodeWithText("Trust host").performSemanticsAction(SemanticsActions.OnClick) {it()}
                 } else assertNull("Trusted reconnect must not ask again",vm.state.value.hostPrompt)
                 compose.waitUntil(15000) {vm.state.value.connected&&!vm.state.value.busy}
