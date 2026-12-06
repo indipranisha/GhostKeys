@@ -2,6 +2,7 @@
 """Locally armed, authenticated keyboard receiver behind a loopback SSH tunnel."""
 import argparse
 import hmac
+import math
 import json
 import os
 import secrets
@@ -19,6 +20,7 @@ from ui import theme, header, card, about, bind_clipboard, Button, StatusToggle,
 from button_icons import image as button_image
 from network import machine_info, details, transfer_details
 from receiver_settings import Listener, load as load_preferences, validate as validate_preferences, config_path as preferences_path
+from batch_playback import BatchPlayer, FEATURE as BATCH_FEATURE
 from common import normalize, LEASE_SECONDS, HEARTBEAT_SECONDS, TransferStats
 APP_VERSION=Path(__file__).with_name("VERSION").read_text().strip()
 
@@ -32,14 +34,16 @@ class Gate:
         self.backend=backend;self.lock=threading.RLock()
         self.owner=None;self.peer={};self.last_seen=0;self.bytes=0;self.maintenance=False;self.online=True
         self.auto_disarm_seconds=0;self.last_input=time.monotonic()
-        self.state_revision=0;self.armed=False;self.transfer=TransferStats();self.token=None;self.end_session()
+        self.state_revision=0;self.armed=False;self.transfer=TransferStats();self.token=None;self.batch_player=BatchPlayer(self);self.end_session()
     def disarm(self):
         with self.lock:
             if self.armed:self.state_revision+=1
-            self.armed=False;self.session=None;self.pid=None
+            self.armed=False;self.end_session()
     stop=disarm  # Compatibility for callers; protocol /stop only ends the session.
     def end_session(self):
-        with self.lock: self.session=None;self.pid=None
+        with self.lock:
+            self.batch_player.cancel()
+            self.session=None;self.pid=None;self.batch_cursor=0;self.batch_busy=False
     def expire(self):
         with self.lock:
             if self.owner and time.monotonic()-self.last_seen > LEASE_SECONDS:
@@ -84,7 +88,7 @@ class Gate:
         with self.lock:
             if not self.armed: raise ValueError('Receiver is Disarmed. Click Arm receiver to accept input.')
             if self.session: raise ValueError('A typing session is already active. Stop or disconnect the sender before starting again.')
-            self.backend.check();self.pid=self.backend.focus();self.session=secrets.token_hex(16)
+            self.backend.check();self.pid=self.backend.focus();self.batch_player.begin();self.session=secrets.token_hex(16)
             return self.session
     def _verify_focus(self):
         self.backend.check()
@@ -98,6 +102,42 @@ class Gate:
             self._verify_focus();self.backend.emit(char);self.bytes+=len(char.encode())
             self.last_input=time.monotonic()
             if record:self.transfer.add(char)
+
+    def batch(self, owner, session, index, text, wpm, authorization=None):
+        """One bounded, ordered operation; never replay a partially applied batch."""
+        if (type(index) is not int or not isinstance(text,str) or not 1 <= len(text) <= 16
+                or normalize(text)!=text or isinstance(wpm,bool) or not isinstance(wpm,(int,float))
+                or not math.isfinite(wpm) or not 240 <= wpm <= 800
+                or (len(text)-1)*60/(5*wpm) > .25):
+            raise ValueError('Invalid paced batch')
+        with self.lock:
+            if authorization is not None and not hmac.compare_digest(authorization,'Bearer '+self.token):raise ValueError('Invalid token')
+            self.touch(owner)
+            if not self.session or session!=self.session or index!=self.batch_cursor or self.batch_busy:
+                raise ValueError('Invalid batch cursor or session; do not replay')
+            self.batch_busy=True
+        applied=0;error=None;started=time.monotonic();deadline=started
+        try:
+            for char in text:
+                delay=deadline-time.monotonic()
+                if delay>0:time.sleep(delay)
+                with self.lock:
+                    self.touch(owner)
+                    if time.monotonic()-started>.75:raise ValueError('Batch deadline exceeded')
+                    emitted=time.monotonic()
+                    self.key(session,char)
+                    applied+=1;self.batch_cursor+=1
+                deadline=emitted+60/(5*wpm)
+        except Exception as failure:
+            error=str(failure)
+        finally:
+            with self.lock:
+                # A new session must never inherit a previous operation's cursor.
+                if self.session==session:self.batch_busy=False
+                result={'index':index,'applied':applied,'next_index':index+applied,
+                        'complete':applied==len(text),'transfer':self.transfer.snapshot()}
+                if error:result['error']=error
+        return result
 
     def corrected_key(self,session,char,wrong):
         with self.lock:
@@ -113,40 +153,62 @@ class Gate:
 def handler(gate,token):
     gate.token=token
     class Handler(BaseHTTPRequestHandler):
+        protocol_version="HTTP/1.1"
+        def setup(self):
+            super().setup()
+            self.connection.setsockopt(socket.IPPROTO_TCP,socket.TCP_NODELAY,1)
         def log_message(self,*args): pass
         def do_POST(self):
             self.connection.settimeout(3)
             status,reply=200,{}
             try:
+                if self.headers.get('Transfer-Encoding') or len(self.headers.get_all('Content-Length',[]))!=1:
+                    raise ValueError('Invalid request framing')
                 size=int(self.headers.get('Content-Length','0'))
                 if not 0 < size <= 4096: raise ValueError('Invalid request size')
                 data=json.loads(self.rfile.read(size))
                 if not isinstance(data,dict): raise ValueError('Expected object')
                 with gate.lock:
                     if not hmac.compare_digest(self.headers.get('Authorization',''),'Bearer '+gate.token): raise ValueError('Invalid token')
-                    if self.path=='/connect': gate.connect(data.get('client_id'),data.get('peer',{}))
-                    else:
-                        gate.touch(data.get('client_id'))
-                        if self.path=='/heartbeat': pass
-                        elif self.path=='/arm':
-                            gate.arm();reply={'armed':gate.armed,'state_revision':gate.state_revision}
-                        elif self.path=='/disarm':
-                            gate.disarm();reply={'armed':gate.armed,'state_revision':gate.state_revision}
-                        elif self.path=='/begin': reply={'session':gate.begin()}
-                        elif self.path=='/corrected_key': gate.corrected_key(data.get('session'),data.get('char'),data.get('wrong'))
-                        elif self.path=='/key': gate.key(data.get('session'),data.get('char'))
-                        elif self.path=='/stop':
-                            if data.get('session') != gate.session: raise ValueError('Invalid session')
-                            gate.end_session()
-                        elif self.path=='/disconnect': gate.disconnect()
-                        else: raise ValueError('Unknown operation')
-                    if self.path in ('/connect','/heartbeat'):
-                        reply={**self.server.info,'port':self.server.server_port,'bytes':gate.bytes,'armed':gate.armed,'online':gate.online,'state_revision':gate.state_revision,'version':APP_VERSION,'features':['persistent_arming_v2','corrected_key','remote_arm','transfer_stats_v1']}
-                        reply['ip']=gate.peer.get('receiver_host') or self.server.info.get('ip','—')
-                    reply['transfer']=gate.transfer.snapshot()
-            except Exception as error: status,reply=400,{'error':str(error)}
+                if self.path=='/batch':
+                    reply=gate.batch(data.get('client_id'),data.get('session'),data.get('index'),data.get('text'),data.get('wpm'),self.headers.get('Authorization',''))
+                else:
+                    with gate.lock:
+                        if not hmac.compare_digest(self.headers.get('Authorization',''),'Bearer '+gate.token):raise ValueError('Invalid token')
+                        if self.path in ('/key','/corrected_key') and gate.batch_busy:raise ValueError('Batch already active')
+                        if self.path=='/connect': gate.connect(data.get('client_id'),data.get('peer',{}))
+                        else:
+                            gate.touch(data.get('client_id'))
+                            if self.path=='/batch_submit':
+                                reply=gate.batch_player.submit(data.get('session'),data.get('index'),data.get('text'),data.get('options'),data.get('final'))
+                            elif self.path=='/batch_status':
+                                reply=gate.batch_player.snapshot(data.get('session'),data.get('id'))
+                            elif self.path=='/batch_control':
+                                reply=gate.batch_player.control(data.get('session'),data.get('paused'))
+                            elif self.path=='/heartbeat': pass
+                            elif self.path=='/arm':
+                                gate.arm();reply={'armed':gate.armed,'state_revision':gate.state_revision}
+                            elif self.path=='/disarm':
+                                gate.disarm();reply={'armed':gate.armed,'state_revision':gate.state_revision}
+                            elif self.path=='/begin': reply={'session':gate.begin()}
+                            elif self.path=='/corrected_key': gate.corrected_key(data.get('session'),data.get('char'),data.get('wrong'))
+                            elif self.path=='/key': gate.key(data.get('session'),data.get('char'))
+                            elif self.path=='/stop':
+                                if data.get('session') != gate.session: raise ValueError('Invalid session')
+                                gate.end_session()
+                            elif self.path=='/disconnect': gate.disconnect()
+                            else: raise ValueError('Unknown operation')
+                        if self.path in ('/connect','/heartbeat'):
+                            reply={**self.server.info,'port':self.server.server_port,'bytes':gate.bytes,'armed':gate.armed,'online':gate.online,'state_revision':gate.state_revision,'version':APP_VERSION,'features':['persistent_arming_v2','corrected_key','remote_arm','transfer_stats_v1','paced_batch_v1',BATCH_FEATURE]}
+                            reply['ip']=gate.peer.get('receiver_host') or self.server.info.get('ip','—')
+                        reply['transfer']=gate.transfer.snapshot()
+            except Exception as error:
+                self.close_connection=True
+                status,reply=400,{'error':str(error)}
             body=json.dumps(reply).encode()
-            self.send_response(status);self.send_header('Content-Type','application/json');self.send_header('Content-Length',str(len(body)));self.end_headers()
+            self.send_response(status);self.send_header('Content-Type','application/json');self.send_header('Content-Length',str(len(body)))
+            if self.close_connection:self.send_header('Connection','close')
+            self.end_headers()
             try: self.wfile.write(body)
             except OSError: pass
     return Handler

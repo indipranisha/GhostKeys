@@ -99,3 +99,13 @@ The stable [2.0.0 release](https://github.com/indipranisha/GhostKeys/releases/ta
 Created with ❤️ by [Prateek Dubey](http://prateekdubey.in).
 
 [Installed Sender/Receiver application names](APP_NAMING.md).
+
+## Humanised batching
+
+Linux sender now has a **Batch** tab beside Humanise, with **Character / Batch** mode and a **2–64 character** size. In Batch mode, the Mac applies saved Humanise values; those fields are read-only until Character is selected. Update/restart both endpoints and reconnect. See [Humanised batch usage and controls](HUMANISED_BATCH.md).
+
+## Humanised batching across platforms
+
+Character/Batch mode, 2–64 character jobs, receiver-side timing and retained read-only Humanise settings are described in [BATCH_PROTOCOL.md](BATCH_PROTOCOL.md). Update both endpoints to negotiate `humanised_batch_v2`; older Character connections remain supported. [iOS Sender and Receiver remain hardware untested](IOS_HARDWARE_TESTING.md).
+
+Build evidence and limitations: [BATCH_BUILD_REPORT.md](BATCH_BUILD_REPORT.md).

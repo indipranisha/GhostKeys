@@ -181,3 +181,10 @@ Versions use Semantic Versioning. Before 1.0, a minor release may change the net
 ## 0.8.0
 
 - Initial separate Windows/Linux senders and macOS/Windows/Linux receivers over an SSH-forwarded loopback protocol.
+
+## Unreleased — cross-platform humanised batches
+
+- Added explicit Character/Batch mode and 2–64 character jobs to senders.
+- Receivers pace jobs locally with randomized pauses and corrected mistakes; stop/disarm/focus/session safeguards retained.
+- Humanise becomes read-only in Batch mode without discarding its values.
+- iOS roles compile only and remain hardware untested; no stable release is asserted.
