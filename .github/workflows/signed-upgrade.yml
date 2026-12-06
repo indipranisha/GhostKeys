@@ -34,10 +34,13 @@ jobs:
           github-token: ${{ github.token }}
       - name: Verify signed candidate and previous APK
         run: python3 tools/prepare-upgrade.py
-      - name: Build the current isolated upgrade harness
-        run: ./gradlew --no-daemon :upgrade-check:assembleDebug :upgrade-check:assembleDebugAndroidTest
-        env:
-          GRADLE_OPTS: -Dorg.gradle.internal.repository.max.retries=5
+      - name: Use the exact source-gated upgrade harness
+        run: |
+          mkdir -p upgrade-check/build/outputs/apk/debug upgrade-check/build/outputs/apk/androidTest/debug
+          cp ci-build/upgrade-check/build/outputs/apk/debug/*.apk upgrade-check/build/outputs/apk/debug/
+          cp ci-build/upgrade-check/build/outputs/apk/androidTest/debug/*.apk upgrade-check/build/outputs/apk/androidTest/debug/
+          test -s upgrade-check/build/outputs/apk/debug/upgrade-check-debug.apk
+          test -s upgrade-check/build/outputs/apk/androidTest/debug/upgrade-check-debug-androidTest.apk
       - name: Enable emulator acceleration
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android/sdk/ndk /opt/ghc

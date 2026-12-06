@@ -1,6 +1,7 @@
 package dev.ghostkeys.upgradecheck
 
 import android.os.Bundle
+import android.content.Intent
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -31,7 +32,7 @@ class SignedUpgradeTest {
             nodes().firstOrNull(predicate)?.let { return it }
             Thread.sleep(150)
         }
-        throw AssertionError("UI target unavailable. Visible labels: "+nodes().joinToString(" | ") { if(it.isPassword)"[password]" else text(it) })
+        throw AssertionError("UI target unavailable. Visible labels: "+nodes().joinToString(" | ") { if(it.isPassword)"[password]" else text(it) } + " Runtime failures: " + shell("logcat -d -t 100 -s AndroidRuntime:E"))
     }
     private fun matches(node:AccessibilityNodeInfo,label:String):Boolean =
         node.text?.toString()?.equals(label,true)==true || node.contentDescription?.toString()?.equals(label,true)==true ||
@@ -97,9 +98,21 @@ class SignedUpgradeTest {
         capture("upgrade-before")
         click("Disconnect");waitNode { text(it) in listOf("SSH: Disconnected","Network: Disconnected") }
         shell("am force-stop $app")
-        val installed=shell("pm install -r /data/local/tmp/ghostkeys-candidate.apk")
-        assertTrue("Signed package upgrade failed: $installed",installed.contains("Success"))
-        assertEquals(newCode,version())
+        val replaced=java.util.concurrent.CountDownLatch(1)
+        val replacement=object:android.content.BroadcastReceiver() {
+            override fun onReceive(context:android.content.Context?,intent:android.content.Intent?) {
+                if(intent?.data?.schemeSpecificPart==app)replaced.countDown()
+            }
+        }
+        val filter=android.content.IntentFilter(Intent.ACTION_PACKAGE_REPLACED).apply { addDataScheme("package") }
+        if(android.os.Build.VERSION.SDK_INT>=33)context.registerReceiver(replacement,filter,android.content.Context.RECEIVER_EXPORTED)
+        else @Suppress("DEPRECATION") context.registerReceiver(replacement,filter)
+        try {
+            val installed=shell("pm install -r /data/local/tmp/ghostkeys-candidate.apk")
+            assertTrue("Signed package upgrade failed: $installed",installed.contains("Success"))
+            assertTrue("Wait for package replacement before launching the updated app",replaced.await(15,java.util.concurrent.TimeUnit.SECONDS))
+            assertEquals(newCode,version())
+        } finally { context.unregisterReceiver(replacement) }
         launch();click("Connect");connected() // No new trust prompt or credential entry is allowed here.
         capture("upgrade-after")
         click("Disconnect");waitNode { text(it) in listOf("SSH: Disconnected","Network: Disconnected") }

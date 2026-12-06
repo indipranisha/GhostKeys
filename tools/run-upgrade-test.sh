@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
+mkdir -p upgrade-results
+trap 'adb logcat -d -s AndroidRuntime:E > upgrade-results/android-runtime.txt 2>/dev/null || true' EXIT
 version=$(python3 -c 'import json;print(json.load(open("upgrade-request.json"))["version"])')
 new_code=$(python3 -c 'import json;a,b,c=map(int,json.load(open("upgrade-request.json"))["version"].split("."));print(a*1000000+b*1000+c)')
 previous_version=$(python3 -c 'import json;print(json.load(open("upgrade-request.json"))["previous_version"])')
