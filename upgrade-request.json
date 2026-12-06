@@ -1,8 +1,8 @@
 {
-  "version": "2.0.1",
-  "candidate_tag": "candidate-2.0.1",
-  "previous_version": "2.0.0",
-  "previous_sha256": "1cfba30e86be6cf8f008db8aa0c10a00208cc2de46acb54488e1ee0c95e9dadc",
+  "version": "2.1.2",
+  "candidate_tag": "candidate-2.1.2",
+  "previous_version": "2.0.1",
+  "previous_sha256": "63116a831d9c0abd9a0d2bdbeece184d5f9b95dd98c1555892d46ce6d076a344",
   "certificate_sha256": "418c3e9186b55f3122cc559bdaa4d0610f65cd020a061987e0345625557441c3",
-  "attempt": 13
+  "attempt": 1
 }

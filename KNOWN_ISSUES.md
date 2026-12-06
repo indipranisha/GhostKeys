@@ -1,5 +1,8 @@
-# Known issues
+# Android sender known issues
 
-See [test results](TEST_REPORT.md) for measured coverage, skips and remaining checks. Network mode requires a reachable SSH service; hotspot client isolation can prevent connections. macOS requires Accessibility permission; Linux input requires X11. Tokens must remain private.
+- Network mode needs a reachable SSH server; hotspot client isolation may block peers.
+- Bluetooth HID availability and pairing depend on the phone and host OS. Physical hardware testing remains limited to the documented evidence.
+- Signed updates preserve the existing application ID and production signing certificate. The owner key has been located and its certificate verified; no key or password is distributed with the APK or source.
+- Preview builds use a separate application identity and settings. They do not migrate to the production app automatically.
 
-Android official updates need the original signing identity. Physical Bluetooth tests and phone interoperability remain open. iOS needs Apple signing for device distribution; the receiver keyboard prototype has no network transport. These builds are not included as stable mobile binaries.
+See SIGNING.md, HOW_TO_INSTALL.md and TEST_REPORT.md. The Android 12+ emulator and real signed-upgrade gates must pass before the official APK is published.
