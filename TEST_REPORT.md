@@ -1,3 +1,18 @@
+# Android receiver 2.1.2 completion verification
+
+Final application commit: `3565334f566e74113bd0b9c6d35388129783a8ca`.
+
+- [Hosted build/lint/unit and API 31/36 instrumentation passed](https://github.com/indipranisha/GhostKeys/actions/runs/47613780762). Two update-selector unit tests and three instrumentation cases cover version/auth/token/single sender/arming, real loopback delivery through the selected IME, repeated spaces, Return, correction/counts, editor-close rejection and system-bar insets.
+- Local API 35: three instrumentation cases passed after the lifecycle fix. Lint, debug/release builds and update-selector tests passed locally.
+- Production owner signing certificate was verified; APK v2/v3 verification and 16 KB ZIP alignment passed. The non-debuggable signed release installs and starts on the local emulator; debug-only target Activity is excluded. Non-signature ZIP contents match the exact successful source CI APK.
+- A visual comparison found/fixed header overlap with system bars. The new inset assertion passed on API 31/36. Final runtime uses generated BuildConfig version metadata.
+- The first API 36 editor-close test failed. Session revisions now also invalidate on input-view finish, IME unbind and window hide. The corrected API 36 gate passed; arming remains unchanged.
+- Tracked source secret scan passed; no signing key/password is committed. No runtime dependency was added for update metadata. APK size/checksums and final documentation-only source differences are recorded in the release verification asset.
+
+Physical-phone SSH/Termux interoperability, battery/background restrictions, long-session throughput and broader hardware UX are unverified. No performance/battery measurements are fabricated. This is a signed candidate, not physical-device production acceptance. Automatic updates offer stable receiver releases only; candidates are installed manually.
+
+## Earlier evidence
+
 # Android receiver 2.1.0 candidate validation
 
 Date: 2026-12-05. This report is for the isolated `work/receiver-android-2.1.0` development branch, not a stable release.

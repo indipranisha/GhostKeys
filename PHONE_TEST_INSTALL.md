@@ -1,6 +1,6 @@
 # Android receiver test installation
 
-Use Android 12 or newer. Download the receiver test APK from the mobile test prerelease and open it on the phone. Android may require **Install unknown apps** permission for your browser or file manager. This is a development-signed test APK, not a stable distribution or an update to the Android sender. The sender and receiver have separate package IDs. A different receiver test signing certificate may require uninstalling an older receiver test build, which deletes its private token/settings; do not uninstall your sender.
+Use Android 12 or newer. Download `GhostKeys-2.1.2-android-receiver.apk` from the signed receiver candidate release and open it on the phone. Android may require **Install unknown apps** permission for your browser or file manager. This is a production-signed candidate, not a stable distribution or an update to the Android sender. The sender and receiver have separate package IDs. A different receiver test signing certificate may require uninstalling an older receiver test build, which deletes its private token/settings; do not uninstall your sender.
 
 Open GhostKeys Receiver, choose **Enable keyboard**, enable GhostKeys in Android's input-method settings and select it with **Choose keyboard**. No root or Accessibility service is required. Keep GhostKeys selected in a supported focused text field; it starts its loopback listener on receiver port 8765. Copy the receiver token privately. Arm the receiver before sending.
 
