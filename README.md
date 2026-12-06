@@ -4,7 +4,7 @@
 
 # GhostKeys — macOS Receiver
 
-Version **2.1.0** · Public open-source repository · Role branch `receiver-macos`
+Version **2.3.0** · Public open-source repository · Role branch `receiver-macos`
 
 **GhostKeys - Sent text remotely. Effortlessly!**
 
