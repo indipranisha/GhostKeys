@@ -64,6 +64,15 @@ class BatchTests(unittest.TestCase):
         before=self.backend.output
         with self.assertRaises(ValueError):self.batch('x'*16)
         self.assertEqual(self.backend.output,before)
+    def test_slow_first_emission_does_not_compress_next_key_gap(self):
+        original=self.backend.emit
+        def delayed(char):
+            if not self.backend.times:time.sleep(.04)
+            original(char)
+        self.backend.emit=delayed
+        result=self.batch('abc')
+        self.assertTrue(result['complete'])
+        self.assertTrue(all(b-a>=.012 for a,b in zip(self.backend.times,self.backend.times[1:])))
     def test_wrong_owner_or_token_emits_nothing(self):
         with self.assertRaises(ValueError):self.gate.batch('b'*32,self.session,0,'x',800)
         self.gate.token='secret'
