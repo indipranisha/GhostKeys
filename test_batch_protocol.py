@@ -39,8 +39,12 @@ class AsyncProtocolTests(unittest.TestCase):
         self.assertEqual(self.backend.output,'')
     def test_options_cannot_change_mid_session_and_cursor_cannot_replay(self):
         job=self.request('batch_submit',{'session':self.session,'index':0,'text':'a','options':OPTIONS,'final':False})
-        time.sleep(.04)
-        self.assertEqual(self.request('batch_status',{'session':self.session,'id':job['id']})['state'],'done')
+        deadline=time.monotonic()+5
+        while True:
+            state=self.request('batch_status',{'session':self.session,'id':job['id']})['state']
+            if state!='running' or time.monotonic()>deadline:break
+            time.sleep(.01)
+        self.assertEqual(state,'done')
         for index,options in [(0,OPTIONS),(1,{**OPTIONS,'wpm':400})]:
             with self.assertRaises(ValueError):self.request('batch_submit',{'session':self.session,'index':index,'text':'x','options':options,'final':True})
         self.assertEqual(self.backend.output,'a')

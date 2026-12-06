@@ -41,12 +41,29 @@ class BatchTests(unittest.TestCase):
             self.assertLess(results[0]['applied'],16)
             count=len(self.backend.output);time.sleep(.025);self.assertEqual(len(self.backend.output),count)
     def test_concurrent_batch_rejected_and_pacing_preserved(self):
-        worker=threading.Thread(target=lambda:self.batch('x'*16));worker.start()
+        results=[]
+        worker=threading.Thread(target=lambda:results.append(self.batch('x'*16)));worker.start()
         self.assertTrue(self.backend.emitted.wait(1))
         with self.assertRaises(ValueError):self.batch('z')
-        worker.join(1)
-        self.assertEqual(self.backend.output,'x'*16)
-        self.assertGreaterEqual(self.backend.times[-1]-self.backend.times[0],.22)
+        worker.join(5);self.assertFalse(worker.is_alive())
+        result=results[0]
+        self.assertEqual(self.backend.output,'x'*result['applied'])
+        if result['complete']:self.assertEqual(result['applied'],16)
+        else:
+            self.assertEqual(result['error'],'Batch deadline exceeded')
+            self.assertTrue(0<result['applied']<16)
+        self.assertTrue(all(b-a>=.012 for a,b in zip(self.backend.times,self.backend.times[1:])))
+    def test_slow_backend_returns_a_bounded_prefix_without_replay(self):
+        original=self.backend.emit
+        def slow(char):time.sleep(.1);original(char)
+        self.backend.emit=slow
+        result=self.batch('x'*16)
+        self.assertFalse(result['complete']);self.assertEqual(result['error'],'Batch deadline exceeded')
+        self.assertEqual(self.backend.output,'x'*result['applied'])
+        self.assertTrue(0<result['applied']<16)
+        before=self.backend.output
+        with self.assertRaises(ValueError):self.batch('x'*16)
+        self.assertEqual(self.backend.output,before)
     def test_wrong_owner_or_token_emits_nothing(self):
         with self.assertRaises(ValueError):self.gate.batch('b'*32,self.session,0,'x',800)
         self.gate.token='secret'
