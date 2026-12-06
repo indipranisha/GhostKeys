@@ -29,5 +29,17 @@ This is a UI review build, not a published stable release. Stable 2.2.0 remains 
 - API35 full suite with optional screenshots enabled: eight passed, one opt-in physical fixture skipped (26.311s initial, 22.414s after layout adjustment).
 - 320dp viewport / font scale1.3: two UI/snapshot tests passed (3.633s); default and narrow main, settings and About captures reviewed. Normal scale and viewport were restored.
 - UI actions verify 48dp icon targets/tooltips, singleton About/Settings, account fields off dashboard, actual Arm/Disarm state and Quit. Credential dialog Cancel still preserves saved settings and has empty masked password drafts.
-- Final dialog cleanup and unchanged-state rendering cache passed the two targeted UI/account-dialog tests (3.136s), with a fresh successful build/Lint pass. Hosted API31/36 gates and physical installation results will be recorded once completed.
+- Final dialog cleanup and unchanged-state rendering cache passed the two targeted UI/account-dialog tests (3.136s), with a fresh successful build/Lint pass. Hosted [CI 47640119137](https://github.com/indipranisha/GhostKeys/actions/runs/47640119137) passed build, Lint, unit tests and API31/API36 device gates. Each hosted suite passed seven tests and skipped the two explicit opt-in physical/screenshot fixtures.
 - No new runtime dependency or manifest permission. New vector assets include their exact pinned source/license. No CPU/RAM/battery benchmark or OEM longevity claim is made.
+
+## Physical UI review installation
+
+The exact normal-package CI release APK from implementation commit `d593c1821be9f1606351eb6955d306e6bf97cf3d` was owner-signed, verified non-debuggable and installed in place over regular 2.2.0 on the Samsung SM-M356B / Android17 phone. Non-signature entries, including provenance, match the CI APK. APK size 1,371,938 bytes (+21,568 bytes versus 2.2.0). No stable 2.2.1 release/tag was published.
+
+- Existing SSH login/password verifier, token and Keystore host identity retained; the Mac sender authenticated using its existing Keychain entries and pinned host key. No password/token rotation was performed.
+- Android reset the active input method to Samsung during the package update. GhostKeys was reselected before testing; this OS migration behavior is documented.
+- The actual Mac sender transmit path passed Wi-Fi typing to a disposable editor: exact repeated spaces, Return, random pause intervals, and forced wrong-letter/backspace corrections. Arm/Disarm and heartbeat state passed. No personal notes were edited.
+- A temporary owner-signed maintenance/test helper resumed the explicitly requested SSH service after the update; it was removed afterward. This helper is not in the repository or production APK, and adds no automatic server startup to the app.
+- The regular receiver uses its configured LAN address / SSH8023 / Receiver8765 in this test setup. The Mac sender uses Local18765 to coexist with the independent Mac receiver. Private credentials are not logged or included in this document.
+
+Remaining limits: no new OEM longevity, battery/CPU/RAM or sustained-throughput benchmark. Existing application light-theme behavior retained; this task does not introduce a dark theme.

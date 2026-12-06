@@ -10,3 +10,7 @@
 - The isolated Preview package uses separate credentials/token/host key and Receiver Port 8766; it does not import or replace the existing receiver. Regular stable receiver uses 8765 by default.
 - Earlier debug-signed test packages may need removal before an owner-signed APK can be installed, losing only that receiver's local data. Do not uninstall the sender to address a receiver signature error.
 - Physical-phone SSH, foreground lifecycle and typing acceptance are reported separately in TEST_REPORT.md. Do not assume emulator tests establish every phone's radio, battery or keyboard behaviour.
+
+## UI review update (2.2.1)
+
+Android may switch the selected keyboard during an APK update. If Receiver shows Unavailable, open header Settings → Choose and select GhostKeys again, then focus a supported text field. The SSH account/token remain saved. Start SSH explicitly after an update if stopped.
