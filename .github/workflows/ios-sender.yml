@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   simulator-build:
-    runs-on: macos-26-intel
+    runs-on: macos-26
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
@@ -20,7 +20,7 @@ jobs:
           test_device=$(xcrun simctl list devices available --json | python3 -c "import json,sys; print(next(d['udid'] for ds in json.load(sys.stdin)['devices'].values() for d in ds if d.get('isAvailable') and d['name'].startswith('iPhone')))")
           xcrun simctl boot "$test_device" || xcrun simctl bootstatus "$test_device" -b
           xcrun simctl bootstatus "$test_device" -b
-          xcodebuild -project GhostKeysSender.xcodeproj -scheme GhostKeysSender \
+          xcodebuild -jobs 2 -project GhostKeysSender.xcodeproj -scheme GhostKeysSender \
             -configuration Debug -destination "platform=iOS Simulator,id=$test_device" \
             -derivedDataPath "$RUNNER_TEMP/GhostKeysDerivedData" CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- -parallel-testing-enabled NO test 2>&1 | tee "$RUNNER_TEMP/ios-sender-tests.log"
       - uses: actions/upload-artifact@v7
