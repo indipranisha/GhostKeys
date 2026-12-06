@@ -1,6 +1,6 @@
 # Install GhostKeys — Windows sender
 
-Published desktop source version: **2.1.0**. GhostKeys is public under [Apache 2.0](LICENSE); retain [NOTICE](NOTICE) and [third-party notices](THIRD_PARTY_NOTICES.md) when redistributing.
+Published desktop source version: **2.3.0**. GhostKeys is public under [Apache 2.0](LICENSE); retain [NOTICE](NOTICE) and [third-party notices](THIRD_PARTY_NOTICES.md) when redistributing.
 
 ## Requirements
 
@@ -8,7 +8,7 @@ Windows 10/11, Python 3.11+ with Tcl/Tk, Git, PowerShell. Sender and receiver mu
 
 ## Download and click
 
-Download **GhostKeys-2.1.0-sender-windows-source.zip** from the [2.1.0 release](https://github.com/indipranisha/GhostKeys/releases/tag/v2.1.0), compare its SHA256 with the release checksums, and extract the full archive. Double-click **Install GhostKeys Sender.cmd**. The wrapper requests administrator approval, clones or updates the official stable role checkout into your local app data, and runs the role installer. Git and network access are required. Keep the managed checkout for in-app updates. This source wrapper is not a signed native installer.
+Download **GhostKeys-2.3.0-sender-windows-source.zip** from the [2.3.0 release](https://github.com/indipranisha/GhostKeys/releases/tag/v2.3.0), compare its SHA256 with the release checksums, and extract the full archive. Double-click **Install GhostKeys Sender.cmd**. The wrapper requests administrator approval, clones or updates the official stable role checkout into your local app data, and runs the role installer. Git and network access are required. Keep the managed checkout for in-app updates. This source wrapper is not a signed native installer.
 
 ## Terminal installation
 

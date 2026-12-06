@@ -4,18 +4,18 @@
 
 # GhostKeys — Windows Sender
 
-Version **2.1.0 stable** · Public open-source repository · Role branch `sender-windows`
+Version **2.3.0 stable** · Public open-source repository · Role branch `sender-windows`
 
 **GhostKeys - Sent text remotely. Effortlessly!**
 
-> **2.1.0 source release:** validated on native Windows runners. Download this role from the [stable desktop release](https://github.com/indipranisha/GhostKeys/releases/tag/v2.1.0), or clone its stable branch. A signed native installer is not included.
+> **2.3.0 source release:** validated on native Windows runners. Download this role from the [stable desktop release](https://github.com/indipranisha/GhostKeys/releases/tag/v2.3.0), or clone its stable branch. A signed native installer is not included.
 
 
 This branch contains only this installation role. Other roles: [Linux sender](https://github.com/indipranisha/GhostKeys/tree/sender-linux), [Windows sender](https://github.com/indipranisha/GhostKeys/tree/sender-windows), [Android sender](https://github.com/indipranisha/GhostKeys/tree/sender-android), [macOS receiver](https://github.com/indipranisha/GhostKeys/tree/receiver-macos), [Linux receiver](https://github.com/indipranisha/GhostKeys/tree/receiver-linux), [Windows receiver](https://github.com/indipranisha/GhostKeys/tree/receiver-windows).
 
 ## Installation
 
-Install Git and Python 3.11+ with Tcl/Tk from their official distributions. For a click install, download this role’s ZIP from the [2.1.0 release](https://github.com/indipranisha/GhostKeys/releases/tag/v2.1.0), verify its checksum, extract it, and double-click **Install GhostKeys Sender.cmd**. It prompts for administrator approval and keeps a Git checkout for future updates. Use the same Windows account that will run GhostKeys. Alternatively, install from PowerShell:
+Install Git and Python 3.11+ with Tcl/Tk from their official distributions. For a click install, download this role’s ZIP from the [2.3.0 release](https://github.com/indipranisha/GhostKeys/releases/tag/v2.3.0), verify its checksum, extract it, and double-click **Install GhostKeys Sender.cmd**. It prompts for administrator approval and keeps a Git checkout for future updates. Use the same Windows account that will run GhostKeys. Alternatively, install from PowerShell:
 
 ```powershell
 git clone --branch sender-windows --depth 1 https://github.com/indipranisha/GhostKeys.git ssh-hid-keyboard-sender
@@ -86,9 +86,9 @@ Desktop roles require **Python 3.11+ with Tk** for patched Pillow 13. Existing P
 
 The release pins the audited dependency versions in `requirements-constraints.txt`; installers and updates refresh the dependency graph to those versions. The desktop sender now uses Paramiko 5.1+; the SSH server must support modern signatures such as Ed25519 or RSA-SHA2. Upgrade a legacy RSA/SHA-1-only server. The GhostKeys receiver protocol is unchanged and 1.3.1 peers remain wire-compatible. Android sender packages have a separate release and compatibility policy; use the Android role guide for device requirements and upgrade instructions.
 
-The stable [2.1.0 desktop release](https://github.com/indipranisha/GhostKeys/releases/tag/v2.1.0) provides separate role source archives, checksums and exact validation evidence. It contains no Android APK or iOS build. Physical all-device certification and an unlimited soak test are outside the acceptance matrix.
+The stable [2.3.0 desktop release](https://github.com/indipranisha/GhostKeys/releases/tag/v2.3.0) provides separate role source archives, checksums and exact validation evidence. It contains no Android APK or iOS build. Physical all-device certification and an unlimited soak test are outside the acceptance matrix.
 
-## 2.1.0 controls
+## 2.3.0 controls
 
 The Network and Receiver status ovals now use matching Lucide plug/unplug artwork and antialiased edges. The receiver also uses icon-only QR/eye controls; sender timing accepts up to 800 WPM. This role passed the native Windows release checks.
 
