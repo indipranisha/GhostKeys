@@ -24,7 +24,7 @@ struct SenderView: View {
                         .resizable().scaledToFit().frame(width: 52, height: 52)
                     VStack(alignment: .leading) {
                         Text("GhostKeys").font(.title2.bold())
-                        Text("Sender | v2.1.2").font(.caption).foregroundStyle(.secondary)
+                        Text("Sender | v2.3.0").font(.caption).foregroundStyle(.secondary)
                     }
                     Spacer()
                     Button { showSettings = true } label: { Image(systemName: "gearshape.fill") }
@@ -167,7 +167,7 @@ private struct AboutView: View {
                     .resizable().scaledToFit().frame(width: 120, height: 120)
                 Text("GhostKeys").font(.title.bold())
                 Text("Sent text remotely. Effortlessly!")
-                Text("Version 2.1.2 development candidate").font(.caption).foregroundStyle(.secondary)
+                Text("Version 2.3.0 development candidate").font(.caption).foregroundStyle(.secondary)
                 Link("Open repository", destination: URL(string: "https://github.com/indipranisha/GhostKeys")!)
                 Link("Check updates", destination: URL(string: "https://github.com/indipranisha/GhostKeys/releases")!)
                 HStack { Text("Created with ❤️ by"); Link("Prateek Dubey", destination: URL(string: "http://prateekdubey.in")!) }

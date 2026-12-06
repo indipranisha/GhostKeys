@@ -126,7 +126,7 @@ final class SSHTransport {
                 .connectTimeout(.seconds(5))
                 .connect(host: profile.host, port: profile.sshPort).wait()
             ssh = try parent.pipeline.handler(type: NIOSSHHandler.self).wait()
-            let info = try request("connect", data: ["peer": ["sender_os": "iOS", "sender_version": "2.1.2", "sender_device": "iPhone or iPad"]])
+            let info = try request("connect", data: ["peer": ["sender_os": "iOS", "sender_version": "2.3.0", "sender_device": "iPhone or iPad"]])
             features = Set(info["features"] as? [String] ?? [])
             guard features.isSuperset(of: ["persistent_arming_v2", "remote_arm", "transfer_stats_v1", "corrected_key"]) else {
                 throw GhostKeysError.invalid("Update the receiver before connecting.")

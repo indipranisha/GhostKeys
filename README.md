@@ -2,7 +2,7 @@
 
 **[Download and install GhostKeys](DOWNLOADS.md)**
 
-**Version 2.1.2 test candidate.** This branch contains the iPhone and iPad sender only. It sends text to a GhostKeys receiver over an authenticated SSH connection. It does not make the phone a Bluetooth or USB keyboard. GhostKeys is open source under Apache 2.0; preserve the attribution in [NOTICE](NOTICE).
+**Version 2.3.0 test candidate.** This branch contains the iPhone and iPad sender only. It sends text to a GhostKeys receiver over an authenticated SSH connection. It does not make the phone a Bluetooth or USB keyboard. GhostKeys is open source under Apache 2.0; preserve the attribution in [NOTICE](NOTICE).
 
 ## Build and install
 
@@ -41,3 +41,5 @@ Created with ❤️ by [Prateek Dubey](http://prateekdubey.in).
 Character/Batch mode, 2–64 character jobs, receiver-side timing and retained read-only Humanise settings are described in [BATCH_PROTOCOL.md](BATCH_PROTOCOL.md). Update both endpoints to negotiate `humanised_batch_v2`; older Character connections remain supported. [iOS Sender and Receiver remain hardware untested](IOS_HARDWARE_TESTING.md).
 
 Build evidence and limitations: [BATCH_BUILD_REPORT.md](BATCH_BUILD_REPORT.md).
+
+[Release 2.3.0: installation, changes and validation limits](RELEASE_2.3.0.md).
