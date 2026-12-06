@@ -1,5 +1,11 @@
-# How to install
+# Install Android sender
 
-See [README](README.md) for this role’s platform requirements and installation commands. Use the matching role branch. Public source downloads require no GitHub token.
+1. Download `GhostKeys-2.1.2-android.apk` from [public Releases](https://github.com/indipranisha/GhostKeys/releases/tag/v2.1.2) on Android 12+.
+2. Open the APK and allow installation from the browser or file manager when Android asks. Review and confirm **Update**. Do not uninstall the previous official sender: installation retains its encrypted settings and trusted SSH hosts.
+3. Open GhostKeys, use Settings to choose Network or Bluetooth, and configure the destination. Receiver token, username and address may be entered manually or imported by QR; SSH passwords are entered separately.
+4. Network mode needs a reachable SSH server and receiver. Bluetooth mode needs platform Bluetooth/Nearby Devices permission and a compatible host; it does not use SSH or require a receiver app.
+5. About → Update discovers compatible newer stable APKs from public GitHub. The signature, package ID, version and digest are verified before Android asks you to install. No GitHub token is required.
 
-Mobile candidates require the signing and device checks listed in [test results](TEST_REPORT.md). Simulator builds are not installable iPhone distribution packages. Android preview packages install separately from the official app.
+Preview packages have a separate app ID and settings. They cannot replace or automatically migrate the original app. Hardware-specific Bluetooth limits and hotspot isolation are described in KNOWN_ISSUES.md.
+
+For source builds use JDK 17 / SDK 36 and `./gradlew testDebugUnitTest lintDebug assembleRelease`. Signing is performed outside the repository as documented in SIGNING.md.

@@ -1,10 +1,10 @@
 # GhostKeys 2.1.2 — sender-android
 
-[Download installer/test package](https://github.com/indipranisha/GhostKeys/releases/tag/v2.1.2-mobile-test.1)
+[Download the official Android sender APK](https://github.com/indipranisha/GhostKeys/releases/tag/v2.1.2)
 
-Install the separately labelled **Android sender preview APK** from the mobile test release. It installs beside the original app and does not migrate credentials. The original production signing key is unavailable, so this is not an in-place upgrade of the official sender. Android 12+ is required.
+Download **GhostKeys-2.1.2-android.apk** from the stable release. On Android 12+, open it and approve the system installation prompt. Install over the existing official GhostKeys app; do not uninstall it first. The production application ID and signing certificate are preserved. A preview installation is a separate app with separate settings. Public downloads and update checks need no GitHub token.
 
-Public downloads require no GitHub token. Desktop setup downloads dependencies from the Internet; it is not an offline or vendor-signed binary. Configuration and credential storage remain on your device.
+APK installation does not require Git, Python or Android Studio. Build tools below are needed only when compiling from source. Saved credentials remain on your device in Android Keystore-backed storage.
 
 ## Terminal/source installation
 

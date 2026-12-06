@@ -4,9 +4,11 @@
 
 Sent text remotely. Effortlessly!
 
-> **Android preview branch:** A separately installable [2.1.0 test APK](PREVIEW_TESTING.md) is available alongside the official app. It uses a testing certificate and separate settings, and cannot update the official installation. SSH remains the default. Android-only Bluetooth HID beta, QR import, connection controls, 800 WPM setting and counters are in source. Physical Bluetooth pairing and production-signed upgrade remain unverified.
+**Android sender 2.1.2** targets Android 12+ (API 31–36). It supports Network (SSH), Android Bluetooth HID where the phone permits the profile, QR settings import, up to 800 WPM, acknowledged transfer counters and secure saved credentials. Bluetooth success still depends on the phone and paired host; emulator tests cannot certify physical radio behaviour.
 
-This 2.1.0 candidate targets Android 12 and newer (API 31+). It remains unreleased until device and cross-platform release checks pass. This branch contains only the Android sender. Receiver branches: `receiver-macos`, `receiver-windows`, `receiver-linux`; desktop senders: `sender-linux`, `sender-windows`. The repository is public and GhostKeys is open source under the [Apache License 2.0](LICENSE). Preserve the developer attribution in [NOTICE](NOTICE) when redistributing it. Third-party components and assets retain their own notices.
+The production signing key has been located and its certificate verified against the published 2.0.1 sender. The official 2.1.2 package preserves the original application ID and signing certificate; install it over the existing app without uninstalling. Separately labelled preview APKs retain their own package and settings and do not migrate automatically. Official publication requires the real signed-upgrade gates on API 31/35/36.
+
+GhostKeys is public and open source under [Apache 2.0](LICENSE). Preserve attribution in [NOTICE](NOTICE). No GitHub access token is needed to install or check public updates. See [downloads](DOWNLOADS.md), [installation](HOW_TO_INSTALL.md), [signing](SIGNING.md) and [test results](TEST_REPORT.md).
 
 ## Android Sender redesign
 
@@ -75,7 +77,7 @@ See `REDESIGN_QA.md` for actual local test results, before/after evidence, measu
 | Very large text or emoji/layout differences | Start with a small sample in an ordinary destination editor. Unicode support depends on the receiver OS/layout; tabs/control characters are rejected rather than silently expanded. |
 | Actual speed lower than selected WPM | Round-trip acknowledgements, corrections and receiver input latency limit throughput. Use a low-latency network. |
 | Network loss near a character | Inspect the destination before restarting. Live/paused playback shows the acknowledged highlight; after a connection failure, do not assume an exact restart point. The app never retries an uncertain key automatically. |
-| No update dot / check unavailable | Check internet and public GitHub Releases access. If the installed 2.0.0 updater still requires authentication, add a fine-grained GitHub token with Contents: read in Settings. A dot requires a newer stable release with a matching Android APK and SHA256 digest. |
+| No update dot / check unavailable | Check internet and public GitHub Releases access. For the old 2.0.0 updater, download the official signed APK manually from public Releases and install it over the existing app; no GitHub token is needed. A dot requires a newer stable release with a matching Android APK and SHA256 digest. |
 | Android refuses an APK upgrade | Use the official APK with the same package/signing identity and a higher version code; a debug build cannot be upgraded using the release certificate. Device policy may require administrator approval. |
 | APK checksum/signature mismatch | Installation is blocked. Retry from the official release and report the version; do not bypass verification. |
 | Saved credentials unavailable after device restore/key invalidation | Re-enter Settings credentials and save again. Cloud backup is disabled; vendor device-transfer behavior can vary, and encrypted secrets cannot be recovered without the original Keystore key. |
@@ -84,7 +86,7 @@ The native Android system splash is retained. The app-controlled logo transition
 
 ## Historical published 2.0.0 baseline (previous UI)
 
-Install the official signed 2.0.1 APK over 1.3.1; **do not uninstall first**. The application ID and production certificate remain unchanged, preserving the encrypted profile and trusted SSH host. That published artifact supports Android 8.0+ (API 26). The unreleased 2.1.0 candidate requires Android 12 (API 31) or newer. The separate upgrade harness verifies real production package upgrades and reconnection on representative APIs; final results and exact commits must accompany a stable release.
+Install the official signed 2.1.2 APK over 2.0.1 without uninstalling. Existing encrypted credentials and trusted hosts are checked by real signed-upgrade tests on API 31/35/36. Android 12+ is required. Keep the original app when testing the separate preview package.
 
 This release publishes the compact connection/clipboard controls, Timing/Humanise tabs, compact settings/preference input frames and dark grey system navigation foreground. Visible action backgrounds fit their content with 2% padding per side, captions are 20% smaller and existing images 25% smaller. Android's minimum touch layout remains independent of the small background. Humanise option-row gaps are 70% smaller and Remember secrets text is 40% smaller. Input labels are outside their 33.6dp minimum frames so values can remain readable and accessibility text can grow.
 
