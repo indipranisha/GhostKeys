@@ -12,7 +12,7 @@ GhostKeys is public and open source under [Apache 2.0](LICENSE). Preserve attrib
 
 ## Android Sender redesign
 
-Version **2.1.0 candidate** implements the Screen 2 redesign and Android 12+ support floor. It uses the same Network plug/unplug symbols as the Mac receiver. See [implementation and QA results](REDESIGN_QA.md). The published 2.0.1 APK is the previous stable baseline. Debug APKs use a development certificate and cannot upgrade the official production installation.
+Version **2.3.0** includes the compact Sender design, Android 12+ support and receiver-paced humanised batching. See [release details](RELEASE_2.3.0.md) for build evidence and limitations.
 
 ## Install or update
 
