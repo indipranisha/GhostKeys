@@ -5,7 +5,7 @@ The running regular Android receiver was the requested target. Mac receiver sour
 ## Reused design elements
 
 - Mac navy #1C3260, teal #087E74, page #F0F5F5 and pale actions #E8F1F1; red/green/gray status colors and violet About icon. Secondary copy is slightly darker (#617584) to reach approximately 4.79:1 contrast against white.
-- Existing GhostKeys logo; Lucide paths from the exact same upstream revision as the Mac receiver, translated into Android vector drawables. No enlarged bitmap icons, icon fonts or new runtime dependency.
+- Existing GhostKeys logo; Lucide paths from the exact same upstream revision as the Mac receiver, translated into Android vector drawables. No enlarged bitmap icons, icon fonts or icon-library runtime dependency.
 - Settings/About/Quit icon header; 4dp buttons, compact status capsules and masked token row with eye/copy/refresh icons. Native Android switch indicators follow confirmed state only.
 - White cards with a light border and modest corners; native dialogs/scrolling, input keyboards, ripples and tooltips. Status controls stack on narrow screens and larger fonts. Icon actions retain 48dp targets.
 
@@ -53,3 +53,15 @@ The QR is generated offline with ZXing core 3.5.4. Eight JVM tests pass, includi
 About reuses Android Sender's logo/title/version layout, tagline, inline creator hyperlink, LinkedIn link, update status and exact action PNGs. Its buttons match the sender's pale, compact 4dp style and no longer stretch full width. All ten branches have the installed-role naming contract; platform display-name source metadata was audited, and existing desktop/iOS names were retained. Android Sender's compiled regular app label is GhostKeys Sender. Desktop launcher tests: three passed, Windows-only case skipped on macOS. Native Windows/iOS packages are not newly rebuilt for unchanged metadata.
 
 Final 2.2.2 targeted UI/QR/snapshot rerun passed at the normal viewport (6.072s), and at 320dp with 130% font scaling (6.070s). Source application label audit passed for all ten role branches. Hosted/device validation follows the committed implementation.
+
+## Final 2.2.2 validation and installation
+
+- Receiver [CI 47657986293](https://github.com/indipranisha/GhostKeys/actions/runs/47657986293): build, Lint, eight unit tests and Android12/API31 plus Android16/API36 device gates passed. Hosted device suites each passed eight tests and skipped two opt-in physical/screenshot fixtures.
+- Sender [CI 47657932530](https://github.com/indipranisha/GhostKeys/actions/runs/47657932530): build, Lint, ten unit tests and API31/35/36 device gates passed. The first API36 attempt failed before app testing while downloading the existing v1.3.0 negative-signature fixture (“release not found”). Only that job was rerun and passed; successful checks were reused.
+- Interoperability: production receiver QR encoder → QR decoder → the actual compiled Android sender pairing parser passed. This verifies the exact legacy draft schema; a new physical camera scan on a second phone was not performed.
+- Owner-signed, non-debuggable regular 2.2.2 Sender and Receiver APKs were installed in place on the Samsung Android17 phone. Exact non-signature APK contents, including provenance, match their successful CI builds. The temporary helper queried Android PackageManager and confirmed installed labels exactly “GhostKeys Sender” and “GhostKeys Receiver”.
+- Existing receiver password, token and SSH host key remained valid: the Mac sender's real transmit function authenticated through Wi-Fi and passed exact spaces/Return, random pauses, forced corrections, Arm/Disarm and heartbeat checks in a disposable editor. No personal notes were edited. The receiver keyboard was reselected after the update.
+- The temporary maintenance/test package was removed. The receiver's SSH foreground service remains running. The Mac sender process/editor was not restarted or edited; its Network control can reconnect after the update.
+- Main app names were audited across all ten branches. Existing desktop/iOS names were retained, with no new native Windows/iOS build claims; their new commits document the shared naming contract. Intervening Linux remote documentation was preserved when syncing the changes.
+
+These remain UI/naming review builds. Stable 2.2.0 and its tags/releases are unchanged; no stable 2.2.2 release was published.

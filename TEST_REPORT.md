@@ -1,6 +1,6 @@
 # Android receiver 2.2.2 refinement review build
 
-Eight JVM tests pass. API35 full suite with screenshots: nine passed, one opt-in physical test skipped (24.406s). Final targeted UI/QR/snapshot tests: three passed at default size (6.072s) and 320dp / 130% font scale (6.070s). QR privacy and five-key legacy sender compatibility were checked by decoding the generated and displayed bitmap. Actual camera scanning on another physical sender has not been newly tested. Current hosted/phone results are recorded in UI_REDESIGN.md when complete.
+Eight JVM tests pass. API35 full suite with screenshots: nine passed, one opt-in physical test skipped (24.406s). Final targeted UI/QR/snapshot tests: three passed at default size (6.072s) and 320dp / 130% font scale (6.070s). QR privacy and five-key legacy sender compatibility were checked by decoding the generated and displayed bitmap. Actual camera scanning on another physical sender has not been newly tested. Hosted Receiver API31/36 and Sender API31/35/36 gates all passed. Both signed apps were updated on the physical phone and installed app labels plus Wi-Fi typing were verified. See UI_REDESIGN.md for exact coverage, the one fixture-download rerun and remaining camera-scan/long-duration limits.
 
 ## Previous UI evidence
 

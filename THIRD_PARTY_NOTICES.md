@@ -14,7 +14,7 @@ GhostKeys is Apache-2.0 licensed. Preserve LICENSE and NOTICE when redistributin
 
 `com.github.mwiede:jsch` 2.28.0 is BSD-3-Clause licensed and used only by JVM/instrumentation tests. It is not a production APK dependency. Project: https://github.com/mwiede/jsch . Third-party SSH client tests are independent of the embedded Apache server implementation.
 
-The existing GhostKeys logo is retained from the project assets. No new raster, font or runtime library dependency is introduced by the UI refresh.
+The existing GhostKeys logo is retained from the project assets. The 2.2.1 styling refresh introduced no new runtime library. The 2.2.2 QR encoder and reused About assets are listed below.
 
 ## Lucide receiver icons
 
