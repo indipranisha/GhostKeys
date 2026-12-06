@@ -13,3 +13,5 @@ git clone --branch receiver-android --single-branch https://github.com/indiprani
 ```
 
 Follow [installation instructions](HOW_TO_INSTALL.md), [usage](HOW_TO_USE.md) and [known issues](KNOWN_ISSUES.md). Only the ten sender/receiver platform branches are maintained. Earlier branch heads are preserved as archive tags.
+
+Signed receiver candidates use `GhostKeys-2.1.2-android-receiver.apk`. Future production packages retain the owner signing identity. About checks stable public receiver releases and opens an available download in your browser; Android performs installation signature checks. Old debug-signed test packages may need uninstalling first, removing their local settings/token.

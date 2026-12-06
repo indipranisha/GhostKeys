@@ -32,6 +32,31 @@ class MainActivity : Activity() {
     private lateinit var token: TextView
     private lateinit var arm: Button
     private var tokenVisible = false
+    private lateinit var aboutButton: Button
+    private var update: ReceiverUpdates.Release? = null
+    private var updateChecking = false
+    private var lastUpdateCheck = -21_600_000L
+    private fun checkUpdates(manual: Boolean = false) {
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (updateChecking || (!manual && now - lastUpdateCheck < 21_600_000L)) return
+        updateChecking = true; lastUpdateCheck = now
+        kotlin.concurrent.thread(name = "ghostkeys-update-check", isDaemon = true) {
+            val result = runCatching { ReceiverUpdates.check() }
+            runOnUiThread {
+                updateChecking = false
+                if (!isDestroyed && !isFinishing) {
+                    if (result.isSuccess) update = result.getOrNull()
+                    else lastUpdateCheck = android.os.SystemClock.elapsedRealtime() - 21_540_000L
+                    aboutButton.text = if (update != null) "About ●" else "About"
+                    if (manual) notify(result.exceptionOrNull()?.message ?: update?.let { "Version ${it.version} is available" } ?: "Up to date")
+                }
+            }
+        }
+    }
+    private fun openLink(url: String) {
+        try { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url))) }
+        catch (_: android.content.ActivityNotFoundException) { notify("Install a browser to open this link") }
+    }
     private val teal = Color.parseColor("#1A9E8F")
     private val ink = Color.parseColor("#253C3A")
     private val muted = Color.parseColor("#617571")
@@ -126,13 +151,20 @@ class MainActivity : Activity() {
         val heading = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(10.dp, 0, 0, 0) }
         heading.addView(label("GhostKeys", 24f, ink).apply { setTypeface(null, Typeface.BOLD) })
         heading.addView(label("Receiver | v${BuildConfig.VERSION_NAME}", 12f, muted))
-        header.addView(heading)
-        header.addView(button("About") {
+        header.addView(heading, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        aboutButton = button("About") {
             val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(24.dp, 16.dp, 24.dp, 16.dp) }
+            content.addView(label("Version ${BuildConfig.VERSION_NAME}", 12f))
+            content.addView(label("Sent text remotely. Effortlessly!", 12f))
             content.addView(label("Created with ❤️ by", 14f))
-            content.addView(button("Prateek Dubey") { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("http://prateekdubey.in"))) })
+            content.addView(button(update?.let { "Download ${it.version}" } ?: "Check updates") {
+                update?.let { openLink(it.url) } ?: checkUpdates(true)
+            })
+            content.addView(label("Updates open in your browser. Android verifies the package signature before installation.", 12f, muted))
+            content.addView(button("Prateek Dubey") { openLink("http://prateekdubey.in") })
             android.app.AlertDialog.Builder(this).setTitle("GhostKeys").setView(content).setPositiveButton("Close", null).show()
-        })
+        }
+        header.addView(aboutButton)
         column.addView(label("", 1f), LinearLayout.LayoutParams(1, 10.dp))
 
         val stateCard = card(column)
@@ -202,7 +234,7 @@ class MainActivity : Activity() {
         addWeighted(setup, button("Choose", teal) { (getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager).showInputMethodPicker() }, left = 4)
     }
 
-    override fun onResume() { super.onResume(); clock.post(refresh) }
+    override fun onResume() { super.onResume(); clock.post(refresh); checkUpdates() }
     override fun onPause() {
         clock.removeCallbacks(refresh)
         tokenVisible = false
