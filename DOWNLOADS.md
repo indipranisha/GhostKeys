@@ -1,6 +1,6 @@
-# GhostKeys 2.1.2 — sender-windows
+# GhostKeys 2.3.0 — sender-windows
 
-[Download installer/test package](https://github.com/indipranisha/GhostKeys/releases/tag/v2.1.2)
+[Download installer/test package](https://github.com/indipranisha/GhostKeys/releases/tag/v2.3.0)
 
 Extract the matching setup ZIP and double-click **Install GhostKeys Sender.cmd**. Install Python 3.11+ with Tk and Git first. Review the administrator prompt. After setup, use the Start menu shortcut.
 
