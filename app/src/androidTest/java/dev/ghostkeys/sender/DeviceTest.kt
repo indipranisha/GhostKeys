@@ -36,18 +36,18 @@ class DeviceTest {
         Assert.assertEquals(bounds.first().bottom,bounds.last().bottom,1f)
         Assert.assertTrue(bounds.first().right<=bounds.last().left)
         compose.onNodeWithTag("sender-editor").performScrollTo().performTextInput("a  b\nc")
-        compose.onNodeWithText("Words: 3  ·  Characters: 6  ·  Spaces: 2  ·  Sentences: 0").assertExists()
+        assertCounts("Words: 3  ·  Characters: 6  ·  Spaces: 2  ·  Sentences: 0")
         hideKeyboard()
         compose.onNodeWithContentDescription("Select all").performScrollTo().performClick()
         compose.onNodeWithContentDescription("Copy").performScrollTo().performClick()
         compose.onNodeWithContentDescription("Clear").performScrollTo().performClick()
         compose.onNodeWithContentDescription("Paste").performScrollTo().performClick()
-        compose.onNodeWithText("Words: 3  ·  Characters: 6  ·  Spaces: 2  ·  Sentences: 0").assertExists()
+        assertCounts("Words: 3  ·  Characters: 6  ·  Spaces: 2  ·  Sentences: 0")
         compose.onNodeWithContentDescription("Select all").performScrollTo().performClick()
         compose.onNodeWithContentDescription("Cut").performScrollTo().performClick()
-        compose.onNodeWithText("Words: 0  ·  Characters: 0  ·  Spaces: 0  ·  Sentences: 0").assertExists()
+        assertCounts("Words: 0  ·  Characters: 0  ·  Spaces: 0  ·  Sentences: 0")
         compose.onNodeWithContentDescription("Undo").performScrollTo().performClick()
-        compose.onNodeWithText("Words: 3  ·  Characters: 6  ·  Spaces: 2  ·  Sentences: 0").assertExists()
+        assertCounts("Words: 3  ·  Characters: 6  ·  Spaces: 2  ·  Sentences: 0")
         hideKeyboard()
         compose.onNodeWithTag("preference-Words per minute").performScrollTo().performTextReplacement("100")
         compose.onNodeWithTag("preference-Start countdown (ms)").performScrollTo().performTextReplacement("1000")
@@ -127,6 +127,15 @@ class DeviceTest {
         val signature=java.security.Signature.getInstance("Ed25519","BC")
         signature.initSign(pair.private);signature.update("fixture".toByteArray());val signed=signature.sign()
         signature.initVerify(pair.public);signature.update("fixture".toByteArray());Assert.assertTrue(signature.verify(signed))
+    }
+    private fun assertCounts(expected:String) {
+        // Native IME window attachment on API 31 can briefly detach the
+        // semantics root. Wait for the real updated count, without skipping
+        // the assertion or replacing the app's event-driven count logic.
+        compose.waitUntil(10000) {
+            runCatching { compose.onNodeWithText(expected).assertExists() }.isSuccess
+        }
+        compose.onNodeWithText(expected).assertExists()
     }
     private fun hideKeyboard() {
         // A settings Dialog owns a different Window from activity.window.
