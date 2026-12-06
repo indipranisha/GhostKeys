@@ -38,8 +38,8 @@ def settings(wpm, frequency, low, high):
     wpm, frequency, low, high = float(wpm), int(frequency), float(low), float(high)
     if not all(math.isfinite(v) for v in (wpm, low, high)):
         raise ValueError('Settings must be finite numbers')
-    if not 1 <= wpm <= 400 or not 0 <= frequency <= 10000 or not 0 <= low <= high <= 30:
-        raise ValueError('WPM: 1–400; pause every: 0–10000 characters; pause: 0–30 seconds')
+    if not 1 <= wpm <= 800 or not 0 <= frequency <= 10000 or not 0 <= low <= high <= 30:
+        raise ValueError('WPM: 1–800; pause every: 0–10000 characters; pause: 0–30 seconds')
     return wpm, frequency, low, high
 
 def normalize(text):
