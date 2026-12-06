@@ -1,5 +1,9 @@
 # 2.1.2
 
+## 2.3.0
+
+Synchronized platform versions; receiver-paced humanised batching, 2–64 character jobs, retained settings and cancellation safeguards. See [release details](RELEASE_2.3.0.md). iOS builds remain hardware-untested.
+
 - Consolidate to ten canonical platform-role branches; preserve old branch tips as tags.
 - Add installation download links and desktop setup launchers.
 - Fix desktop update discovery from historical local branch names while preserving role validation.

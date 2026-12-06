@@ -1,6 +1,6 @@
 # Install Android sender
 
-1. Download `GhostKeys-2.1.2-android.apk` from [public Releases](https://github.com/indipranisha/GhostKeys/releases/tag/v2.1.2) on Android 12+.
+1. Download `GhostKeys-2.3.0-android.apk` from [public Releases](https://github.com/indipranisha/GhostKeys/releases/tag/v2.3.0) on Android 12+.
 2. Open the APK and allow installation from the browser or file manager when Android asks. Review and confirm **Update**. Do not uninstall the previous official sender: installation retains its encrypted settings and trusted SSH hosts.
 3. Open GhostKeys, use Settings to choose Network or Bluetooth, and configure the destination. Receiver token, username and address may be entered manually or imported by QR; SSH passwords are entered separately.
 4. Network mode needs a reachable SSH server and receiver. Bluetooth mode needs platform Bluetooth/Nearby Devices permission and a compatible host; it does not use SSH or require a receiver app.
