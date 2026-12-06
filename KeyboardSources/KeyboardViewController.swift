@@ -52,6 +52,7 @@ final class KeyboardViewController: UIInputViewController {
         ])
         receiver.insert = { [weak self] text in self?.textDocumentProxy.insertText(text) }
         receiver.delete = { [weak self] in self?.textDocumentProxy.deleteBackward() }
+        receiver.focusValid = { [weak self] in guard let self else { return false };return self.document == self.textDocumentProxy.documentIdentifier }
         receiver.available = { [weak self] in guard let self else { return false }; return self.remoteEnabled && self.hasFullAccess && self.view.window != nil }
         remote.handle = { [weak self] path, data in
             guard let self else { throw NSError(domain: "GhostKeys", code: 1) }

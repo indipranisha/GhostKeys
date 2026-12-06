@@ -38,3 +38,9 @@ jobs:
         with:
           name: ghostkeys-ios-receiver-simulator
           path: ${{ runner.temp }}/GhostKeys-Receiver-simulator.zip
+
+      - name: Report physical iOS testing status
+        if: always()
+        run: |
+          echo '## iOS hardware testing: NOT RUN' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Build and simulator/portable checks are not physical-device validation. Please identify an iPhone or iPad model and iOS version for Sender and Receiver testing. Keep requesting hardware until the user identifies it or asks to stop.' >> "$GITHUB_STEP_SUMMARY"

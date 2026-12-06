@@ -60,7 +60,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 if not isinstance(device,str) or not 16<=len(device)<=128:raise ValueError('Invalid keyboard identity')
                 result=self.server.broker.poll(device,data.get('ack'))
             else:
-                if self.path not in ('/connect','/heartbeat','/arm','/disarm','/begin','/key','/corrected_key','/stop','/disconnect'):raise ValueError('Unknown operation')
+                if self.path not in ('/connect','/heartbeat','/arm','/disarm','/begin','/key','/corrected_key','/stop','/disconnect','/batch_submit','/batch_status','/batch_control'):raise ValueError('Unknown operation')
                 result=self.server.broker.request(self.path,data)
                 if self.path in ('/connect','/heartbeat') and 'error' not in result:result['port']=self.server.server_port
             self.reply(400 if 'error' in result else 200,result)
