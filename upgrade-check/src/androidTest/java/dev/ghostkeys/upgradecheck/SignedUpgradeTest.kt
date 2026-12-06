@@ -33,17 +33,22 @@ class SignedUpgradeTest {
         }
         throw AssertionError("UI target unavailable. Visible labels: "+nodes().joinToString(" | ") { if(it.isPassword)"[password]" else text(it) })
     }
+    private fun matches(node:AccessibilityNodeInfo,label:String):Boolean =
+        node.text?.toString()?.equals(label,true)==true || node.contentDescription?.toString()?.equals(label,true)==true ||
+        (label=="Connect" && node.contentDescription?.toString()=="Network: Disconnected") ||
+        (label=="Disconnect" && node.contentDescription?.toString()=="Network: Connected") ||
+        (label=="Close" && node.contentDescription?.toString()=="Close About")
     private fun click(label:String,scroll:Boolean=false) {
         var found:AccessibilityNodeInfo?=null
         repeat(if(scroll)8 else 1) {
-            found=nodes().firstOrNull { it.text?.toString()?.equals(label,true)==true }
+            found=nodes().firstOrNull { matches(it,label) }
             if(found==null && scroll) {
                 nodes().firstOrNull { it.isScrollable && it.actionList.any { action->action.id==AccessibilityNodeInfo.ACTION_SCROLL_FORWARD } }
                     ?.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)
                 Thread.sleep(250)
             }
         }
-        var node=found ?: waitNode { it.text?.toString()?.equals(label,true)==true }
+        var node=found ?: waitNode { matches(it,label) }
         while(!node.isClickable && node.parent!=null)node=node.parent
         assertTrue("Cannot click $label",node.performAction(AccessibilityNodeInfo.ACTION_CLICK));Thread.sleep(250)
     }
@@ -68,9 +73,9 @@ class SignedUpgradeTest {
     private fun launch() {
         val launched=shell("am start -W -n $app/.MainActivity")
         assertFalse("Could not launch signed GhostKeys: $launched",launched.contains("Error:"))
-        waitNode(30000) { it.text?.toString()=="Settings" };Thread.sleep(2500)
+        waitNode(30000) { matches(it,"Settings") };Thread.sleep(2500)
     }
-    private fun connected() { waitNode(20000) { text(it)=="SSH: Connected" } }
+    private fun connected() { waitNode(20000) { text(it) in listOf("SSH: Connected","Network: Connected") } }
     private fun capture(name:String) {
         val dir=File(instrumentation.targetContext.getExternalFilesDir(null),"screenshots").apply { mkdirs() }
         val bitmap=checkNotNull(instrumentation.uiAutomation.takeScreenshot())
@@ -90,14 +95,14 @@ class SignedUpgradeTest {
         waitNode { text(it).contains(args.getString("fingerprint")!!) }
         click("Trust host");connected()
         capture("upgrade-before")
-        click("Disconnect");waitNode { text(it)=="SSH: Disconnected" }
+        click("Disconnect");waitNode { text(it) in listOf("SSH: Disconnected","Network: Disconnected") }
         shell("am force-stop $app")
         val installed=shell("pm install -r /data/local/tmp/ghostkeys-candidate.apk")
         assertTrue("Signed package upgrade failed: $installed",installed.contains("Success"))
         assertEquals(newCode,version())
         launch();click("Connect");connected() // No new trust prompt or credential entry is allowed here.
         capture("upgrade-after")
-        click("Disconnect");waitNode { text(it)=="SSH: Disconnected" }
+        click("Disconnect");waitNode { text(it) in listOf("SSH: Disconnected","Network: Disconnected") }
         click("About");waitNode { it.text?.toString()=="Version "+args.getString("version") };capture("upgrade-about")
         click("Close");click("Quit")
     }
