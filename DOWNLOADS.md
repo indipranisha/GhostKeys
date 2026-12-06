@@ -13,3 +13,7 @@ git clone --branch receiver-macos --single-branch https://github.com/indipranish
 ```
 
 Follow [installation instructions](HOW_TO_INSTALL.md), [usage](HOW_TO_USE.md) and [known issues](KNOWN_ISSUES.md). Only the ten sender/receiver platform branches are maintained. Earlier branch heads are preserved as archive tags.
+
+## Native online setup package
+
+Alternatively download the unsigned `online-setup.pkg` for this role from the same release. Installing it adds **GhostKeys Sender Setup** or **GhostKeys Receiver Setup** to Applications. Open that setup app to download dependencies and install the normal GhostKeys application in your user account. The package requires administrator approval; it does not bypass Gatekeeper or grant Accessibility/SSH permissions. It is an online bootstrap, not a self-contained app. Build it locally with `python3 build_online_setup.py output.pkg`.
