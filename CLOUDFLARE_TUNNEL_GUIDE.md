@@ -80,6 +80,17 @@ The private route makes the Mac reachable; the split-tunnel entry sends Debianâ€
 
 [GhostKeys Linux Sender documentation](https://github.com/indipranisha/GhostKeys/tree/sender-linux#readme)
 
+## Performance benchmark
+
+**Acceptance requirement:** With Debian Sender connected to macOS Receiver through Cloudflare Tunnel, deliver a 100-word plain-text block in **20 seconds or less (at least 300 WPM)**. The received text must match the source exactly, with no missing, duplicate, or reordered characters.
+
+1. Use the same non-sensitive 100-word fixture for every run. The original benchmark block was 464 characters, including spaces.
+2. Set the sender to **800 WPM**, set **Pause interval** to `0`, and turn **Mistakes** off. Use a blank plain-text TextEdit document with automatic substitutions disabled.
+3. For the tunnel run, put Debian on a separate network with WARP connected and confirm the SSH session traversed Cloudflare in Gateway Network logs. Time from the first visible character to the last, excluding the startup countdown. Compare the received text with the source.
+4. Repeat on the same LAN with WARP off as a comparison. Record elapsed time, route, app versions, and whether the text matched. The tunnel run is the acceptance test.
+
+**Reported baseline (before optimization):** 35.96 s on LAN and 76.07 s through Cloudflare for 100 words. The 20-second tunnel requirement has not yet been met in the reported test.
+
 ## Troubleshooting
 
 | Symptom | Start here |

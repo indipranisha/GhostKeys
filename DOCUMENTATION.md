@@ -18,6 +18,10 @@ Created with ❤️ by [Prateek Dubey](http://prateekdubey.in).
 
 - [2.1.2 release plan](RELEASE_PLAN_2.1.2.md)
 
+## Performance acceptance criteria
+
+- **Debian Sender → macOS Receiver over Cloudflare Tunnel:** Deliver a 100-word plain-text block in **20 seconds or less (at least 300 WPM)**, with no missing or duplicate characters. See the [Cloudflare Tunnel benchmark](CLOUDFLARE_TUNNEL_GUIDE.md#performance-benchmark) for the test procedure. This is a target, not a verified result.
+
 ## Platform guides
 
 | Platform | Sender | Receiver |
