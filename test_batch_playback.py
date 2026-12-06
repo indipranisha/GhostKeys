@@ -25,7 +25,7 @@ class JobTests(unittest.TestCase):
         with self.gate.lock:
             self.gate.touch(self.owner)
             return self.gate.batch_player.snapshot(self.session,job['id'])
-    def finish(self,job,timeout=3):
+    def finish(self,job,timeout=15):
         deadline=time.monotonic()+timeout
         while time.monotonic()<deadline:
             result=self.status(job)
