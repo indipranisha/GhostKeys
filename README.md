@@ -33,3 +33,5 @@ Simulator and unsigned device-target compilation passed. Native SSH password aut
 Created with ❤️ by [Prateek Dubey](http://prateekdubey.in).
 
 [Install the simulator test build or build for an iPhone](TEST_BUILD_INSTALL.md).
+
+[Installed Sender/Receiver application names](APP_NAMING.md).
