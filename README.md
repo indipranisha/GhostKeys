@@ -97,3 +97,5 @@ The stable [2.0.0 release](https://github.com/indipranisha/GhostKeys/releases/ta
 [All guides](DOCUMENTATION.md) · [Install](HOW_TO_INSTALL.md) · [Use](HOW_TO_USE.md) · [Known issues](KNOWN_ISSUES.md)
 
 Created with ❤️ by [Prateek Dubey](http://prateekdubey.in).
+
+[Installed Sender/Receiver application names](APP_NAMING.md).
