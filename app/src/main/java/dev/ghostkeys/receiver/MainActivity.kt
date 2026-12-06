@@ -131,6 +131,7 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         ReceiverRuntime.initialize(this)
+        window.setDecorFitsSystemWindows(false)
         window.statusBarColor = page
         window.navigationBarColor = page
         window.decorView.systemUiVisibility = android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
@@ -139,7 +140,16 @@ class MainActivity : Activity() {
             setPadding(16.dp, 16.dp, 16.dp, 24.dp)
             setBackgroundColor(page)
         }
-        setContentView(ScrollView(this).apply { addView(column) })
+        setContentView(ScrollView(this).apply {
+            setBackgroundColor(page)
+            setOnApplyWindowInsetsListener { view, insets ->
+                val safe = insets.getInsets(android.view.WindowInsets.Type.systemBars() or android.view.WindowInsets.Type.displayCutout() or android.view.WindowInsets.Type.ime())
+                view.setPadding(safe.left, safe.top, safe.right, safe.bottom)
+                insets
+            }
+            addView(column)
+            requestApplyInsets()
+        })
 
         val header = row(column)
         header.gravity = Gravity.CENTER_VERTICAL

@@ -14,6 +14,28 @@ import org.junit.runner.RunWith
 /** Real selected IME + focused editor regression, restricted to disposable test devices. */
 @RunWith(AndroidJUnit4::class)
 class KeyboardInputTest {
+    @Test fun mainScreenRespectsSystemBarInsets() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val monitor = instrumentation.addMonitor(MainActivity::class.java.name, null, false)
+        var activity: MainActivity? = null
+        try {
+            instrumentation.targetContext.startActivity(Intent(instrumentation.targetContext, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            activity = instrumentation.waitForMonitorWithTimeout(monitor, 10_000) as? MainActivity
+            assertNotNull(activity)
+            instrumentation.waitForIdleSync()
+            instrumentation.runOnMainSync {
+                val content = activity!!.findViewById<ViewGroup>(android.R.id.content)
+                val scroll = content.getChildAt(0)
+                val bars = scroll.rootWindowInsets.getInsets(android.view.WindowInsets.Type.systemBars())
+                assertTrue("Top content must clear the status bar", scroll.paddingTop >= bars.top)
+                assertTrue("Bottom content must clear navigation", scroll.paddingBottom >= bars.bottom)
+            }
+        } finally {
+            instrumentation.runOnMainSync { activity?.finish() }
+            instrumentation.removeMonitor(monitor)
+        }
+    }
+
     @Test fun spacesReturnCorrectionAndFocusInvalidation() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val context = instrumentation.targetContext
