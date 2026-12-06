@@ -2,7 +2,7 @@
 
 **[Download and install GhostKeys](DOWNLOADS.md)**
 
-Version 2.1.2. The custom keyboard now receives authenticated commands through an HTTPS relay on your Mac/Linux SSH host. The sender uses its existing SSH protocol against the relay. Remote input runs only while the keyboard is selected and explicitly enabled. Local keys work without network access.
+Version 2.3.0. The custom keyboard now receives authenticated commands through an HTTPS relay on your Mac/Linux SSH host. The sender uses its existing SSH protocol against the relay. Remote input runs only while the keyboard is selected and explicitly enabled. Local keys work without network access.
 
 [Transport setup and installation](TRANSPORT_SETUP.md) · [Tests](TEST_REPORT.md) · [Documentation](DOCUMENTATION.md)
 
@@ -17,3 +17,5 @@ Created with ❤️ by [Prateek Dubey](http://prateekdubey.in). Apache 2.0.
 Character/Batch mode, 2–64 character jobs, receiver-side timing and retained read-only Humanise settings are described in [BATCH_PROTOCOL.md](BATCH_PROTOCOL.md). Update both endpoints to negotiate `humanised_batch_v2`; older Character connections remain supported. [iOS Sender and Receiver remain hardware untested](IOS_HARDWARE_TESTING.md).
 
 Build evidence and limitations: [BATCH_BUILD_REPORT.md](BATCH_BUILD_REPORT.md).
+
+[Release 2.3.0: installation, changes and validation limits](RELEASE_2.3.0.md).

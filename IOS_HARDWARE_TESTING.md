@@ -1,7 +1,3 @@
-# iOS hardware testing — outstanding
+# iOS hardware testing status
 
-No iPhone or iPad has been identified for this build. Both `sender-ios` and `receiver-ios` are **hardware untested**. Build/compile success and simulator-target packages must not be described as device testing or production readiness. Local iOS verification was compile-only. Existing CI security, portable-protocol and simulator checks remain enabled; they must not be represented as physical-hardware testing.
-
-At each build update, request an iPhone/iPad model and iOS version for testing. Continue until the user explicitly identifies the hardware to test or asks to stop requesting it. Current user response: **No iOS hardware available yet**. No stop-request instruction has been received.
-
-When hardware is supplied, validate signing/install, Keychain persistence, SSH host-key verification, local-network access, focus changes, keyboard Full Access/relay lifecycle, exact characters/spacing/Return, 2/64-character bounds, combined random pauses and corrections, Pause/Resume, Stop/Disarm, network interruption and no replay after ambiguous acknowledgements. Record hardware, OS and source commit before marking either iOS role tested.
+Both iOS Sender and Receiver retain the **hardware-untested** release classification by explicit user request. The identified device is an iPhone 16 Pro reporting iOS 27.2.1, with Developer Mode enabled. Locally development-signed 2.3.0 apps installed and launched successfully on that device. These limited installation/launch smoke checks do not establish end-to-end SSH, relay, keyboard extension, focus, timing, lifecycle or usability acceptance. Those remain unverified. Simulator and portable checks are reported independently. Personal Team provisioning requires the owner to trust the developer certificate and may expire; these are not App Store distributions.

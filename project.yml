@@ -18,8 +18,8 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.ghostkeys.receiver.ios
         PRODUCT_NAME: GhostKeys Receiver
-        MARKETING_VERSION: 2.1.2
-        CURRENT_PROJECT_VERSION: 2001002
+        MARKETING_VERSION: 2.3.0
+        CURRENT_PROJECT_VERSION: 2003000
         SWIFT_VERSION: 5.0
         TARGETED_DEVICE_FAMILY: 1,2
         GENERATE_INFOPLIST_FILE: YES
@@ -35,8 +35,8 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.ghostkeys.receiver.ios.keyboard
         PRODUCT_NAME: GhostKeys Keyboard
-        MARKETING_VERSION: 2.1.2
-        CURRENT_PROJECT_VERSION: 2001002
+        MARKETING_VERSION: 2.3.0
+        CURRENT_PROJECT_VERSION: 2003000
         SWIFT_VERSION: 5.0
         TARGETED_DEVICE_FAMILY: 1,2
         APPLICATION_EXTENSION_API_ONLY: YES
