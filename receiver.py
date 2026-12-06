@@ -124,8 +124,10 @@ class Gate:
                 with self.lock:
                     self.touch(owner)
                     if time.monotonic()-started>.75:raise ValueError('Batch deadline exceeded')
-                    emitted=time.monotonic()
                     self.key(session,char)
+                    # Pace from completed emission so a slow focus/backend call
+                    # cannot compress the following key interval.
+                    emitted=time.monotonic()
                     applied+=1;self.batch_cursor+=1
                 deadline=emitted+60/(5*wpm)
         except Exception as failure:
