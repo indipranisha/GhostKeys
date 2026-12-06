@@ -13,7 +13,8 @@ from tkinter import ttk, messagebox
 from ui import theme, header, card, about, clipboard, bind_clipboard, StatusToggle, Button, show_window, RoundedNotebook
 from network import resolve_address, details, local_address, transfer_details
 from common import settings, normalize, PeerHealth, HEARTBEAT_SECONDS, STATUS_TIMEOUT_SECONDS, TransferStats, valid_transfer
-from connection import (Tunnel, ReceiverClient, load_config, save_config, secrets_for, machine_info, CONFIG_DIR)
+from batch_sender import batch_settings, transmit_batches
+from connection import (Tunnel, ReceiverClient, load_config, save_config, save_preferences, secrets_for, machine_info, CONFIG_DIR)
 
 class Playback:
     """Cooperative pause/stop, preserving both the character cursor and remaining delay."""
@@ -45,6 +46,9 @@ def transmit(client, text, config, playback, report, on_key=None, *, pause_rng=N
         wpm, frequency, low, high = timing
         def interval():return pause_rng.randint(1,frequency) if config['random_pauses'] else frequency
         next_pause=interval() if frequency else None
+        if config.get('typing_mode','char') == 'batch':
+            transmit_batches(client,session,text,config,playback,report,on_key,on_transfer)
+            return
         for index, char in enumerate(text, 1):
             if not playback.wait(0): return
             if on_key:on_key('sending',index-1,index)
@@ -130,7 +134,9 @@ class Sender:
         tabs=RoundedNotebook(timing);tabs.pack(fill='both',expand=True)
         timing_page=ttk.Frame(tabs,style='Card.TFrame',padding=8)
         mistake_page=ttk.Frame(tabs,style='Card.TFrame',padding=8)
-        tabs.add(timing_page,text='Timing');tabs.add(mistake_page,text='Humanise')
+        batch_page=ttk.Frame(tabs,style='Card.TFrame',padding=8)
+        tabs.add(timing_page,text='Timing');tabs.add(mistake_page,text='Humanise');tabs.add(batch_page,text='Batch')
+        self.humanise_page=mistake_page
         self.preference_tabs=tabs
         timing=timing_page
         self.values={}
@@ -156,6 +162,20 @@ class Sender:
         ttk.Label(mistake_row,text='Rate · % of letters',style='Muted.TLabel').pack(side='left')
         self.mistake_rate=tk.StringVar(value=str(self.config.get('mistake_rate',2)))
         mistake_entry=ttk.Spinbox(mistake_row,from_=0,to=100,textvariable=self.mistake_rate,width=5);mistake_entry.pack(side='right');bind_clipboard(mistake_entry)
+        self.typing_mode=tk.StringVar(value=self.config.get('typing_mode','char'))
+        self.batch_size=tk.StringVar(value=str(self.config.get('batch_size',16)))
+        mode_row=ttk.Frame(batch_page,style='Card.TFrame');mode_row.pack(fill='x',pady=(0,10))
+        style=ttk.Style(root)
+        style.configure('BatchMode.Toolbutton',padding=(8,6),foreground='#1c3260',background='#e8f1f1')
+        style.map('BatchMode.Toolbutton',foreground=[('selected','white')],background=[('selected','#087e74')])
+        for label,value in (('Character','char'),('Batch','batch')):
+            ttk.Radiobutton(mode_row,text=label,value=value,variable=self.typing_mode,style='BatchMode.Toolbutton').pack(side='left',fill='x',expand=True)
+        ttk.Label(batch_page,text='Characters per batch · 2–64',style='Muted.TLabel').pack(anchor='w',pady=(0,3))
+        self.batch_size_entry=ttk.Spinbox(batch_page,from_=2,to=64,textvariable=self.batch_size,width=8)
+        self.batch_size_entry.pack(fill='x');bind_clipboard(self.batch_size_entry)
+        ttk.Label(batch_page,text='The Mac applies speed, pauses and corrected mistakes. Saved Humanise values remain active; switch to Character to edit them.',style='Muted.TLabel',wraplength=230).pack(anchor='w',pady=(10,0))
+        self.typing_mode.trace_add('write',self.update_batch_mode)
+        self.update_batch_mode()
         playback=ttk.Frame(root,padding=(16,8));playback.pack(side='bottom',fill='x',before=body)
         self.start_button=Button(playback,text='Start / Resume',style='Primary.TButton',command=self.start);self.start_button.pack(side='left',padx=(0,8))
         self.pause_button=Button(playback,text='Pause',command=self.pause);self.pause_button.pack(side='left',padx=(0,8))
@@ -224,6 +244,16 @@ class Sender:
         else:self.text.tag_configure('current',background='#ffe4a3',foreground='#1c3260')
         self.text.tag_add('current',first,last);self.text.tag_raise('current');self.text.see(first)
 
+    def update_batch_mode(self,*args):
+        batching=self.typing_mode.get()=='batch'
+        def visit(widget):
+            for child in widget.winfo_children():
+                if isinstance(child,(ttk.Entry,ttk.Spinbox,ttk.Checkbutton)):
+                    child.state(['disabled'] if batching else ['!disabled'])
+                visit(child)
+        visit(self.humanise_page)
+        self.batch_size_entry.state(['!disabled'] if batching else ['disabled'])
+
     def timing(self):
         config = {**self.config, **{key:float(var.get()) for key,var in self.values.items()}, 'random_pauses':self.random_pauses.get(),'mistakes':self.mistakes.get(),'mistake_rate':int(self.mistake_rate.get())}
         for key in ('pause_min','pause_max','countdown'):
@@ -232,6 +262,7 @@ class Sender:
             config[key]=int(value)
             self.values[key].set(str(config[key]))
         if not 0 <= config['mistake_rate'] <= 100: raise ValueError('Mistake rate must be 0–100 percent')
+        config['typing_mode'],config['batch_size']=batch_settings(self.typing_mode.get(),int(self.batch_size.get()))
         config['frequency']=int(self.values['frequency'].get())
         settings(config['wpm'],config['frequency'],config['pause_min']/1000,config['pause_max']/1000)
         if not 0 <= config['countdown'] <= 60000: raise ValueError('Countdown must be 0–60000 ms')
@@ -338,6 +369,7 @@ class Sender:
                 if client:
                     try: client.request('disconnect')
                     except Exception: pass
+                if client and hasattr(client,'close'):client.close()
                 tunnel.close();self.events.put(('connect_error',str(error)))
         threading.Thread(target=worker,daemon=True).start()
 
@@ -366,6 +398,7 @@ class Sender:
                 if client:
                     try:client.request('disconnect')
                     except Exception:pass
+                if client and hasattr(client,'close'):client.close()
                 if tunnel:tunnel.close()
             finally:done.set();self.events.put(('disconnected',None))
         threading.Thread(target=worker,daemon=True).start()
@@ -381,6 +414,9 @@ class Sender:
         except ValueError as error: messagebox.showerror('Input',str(error));return
         if text!=self.text.get('1.0','end-1c'):
             self.text.delete('1.0','end');self.text.insert('1.0',text)
+        try:save_preferences(config)
+        except OSError as error:messagebox.showerror('Preferences',str(error));return
+        self.config=config
         self.prepare_progress(text)
         self.playback=Playback();self.running=True;self.text.configure(state='disabled')
         client=self.client;playback=self.playback
@@ -396,7 +432,14 @@ class Sender:
     def pause(self):
         if self.running:
             self.playback.paused.set();self.status.set('Paused — Start / Resume continues at next character')
-    def stop(self): self.playback.stopped.set()
+    def stop(self):
+        self.playback.stopped.set()
+        client=self.client
+        if client and {'paced_batch_v1','humanised_batch_v2'}.intersection(getattr(client,'features',())):
+            def cancel():
+                try:client.cancel_session()
+                except Exception:pass  # Never replay an uncertain operation.
+            threading.Thread(target=cancel,daemon=True).start()
 
     def monitor(self):
         previous=None;last_bytes=0;last_time=time.monotonic()
