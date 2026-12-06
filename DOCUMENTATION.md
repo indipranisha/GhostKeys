@@ -37,3 +37,5 @@ Mobile candidate branches are development builds, not stable device releases.
 - [Downloads and setup](DOWNLOADS.md)
 - [2.1.2 maintenance changes](MAINTENANCE_2.1.2.md)
 - [Archived branch tips](BRANCH_ARCHIVE.json)
+
+[Release 2.3.0: installation, changes and validation limits](RELEASE_2.3.0.md).
