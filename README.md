@@ -1,8 +1,10 @@
 # GhostKeys — Android receiver candidate
 
+**[Download and install GhostKeys](DOWNLOADS.md)**
+
 Sent text remotely. Effortlessly!
 
-This branch contains only the Android receiver. Version 2.1.1 is an **unreleased development candidate**. It is designed for Android 12 (API 31) and later. An external SSH server on the same phone must forward the sender's tunnel to the receiver's loopback port. The app itself never exposes a listener on a network interface.
+This branch contains only the Android receiver. Version 2.1.2 is an **unreleased development candidate**. It is designed for Android 12 (API 31) and later. An external SSH server on the same phone must forward the sender's tunnel to the receiver's loopback port. The app itself never exposes a listener on a network interface.
 
 ## Install for local testing
 
