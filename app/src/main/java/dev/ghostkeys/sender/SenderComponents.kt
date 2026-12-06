@@ -108,17 +108,17 @@ internal fun connectionSummary(state:ScreenState):String =
     }
 }
 
-@Composable internal fun SenderPreferenceSegments(humanise:Boolean,onSelect:(Boolean)->Unit) {
+@Composable internal fun SenderPreferenceSegments(selected:Int,onSelect:(Int)->Unit) {
     Box(Modifier.fillMaxWidth().height(48.dp)) {
       Box(Modifier.fillMaxWidth().height(35.dp).align(Alignment.Center).background(Color(0xfff0f0f0),RoundedCornerShape(8.dp)))
       Row(Modifier.fillMaxSize().padding(horizontal=3.dp).selectableGroup(),horizontalArrangement=Arrangement.spacedBy(3.dp)) {
-        for((label,page) in listOf("Timing" to false,"Humanise" to true)) {
+        for((label,page) in listOf("Timing" to 0,"Humanise" to 1,"Batch" to 2)) {
             Box(Modifier.weight(1f).heightIn(min=48.dp)
-                .selectable(selected=humanise==page,onClick={onSelect(page)},role=Role.Tab),contentAlignment=Alignment.Center) {
+                .selectable(selected=selected==page,onClick={onSelect(page)},role=Role.Tab),contentAlignment=Alignment.Center) {
                 Box(Modifier.fillMaxWidth().height(26.dp).clip(RoundedCornerShape(6.dp))
-                    .background(if(humanise==page)SenderDesign.AccessiblePrimary else Color.Transparent),contentAlignment=Alignment.Center) {
+                    .background(if(selected==page)SenderDesign.AccessiblePrimary else Color.Transparent),contentAlignment=Alignment.Center) {
                     Text(label,fontSize=12.sp,lineHeight=16.sp,fontWeight=FontWeight.Medium,
-                        color=if(humanise==page)Color.White else SenderDesign.Secondary)
+                        color=if(selected==page)Color.White else SenderDesign.Secondary)
                 }
             }
         }

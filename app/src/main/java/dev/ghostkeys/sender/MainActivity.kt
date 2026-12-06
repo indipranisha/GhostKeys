@@ -178,7 +178,7 @@ class MainActivity:ComponentActivity() {
 @Composable fun GhostKeysScreen(s:ScreenState,vm:SenderViewModel,onQuit:()->Unit) {
     var settings by rememberSaveable { mutableStateOf(false) }
     var about by rememberSaveable { mutableStateOf(false) }
-    var humanise by rememberSaveable { mutableStateOf(false) }
+    var preferencePage by rememberSaveable { mutableStateOf(0) }
     var transientError by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(s.status) {
         transientError=null
@@ -294,25 +294,32 @@ class MainActivity:ComponentActivity() {
             }
         }
         Panel("Typing preferences") {
-            SenderPreferenceSegments(humanise) { focusManager.clearFocus();humanise=it }
+            SenderPreferenceSegments(preferencePage) { focusManager.clearFocus();preferencePage=it }
             val c=s.config
-            if(!humanise) {
+            if(preferencePage==0) {
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                     Box(Modifier.weight(1f)) { NumberField("Words per minute",c.wpm,!s.sending) { vm.config(c.copy(wpm=it)) } }
                     Box(Modifier.weight(1f)) { NumberField("Start countdown (ms)",c.countdown,!s.sending) { vm.config(c.copy(countdown=it)) } }
                 }
+            } else if(preferencePage==2) {
+                Row(verticalAlignment=Alignment.CenterVertically) {
+                    Text("Character",Modifier.weight(1f));Switch(checked=c.batchMode,onCheckedChange={vm.config(c.copy(batchMode=it))},enabled=!s.sending && s.mode=="SSH");Text("Batch",Modifier.padding(start=8.dp))
+                }
+                NumberField("Batch size · 2–64 chars",c.batchSize,!s.sending && c.batchMode && s.mode=="SSH") {vm.config(c.copy(batchSize=it))}
+                Text(if(s.mode=="Bluetooth")"Bluetooth is paced locally; batching applies to Network." else "The receiver applies saved Humanise values. Switch to Character to edit them.",fontSize=11.sp,color=SenderDesign.Secondary)
             } else {
+                val editable=!s.sending && (!c.batchMode || s.mode=="Bluetooth")
                 Column(verticalArrangement=Arrangement.spacedBy(0.dp)) {
                     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(4.dp)) {
-                        Box(Modifier.weight(1.3f)) { NumberField("N chars (0 = off)",c.frequency,!s.sending) { vm.config(c.copy(frequency=it)) } }
-                        Box(Modifier.weight(1f)) { NumberField("Min (ms)",c.pauseMin,!s.sending) { vm.config(c.copy(pauseMin=it)) } }
-                        Box(Modifier.weight(1f)) { NumberField("Max (ms)",c.pauseMax,!s.sending) { vm.config(c.copy(pauseMax=it)) } }
+                        Box(Modifier.weight(1.3f)) { NumberField("N chars (0 = off)",c.frequency,editable) { vm.config(c.copy(frequency=it)) } }
+                        Box(Modifier.weight(1f)) { NumberField("Min (ms)",c.pauseMin,editable) { vm.config(c.copy(pauseMin=it)) } }
+                        Box(Modifier.weight(1f)) { NumberField("Max (ms)",c.pauseMax,editable) { vm.config(c.copy(pauseMax=it)) } }
                     }
                     Column(verticalArrangement=Arrangement.spacedBy(0.dp)) {
-                        Toggle("Random pause interval (1–N chars)",c.randomPauses,!s.sending) { vm.config(c.copy(randomPauses=it)) }
+                        Toggle("Random pause interval (1–N chars)",c.randomPauses,editable) { vm.config(c.copy(randomPauses=it)) }
                         Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
-                            Box(Modifier.weight(1f)) { Toggle("Introduce typing mistakes",c.mistakes,!s.sending,textSize=11.sp) { vm.config(c.copy(mistakes=it)) } }
-                            Box(Modifier.width(88.dp)) { NumberField("Rate %",c.mistakeRate,!s.sending) { vm.config(c.copy(mistakeRate=it)) } }
+                            Box(Modifier.weight(1f)) { Toggle("Introduce typing mistakes",c.mistakes,editable,textSize=11.sp) { vm.config(c.copy(mistakes=it)) } }
+                            Box(Modifier.width(88.dp)) { NumberField("Rate %",c.mistakeRate,editable) { vm.config(c.copy(mistakeRate=it)) } }
                         }
                     }
                 }

@@ -10,11 +10,12 @@ data class Config(
     val localPort: Int = 8765, val receiverPort: Int = 8765,
     val wpm: Int = 60, val countdown: Int = 5000, val frequency: Int = 40,
     val pauseMin: Int = 1000, val pauseMax: Int = 2000,
-    val randomPauses: Boolean = false, val mistakes: Boolean = false, val mistakeRate: Int = 2
+    val randomPauses: Boolean = false, val mistakes: Boolean = false, val mistakeRate: Int = 2, val batchMode: Boolean = false, val batchSize: Int = 16
 ) {
     fun validate(connection: Boolean = false) {
         require(wpm in 1..800 && countdown in 0..60000) { "WPM: 1–800; countdown: 0–60000 ms" }
         require(frequency in 0..10000 && pauseMin in 0..pauseMax && pauseMax <= 30000) { "Invalid pause settings" }
+        require(batchSize in 2..64) { "Batch size: 2–64 characters" }
         require(mistakeRate in 0..100) { "Mistake rate: 0–100%" }
         require(listOf(sshPort, localPort, receiverPort).all { it in 1..65535 }) { "Ports: 1–65535" }
         if (connection) {
@@ -61,6 +62,38 @@ class Playback(
             val step = minOf(20L, remaining)
             sleep(step); remaining -= step
         }
+    }
+    suspend fun runBatch(features:Set<String>,request:suspend(String,org.json.JSONObject)->org.json.JSONObject,
+                         progress:(Int,Int,Boolean)->Unit,report:(String)->Unit,begin:suspend()->String) {
+        config.validate();require("humanised_batch_v2" in features) { "Update and restart the receiver for Batch mode" }
+        waitMs(config.countdown.toLong()) { report("Starts in $it ms — focus destination") }
+        val session=begin()
+        val options=org.json.JSONObject().put("wpm",config.wpm).put("frequency",config.frequency)
+            .put("pause_min",config.pauseMin).put("pause_max",config.pauseMax).put("random_pauses",config.randomPauses)
+            .put("mistakes",config.mistakes).put("mistake_rate",config.mistakeRate)
+        var sourceIndex=0;var job:String?=null;var chunkStart=0;var chunkEnd=0;var chunkCount=0;var acknowledged=0;var remotePaused=false
+        while(cursor<text.length || job!=null) {
+            currentCoroutineContext().ensureActive()
+            if(paused!=remotePaused) {
+                val target=paused
+                require(request("batch_control",org.json.JSONObject().put("session",session).put("paused",target)).getBoolean("paused")==target)
+                remotePaused=target
+            }
+            val reply=if(job==null) {
+                if(paused) { request("heartbeat",org.json.JSONObject());sleep(100);continue }
+                chunkStart=cursor;chunkCount=minOf(config.batchSize,text.codePointCount(cursor,text.length));chunkEnd=text.offsetByCodePoints(cursor,chunkCount)
+                progress(chunkStart,chunkEnd,false)
+                request("batch_submit",org.json.JSONObject().put("session",session).put("index",sourceIndex).put("text",text.substring(chunkStart,chunkEnd))
+                    .put("options",options).put("final",chunkEnd==text.length)).also { job=it.getString("id");acknowledged=0 }
+            } else request("batch_status",org.json.JSONObject().put("session",session).put("id",job))
+            val applied=reply.getInt("applied");val state=reply.getString("state")
+            require(reply.getString("id")==job && reply.getInt("index")==sourceIndex && applied in acknowledged..chunkCount && reply.getInt("next_index")==sourceIndex+applied && state in setOf("running","done","error","cancelled") && reply.getBoolean("complete")== (state=="done") && (state!="done" || applied==chunkCount)) { "Ambiguous batch acknowledgement; inspect destination" }
+            if(applied>acknowledged) { val end=text.offsetByCodePoints(chunkStart,applied);progress(cursor,end,true);cursor=end;acknowledged=applied }
+            report("Sent ${sourceIndex+applied}/${characterCount(text)} characters")
+            check(state!="error" && state!="cancelled") { reply.optString("error","Session ended; inspect destination") }
+            if(state=="done") { sourceIndex+=applied;job=null } else sleep(100)
+        }
+        report("Completed")
     }
     suspend fun run(send: suspend (String, String?) -> Unit, progress: (Int, Int, Boolean) -> Unit,
                     report: (String) -> Unit, begin: suspend () -> Unit = {}) {

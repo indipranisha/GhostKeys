@@ -152,6 +152,7 @@ class SenderViewModel(application: Application): AndroidViewModel(application) {
             finally { if(!disconnecting)mutable.update { it.copy(busy=false) } }
         }
     }
+    @Volatile private var activeBatchSession:String?=null
     fun send() {
         if(state.value.mode=="Bluetooth") { sendBluetooth();return }
         if(state.value.paused && typing?.isActive==true) { playback?.paused=false;mutable.update { it.copy(paused=false,status="Sending…") };return }
@@ -165,7 +166,14 @@ class SenderViewModel(application: Application): AndroidViewModel(application) {
         typing=viewModelScope.launch {
             var session:String?=null
             try {
-                p.run(send={ char,wrong ->
+                if(snapshot.config.batchMode) {
+                    p.runBatch(c.features,request={ path,data ->
+                        val reply=withContext(Dispatchers.IO){c.request(path,data)}
+                        if(receiver===c)accept(reply)
+                        reply
+                    },progress={start,end,sent->mutable.update {it.copy(currentStart=start,currentEnd=end,currentAcknowledged=sent,sentEnd=if(sent)end else it.sentEnd)}},
+                        report={message(it)},begin={withContext(NonCancellable+Dispatchers.IO){session=c.request("begin").getString("session");activeBatchSession=session;session!!}})
+                } else p.run(send={ char,wrong ->
                     val data=JSONObject().put("session",session).put("char",char)
                     if(wrong!=null)data.put("wrong",wrong)
                     val reply=withContext(Dispatchers.IO) { c.request(if(wrong==null) "key" else "corrected_key",data) }
@@ -180,7 +188,7 @@ class SenderViewModel(application: Application): AndroidViewModel(application) {
                 // otherwise skip it and leave Stop showing a live sending state.
                 withContext(NonCancellable) {
                     withContext(Dispatchers.IO) { try { if(session!=null)c.request("stop",JSONObject().put("session",session)) } catch(_:Exception) {} }
-                    mutable.update { it.copy(sending=false,paused=false,currentEnd=0) };playback=null
+                    mutable.update { it.copy(sending=false,paused=false,currentEnd=0) };playback=null;activeBatchSession=null
                 }
             }
         }
@@ -222,7 +230,11 @@ class SenderViewModel(application: Application): AndroidViewModel(application) {
         }
     }
     fun pause() { if(state.value.sending) { playback?.paused=true;mutable.update { it.copy(paused=true,status="Paused — Start / Resume continues here") } } }
-    fun stop() { typing?.cancel();testJob?.cancel() }
+    fun stop() {
+        val c=receiver;val sid=activeBatchSession
+        if(c!=null && sid!=null)viewModelScope.launch(Dispatchers.IO) { try{c.request("stop",JSONObject().put("session",sid))}catch(_:Exception){} }
+        typing?.cancel();testJob?.cancel()
+    }
     fun disconnect(reason:String="Disconnected", done:(()->Unit)?=null) {
         if(done!=null)afterDisconnect=done
         if(disconnecting)return

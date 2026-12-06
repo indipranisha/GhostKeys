@@ -70,3 +70,10 @@
 - Keep long pasted text inside a bounded, scrollable editor so controls stay reachable.
 - Preserve Android system splash and add centered logo zoom/fade transition.
 - Check private GitHub releases automatically, show About update dot, validate APK identity and use the system installer.
+
+## Unreleased — cross-platform humanised batches
+
+- Added explicit Character/Batch mode and 2–64 character jobs to senders.
+- Receivers pace jobs locally with randomized pauses and corrected mistakes; stop/disarm/focus/session safeguards retained.
+- Humanise becomes read-only in Batch mode without discarding its values.
+- iOS roles compile only and remain hardware untested; no stable release is asserted.

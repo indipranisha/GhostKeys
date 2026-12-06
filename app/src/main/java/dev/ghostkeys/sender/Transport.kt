@@ -18,7 +18,7 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.MediaType.Companion.toMediaType
 
-interface ReceiverApi { fun request(path: String, data: JSONObject = JSONObject()): JSONObject }
+interface ReceiverApi { val features:Set<String> get()=emptySet(); fun request(path: String, data: JSONObject = JSONObject()): JSONObject }
 class SshReceiver(private val dir: File, private val config: Config, private val secrets: Secrets,
                   private val confirm: (String) -> Boolean) : ReceiverApi, AutoCloseable {
     @Volatile private var session: Session? = null
@@ -26,6 +26,7 @@ class SshReceiver(private val dir: File, private val config: Config, private val
     private val http = OkHttpClient.Builder().connectTimeout(3,TimeUnit.SECONDS).readTimeout(3,TimeUnit.SECONDS)
         .callTimeout(4,TimeUnit.SECONDS).retryOnConnectionFailure(false).proxy(java.net.Proxy.NO_PROXY).build()
     private val identity = UUID.randomUUID().toString()
+    override var features:Set<String> = emptySet();private set
     var senderIp = "—"; private set
     fun connect(): JSONObject {
         var stage="SSH setup"
@@ -78,7 +79,7 @@ class SshReceiver(private val dir: File, private val config: Config, private val
                 .put("ssh_port",config.sshPort).put("local_port",config.localPort)
                 .put("sender_os","Android").put("sender_version",BuildConfig.VERSION_NAME)
                 .put("sender_device",android.os.Build.MANUFACTURER+" "+android.os.Build.MODEL)))
-            val features = reply.optJSONArray("features")?.let { a -> (0 until a.length()).map { a.getString(it) }.toSet() } ?: emptySet()
+            features = reply.optJSONArray("features")?.let { a -> (0 until a.length()).map { a.getString(it) }.toSet() } ?: emptySet()
             require(features.containsAll(setOf("persistent_arming_v2","remote_arm","transfer_stats_v1","corrected_key"))) { "Update the receiver before connecting" }
             return reply
         } catch (e:Exception) { socket.close();close();throw e }
@@ -87,12 +88,13 @@ class SshReceiver(private val dir: File, private val config: Config, private val
     override fun request(path:String,data:JSONObject):JSONObject {
         check(session?.isConnected == true) { "SSH disconnected" }
         val body = JSONObject(data.toString()).put("client_id",identity).toString().toRequestBody("application/json".toMediaType())
-        val req = Request.Builder().url("http://127.0.0.1:${config.localPort}/$path").header("Authorization","Bearer ${secrets.token}").header("Connection","close").post(body).build()
+        val req = Request.Builder().url("http://127.0.0.1:${config.localPort}/$path").header("Authorization","Bearer ${secrets.token}").post(body).build()
         http.newCall(req).execute().use { response ->
             val raw = response.body?.string() ?: error("Empty receiver response")
             require(raw.length <= 65536) { "Invalid receiver response" }
             val reply = JSONObject(raw)
             check(response.isSuccessful) { reply.optString("error","Receiver rejected request") }
+            if(path=="connect" || path=="heartbeat") features=reply.optJSONArray("features")?.let { a->(0 until a.length()).map { a.getString(it) }.toSet() } ?: emptySet()
             return reply
         }
     }

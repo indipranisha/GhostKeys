@@ -117,3 +117,9 @@ Created with ❤️ by [Prateek Dubey](http://prateekdubey.in).
 ## 2.2.2 naming review build
 
 The regular installed app label is now **GhostKeys Sender**, with the same package ID and saved settings. Isolated testing flavor is **GhostKeys Sender Preview**. The published stable Sender remains 2.1.2 until a new release is explicitly published; this source review build does not claim a new stable release.
+
+## Humanised batching across platforms
+
+Character/Batch mode, 2–64 character jobs, receiver-side timing and retained read-only Humanise settings are described in [BATCH_PROTOCOL.md](BATCH_PROTOCOL.md). Update both endpoints to negotiate `humanised_batch_v2`; older Character connections remain supported. [iOS Sender and Receiver remain hardware untested](IOS_HARDWARE_TESTING.md).
+
+Build evidence and limitations: [BATCH_BUILD_REPORT.md](BATCH_BUILD_REPORT.md).

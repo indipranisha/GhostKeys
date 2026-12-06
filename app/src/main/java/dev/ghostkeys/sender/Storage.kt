@@ -38,7 +38,7 @@ class Storage(context: Context) {
         val j = JSONObject(prefs.getString("config", "{}")!!)
         return Config(j.optString("host"), j.optInt("sshPort",22), j.optString("username"),j.optInt("localPort",8765),j.optInt("receiverPort",8765),
             j.optInt("wpm",60),j.optInt("countdown",5000),j.optInt("frequency",40),j.optInt("pauseMin",1000),j.optInt("pauseMax",2000),
-            j.optBoolean("randomPauses"),j.optBoolean("mistakes"),j.optInt("mistakeRate",2)).also { it.validate() }
+            j.optBoolean("randomPauses"),j.optBoolean("mistakes"),j.optInt("mistakeRate",2),j.optBoolean("batchMode"),j.optInt("batchSize",16)).also { it.validate() }
     }
     fun secrets(): Secrets {
         val raw = prefs.getString("secrets", null) ?: return Secrets()
@@ -65,7 +65,7 @@ class Storage(context: Context) {
         return JSONObject().apply {
             put("host",c.host);put("sshPort",c.sshPort);put("username",c.username);put("localPort",c.localPort);put("receiverPort",c.receiverPort)
             put("wpm",c.wpm);put("countdown",c.countdown);put("frequency",c.frequency);put("pauseMin",c.pauseMin);put("pauseMax",c.pauseMax)
-            put("randomPauses",c.randomPauses);put("mistakes",c.mistakes);put("mistakeRate",c.mistakeRate)
+            put("randomPauses",c.randomPauses);put("mistakes",c.mistakes);put("mistakeRate",c.mistakeRate);put("batchMode",c.batchMode);put("batchSize",c.batchSize)
         }
     }
     fun saveConfig(c: Config) {

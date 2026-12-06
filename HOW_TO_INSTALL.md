@@ -9,3 +9,7 @@
 Preview packages have a separate app ID and settings. They cannot replace or automatically migrate the original app. Hardware-specific Bluetooth limits and hotspot isolation are described in KNOWN_ISSUES.md.
 
 For source builds use JDK 17 / SDK 36 and `./gradlew testDebugUnitTest lintDebug assembleRelease`. Signing is performed outside the repository as documented in SIGNING.md.
+
+## Humanised batch mode
+
+Update both role branches and reconnect to negotiate receiver-paced jobs. In the sender, use the Batch tab to choose Character or Batch and 2–64 characters. Humanise remains active but read-only in Batch mode. See [BATCH_PROTOCOL.md](BATCH_PROTOCOL.md). [iOS hardware testing is outstanding](IOS_HARDWARE_TESTING.md).

@@ -66,13 +66,13 @@ class SenderUiTest {
     }
 
     @Test fun preferenceSegmentsExposeSelectionAndKeepConfiguredValues() {
-        var humanise by mutableStateOf(false)
+        var selected by mutableStateOf(0)
         var wpm by mutableStateOf(80)
         var countdown by mutableStateOf(3000)
         compose.setContent { MaterialTheme {
             Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
-                SenderPreferenceSegments(humanise) {humanise=it}
-                if(!humanise)Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                SenderPreferenceSegments(selected) {selected=it}
+                if(selected==0)Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                     Box(Modifier.weight(1f)) { SenderNumericField("Words per minute",wpm,true,"wpm") {wpm=it} }
                     Box(Modifier.weight(1f)) { SenderNumericField("Start countdown (ms)",countdown,true,"countdown") {countdown=it} }
                 }
@@ -88,6 +88,7 @@ class SenderUiTest {
         compose.onNodeWithTag("wpm").performTextReplacement("400")
         compose.onNodeWithTag("countdown").assertTextContains("500").performTextReplacement("1000")
         compose.onNodeWithText("Humanise").performClick().assertIsSelected()
+        compose.onNodeWithText("Batch").performClick().assertIsSelected()
         compose.onNodeWithText("Timing").performClick().assertIsSelected()
         compose.onNodeWithTag("wpm").assertTextContains("400")
         compose.onNodeWithTag("countdown").assertTextContains("1000")
