@@ -1,7 +1,7 @@
 name: iOS receiver candidate
 on:
   push:
-    branches: ['receiver-ios-candidate']
+    branches: [receiver-ios]
   workflow_dispatch:
 permissions:
   contents: read

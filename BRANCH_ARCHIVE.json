@@ -1,0 +1,110 @@
+{
+  "receiver-android-2.1.0": {
+    "commit": "7bcc7975b896b81b2ae516dcac348149c083a39e",
+    "tag": "archive/2026-12-06/receiver-android-2.1.0"
+  },
+  "receiver-android-candidate": {
+    "commit": "394c005ba271137f101cfdaf0857ec19298678fb",
+    "tag": "archive/2026-12-06/receiver-android-candidate"
+  },
+  "receiver-android-hid-brief": {
+    "commit": "6f5bc0953c7b54bfcbabe1bdd174ffc821af34f7",
+    "tag": "archive/2026-12-06/receiver-android-hid-brief"
+  },
+  "receiver-ios-2.1.0": {
+    "commit": "256a82298b45e66bc90ae3bb1e5c4856af354e61",
+    "tag": "archive/2026-12-06/receiver-ios-2.1.0"
+  },
+  "receiver-ios-candidate": {
+    "commit": "e2c4a37e84aac573afafe5cc423ba5426b32dda9",
+    "tag": "archive/2026-12-06/receiver-ios-candidate"
+  },
+  "receiver-linux": {
+    "commit": "24ba1250a67343f32291e40549c4d535a1ddd319",
+    "tag": "archive/2026-12-06/receiver-linux"
+  },
+  "receiver-linux-2.1.0": {
+    "commit": "9a96775520d1c2f4c8067842ebe0ebe4001b4e1f",
+    "tag": "archive/2026-12-06/receiver-linux-2.1.0"
+  },
+  "receiver-linux-brief": {
+    "commit": "1802325cf74fa890269929f67f0374aadc1d078b",
+    "tag": "archive/2026-12-06/receiver-linux-brief"
+  },
+  "receiver-macos": {
+    "commit": "c46e6cd48c35f47c4ff81ecebb96e7ddcdb5b74d",
+    "tag": "archive/2026-12-06/receiver-macos"
+  },
+  "receiver-windows": {
+    "commit": "6f05afa7162e391efdb831076821057e2ccfeaed",
+    "tag": "archive/2026-12-06/receiver-windows"
+  },
+  "receiver-windows-2.1.0": {
+    "commit": "5ceea219983f14a90e05cefebc8c980f3b8cb364",
+    "tag": "archive/2026-12-06/receiver-windows-2.1.0"
+  },
+  "receiver-windows-brief": {
+    "commit": "1f4734f2511726d4eda6367cce82d2420d907afc",
+    "tag": "archive/2026-12-06/receiver-windows-brief"
+  },
+  "sender-android": {
+    "commit": "2a53ed960278075434b47811ede44a66127e61ce",
+    "tag": "archive/2026-12-06/sender-android"
+  },
+  "sender-android-brief": {
+    "commit": "1eaac79654884170b84e68f862f51e267c1c2303",
+    "tag": "archive/2026-12-06/sender-android-brief"
+  },
+  "sender-android-candidate": {
+    "commit": "e04edec1811eb16dff82b47b0889651aa9df65a6",
+    "tag": "archive/2026-12-06/sender-android-candidate"
+  },
+  "sender-android-preview": {
+    "commit": "81eabf715c372e9049fa6f60fc0df61560ca02c3",
+    "tag": "archive/2026-12-06/sender-android-preview"
+  },
+  "sender-android-preview-history": {
+    "commit": "8277eb74eca57a03f70ce3f3c800cf4b38c3af6d",
+    "tag": "archive/2026-12-06/sender-android-preview-history"
+  },
+  "sender-ios-2.1.0": {
+    "commit": "e93ae9e10539bad5d9880b89a7efb9d0b6f12768",
+    "tag": "archive/2026-12-06/sender-ios-2.1.0"
+  },
+  "sender-ios-candidate": {
+    "commit": "bcda742f0329fa1ccce9a3e13bd27fdf2146909e",
+    "tag": "archive/2026-12-06/sender-ios-candidate"
+  },
+  "sender-linux": {
+    "commit": "bd102b8adf3104e019476ab43fa2b38f0c79ab6d",
+    "tag": "archive/2026-12-06/sender-linux"
+  },
+  "sender-linux-2.1.0": {
+    "commit": "cec158e5fd3e29a5f8d64255b2db3b8a21541106",
+    "tag": "archive/2026-12-06/sender-linux-2.1.0"
+  },
+  "sender-linux-brief": {
+    "commit": "3eabcb5691b6da5a8e1e02cbfe5704607277f361",
+    "tag": "archive/2026-12-06/sender-linux-brief"
+  },
+  "sender-macos": {
+    "commit": "9926eda1b54618aab032e2448700eee2ba7a405d",
+    "tag": "archive/2026-12-06/sender-macos"
+  },
+  "sender-macos-2.1.0": {
+    "commit": "48768218655ed5fc1afe6f3015119bfb6c35b8bb",
+    "tag": "archive/2026-12-06/sender-macos-2.1.0"
+  },
+  "sender-windows": {
+    "commit": "3975d728a8c96b50b8bb50a472e8d035a1ed84f2",
+    "tag": "archive/2026-12-06/sender-windows"
+  },
+  "sender-windows-2.1.0": {
+    "commit": "eac5238cc4533c397ddb7be605f89da46bbcd161",
+    "tag": "archive/2026-12-06/sender-windows-2.1.0"
+  },
+  "sender-windows-brief": {
+    "commit": "472e2faa715004d949f5bb0c22c1556348a72d95",
+    "tag": "archive/2026-12-06/sender-windows-brief"
+  }
+}

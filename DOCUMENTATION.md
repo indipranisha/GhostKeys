@@ -9,7 +9,7 @@ Created with ❤️ by [Prateek Dubey](http://prateekdubey.in).
 - [How to use](HOW_TO_USE.md)
 - [Known issues](KNOWN_ISSUES.md)
 
-- [2.1.1 release plan](RELEASE_PLAN_2.1.1.md)
+- [2.1.2 release plan](RELEASE_PLAN_2.1.2.md)
 
 - [HTTPS relay transport setup](TRANSPORT_SETUP.md)
 

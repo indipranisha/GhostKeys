@@ -1,6 +1,8 @@
 # GhostKeys iOS receiver — transport test candidate
 
-Version 2.1.1. The custom keyboard now receives authenticated commands through an HTTPS relay on your Mac/Linux SSH host. The sender uses its existing SSH protocol against the relay. Remote input runs only while the keyboard is selected and explicitly enabled. Local keys work without network access.
+**[Download and install GhostKeys](DOWNLOADS.md)**
+
+Version 2.1.2. The custom keyboard now receives authenticated commands through an HTTPS relay on your Mac/Linux SSH host. The sender uses its existing SSH protocol against the relay. Remote input runs only while the keyboard is selected and explicitly enabled. Local keys work without network access.
 
 [Transport setup and installation](TRANSPORT_SETUP.md) · [Tests](TEST_REPORT.md) · [Documentation](DOCUMENTATION.md)
 
