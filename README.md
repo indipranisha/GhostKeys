@@ -4,7 +4,7 @@
 
 # GhostKeys — macOS Sender
 
-**Version 2.1.0.** This is the separate macOS sender installation role. The 2.1.0 desktop release also includes macOS and Linux receivers and the Linux sender; it does not include new Android, Windows or iOS builds.
+**Version 2.3.0.** This branch contains only the sender-macos installation role.
 
 GhostKeys sends pasted text over an authenticated SSH tunnel to a GhostKeys receiver. It preserves spaces and line breaks, offers 1–800 WPM pacing, countdown, fixed or random character pauses, optional corrected typing mistakes, live text highlighting, and acknowledged transfer counts. The Network and Receiver ovals control connection and arming. The receiver must be running and accessible through an SSH server; this sender does not create a USB or Bluetooth keyboard.
 
@@ -35,7 +35,7 @@ About displays the repository and checks for newer stable tags for the `sender-m
 
 SSH must reach the receiver computer; phone hotspots may isolate clients. If forwarding fails, check that the GhostKeys receiver is running, the port matches and the SSH server permits TCP forwarding. If a connected receiver quits, GhostKeys detects the lost heartbeat and clears the state. At high WPM, round-trip time and receiver input processing can lower the actual rate.
 
-See [INSTALLATION.md](INSTALLATION.md) for setup and troubleshooting, [TEST_REPORT.md](TEST_REPORT.md) for verification scope, and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for asset and dependency licenses. The project is open source under [Apache 2.0](LICENSE); preserve the developer attribution in [NOTICE](NOTICE). Developer: **Progressive Prateek (@indipranisha)**.
+See [INSTALLATION.md](INSTALLATION.md) for setup and troubleshooting, [TEST_REPORT.md](TEST_REPORT.md) for verification scope, and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for asset and dependency licenses. The project is open source under [Apache 2.0](LICENSE); preserve the developer attribution in [NOTICE](NOTICE). Created with ❤️ by [Prateek Dubey](http://prateekdubey.in).
 
 ## Documentation
 
@@ -50,3 +50,5 @@ Created with ❤️ by [Prateek Dubey](http://prateekdubey.in).
 Character/Batch mode, 2–64 character jobs, receiver-side timing and retained read-only Humanise settings are described in [BATCH_PROTOCOL.md](BATCH_PROTOCOL.md). Update both endpoints to negotiate `humanised_batch_v2`; older Character connections remain supported. [iOS Sender and Receiver remain hardware untested](IOS_HARDWARE_TESTING.md).
 
 Build evidence and limitations: [BATCH_BUILD_REPORT.md](BATCH_BUILD_REPORT.md).
+
+[Release 2.3.0: installation, changes and validation limits](RELEASE_2.3.0.md).
