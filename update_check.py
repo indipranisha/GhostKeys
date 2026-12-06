@@ -1,4 +1,4 @@
-"""Non-blocking stable-release discovery using existing private Git credentials."""
+"""Non-blocking discovery of official public role release tags."""
 import json
 import re
 import time
@@ -22,8 +22,7 @@ def check(app_dir):
     source=Path(metadata['source']).resolve()
     remote=git(source,'config','--get','remote.origin.url')
     allowed={url for name in (REPOSITORY,LEGACY_REPOSITORY) for url in (f'https://github.com/{name}.git',f'https://github.com/{name}',f'git@github.com:{name}.git',f'ssh://git@github.com/{name}.git')}
-    if remote not in allowed:raise UpdateError('Update checks require the official private repository.')
-    if git(source,'branch','--show-current')!=BRANCH:raise UpdateError('Update checkout has the wrong role.')
+    if remote not in allowed:raise UpdateError('Update checks require the official public repository.')
     # No fetch, checkout, merge, install or interaction with the typing connection.
     prefix=f'refs/tags/{BRANCH}/'
     refs=git(source,'ls-remote','--tags','--refs','origin',prefix+'v*',timeout=8)
