@@ -32,7 +32,7 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          python -m unittest discover -v 2>&1 | tee test-results.txt
+          python -u -c 'import faulthandler,sys,unittest; faulthandler.dump_traceback_later(90,repeat=True); result=unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.discover(".")); faulthandler.cancel_dump_traceback_later(); sys.exit(not result.wasSuccessful())' 2>&1 | tee test-results.txt
       - uses: actions/upload-artifact@v7
         if: always()
         with:

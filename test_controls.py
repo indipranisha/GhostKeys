@@ -22,6 +22,10 @@ class SenderControlTests(unittest.TestCase):
     elif path=='disarm':self.armed=False;self.revision+=1
     return {'armed':self.armed,'state_revision':self.revision,'bytes':0,'port':8765,'ip':'127.0.0.1','version':'fixture'}
   self.client=Client();self.app.client=self.client
+  # CI owns a disposable pasteboard. Never ask macOS to reveal clipboard data
+  # belonging to another application, which can open a headless privacy prompt.
+  if __import__('os').environ.get('GITHUB_ACTIONS')=='true':
+   self.root.clipboard_clear();self.root.clipboard_append('GhostKeys CI clipboard fixture')
  def tearDown(self):
   self.app.quit.set();self.app.playback.stopped.set()
   self.app.monitor_thread.join(timeout=4)

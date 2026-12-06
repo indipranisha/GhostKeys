@@ -15,3 +15,7 @@ Both iOS roles remain **hardware untested**. At every build update, request an i
 ## Distribution
 
 This is a branch update, not a newly tagged stable release. Version identifiers and the latest stable release are unchanged. Use the existing role installer/source checkout; Android test APKs and unsigned iOS simulator packages are review artifacts. iOS device installation still requires appropriate signing. See [BATCH_PROTOCOL.md](BATCH_PROTOCOL.md) and the role's installation guide.
+
+## macOS CI clipboard fixture
+
+The first native sender CI run stalled at the first clipboard-count test and reached its job timeout. On the disposable CI runner, sender tests now seed their own clipboard fixture instead of reading another application's previous clipboard, which can require a headless macOS privacy prompt. Local tests continue preserving the user's existing clipboard. CI also prints periodic stack traces if a test stalls; no production permission or security control was bypassed, and no test was skipped.
