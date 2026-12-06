@@ -14,11 +14,22 @@ jobs:
       - name: Show Xcode version
         run: xcodebuild -version
       - name: Verify simulator Keychain persistence
+        timeout-minutes: 20
         run: |
+          set -o pipefail
           test_device=$(xcrun simctl list devices available --json | python3 -c "import json,sys; print(next(d['udid'] for ds in json.load(sys.stdin)['devices'].values() for d in ds if d.get('isAvailable') and d['name'].startswith('iPhone')))")
+          xcrun simctl boot "$test_device" || xcrun simctl bootstatus "$test_device" -b
+          xcrun simctl bootstatus "$test_device" -b
           xcodebuild -project GhostKeysSender.xcodeproj -scheme GhostKeysSender \
             -configuration Debug -destination "platform=iOS Simulator,id=$test_device" \
-            -derivedDataPath "$RUNNER_TEMP/GhostKeysDerivedData" CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- test
+            -derivedDataPath "$RUNNER_TEMP/GhostKeysDerivedData" CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- -parallel-testing-enabled NO test 2>&1 | tee "$RUNNER_TEMP/ios-sender-tests.log"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: ios-sender-test-diagnostics
+          path: |
+            ${{ runner.temp }}/ios-sender-tests.log
+            ${{ runner.temp }}/GhostKeysDerivedData/Logs/Test
       - name: Verify application product
         run: test -d "$RUNNER_TEMP/GhostKeysDerivedData/Build/Products/Debug-iphonesimulator/GhostKeys Sender.app"
 
