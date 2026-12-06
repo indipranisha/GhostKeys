@@ -1,6 +1,6 @@
-# GhostKeys 2.1.2 — receiver-linux
+# GhostKeys 2.3.0 — receiver-linux
 
-[Download installer/test package](https://github.com/indipranisha/GhostKeys/releases/tag/v2.1.2)
+[Download installer/test package](https://github.com/indipranisha/GhostKeys/releases/tag/v2.3.0)
 
 Extract the matching setup ZIP, then open a terminal in the extracted folder and run `bash "Install GhostKeys Receiver.sh"`. Debian/Ubuntu with a graphical X11 session, Internet and administrator privileges are required. After setup, launch GhostKeys from Applications.
 
