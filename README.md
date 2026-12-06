@@ -1,5 +1,7 @@
 # GhostKeys — Android sender
 
+**[Download and install GhostKeys](DOWNLOADS.md)**
+
 Sent text remotely. Effortlessly!
 
 > **Android preview branch:** A separately installable [2.1.0 test APK](PREVIEW_TESTING.md) is available alongside the official app. It uses a testing certificate and separate settings, and cannot update the official installation. SSH remains the default. Android-only Bluetooth HID beta, QR import, connection controls, 800 WPM setting and counters are in source. Physical Bluetooth pairing and production-signed upgrade remain unverified.
