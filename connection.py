@@ -8,18 +8,24 @@ import select
 import socket
 import socketserver
 import threading
+import time
+import weakref
 from network import machine_info, resolve_address
-from urllib.request import Request, build_opener, ProxyHandler
+from http.client import HTTPConnection
 
 CONFIG_DIR = Path(os.environ.get('APPDATA', Path.home() / '.config')) / 'ssh-hid-keyboard'
 DEFAULTS = dict(host='', ssh_port=22, username='', key_file='', local_port=8765,
                 receiver_port=8765, wpm=60, frequency=40, pause_min=1000,
-                pause_max=2000, countdown=5000, random_pauses=False, mistakes=False, mistake_rate=2)
+                pause_max=2000, countdown=5000, random_pauses=False, mistakes=False, mistake_rate=2, typing_mode='char', batch_size=16)
 
 def load_config():
     try:
         data = json.loads((CONFIG_DIR / 'sender.json').read_text())
-        return {**DEFAULTS, **{k: v for k, v in data.items() if k in DEFAULTS}}
+        config={**DEFAULTS, **{k:v for k,v in data.items() if k in DEFAULTS}}
+        if 'typing_mode' not in data:
+            # Preserve the previous automatic fast-path choice when migrating saved settings.
+            config['typing_mode']='batch' if not config['frequency'] and not config['mistakes'] and float(config['wpm'])>=240 else 'char'
+        return config
     except (OSError, ValueError, TypeError):
         return DEFAULTS.copy()
 
@@ -45,10 +51,14 @@ def save_config(config, password, token, remember):
         for service in ('SSH HID Keyboard password', 'SSH HID Keyboard token'):
             try: keyring.delete_password(service, credential_id(config))
             except Exception: pass
+    save_preferences(config)
+
+def save_preferences(config):
+    CONFIG_DIR.mkdir(parents=True, exist_ok=True)
     temp = CONFIG_DIR / 'sender.tmp'
     fd = os.open(temp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
     with os.fdopen(fd, 'w') as file:
-        json.dump({k: config[k] for k in DEFAULTS}, file, indent=2)
+        json.dump({k: config.get(k,DEFAULTS[k]) for k in DEFAULTS}, file, indent=2)
     os.chmod(temp, 0o600)
     os.replace(temp, CONFIG_DIR / 'sender.json')
 
@@ -98,6 +108,7 @@ class Tunnel:
                 channel = None
                 try:
                     if closed.is_set() or tunnel.forward_error:return
+                    self.request.setsockopt(socket.IPPROTO_TCP,socket.TCP_NODELAY,1)
                     channel = transport.open_channel('direct-tcpip', ('127.0.0.1', config['receiver_port']), self.request.getpeername(), timeout=5)
                     if channel is None:raise paramiko.SSHException('No channel returned')
                     while not closed.is_set():
@@ -129,22 +140,45 @@ class Tunnel:
             self.server.server_close()
 
 class ReceiverClient:
+    """Separate persistent sockets for playback and control; never retry ambiguous writes."""
     def __init__(self, port, token, identity, tunnel=None):
-        self.port, self.token, self.identity = port, token, identity
-        self.tunnel=tunnel
-        self.opener = build_opener(ProxyHandler({}))
-    def request(self, path, data=None):
+        self.port,self.token,self.identity,self.tunnel=port,token,identity,tunnel
+        self.local=threading.local();self.lock=threading.Lock();self.connections=weakref.WeakSet()
+        self.features=set();self.active_session=None
+    def close(self):
+        with self.lock:
+            for connection in self.connections:connection.close()
+            self.connections.clear()
+    def cancel_session(self):
+        session=self.active_session
+        if session and self.features.intersection({'paced_batch_v1','humanised_batch_v2'}):
+            self.request('stop',{'session':session})
+    def request(self,path,data=None):
         if self.tunnel and self.tunnel.forward_error:raise ConnectionError(self.tunnel.forward_error)
-        payload = {**(data or {}), 'client_id': self.identity}
-        req = Request(f'http://127.0.0.1:{self.port}/{path}', json.dumps(payload).encode(),
-                      {'Authorization': 'Bearer ' + self.token, 'Content-Type': 'application/json'})
+        connection=getattr(self.local,'connection',None)
+        if connection is not None and time.monotonic()-getattr(self.local,'last_used',0)>2:
+            connection.close()
+            with self.lock:self.connections.discard(connection)
+            connection=None  # Proactive idle expiry, before sending anything; never a retry.
+        if connection is None:
+            connection=HTTPConnection('127.0.0.1',self.port,timeout=3)
+            self.local.connection=connection
+            with self.lock:self.connections.add(connection)
         try:
-            with self.opener.open(req, timeout=3) as response: return json.load(response)
+            connection.request('POST','/'+path,json.dumps({**(data or {}),'client_id':self.identity}).encode(),
+                               {'Authorization':'Bearer '+self.token,'Content-Type':'application/json'})
+            response=connection.getresponse()
+            body=response.read(65537)
+            if len(body)>65536:raise ValueError('Receiver response too large')
+            self.local.last_used=time.monotonic()
+            reply=json.loads(body)
+            if response.status!=200:raise ValueError(reply.get('error','Receiver rejected request'))
+            if path in ('connect','heartbeat'):self.features=set(reply.get('features',[]))
+            if path=='begin':self.active_session=reply['session']
+            if path in ('stop','disconnect'):self.active_session=None
+            return reply
         except Exception as error:
-            from urllib.error import HTTPError
-            if isinstance(error, HTTPError):
-                try: raise ValueError(json.load(error).get('error', 'Receiver rejected request')) from None
-                finally: error.close()
+            connection.close();self.local.connection=None
+            with self.lock:self.connections.discard(connection)
             if self.tunnel and self.tunnel.forward_error:raise ConnectionError(self.tunnel.forward_error) from error
             raise
-

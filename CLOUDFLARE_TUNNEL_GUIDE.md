@@ -109,3 +109,7 @@ curl -sS -o /dev/null -w 'HTTP %{http_code}\n' \
 ```
 
 To stop using the path from Debian, run `warp-cli disconnect`. For a dedicated test tunnel you no longer need, stop the dedicated connector on the Mac; don’t stop a connector that serves other apps.
+
+### Local transport optimisation validation
+
+See [PERFORMANCE_VALIDATION.md](PERFORMANCE_VALIDATION.md) for bounded receiver-paced batches, measured isolated results, safety limits and exact real-endpoint retest steps. The real Cloudflare acceptance benchmark is still unverified; simulated results are not a Cloudflare pass.
