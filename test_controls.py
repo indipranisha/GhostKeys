@@ -128,6 +128,10 @@ class SenderControlTests(unittest.TestCase):
 
  def test_live_counts_cover_edits_paste_undo_clear_and_unicode(self):
   from ui import clipboard
+  # This test exercises editor events, not the recurring connection monitor.
+  # On a slow native runner update() can otherwise keep servicing the 50 ms
+  # poll forever rather than returning after the editor's Modified event.
+  self.root.after_cancel(self.app.poll_after);self.app.poll_after=None
   self.assertEqual(self.app.text_count.get(),'Words: 0  ·  Characters: 0')
   text=' a🙂  b\n\nc '
   self.app.text.insert('1.0',text);self.root.update()
