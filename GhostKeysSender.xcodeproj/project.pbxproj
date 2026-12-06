@@ -320,7 +320,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				"CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]" = SimulatorTest.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 2001001;
+				CURRENT_PROJECT_VERSION = 2001002;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "GhostKeys Sender";
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "GhostKeys connects to the receiver over your local network through SSH.";
@@ -329,7 +329,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.1.1;
+				MARKETING_VERSION = 2.1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = dev.ghostkeys.sender.ios;
 				PRODUCT_NAME = "GhostKeys Sender";
 				SDKROOT = iphoneos;
@@ -344,7 +344,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				"CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]" = SimulatorTest.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 2001001;
+				CURRENT_PROJECT_VERSION = 2001002;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "GhostKeys Sender";
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "GhostKeys connects to the receiver over your local network through SSH.";
@@ -353,7 +353,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.1.1;
+				MARKETING_VERSION = 2.1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = dev.ghostkeys.sender.ios;
 				PRODUCT_NAME = "GhostKeys Sender";
 				SDKROOT = iphoneos;

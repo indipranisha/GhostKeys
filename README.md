@@ -1,6 +1,8 @@
 # GhostKeys — iOS sender
 
-**Version 2.1.1 test candidate.** This branch contains the iPhone and iPad sender only. It sends text to a GhostKeys receiver over an authenticated SSH connection. It does not make the phone a Bluetooth or USB keyboard. GhostKeys is open source under Apache 2.0; preserve the attribution in [NOTICE](NOTICE).
+**[Download and install GhostKeys](DOWNLOADS.md)**
+
+**Version 2.1.2 test candidate.** This branch contains the iPhone and iPad sender only. It sends text to a GhostKeys receiver over an authenticated SSH connection. It does not make the phone a Bluetooth or USB keyboard. GhostKeys is open source under Apache 2.0; preserve the attribution in [NOTICE](NOTICE).
 
 ## Build and install
 
