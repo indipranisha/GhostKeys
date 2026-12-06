@@ -15,3 +15,7 @@ Both iOS roles remain **hardware untested**. At every build update, request an i
 ## Distribution
 
 This is a branch update, not a newly tagged stable release. Version identifiers and the latest stable release are unchanged. Use the existing role installer/source checkout; Android test APKs and unsigned iOS simulator packages are review artifacts. iOS device installation still requires appropriate signing. See [BATCH_PROTOCOL.md](BATCH_PROTOCOL.md) and the role's installation guide.
+
+## CI scheduler follow-up
+
+macOS CI exposed brittle fixed 40 ms / 3 s test waits. The tests now poll completion with bounded deadlines. The legacy 750 ms runtime cutoff was retained and now has an explicit slow-backend test verifying exact partial acknowledgement and duplicate rejection. Slow CI scheduling may exercise that safe cutoff rather than completing all 16 legacy characters; this is checked explicitly. No runtime safeguard was relaxed.
