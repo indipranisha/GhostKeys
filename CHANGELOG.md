@@ -181,3 +181,10 @@ Versions use Semantic Versioning. Before 1.0, a minor release may change the net
 ## 2.1.0 candidate local icon/status update
 
 - Use matching Lucide receiver controls, smooth Network/Receiver status ovals, icon-only QR/eye controls and current version in the header.
+
+## Unreleased — cross-platform humanised batches
+
+- Added explicit Character/Batch mode and 2–64 character jobs to senders.
+- Receivers pace jobs locally with randomized pauses and corrected mistakes; stop/disarm/focus/session safeguards retained.
+- Humanise becomes read-only in Batch mode without discarding its values.
+- iOS roles compile only and remain hardware untested; no stable release is asserted.

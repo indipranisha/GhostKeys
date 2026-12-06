@@ -38,3 +38,7 @@ Open About → Check for updates, stop/disconnect and disarm the receiver if pro
 - **Hidden window:** use the tray/menu-bar Show action or reopen the installed launcher.
 
 See [README](README.md), [test evidence](TEST_REPORT.md), and [releases](https://github.com/indipranisha/GhostKeys/releases). Packaged Linux update, signed macOS/Windows installers, and physical Bluetooth validation remain release gates.
+
+## Humanised batch upgrade
+
+Update the role-specific sender and receiver from their respective branches and restart/reconnect both. Choose Batch in typing preferences, then set 2–64 characters. Configure Humanise in Character mode before switching to Batch; the values remain active. See [protocol and usage](BATCH_PROTOCOL.md) and [iOS hardware status](IOS_HARDWARE_TESTING.md).
