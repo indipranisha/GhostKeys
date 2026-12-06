@@ -28,3 +28,5 @@ See [SSH setup and troubleshooting](EMBEDDED_SSH.md) and [known issues](KNOWN_IS
 ## Build from source
 
 Requires JDK 17 and Android SDK 36: `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleRelease`. This produces an unsigned regular release APK; sign with your own private key for personal distribution. The optional development-only isolated package uses `-PghostkeysReceiverPreview=true`. Owner signing keys are never stored in Git.
+
+For the published 2.2.0 UI, the SSH account button is labelled **Settings** inside the Built-in SSH section. In the 2.2.1 UI review build, use the header gear → **SSH account settings**. Keyboard Enable/Choose, Receiver Port and host-key fingerprint actions are also in the header Settings window.

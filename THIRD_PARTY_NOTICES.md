@@ -14,4 +14,8 @@ GhostKeys is Apache-2.0 licensed. Preserve LICENSE and NOTICE when redistributin
 
 `com.github.mwiede:jsch` 2.28.0 is BSD-3-Clause licensed and used only by JVM/instrumentation tests. It is not a production APK dependency. Project: https://github.com/mwiede/jsch . Third-party SSH client tests are independent of the embedded Apache server implementation.
 
-The existing GhostKeys logo is retained from the project assets. No new raster, font or icon dependency was introduced for this feature.
+The existing GhostKeys logo is retained from the project assets. No new raster, font or runtime library dependency is introduced by the UI refresh.
+
+## Lucide receiver icons
+
+Native Android vector drawables reuse the Mac receiver’s pinned Lucide icon family at revision `2f44fd7ca3943a86f73de4416ab316c8261eb232`. Geometry and source metadata are recorded in [RECEIVER_ICON_SOURCES.json](RECEIVER_ICON_SOURCES.json); the full upstream license is bundled in APK `assets/licenses/LUCIDE-LICENSE.txt`. No downloaded icon font or runtime asset service is required.

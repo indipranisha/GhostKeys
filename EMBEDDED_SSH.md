@@ -2,7 +2,7 @@
 
 ## Create the login
 
-Open GhostKeys Receiver → **Built-in SSH server → Settings**. Username is an app-specific label (default `ghostkeys`), not the phone's OS/root/Termux user. Set a strong password (12–256 characters), confirm it and select an SSH port from 1024–65535. The SSH and Receiver ports must differ. Save commits the draft; Cancel preserves the old profile. Leave both password boxes blank to keep the current password. The app never shows or recovers a saved password.
+Open GhostKeys Receiver → **Settings → SSH account settings**. Username is an app-specific label (default `ghostkeys`), not the phone's OS/root/Termux user. Set a strong password (12–256 characters), confirm it and select an SSH port from 1024–65535. The SSH and Receiver ports must differ. Save commits the draft; Cancel preserves the old profile. Leave both password boxes blank to keep the current password. The app never shows or recovers a saved password.
 
 Use your regular phone keyboard or paste to enter these settings, then switch back to GhostKeys for receiving text. Stop SSH before changing its account or port. Changing the local Receiver Port also requires stopping the keyboard listener, as in the earlier receiver.
 
@@ -41,3 +41,5 @@ A plain `ssh user@phone` attempts to open a shell and is intentionally rejected.
 - **Service stopped by Android:** reopen the app and Start SSH. Keep the phone awake while typing; OEM background/battery restrictions remain possible. No silent restart is attempted.
 
 Public metadata update checks require no GitHub token. The former isolated Preview package is for testing and does not migrate into the regular app; install the regular stable APK and configure it separately. Stable receiver updates are only offered when a compatible newer stable asset exists.
+
+For the published 2.2.0 UI, the SSH account button is labelled **Settings** inside the Built-in SSH section. In the 2.2.1 UI review build, use the header gear → **SSH account settings**. Keyboard Enable/Choose, Receiver Port and host-key fingerprint actions are also in the header Settings window.

@@ -1,3 +1,11 @@
+# 2.2.1 — Android receiver UI review build (not yet a stable release)
+
+- Reuse Mac receiver navy/teal palette, pale action buttons, 4dp button corners, logo and the same pinned Lucide icon family as crisp Android vector drawables.
+- Compact Settings/About/Quit header, confirmed-state status controls, icon-only token reveal/copy/refresh and consolidated connection statistics.
+- Move account, receiver-port, fingerprint and keyboard setup actions into Settings; keep Start/Stop SSH on the main screen.
+- Refresh About and account styling; singleton dialogs, native tooltips, 48dp actions, responsive narrow/large-font layouts and sensitive-token clipboard metadata.
+- Preserve SSH/keyboard/protocol/credential behavior. No new runtime dependency, permission or automatic server startup.
+
 # 2.2.0 — Android receiver stable
 
 - Promote the verified embedded SSH functionality into the regular owner-signed receiver; Termux is no longer required.

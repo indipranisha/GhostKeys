@@ -1,0 +1,27 @@
+{
+  "repository": "lucide-icons/lucide",
+  "revision": "2f44fd7ca3943a86f73de4416ab316c8261eb232",
+  "source": "Same pinned icon family as Mac receiver ICON_SOURCES.json.receiver_lucide",
+  "icons": [
+    "save",
+    "settings",
+    "info",
+    "power",
+    "plug",
+    "unplug",
+    "shield-check",
+    "shield-x",
+    "copy",
+    "refresh-cw",
+    "eye",
+    "eye-off",
+    "key-round",
+    "keyboard",
+    "x",
+    "external-link",
+    "download",
+    "chevron-right"
+  ],
+  "format": "Android native vector drawables; original path geometry retained",
+  "license": "assets/licenses/LUCIDE-LICENSE.txt"
+}

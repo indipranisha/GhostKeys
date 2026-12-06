@@ -1,3 +1,9 @@
+# Android receiver 2.2.1 UI review build
+
+Reuses the Mac receiver design. See [UI redesign, screenshots and current validation](UI_REDESIGN.md). This is not a new stable release; stable 2.2.0 remains published. Runtime protocol, forwarding, host-key and credential-storage code are unchanged. UI/lifecycle changes receive fresh tests.
+
+## Previous stable evidence
+
 # Built-in SSH — Android receiver 2.2.0 stable
 
 Status: regular Android receiver stable promotion. Other platform binaries remain unchanged.

@@ -1,15 +1,15 @@
-# GhostKeys — Android receiver 2.2.0
+# GhostKeys — Android receiver
 
 Sent text remotely. Effortlessly!
 
 Created with ❤️ by [Prateek Dubey](http://prateekdubey.in).
 
-This branch contains the stable Android 12+ receiver **2.2.0**, with its own SSH server. **Termux is not required.** Existing GhostKeys 2.1.2 senders remain compatible; this receiver-only release does not change other platform builds.
+This branch contains the Android 12+ receiver with its own SSH server. The current **2.2.1 UI review build** reuses the Mac receiver design; the published stable download remains **2.2.0** until the UI build is released. **Termux is not required.** Existing GhostKeys 2.1.2 senders remain compatible; this receiver-only release does not change other platform builds.
 
 ## Built-in SSH — no Termux required
 
 1. Install the signed regular receiver from [Downloads](DOWNLOADS.md), or use **About → Update** in an older regular receiver. Keep the existing app installed to preserve its settings.
-2. Open **Built-in SSH server → Settings**. Choose an app-specific username, port (default **8022**) and password of 12–256 characters. Save. A blank password on later edits retains the existing password; Cancel discards the draft.
+2. Open **Settings → SSH account settings**. Choose an app-specific username, port (default **8022**) and password of 12–256 characters. Save. A blank password on later edits retains the existing password; Cancel discards the draft.
 3. Tap **Start SSH** and allow notifications and, when requested on Android 17+, **Local Network** access. A persistent notification shows that the server is enabled and has a **Stop** action. The app never starts SSH automatically after boot or process death.
 4. In your sender, use the phone's displayed Wi-Fi IPv4 address, this SSH username/password and SSH port, the receiver port, and the separate receiver token. Copy the host-key fingerprint and verify the sender's prompt.
 5. Enable/select the GhostKeys keyboard, arm the receiver and focus a supported text field. Start sending from the sender.
@@ -32,3 +32,7 @@ The SSH host private key stays in Android Keystore. Passwords are stored as salt
 Android permissions, input-method selection, Wi-Fi isolation and OEM battery management still apply. An SSH connection alone does not grant input into secure surfaces, firmware or fields that reject third-party keyboards. Keep a supported editor focused. SSH stop/start and keyboard focus changes end typing sessions without silently replaying text.
 
 Licensed under [Apache 2.0](LICENSE); see [NOTICE](NOTICE) and [third-party notices](THIRD_PARTY_NOTICES.md).
+
+## Receiver UI refresh (2.2.1 review build)
+
+Navy/teal Mac receiver styling, the same pinned Lucide icon family as native Android vectors, a compact Settings/About/Quit header, confirmed-state status toggles and icon-only token controls. Keyboard and network setup now live in Settings. Read [the UI redesign and validation notes](UI_REDESIGN.md).

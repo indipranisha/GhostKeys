@@ -13,6 +13,8 @@ import android.widget.Toast
 import java.util.concurrent.Executors
 import android.os.Handler
 import android.os.Looper
+import dev.ghostkeys.receiver.ReceiverDesign
+import android.graphics.Color
 
 /** A draft is committed only on Save. Blank password preserves the existing verifier. */
 internal object SshSettingsDialog {
@@ -24,9 +26,12 @@ internal object SshSettingsDialog {
             val pad = (20 * density).toInt(); setPadding(pad, pad / 2, pad, pad / 2)
         }
         fun field(label: String, value: String = "", type: Int = InputType.TYPE_CLASS_TEXT): EditText {
-            content.addView(TextView(context).apply { text = label; textSize = 12f })
+            content.addView(TextView(context).apply { text = label; textSize = 12f; setTextColor(ReceiverDesign.muted); setPadding(0, (10 * density).toInt(), 0, (5 * density).toInt()) })
             return EditText(context).apply {
                 setSingleLine(true); inputType = type; setText(value); isSaveEnabled = false
+                textSize = 14f; setTextColor(ReceiverDesign.ink); minHeight = (48 * density).toInt()
+                setPadding((12 * density).toInt(), (10 * density).toInt(), (12 * density).toInt(), (10 * density).toInt())
+                background = ReceiverDesign.shape(context, Color.parseColor("#F7F9FC"), 6, ReceiverDesign.border)
                 contentDescription = label
                 content.addView(this)
             }
@@ -37,16 +42,19 @@ internal object SshSettingsDialog {
         val confirm = field("Confirm new password", type = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD)
         content.addView(TextView(context).apply {
             text = "App-specific SSH login. Use your phone keyboard or paste to enter a password; then select GhostKeys again. No terminal, commands or file access. Only forwarding to GhostKeys Receiver Port: $receiverPort. Stop SSH before editing. Settings take effect only on Save."
-            textSize = 12f
+            textSize = 12f; setTextColor(ReceiverDesign.muted); setPadding(0, (12 * density).toInt(), 0, 0)
         })
         val error = TextView(context).apply { setTextColor(android.graphics.Color.rgb(181, 58, 54)); textSize = 12f }
         content.addView(error)
-        val dialog = AlertDialog.Builder(context).setTitle("SSH server settings").setView(android.widget.ScrollView(context).apply { addView(content) })
+        val dialog = AlertDialog.Builder(context).setTitle("SSH account").setView(android.widget.ScrollView(context).apply { addView(content) })
             .setNegativeButton("Cancel", null).setPositiveButton("Save", null).create()
         dialog.setOnShowListener {
             dialog.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
             dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+            dialog.window?.setBackgroundDrawable(ReceiverDesign.shape(context, Color.WHITE, 16))
+            dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(ReceiverDesign.ink)
             val save = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+            save.setTextColor(ReceiverDesign.teal)
             save.isEnabled = !SshStatus.active
             if (SshStatus.active) error.text = "Stop the SSH server before changing settings."
             save.setOnClickListener {

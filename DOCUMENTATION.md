@@ -24,3 +24,5 @@ Created with ❤️ by [Prateek Dubey](http://prateekdubey.in).
 - [Third-party notices](THIRD_PARTY_NOTICES.md)
 
 - [Android receiver 2.2.0 stable release plan](RELEASE_PLAN_2.2.0.md)
+
+- [Receiver UI redesign and validation](UI_REDESIGN.md)
