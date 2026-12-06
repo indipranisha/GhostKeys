@@ -9,3 +9,5 @@ This receiver still requires a separately installed SSH server on the same Andro
 The receiver now checks public GitHub release metadata on foreground entry, throttled to six hours with bounded network timeouts and offline retry. About gains a notification dot and browser-based download/check action. Two unit tests verify newer stable role-specific asset selection and rejection of untrusted/missing-digest/invalid versions. No secrets enter update requests; no APK is silently installed.
 
 A visual review found the header underlapping Android 15 status bars. Explicit edge-to-edge system/IME/cutout insets now protect the scroll content; the UI instrumentation asserts top and bottom safe padding.
+
+The first Android 16 focus-close regression failed: onFinishInput alone was insufficient for every keyboard lifecycle transition. The receiver now also invalidates the active editor revision when the input view finishes, the service unbinds, or the IME window hides. Arming remains unchanged. The test waits for actual Activity destruction before asserting rejection. The local three-test suite passed after the fix; hosted checks are rerun on the corrected commit.

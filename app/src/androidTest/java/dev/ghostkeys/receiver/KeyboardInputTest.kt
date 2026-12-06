@@ -86,7 +86,12 @@ class KeyboardInputTest {
             val stats = result.getJSONObject("transfer")
             assertEquals(7, stats.getInt("characters")); assertEquals(3, stats.getInt("words"))
             instrumentation.runOnMainSync { activity!!.finish() }
+            val closed = activity!!
+            val closedDeadline = System.currentTimeMillis() + 5_000
+            while (!closed.isDestroyed && System.currentTimeMillis() < closedDeadline) Thread.sleep(50)
+            assertTrue("The destination must be destroyed before checking invalidation", closed.isDestroyed)
             activity = null
+            instrumentation.waitForIdleSync()
             Thread.sleep(500)
             try {
                 request("/key", JSONObject().put("session", session).put("char", "z"))

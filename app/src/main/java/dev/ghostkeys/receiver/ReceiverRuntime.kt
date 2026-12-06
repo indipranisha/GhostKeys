@@ -331,6 +331,18 @@ class GhostKeyboard : InputMethodService() {
         focusRevision++
         super.onFinishInput()
     }
+    override fun onFinishInputView(finishingInput: Boolean) {
+        focusRevision++
+        super.onFinishInputView(finishingInput)
+    }
+    override fun onUnbindInput() {
+        focusRevision++
+        super.onUnbindInput()
+    }
+    override fun onWindowHidden() {
+        focusRevision++
+        super.onWindowHidden()
+    }
     override fun onCreateInputView(): android.view.View {
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         row.addView(Button(this).apply {
