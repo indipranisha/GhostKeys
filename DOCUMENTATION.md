@@ -15,3 +15,7 @@ Created with ❤️ by [Prateek Dubey](http://prateekdubey.in).
 - [2.1.2 release plan](RELEASE_PLAN_2.1.2.md)
 
 - [Install test build](TEST_BUILD_INSTALL.md)
+
+- [Downloads and setup](DOWNLOADS.md)
+- [2.1.2 maintenance changes](MAINTENANCE_2.1.2.md)
+- [Archived branch tips](BRANCH_ARCHIVE.json)

@@ -1,3 +1,10 @@
+# 2.1.2
+
+- Consolidate to ten canonical platform-role branches; preserve old branch tips as tags.
+- Add installation download links and desktop setup launchers.
+- Fix desktop update discovery from historical local branch names while preserving role validation.
+- Align source version metadata; mobile packages remain test candidates.
+
 # 2.1.1 — mobile test updates
 
 - Schedule SSH channel creation on the network event loop with a bounded timeout.
