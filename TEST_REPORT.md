@@ -7,9 +7,11 @@ Status: feature candidate; stable platform family remains 2.1.2.
 - JVM tests: six passed (password verifier, abuse limits, independent SSH client forwarding restrictions, existing update selection).
 - Android Lint and debug/release APK builds: passed locally, Java 17 / SDK 36.
 - API 35 emulator: real Android Keystore SSH handshake, password authentication, restricted forwarding, HTTP token verification, exact keyboard spaces/Return and focus invalidation; foreground lifecycle, notification Stop/restart, settings Cancel and secret persistence checks.
-- Physical preview test is opt-in and skipped by the default suite. No new physical-device behavior is claimed here.
+- API 35 instrumentation: six passed, one opt-in physical fixture skipped; final local run 21.672 seconds.
+- Physical Samsung SM-M356B / Android 17 API 37: owner-signed isolated release preview installed with explicit approval; notifications and Local Network permissions granted only to the preview. Independent Paramiko client reached the preview over Wi-Fi (192.168.1.5:18022), verified its Keystore host fingerprint and authenticated in 0.90 seconds. Wrong receiver token rejected; authenticated connect/heartbeat reported 2.2.0. Other ports/hosts, session channel and remote forwarding denied. Fixture stopped its service and restored preview settings; test harness uninstalled. Original GhostKeys IME remained selected. No physical keystrokes were sent. No SSH credentials were logged.
 - Added runtime dependency OSV query: no known advisory matches returned at assessment time; not a security certification.
-- No load, battery-drain, OEM background longevity or prolonged wireless reliability measurements yet. Android 12/16 CI results will be recorded after execution.
+- Signed APK size: 1,350,370 bytes (about 1.29 MiB), versus 697,791 bytes for the prior signed 2.1.2 candidate: +652,579 bytes for the embedded server. No CPU/RAM/battery or sustained throughput baseline was measured.
+- No load, battery-drain, OEM background longevity or prolonged wireless reliability measurements yet. GitHub Actions run [47631183906](https://github.com/indipranisha/GhostKeys/actions/runs/47631183906) passed build/unit/Lint and API 31 / API 36 device jobs: each device suite executed six successful tests and skipped only the opt-in physical fixture. Physical Wi-Fi validation exercised the signed local build from implementation commit a7150e5. Its ZIP contents match the CI preview APK except for generated VCS provenance metadata; the CI APK was subsequently installed on the phone. Both have the same owner signature; no production receiver/Termux configuration was changed.
 
 ## Important limits
 
