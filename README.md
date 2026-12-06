@@ -1,5 +1,7 @@
 <p align="center"><img src="ghostkeys-logo.svg" width="96" height="96" alt="GhostKeys logo"></p>
 
+**[Download and install GhostKeys](DOWNLOADS.md)**
+
 # GhostKeys — Linux Sender
 
 Version **2.1.0** · Public open-source repository · Role branch `sender-linux`
