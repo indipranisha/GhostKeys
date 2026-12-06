@@ -99,3 +99,5 @@ The Network and Receiver status ovals now use matching Lucide plug/unplug artwor
 [All guides](DOCUMENTATION.md) · [Install](HOW_TO_INSTALL.md) · [Use](HOW_TO_USE.md) · [Known issues](KNOWN_ISSUES.md)
 
 Created with ❤️ by [Prateek Dubey](http://prateekdubey.in).
+
+[Installed Sender/Receiver application names](APP_NAMING.md).
