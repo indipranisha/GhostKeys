@@ -125,7 +125,7 @@ class MainActivity : Activity() {
         }, LinearLayout.LayoutParams(54.dp, 54.dp))
         val heading = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(10.dp, 0, 0, 0) }
         heading.addView(label("GhostKeys", 24f, ink).apply { setTypeface(null, Typeface.BOLD) })
-        heading.addView(label("Receiver | v2.1.1", 12f, muted))
+        heading.addView(label("Receiver | v${BuildConfig.VERSION_NAME}", 12f, muted))
         header.addView(heading)
         header.addView(button("About") {
             val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(24.dp, 16.dp, 24.dp, 16.dp) }

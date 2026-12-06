@@ -4,7 +4,7 @@
 
 Sent text remotely. Effortlessly!
 
-This branch contains only the Android receiver. Version 2.1.2 is an **unreleased development candidate**. It is designed for Android 12 (API 31) and later. An external SSH server on the same phone must forward the sender's tunnel to the receiver's loopback port. The app itself never exposes a listener on a network interface.
+This branch contains only the Android receiver. Version 2.1.2 has signed installation packages; physical-phone acceptance remains open. It is designed for Android 12 (API 31) and later. An external SSH server on the same phone must forward the sender's tunnel to the receiver's loopback port. The app itself never exposes a listener on a network interface.
 
 ## Install for local testing
 
@@ -26,7 +26,7 @@ The receiver port can be changed in the app while its keyboard service is stoppe
 
 ## Candidate status
 
-The debug and unsigned release APKs compile locally. An Android 15 emulator test verified token controls, typing, Space, Return and corrected-key behavior through a local forward. API 31 and 36 emulator checks passed. Actual SSH interoperability on a physical phone, broader hardware usability and a production-signed upgrade remain unverified. See [TEST_REPORT.md](TEST_REPORT.md). Do not publish this branch as a stable release until the gates in [RELEASE_WORKFLOW.md](RELEASE_WORKFLOW.md) pass.
+The debug and unsigned release APKs compile locally. An Android 15 emulator test verified token controls, typing, Space, Return and corrected-key behavior through a local forward. API 31 and 36 emulator checks passed. Actual SSH interoperability on a physical phone, broader hardware usability and a physical signed-upgrade acceptance remain unverified. See [TEST_REPORT.md](TEST_REPORT.md). Do not publish this branch as a stable release until the gates in [RELEASE_WORKFLOW.md](RELEASE_WORKFLOW.md) pass.
 
 GhostKeys is licensed under Apache 2.0. Developer: Prateek Dubey. Repository: [indipranisha/GhostKeys](https://github.com/indipranisha/GhostKeys).
 

@@ -17,6 +17,7 @@ class ReceiverProtocolTest {
         val second = JSONObject().put("client_id", "android-test-sender-002")
         assertFails { ReceiverRuntime.process("/connect", "Bearer invalid", first) }
         val reply = ReceiverRuntime.process("/connect", "Bearer $old", first)
+        assertEquals(BuildConfig.VERSION_NAME, reply.getString("version"))
         assertTrue(reply.getJSONArray("features").toString().contains("persistent_arming_v2"))
         assertFails { ReceiverRuntime.process("/connect", "Bearer $old", second) }
         assertFalse(ReceiverRuntime.armed())

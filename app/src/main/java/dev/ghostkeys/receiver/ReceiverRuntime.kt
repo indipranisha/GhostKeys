@@ -24,7 +24,7 @@ import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
 
 private const val LEASE_MS = 5_000L
-private const val VERSION = "2.1.1"
+private val VERSION = BuildConfig.VERSION_NAME
 
 /** A receiver is reachable only through a separately configured SSH loopback forward. */
 object ReceiverRuntime {

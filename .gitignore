@@ -9,3 +9,5 @@ local.properties
 *.class
 *.p12
 signing-password
+
+.kotlin/
