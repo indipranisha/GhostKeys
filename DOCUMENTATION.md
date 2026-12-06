@@ -19,3 +19,6 @@ Created with ❤️ by [Prateek Dubey](http://prateekdubey.in).
 - [Downloads and setup](DOWNLOADS.md)
 - [2.1.2 maintenance changes](MAINTENANCE_2.1.2.md)
 - [Archived branch tips](BRANCH_ARCHIVE.json)
+
+- [Built-in SSH setup and security restrictions](EMBEDDED_SSH.md)
+- [Third-party notices](THIRD_PARTY_NOTICES.md)

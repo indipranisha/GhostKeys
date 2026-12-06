@@ -36,6 +36,7 @@ internal object ReceiverUpdates {
         return selected
     }
     fun check(): Release? {
+        if (BuildConfig.IS_PREVIEW) return null
         val connection = URL("https://api.github.com/repos/indipranisha/GhostKeys/releases?per_page=20").openConnection() as HttpsURLConnection
         try {
             connection.connectTimeout = 8_000; connection.readTimeout = 8_000

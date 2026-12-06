@@ -1,19 +1,7 @@
-# GhostKeys 2.1.2 — receiver-android
+# GhostKeys Android receiver 2.2.0 preview
 
-[Download installer/test package](https://github.com/indipranisha/GhostKeys/releases/tag/v2.1.2-android-receiver.1)
+[Download signed candidate / isolated preview](https://github.com/indipranisha/GhostKeys/releases/tag/v2.2.0-android-receiver.1).
 
-Install the **production-signed Android receiver candidate APK** from the receiver test release on Android 12+. Follow PHONE_TEST_INSTALL.md to enable/select the keyboard and configure an external SSH server on the same phone. This signed candidate is for testing; a different prior signing key can require uninstalling the old receiver and losing its settings.
+This feature preview adds the built-in SSH service. It does not advance the stable family release beyond 2.1.2. Install the normal receiver APK over the existing owner-signed receiver, or use the separately labelled Preview APK to keep your current app unchanged. Preview uses Receiver Port 8766 and separate settings; normal defaults to 8765.
 
-Public downloads require no GitHub token. Desktop setup downloads dependencies from the Internet; it is not an offline or vendor-signed binary. Configuration and credential storage remain on your device.
-
-## Terminal/source installation
-
-```sh
-git clone --branch receiver-android --single-branch https://github.com/indipranisha/GhostKeys.git
-```
-
-Follow [installation instructions](HOW_TO_INSTALL.md), [usage](HOW_TO_USE.md) and [known issues](KNOWN_ISSUES.md). Only the ten sender/receiver platform branches are maintained. Earlier branch heads are preserved as archive tags.
-
-Signed receiver candidates use `GhostKeys-2.1.2-android-receiver.apk`. Future production packages retain the owner signing identity. About checks stable public receiver releases and opens an available download in your browser; Android performs installation signature checks. Old debug-signed test packages may need uninstalling first, removing their local settings/token.
-
-Candidate builds are downloaded manually. Automatic update discovery deliberately offers only newer stable receiver releases.
+Both APKs are for Android 12+. Public download needs no GitHub token. See [installation](HOW_TO_INSTALL.md), [embedded SSH setup](EMBEDDED_SSH.md), [known issues](KNOWN_ISSUES.md) and [test evidence](TEST_REPORT.md). Checksums/signature and exact source verification accompany the release. Do not mistake the test-only instrumentation APK for a user application.

@@ -32,6 +32,7 @@ object ReceiverRuntime {
     private val main = Handler(Looper.getMainLooper())
     private var keyboard: GhostKeyboard? = null
     private var listener: ServerSocket? = null
+    private val sshOwners = HashSet<Any>()
     private var token = ""
     private var owner: String? = null
     private var lastSeen = 0L
@@ -44,7 +45,7 @@ object ReceiverRuntime {
     private var words = 0L
     private var textBytes = 0L
     private var inWord = false
-    private var port = 8765
+    private var port = if (BuildConfig.IS_PREVIEW) 8766 else 8765
     private var status = "Select GhostKeys as the active keyboard to start the receiver."
 
     fun initialize(context: Context) = synchronized(lock) {
@@ -54,7 +55,8 @@ object ReceiverRuntime {
             token = newToken()
             check(prefs.edit().putString("token", token).commit())
         }
-        port = prefs.getInt("port", 8765).takeIf { it in 1024..65535 } ?: 8765
+        val defaultPort = if (BuildConfig.IS_PREVIEW) 8766 else 8765
+        port = prefs.getInt("port", defaultPort).takeIf { it in 1024..65535 } ?: defaultPort
     }
 
     private fun newToken(): String {
@@ -68,6 +70,20 @@ object ReceiverRuntime {
     fun connected(): Boolean = synchronized(lock) { owner != null && System.currentTimeMillis() - lastSeen < LEASE_MS }
     fun status(): String = synchronized(lock) { status }
     fun listening(): Boolean = synchronized(lock) { listener?.isClosed == false }
+    fun keyboardAvailable(): Boolean = synchronized(lock) { keyboard != null }
+    fun acquireSshListener(context: Context): AutoCloseable = synchronized(lock) {
+        initialize(context)
+        check(ensureListening()) { "Receiver port $port is unavailable" }
+        val lease = Any(); sshOwners.add(lease)
+        AutoCloseable {
+            synchronized(lock) {
+                if (sshOwners.remove(lease) && sshOwners.isEmpty() && keyboard == null) {
+                    listener?.close(); listener = null; disconnect()
+                    status = "Select GhostKeys keyboard or start SSH server to listen."
+                }
+            }
+        }
+    }
     fun transfer(): String = synchronized(lock) { "$words words · $characters characters · $textBytes B" }
 
     fun rotateToken(context: Context): Boolean = synchronized(lock) {
@@ -92,9 +108,14 @@ object ReceiverRuntime {
     fun attach(service: GhostKeyboard): Unit = synchronized(lock) {
         keyboard = service
         initialize(service)
-        if (listener?.isClosed == false) return
+        ensureListening()
+        Unit
+    }
+
+    private fun ensureListening(): Boolean {
+        if (listener?.isClosed == false) return true
+        val socket = ServerSocket()
         try {
-            val socket = ServerSocket()
             socket.reuseAddress = true
             socket.bind(InetSocketAddress(InetAddress.getByName("127.0.0.1"), port), 8)
             listener = socket
@@ -109,19 +130,21 @@ object ReceiverRuntime {
                     }
                 }
             }
+            return true
         } catch (error: Exception) {
+            socket.close()
             status = "Port $port unavailable: ${error.message ?: "unknown error"}"
+            return false
         }
     }
 
     fun detach(service: GhostKeyboard) = synchronized(lock) {
         if (keyboard !== service) return
-        listener?.close()
-        listener = null
         keyboard = null
+        if (sshOwners.isEmpty()) { listener?.close(); listener = null }
         endSession()
         disconnect()
-        status = "Select GhostKeys as the active keyboard to start the receiver."
+        status = "Select GhostKeys as the active keyboard to type."
     }
 
     fun arm() = synchronized(lock) {

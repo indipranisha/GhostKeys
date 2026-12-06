@@ -45,9 +45,11 @@ class KeyboardInputTest {
             }
         }
         val previous = Settings.Secure.getString(context.contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD)
-        val ime = "${context.packageName}/.GhostKeyboard"
+        val ime = android.content.ComponentName(context, GhostKeyboard::class.java).flattenToShortString()
         val monitor = instrumentation.addMonitor(TestTargetActivity::class.java.name, null, false)
         var activity: TestTargetActivity? = null
+        var server: dev.ghostkeys.receiver.ssh.RestrictedSshServer? = null
+        var ssh: com.jcraft.jsch.Session? = null
         try {
             shell("ime enable $ime"); shell("ime set $ime")
             context.startActivity(Intent(context, TestTargetActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
@@ -58,20 +60,30 @@ class KeyboardInputTest {
             assertTrue("Selected keyboard listener must start", ReceiverRuntime.listening())
             Thread.sleep(500)
             ReceiverRuntime.initialize(context); ReceiverRuntime.disconnect(); ReceiverRuntime.arm()
+            val keys = dev.ghostkeys.receiver.ssh.AndroidHostKey.load(context)
+            val sshPort = java.net.ServerSocket(0).use { it.localPort }
+            val settings = dev.ghostkeys.receiver.ssh.SshSettings("fixture", sshPort, dev.ghostkeys.receiver.ssh.PasswordHash.create("fixture-long-password".toCharArray()))
+            server = dev.ghostkeys.receiver.ssh.RestrictedSshServer(settings, ReceiverRuntime.port(), keys, { ReceiverRuntime.listening() }, "127.0.0.1").also { it.start() }
+            ssh = com.jcraft.jsch.JSch().apply {
+                setKnownHosts(("[127.0.0.1]:$sshPort " + org.apache.sshd.common.config.keys.PublicKeyEntry.toString(keys.public) + "\n").byteInputStream())
+            }.getSession("fixture", "127.0.0.1", sshPort).apply {
+                setPassword("fixture-long-password"); setConfig("StrictHostKeyChecking", "yes"); setConfig("PreferredAuthentications", "password"); connect(20_000)
+            }
             val client = "android-ime-test-sender-001"
             val auth = "Bearer ${ReceiverRuntime.token()}"
             fun request(path: String, data: JSONObject = JSONObject()): JSONObject {
                 val body = data.put("client_id", client).toString().toByteArray(Charsets.UTF_8)
-                return java.net.Socket("127.0.0.1", ReceiverRuntime.port()).use { socket ->
-                    socket.soTimeout = 5_000
-                    socket.getOutputStream().apply {
-                        write(("POST $path HTTP/1.1\r\nHost: 127.0.0.1\r\nAuthorization: $auth\r\nContent-Length: ${body.size}\r\nConnection: close\r\n\r\n").toByteArray(Charsets.US_ASCII))
-                        write(body); flush()
-                    }
-                    val response = socket.getInputStream().bufferedReader().readText()
+                val channel = ssh!!.openChannel("direct-tcpip") as com.jcraft.jsch.ChannelDirectTCPIP
+                return try {
+                    channel.setHost("127.0.0.1"); channel.setPort(ReceiverRuntime.port())
+                    val input = channel.inputStream; val output = channel.outputStream
+                    channel.connect(10_000)
+                    output.write(("POST $path HTTP/1.1\r\nHost: 127.0.0.1\r\nAuthorization: $auth\r\nContent-Length: ${body.size}\r\nConnection: close\r\n\r\n").toByteArray(Charsets.US_ASCII))
+                    output.write(body); output.flush()
+                    val response = input.bufferedReader().readText()
                     if (!response.startsWith("HTTP/1.1 200 ")) throw IllegalArgumentException("Receiver rejected operation")
                     JSONObject(response.substringAfter("\r\n\r\n"))
-                }
+                } finally { channel.disconnect() }
             }
             request("/connect")
             val session = request("/begin").getString("session")
@@ -93,12 +105,14 @@ class KeyboardInputTest {
             activity = null
             instrumentation.waitForIdleSync()
             Thread.sleep(500)
+            assertTrue("SSH must remain connected while the editor session is invalidated", ssh!!.isConnected)
             try {
                 request("/key", JSONObject().put("session", session).put("char", "z"))
                 fail("An ended editor session must reject further input")
-            } catch (_: IllegalArgumentException) { } catch (_: IllegalStateException) { }
+            } catch (_: IllegalArgumentException) { } catch (_: IllegalStateException) { } catch (_: com.jcraft.jsch.JSchException) { }
         } finally {
             instrumentation.runOnMainSync { activity?.finish() }
+            ssh?.disconnect(); server?.close()
             ReceiverRuntime.disconnect(); ReceiverRuntime.disarm()
             if (!previous.isNullOrBlank()) shell("ime set $previous")
             instrumentation.removeMonitor(monitor)

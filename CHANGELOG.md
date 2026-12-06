@@ -1,3 +1,12 @@
+# 2.2.0 Android receiver preview
+
+- Add a restricted embedded SSH server with app-specific username/password settings, persistent Android Keystore host identity and salted password verifiers.
+- Add explicit Start/Stop and a visible foreground notification; no automatic boot/process-death restart.
+- Allow only token-protected GhostKeys loopback forwarding; reject terminal, command, file-transfer and other forwarding channels.
+- Keep the loopback API alive while SSH runs, without granting keyboard access or arming automatically.
+- Add an optional isolated Preview package, retaining the existing receiver.
+- Expand authentication, host-trust, forwarding, keyboard, foreground lifecycle and settings regression coverage.
+
 # 2.1.2
 
 - Consolidate to ten canonical platform-role branches; preserve old branch tips as tags.

@@ -1,4 +1,4 @@
-name: Android receiver candidate
+name: Android receiver verification and embedded SSH
 on:
   push:
     branches: [receiver-android]
@@ -25,6 +25,21 @@ jobs:
           name: ghostkeys-android-receiver-debug
           path: |
             app/build/outputs/apk/debug/app-debug.apk
+            app/build/outputs/apk/release/app-release-unsigned.apk
+            app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ghostkeys-android-receiver-reports
+          path: |
+            app/build/test-results/
+            app/build/reports/
+      - name: Build isolated preview package and test harness
+        run: ./gradlew -PghostkeysReceiverPreview=true :app:assembleRelease :app:assembleDebugAndroidTest --console=plain
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ghostkeys-android-receiver-preview
+          path: |
             app/build/outputs/apk/release/app-release-unsigned.apk
             app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
   device:
@@ -56,7 +71,7 @@ jobs:
           script: |
             adb install -r ci-apks/debug/app-debug.apk
             adb install -r ci-apks/androidTest/debug/app-debug-androidTest.apk
-            adb shell am instrument -w dev.ghostkeys.receiver.test/androidx.test.runner.AndroidJUnitRunner > instrumentation.txt
+            adb shell am instrument -w -r dev.ghostkeys.receiver.test/androidx.test.runner.AndroidJUnitRunner > instrumentation.txt
             cat instrumentation.txt
             grep -q 'OK (' instrumentation.txt
             ! grep -q 'FAILURES' instrumentation.txt

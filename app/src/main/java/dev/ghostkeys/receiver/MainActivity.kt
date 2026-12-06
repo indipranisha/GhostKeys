@@ -1,6 +1,12 @@
 package dev.ghostkeys.receiver
 
 import android.app.Activity
+import android.content.pm.PackageManager
+import dev.ghostkeys.receiver.ssh.AndroidHostKey
+import dev.ghostkeys.receiver.ssh.SshServerService
+import dev.ghostkeys.receiver.ssh.SshSettings
+import dev.ghostkeys.receiver.ssh.SshSettingsDialog
+import dev.ghostkeys.receiver.ssh.SshStatus
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
@@ -31,6 +37,35 @@ class MainActivity : Activity() {
     private lateinit var transfer: TextView
     private lateinit var token: TextView
     private lateinit var arm: Button
+    private lateinit var sshStatus: TextView
+    private lateinit var sshSummary: TextView
+    private var wifiAddress: String? = null
+    private lateinit var sshStart: Button
+    private lateinit var sshStop: Button
+    private lateinit var sshSettings: Button
+    private var pendingSshStart = false
+    private var sshDialog: android.app.Dialog? = null
+    private fun startSsh() {
+        if (SshStatus.active) return
+        if (SshSettings.load(this) == null) { notify("Set SSH username and password first"); return }
+        val permissions = mutableListOf<String>()
+        if (android.os.Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
+            permissions.add(android.Manifest.permission.POST_NOTIFICATIONS)
+        if (android.os.Build.VERSION.SDK_INT >= 37 && checkSelfPermission("android.permission.ACCESS_LOCAL_NETWORK") != PackageManager.PERMISSION_GRANTED)
+            permissions.add("android.permission.ACCESS_LOCAL_NETWORK")
+        if (permissions.isNotEmpty()) { pendingSshStart = true; requestPermissions(permissions.toTypedArray(), 8022); return }
+        pendingSshStart = false
+        try { startForegroundService(Intent(this, SshServerService::class.java).setAction(SshServerService.START)) }
+        catch (_: Exception) { notify("Could not start SSH server. Open GhostKeys and check app permissions.") }
+    }
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == 8022 && pendingSshStart) {
+            pendingSshStart = false
+            if (grantResults.isNotEmpty() && grantResults.all { it == PackageManager.PERMISSION_GRANTED }) startSsh()
+            else notify("Allow notifications and, on Android 17+, Local Network access before starting SSH.")
+        }
+    }
     private var tokenVisible = false
     private lateinit var aboutButton: Button
     private var update: ReceiverUpdates.Release? = null
@@ -67,12 +102,19 @@ class MainActivity : Activity() {
     private val refresh = object : Runnable {
         override fun run() {
             setTag(networkTag, "Network: ${if (ReceiverRuntime.connected()) "Connected" else "Disconnected"}", ReceiverRuntime.connected())
-            val available = ReceiverRuntime.listening()
+            val available = ReceiverRuntime.listening() && ReceiverRuntime.keyboardAvailable()
             setTag(receiverTag, "Receiver: ${if (available) { if (ReceiverRuntime.armed()) "Armed" else "Disarmed" } else "Unavailable"}", available && ReceiverRuntime.armed(), available)
             status.text = ReceiverRuntime.status()
             transfer.text = "${ReceiverRuntime.transfer()} acknowledged"
             arm.text = if (ReceiverRuntime.armed()) "Disarm receiver" else "Arm receiver"
             styleButton(arm, if (ReceiverRuntime.armed()) gray else teal)
+            sshStatus.text = SshStatus.message
+            val login = SshSettings.load(this@MainActivity)
+            sshSummary.text = "Wi-Fi IP: ${wifiAddress ?: "check Wi-Fi settings"}\n" +
+                (login?.let { "Username: ${it.username} · SSH Port: ${it.port}" } ?: "Set an SSH username and password in Settings")
+            sshStart.isEnabled = !SshStatus.active
+            sshStop.isEnabled = SshStatus.active
+            sshSettings.isEnabled = !SshStatus.active
             clock.postDelayed(this, 1_000)
         }
     }
@@ -160,7 +202,7 @@ class MainActivity : Activity() {
         }, LinearLayout.LayoutParams(54.dp, 54.dp))
         val heading = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(10.dp, 0, 0, 0) }
         heading.addView(label("GhostKeys", 24f, ink).apply { setTypeface(null, Typeface.BOLD) })
-        heading.addView(label("Receiver | v${BuildConfig.VERSION_NAME}", 12f, muted))
+        heading.addView(label("Receiver${if (BuildConfig.IS_PREVIEW) " Preview" else ""} | v${BuildConfig.VERSION_NAME}", 12f, muted))
         header.addView(heading, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         aboutButton = button("About") {
             val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(24.dp, 16.dp, 24.dp, 16.dp) }
@@ -194,6 +236,37 @@ class MainActivity : Activity() {
         addWeighted(actions, button("Disconnect", gray) { ReceiverRuntime.disconnect(); notify("Sender disconnected") }, left = 4)
         transfer = label("", 12f, muted)
         stateCard.addView(transfer, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = 10.dp })
+
+        val sshCard = card(column)
+        sshCard.addView(label("Built-in SSH server", 14f).apply { setTypeface(null, Typeface.BOLD) })
+        sshStatus = label(SshStatus.message, 12f, muted).apply { setPadding(0, 8.dp, 0, 8.dp) }
+        sshCard.addView(sshStatus)
+        sshSummary = label("", 12f, muted).apply { setTextIsSelectable(true); setPadding(0, 0, 0, 8.dp) }
+        sshCard.addView(sshSummary)
+        val sshActions = row(sshCard)
+        sshSettings = button("Settings", gray) {
+            if (sshDialog?.isShowing != true) {
+                // Dialog helper owns password drafts; no password is loaded into the UI.
+                sshDialog = SshSettingsDialog.show(this, ReceiverRuntime.port())
+            }
+        }
+        sshStart = button("Start SSH", teal) { startSsh() }
+        sshStop = button("Stop SSH", gray) { stopService(Intent(this, SshServerService::class.java)) }
+        addWeighted(sshActions, sshSettings, right = 3)
+        addWeighted(sshActions, sshStart, left = 3, right = 3)
+        addWeighted(sshActions, sshStop, left = 3)
+        sshCard.addView(button("Copy host-key fingerprint", gray) {
+            kotlin.concurrent.thread(name = "ghostkeys-host-key", isDaemon = true) {
+                val result = runCatching { AndroidHostKey.fingerprint(this) }
+                runOnUiThread {
+                    if (!isDestroyed && !isFinishing) result.fold({ fingerprint ->
+                        (getSystemService(CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("GhostKeys SSH host fingerprint", fingerprint))
+                        notify("Host-key fingerprint copied")
+                    }, { notify("Could not access the SSH host key") })
+                }
+            }
+        })
+        sshCard.addView(label("No Termux needed. Set an SSH login, start the server, then enter this phone’s Wi-Fi IP and SSH port in your sender. Verify its host key; keep the receiver token separate. A persistent notification lets you stop SSH.", 12f, muted).apply { setPadding(0, 8.dp, 0, 0) })
 
         val tokenCard = card(column)
         tokenCard.addView(label("Receiver token · share privately", 14f).apply { setTypeface(null, Typeface.BOLD) })
@@ -238,13 +311,19 @@ class MainActivity : Activity() {
 
         val guideCard = card(column)
         guideCard.addView(label("Set up keyboard", 14f).apply { setTypeface(null, Typeface.BOLD) })
-        guideCard.addView(label("Enable GhostKeys, choose it as the active keyboard, then focus a text field. A separate SSH server on this phone must forward to 127.0.0.1:${ReceiverRuntime.port()}.", 12f, muted).apply { setPadding(0, 8.dp, 0, 10.dp) })
+        guideCard.addView(label("Enable GhostKeys, choose it as the active keyboard, then focus a text field. The built-in SSH server forwards only to GhostKeys on 127.0.0.1:${ReceiverRuntime.port()}.", 12f, muted).apply { setPadding(0, 8.dp, 0, 10.dp) })
         val setup = row(guideCard)
         addWeighted(setup, button("Enable", gray) { startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)) }, right = 4)
         addWeighted(setup, button("Choose", teal) { (getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager).showInputMethodPicker() }, left = 4)
     }
 
-    override fun onResume() { super.onResume(); clock.post(refresh); checkUpdates() }
+    override fun onResume() {
+        super.onResume(); clock.post(refresh); checkUpdates()
+        kotlin.concurrent.thread(name = "ghostkeys-local-address", isDaemon = true) {
+            val address = runCatching { dev.ghostkeys.receiver.ssh.LocalAddress.wifi(applicationContext) }.getOrNull()
+            runOnUiThread { if (!isDestroyed) wifiAddress = address }
+        }
+    }
     override fun onPause() {
         clock.removeCallbacks(refresh)
         tokenVisible = false

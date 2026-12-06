@@ -1,39 +1,33 @@
-# GhostKeys — Android receiver candidate
-
-**[Download and install GhostKeys](DOWNLOADS.md)**
+# GhostKeys — Android receiver 2.2.0 preview
 
 Sent text remotely. Effortlessly!
 
-This branch contains only the Android receiver. Version 2.1.2 has signed installation packages; physical-phone acceptance remains open. It is designed for Android 12 (API 31) and later. An external SSH server on the same phone must forward the sender's tunnel to the receiver's loopback port. The app itself never exposes a listener on a network interface.
-
-## Install for local testing
-
-1. Build with JDK 17 and Android SDK 36: `./gradlew :app:assembleDebug`.
-2. Install `app/build/outputs/apk/debug/app-debug.apk` on the phone, or use `adb install -r` while USB debugging is enabled.
-3. Open GhostKeys Receiver, tap **Enable keyboard**, enable its input method in Android settings, then tap **Choose keyboard** and select GhostKeys.
-4. Install and configure a separate SSH server on the phone. Confirm it accepts connections from the sender over the same trusted network and forwards `127.0.0.1:8765` on the phone through SSH. The Android receiver is bound to loopback only.
-5. In the sender, enter the phone's network address, the SSH server's username and port, and the receiver token displayed in GhostKeys Receiver. Keep the token private. Arm the receiver, focus a supported text field, and start sending.
-
-The receiver port can be changed in the app while its keyboard service is stopped. Reselect the GhostKeys keyboard to restart the listener on the saved port. Refreshing the token disconnects the current sender. Arming persists after a sender disconnect and keyboard focus changes; it ends on manual disarm or when Android ends the app process.
-
-## Limits and security
-
-- Android permits this receiver to type through its user-enabled input method into supported focused text fields. It cannot inject keys into firmware, system-wide secure surfaces or text fields that reject third-party keyboards.
-- The keyboard must remain selected and the target field focused throughout a send. Focus changes end the active typing session.
-- The Android sender's existing protocol is used: bearer token, one active sender, five-second connection lease, per-session key acknowledgement, corrected key support and transfer counters.
-- The token is stored in app-private preferences with Android backup disabled. Copying it places it on the system clipboard, where other clipboard-aware software may be able to read it. Do not share screenshots of the token.
-- The app contains no SSH server and no SSH password. Configure and secure the separate SSH server according to its own instructions.
-
-## Candidate status
-
-The debug and unsigned release APKs compile locally. An Android 15 emulator test verified token controls, typing, Space, Return and corrected-key behavior through a local forward. API 31 and 36 emulator checks passed. Actual SSH interoperability on a physical phone, broader hardware usability and a physical signed-upgrade acceptance remain unverified. See [TEST_REPORT.md](TEST_REPORT.md). Do not publish this branch as a stable release until the gates in [RELEASE_WORKFLOW.md](RELEASE_WORKFLOW.md) pass.
-
-GhostKeys is licensed under Apache 2.0. Developer: Prateek Dubey. Repository: [indipranisha/GhostKeys](https://github.com/indipranisha/GhostKeys).
-
-## Documentation
-
-[All guides](DOCUMENTATION.md) · [Install](HOW_TO_INSTALL.md) · [Use](HOW_TO_USE.md) · [Known issues](KNOWN_ISSUES.md)
-
 Created with ❤️ by [Prateek Dubey](http://prateekdubey.in).
 
-[Install the test APK and configure phone SSH](PHONE_TEST_INSTALL.md).
+This branch contains only the Android 12+ receiver. **2.2.0 is a feature preview, not a new stable family release.** The stable desktop/Android sender family remains 2.1.2. Existing senders are compatible with the same receiver protocol.
+
+## Built-in SSH — no Termux required
+
+1. Install the matching signed candidate from [Downloads](DOWNLOADS.md). An optional separate preview package can coexist with your current receiver.
+2. Open **Built-in SSH server → Settings**. Choose an app-specific username, port (default **8022**) and password of 12–256 characters. Save. A blank password on later edits retains the existing password; Cancel discards the draft.
+3. Tap **Start SSH** and allow notifications and, when requested on Android 17+, **Local Network** access. A persistent notification shows that the server is enabled and has a **Stop** action. The app never starts SSH automatically after boot or process death.
+4. In your sender, use the phone's displayed Wi-Fi IPv4 address, this SSH username/password and SSH port, the receiver port, and the separate receiver token. Copy the host-key fingerprint and verify the sender's prompt.
+5. Enable/select the GhostKeys keyboard, arm the receiver and focus a supported text field. Start sending from the sender.
+
+The SSH login is **not** an Android/root/Termux account. It cannot open a shell, execute commands, transfer files or forward to another address/port. Only `direct-tcpip` to `127.0.0.1` at the configured GhostKeys Receiver Port is allowed. The HTTP receiver stays loopback-only and still requires its separate token.
+
+The SSH host private key stays in Android Keystore. Passwords are stored as salted PBKDF2-HMAC-SHA256 verifiers, never plaintext. Stop SSH before editing login/port settings. Closing the receiver window does not stop an explicitly started foreground server; use **Stop SSH** or the notification's **Stop** action. Arming is independent of server lifecycle.
+
+## Preview versus normal candidate
+
+- Normal candidate: `dev.ghostkeys.receiver`, Receiver Port **8765** by default. Signed updates preserve the existing receiver token/settings; no automatic SSH account is created.
+- Isolated preview: `dev.ghostkeys.receiver.preview`, labelled **GhostKeys Receiver Preview**, Receiver Port **8766** by default, separate token/settings/host key. It does not replace your current keyboard or import credentials. Choose an unused SSH port such as **8023** if Termux still uses 8022.
+- The embedded server has its own host key, different from Termux. During migration use a separate SSH port and verify the new fingerprint. Do not disable host-key verification or accept an unexplained changed key.
+
+## Installation, permissions and known limits
+
+[Install](HOW_TO_INSTALL.md) · [Use](HOW_TO_USE.md) · [Embedded SSH guide](EMBEDDED_SSH.md) · [Known issues](KNOWN_ISSUES.md) · [Tests](TEST_REPORT.md) · [All documentation](DOCUMENTATION.md).
+
+Android permissions, input-method selection, Wi-Fi isolation and OEM battery management still apply. An SSH connection alone does not grant input into secure surfaces, firmware or fields that reject third-party keyboards. Keep a supported editor focused. SSH stop/start and keyboard focus changes end typing sessions without silently replaying text.
+
+Licensed under [Apache 2.0](LICENSE); see [NOTICE](NOTICE) and [third-party notices](THIRD_PARTY_NOTICES.md).

@@ -1,3 +1,22 @@
+# Built-in SSH feature preview — 2.2.0
+
+Status: feature candidate; stable platform family remains 2.1.2.
+
+## Current verification (2026-12-06)
+
+- JVM tests: six passed (password verifier, abuse limits, independent SSH client forwarding restrictions, existing update selection).
+- Android Lint and debug/release APK builds: passed locally, Java 17 / SDK 36.
+- API 35 emulator: real Android Keystore SSH handshake, password authentication, restricted forwarding, HTTP token verification, exact keyboard spaces/Return and focus invalidation; foreground lifecycle, notification Stop/restart, settings Cancel and secret persistence checks.
+- Physical preview test is opt-in and skipped by the default suite. No new physical-device behavior is claimed here.
+- Added runtime dependency OSV query: no known advisory matches returned at assessment time; not a security certification.
+- No load, battery-drain, OEM background longevity or prolonged wireless reliability measurements yet. Android 12/16 CI results will be recorded after execution.
+
+## Important limits
+
+This is a restricted keyboard transport, not a terminal server. No shell, exec, SFTP/SCP, remote forwarding or arbitrary destination forwarding. Explicit foreground notification and Start are required. Android keyboard selection and arming safeguards remain mandatory. Keystore identity is persistent until app data/key removal. The isolated preview disables in-app updates and uses its own package/data/backend port.
+
+## Historical 2.1.2 evidence
+
 # Android receiver 2.1.2 completion verification
 
 Final application commit: `3565334f566e74113bd0b9c6d35388129783a8ca`.
