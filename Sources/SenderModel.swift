@@ -208,7 +208,9 @@ final class SenderModel: ObservableObject {
         guard connected, armed, !sending, !text.isEmpty else { return }
         let normalized = text.replacingOccurrences(of: "\r\n", with: "\n").replacingOccurrences(of: "\r", with: "\n")
         guard !normalized.unicodeScalars.contains(where: { ($0.value < 32 && $0.value != 10) || $0.value == 127 }),
-              (1...800).contains(wpm) else { status = "Unsupported control character or typing speed"; return }
+              (1...800).contains(wpm), (0...30000).contains(countdownMs), (0...10000).contains(pauseEvery),
+              (0...30000).contains(minPauseMs), minPauseMs<=maxPauseMs, maxPauseMs<=30000,
+              (0...100).contains(mistakeRate) else { status = "Check text, speed and Humanise settings"; return }
         let wpm = wpm, countdown = countdownMs, every = pauseEvery, low = minPauseMs, high = maxPauseMs
         let random = randomPauses, errors = introduceMistakes, errorRate = mistakeRate
         let batching=batchMode,size=batchSize
@@ -227,6 +229,7 @@ final class SenderModel: ObservableObject {
                 self.control.lock();self.activeSession=session;self.control.unlock()
                 defer {self.control.lock();self.activeSession=nil;self.control.unlock()}
                 var index = 0
+                var nextPause=every>0 ? (random ? Int.random(in:1...every):every):Int.max
                 if batching {
                     try BatchPlayback.run(transport:transport,session:session,text:normalized,size:size,
                         options:["wpm":wpm,"frequency":every,"pause_min":low,"pause_max":high,"random_pauses":random,"mistakes":errors,"mistake_rate":errorRate],
@@ -237,7 +240,7 @@ final class SenderModel: ObservableObject {
                     if self.shouldStop() { break }
                     let correction = errors && char.count == 1 && char.first?.isASCII == true && char.first?.isLetter == true && Int.random(in: 1...100) <= errorRate
                     if correction {
-                        let alphabet = char.first!.isUppercase ? Array("ABCDEFGHIJKLMNOPQRSTUVWXYZ") : Array("abcdefghijklmnopqrstuvwxyz")
+                        let alphabet = (char.first!.isUppercase ? Array("ABCDEFGHIJKLMNOPQRSTUVWXYZ") : Array("abcdefghijklmnopqrstuvwxyz")).filter { String($0) != char }
                         let wrong = String(alphabet.randomElement()!)
                         if wrong != char { _ = try transport.request("corrected_key", data: ["session": session, "char": char, "wrong": wrong]) }
                         else { _ = try transport.request("key", data: ["session": session, "char": char]) }
@@ -246,7 +249,8 @@ final class SenderModel: ObservableObject {
                     let count = index
                     DispatchQueue.main.async { self.sentCharacters = count; self.status = "Sending · \(count) characters" }
                     let base = 60.0 / (Double(wpm) * 5.0)
-                    let pause = random && every > 0 && index % every == 0 ? Double(Int.random(in: low...high)) / 1000 : 0
+                    let pause = every>0 && index==nextPause ? Double(Int.random(in:low...high))/1000:0
+                    if every>0 && index==nextPause { nextPause=index+(random ? Int.random(in:1...every):every) }
                     try self.delay(base + pause, transport: transport)
                 }
                 }
