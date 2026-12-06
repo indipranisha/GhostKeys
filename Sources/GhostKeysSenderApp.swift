@@ -68,14 +68,21 @@ struct SenderView: View {
                     Picker("Typing options", selection: $tab) {
                         Text("Timing").tag(0)
                         Text("Humanise").tag(1)
+                        Text("Batch").tag(2)
                     }.pickerStyle(.segmented)
-                    if tab == 0 {
-                        Toggle("Random pause interval", isOn: $model.randomPauses)
-                        HStack { numberField("Every N characters", value: $model.pauseEvery); numberField("Min (ms)", value: $model.minPauseMs); numberField("Max (ms)", value: $model.maxPauseMs) }
-                    } else {
-                        Toggle("Introduce typing mistakes", isOn: $model.introduceMistakes)
-                        numberField("Rate (%)", value: $model.mistakeRate)
-                    }
+                    if tab == 2 {
+                        Picker("Typing mode",selection:$model.batchMode) {Text("Character").tag(false);Text("Batch").tag(true)}.pickerStyle(.segmented).disabled(model.sending)
+                        numberField("Batch size · 2–64 characters",value:$model.batchSize).disabled(!model.batchMode || model.sending)
+                        Text("Saved Humanise values run on the receiver. Switch to Character to edit them.").font(.caption).foregroundStyle(.secondary)
+                    } else if tab == 1 {
+                        VStack {
+                            Toggle("Random pause interval",isOn:$model.randomPauses)
+                            HStack {numberField("Every N characters",value:$model.pauseEvery);numberField("Min (ms)",value:$model.minPauseMs);numberField("Max (ms)",value:$model.maxPauseMs)}
+                            Toggle("Introduce typing mistakes",isOn:$model.introduceMistakes)
+                            numberField("Rate (%)",value:$model.mistakeRate)
+                        }.disabled(model.batchMode || model.sending)
+                    } else { Text("Speed and countdown apply to both typing modes.").font(.caption).foregroundStyle(.secondary) }
+
                 }
             }.padding(16)
         }.background(canvas)

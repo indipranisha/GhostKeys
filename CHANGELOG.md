@@ -26,3 +26,10 @@
 - Fix initial simulator letterboxing with a generated launch screen. See TEST_REPORT.md for verified results and open release gates.
 
 The public stable release remains 2.0.1 until this candidate and the other platforms pass RELEASE_WORKFLOW.md.
+
+## Unreleased — cross-platform humanised batches
+
+- Added explicit Character/Batch mode and 2–64 character jobs to senders.
+- Receivers pace jobs locally with randomized pauses and corrected mistakes; stop/disarm/focus/session safeguards retained.
+- Humanise becomes read-only in Batch mode without discarding its values.
+- iOS roles compile only and remain hardware untested; no stable release is asserted.

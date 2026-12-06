@@ -49,6 +49,8 @@ final class SenderModel: ObservableObject {
     @Published var maxPauseMs = 2000
     @Published var introduceMistakes = false
     @Published var mistakeRate = 3
+    @Published var batchMode=false { didSet { UserDefaults.standard.set(batchMode,forKey:"batchMode") } }
+    @Published var batchSize=16 { didSet { if (2...64).contains(batchSize) { UserDefaults.standard.set(batchSize,forKey:"batchSize") } } }
     @Published var connected = false
     @Published var armed = false
     @Published var sending = false
@@ -61,6 +63,8 @@ final class SenderModel: ObservableObject {
     private var isPaused = false
     private var transport: SSHTransport?
     private var heartbeat: Timer?
+    private var activeSession:String?
+    private let controlQueue=DispatchQueue(label:"dev.ghostkeys.ios.control")
 
     init() {
         if let data = UserDefaults.standard.data(forKey: "connection"), let saved = try? JSONDecoder().decode(ConnectionProfile.self, from: data) { profile = saved }
@@ -75,6 +79,8 @@ final class SenderModel: ObservableObject {
         maxPauseMs = UserDefaults.standard.object(forKey: "maxPauseMs") as? Int ?? 2000
         introduceMistakes = UserDefaults.standard.bool(forKey: "introduceMistakes")
         mistakeRate = UserDefaults.standard.object(forKey: "mistakeRate") as? Int ?? 3
+        batchMode=UserDefaults.standard.bool(forKey:"batchMode")
+        batchSize=UserDefaults.standard.object(forKey:"batchSize") as? Int ?? 16
     }
     @discardableResult func applySettings(profile: ConnectionProfile, password: String, token: String) -> Bool {
         let previousProfile = self.profile, previousPassword = self.password, previousToken = self.token
@@ -89,7 +95,7 @@ final class SenderModel: ObservableObject {
         guard (1...65535).contains(profile.sshPort), (1...65535).contains(profile.receiverPort),
               (1...800).contains(wpm), (0...30_000).contains(countdownMs),
               (0...10_000).contains(pauseEvery), (0...30_000).contains(minPauseMs),
-              (minPauseMs...30_000).contains(maxPauseMs), (0...100).contains(mistakeRate) else {
+              (minPauseMs...30_000).contains(maxPauseMs), (0...100).contains(mistakeRate), (2...64).contains(batchSize) else {
             status = "Check ports and timing values in Settings"
             return false
         }
@@ -147,6 +153,7 @@ final class SenderModel: ObservableObject {
         }
     }
     func setArmed(_ value: Bool) {
+        if !value { stop() }
         queue.async { [weak self] in
             guard let self, let transport = self.transport else { return }
             do {
@@ -156,6 +163,7 @@ final class SenderModel: ObservableObject {
         }
     }
     private func checkStatus() {
+        if sending { return } // Playback requests renew the lease; do not accumulate queued heartbeats.
         queue.async { [weak self] in
             guard let self, let transport = self.transport else { return }
             do {
@@ -167,11 +175,16 @@ final class SenderModel: ObservableObject {
             }
         }
     }
-    func stop() { control.lock(); stopped = true; isPaused = false; control.unlock(); DispatchQueue.main.async { self.paused = false } }
+    func stop() {
+        control.lock();stopped=true;isPaused=false;let session=activeSession;control.unlock()
+        if let session { controlQueue.async { [weak self] in _ = try? self?.transport?.request("stop",data:["session":session]) } }
+        DispatchQueue.main.async { self.paused=false }
+    }
     func pauseOrResume() {
         control.lock(); isPaused.toggle(); let value = isPaused; control.unlock()
         paused = value
     }
+    private func isWaiting() -> Bool { control.lock();defer{control.unlock()};return isPaused }
     private func shouldStop() -> Bool { control.lock(); defer { control.unlock() }; return stopped }
     private func delay(_ seconds: Double, transport: SSHTransport) throws {
         var remaining = seconds
@@ -198,18 +211,27 @@ final class SenderModel: ObservableObject {
               (1...800).contains(wpm) else { status = "Unsupported control character or typing speed"; return }
         let wpm = wpm, countdown = countdownMs, every = pauseEvery, low = minPauseMs, high = maxPauseMs
         let random = randomPauses, errors = introduceMistakes, errorRate = mistakeRate
+        let batching=batchMode,size=batchSize
+        guard (2...64).contains(size) else { status="Batch size must be 2–64";return }
         control.lock(); stopped = false; isPaused = false; control.unlock()
         sentCharacters = 0; sending = true; status = "Starting…"
         queue.async { [weak self] in
             guard let self, let transport = self.transport else { return }
             var session: String?
             do {
+                try self.delay(Double(countdown)/1000,transport:transport)
+                if self.shouldStop() { DispatchQueue.main.async {self.sending=false};return }
                 let reply = try transport.request("begin")
                 session = reply["session"] as? String
                 guard let session else { throw GhostKeysError.invalid("Receiver did not start a typing session") }
-                try self.delay(Double(countdown) / 1000, transport: transport)
+                self.control.lock();self.activeSession=session;self.control.unlock()
+                defer {self.control.lock();self.activeSession=nil;self.control.unlock()}
                 var index = 0
-                for char in normalized.unicodeScalars.map(String.init) {
+                if batching {
+                    try BatchPlayback.run(transport:transport,session:session,text:normalized,size:size,
+                        options:["wpm":wpm,"frequency":every,"pause_min":low,"pause_max":high,"random_pauses":random,"mistakes":errors,"mistake_rate":errorRate],
+                        stopped:{self.shouldStop()},paused:{self.isWaiting()},progress:{count in DispatchQueue.main.async {self.sentCharacters=count;self.status="Sending · \(count) characters"}})
+                } else { for char in normalized.unicodeScalars.map(String.init) {
                     if self.shouldStop() { break }
                     try self.delay(0, transport: transport)
                     if self.shouldStop() { break }
@@ -226,6 +248,7 @@ final class SenderModel: ObservableObject {
                     let base = 60.0 / (Double(wpm) * 5.0)
                     let pause = random && every > 0 && index % every == 0 ? Double(Int.random(in: low...high)) / 1000 : 0
                     try self.delay(base + pause, transport: transport)
+                }
                 }
                 _ = try? transport.request("stop", data: ["session": session])
                 DispatchQueue.main.async { self.sending = false; self.paused = false; self.status = self.shouldStop() ? "Stopped" : "Completed" }

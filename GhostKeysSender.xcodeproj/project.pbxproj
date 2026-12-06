@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		28C4A53F3F9A7C9396AB6A17 /* BatchPlayback.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8F32EB337E51127E591A3F3 /* BatchPlayback.swift */; };
 		2A2001AF83A15D8DCAE88737 /* GhostKeysSenderApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA2721EE5C877584B4C2FD8E /* GhostKeysSenderApp.swift */; };
 		37DFF450B0450259F45070ED /* ghostkeys-logo.png in Resources */ = {isa = PBXBuildFile; fileRef = 80FB9C7E13B7B27676A792B2 /* ghostkeys-logo.png */; };
 		3A89F37C003EBC94C4F8E540 /* SenderModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1750120615949F9841AFBA1 /* SenderModel.swift */; };
@@ -33,6 +34,7 @@
 		80FB9C7E13B7B27676A792B2 /* ghostkeys-logo.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "ghostkeys-logo.png"; sourceTree = "<group>"; };
 		B8A441621E5051F71127C0EB /* GhostKeysSender.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = GhostKeysSender.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		BA2721EE5C877584B4C2FD8E /* GhostKeysSenderApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GhostKeysSenderApp.swift; sourceTree = "<group>"; };
+		C8F32EB337E51127E591A3F3 /* BatchPlayback.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatchPlayback.swift; sourceTree = "<group>"; };
 		CAA41820002C08DF4F0C6884 /* GhostKeysSenderTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = GhostKeysSenderTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		F1750120615949F9841AFBA1 /* SenderModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SenderModel.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -80,6 +82,7 @@
 		6F9565109C87565985F50A87 /* Sources */ = {
 			isa = PBXGroup;
 			children = (
+				C8F32EB337E51127E591A3F3 /* BatchPlayback.swift */,
 				BA2721EE5C877584B4C2FD8E /* GhostKeysSenderApp.swift */,
 				F1750120615949F9841AFBA1 /* SenderModel.swift */,
 				276F49AF54C773EB67B021EE /* SSHTransport.swift */,
@@ -190,6 +193,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				28C4A53F3F9A7C9396AB6A17 /* BatchPlayback.swift in Sources */,
 				2A2001AF83A15D8DCAE88737 /* GhostKeysSenderApp.swift in Sources */,
 				417ECC156A32D00EFCEB492C /* SSHTransport.swift in Sources */,
 				3A89F37C003EBC94C4F8E540 /* SenderModel.swift in Sources */,

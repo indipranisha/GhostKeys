@@ -97,6 +97,7 @@ private final class ChannelOpenResult {
 
 /// One SSH connection, with each authenticated receiver request sent through its own direct-tcpip child channel.
 final class SSHTransport {
+    private(set) var features=Set<String>()
     private let group: MultiThreadedEventLoopGroup
     private let parent: Channel
     private let ssh: NIOSSHHandler
@@ -126,7 +127,7 @@ final class SSHTransport {
                 .connect(host: profile.host, port: profile.sshPort).wait()
             ssh = try parent.pipeline.handler(type: NIOSSHHandler.self).wait()
             let info = try request("connect", data: ["peer": ["sender_os": "iOS", "sender_version": "2.1.2", "sender_device": "iPhone or iPad"]])
-            let features = Set(info["features"] as? [String] ?? [])
+            features = Set(info["features"] as? [String] ?? [])
             guard features.isSuperset(of: ["persistent_arming_v2", "remote_arm", "transfer_stats_v1", "corrected_key"]) else {
                 throw GhostKeysError.invalid("Update the receiver before connecting.")
             }
@@ -174,7 +175,7 @@ final class SSHTransport {
               let object = try JSONSerialization.jsonObject(with: raw[marker.upperBound...]) as? [String: Any] else {
             throw GhostKeysError.invalid("Invalid receiver response")
         }
-        guard head.hasPrefix("HTTP/1.1 200") else {
+        guard head.hasPrefix("HTTP/1.1 200 ") || head.hasPrefix("HTTP/1.0 200 ") else {
             throw GhostKeysError.invalid(object["error"] as? String ?? "Receiver rejected request")
         }
         return object
