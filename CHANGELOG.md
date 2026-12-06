@@ -1,3 +1,10 @@
+# 2.1.2
+
+- Consolidate to ten canonical platform-role branches; preserve old branch tips as tags.
+- Add installation download links and desktop setup launchers.
+- Fix desktop update discovery from historical local branch names while preserving role validation.
+- Align source version metadata; mobile packages remain test candidates.
+
 # 2.1.1
 
 - Add linked creator attribution and installation, usage, known-issue and documentation index guides.
