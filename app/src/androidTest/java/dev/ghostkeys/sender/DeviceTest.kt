@@ -22,6 +22,7 @@ class DeviceTest {
         Thread.sleep(2200)
         compose.mainClock.advanceTimeBy(2500)
         compose.waitForIdle()
+        compose.waitUntil(10000) { runCatching { compose.onNodeWithText("Sender${if(BuildConfig.IS_PREVIEW) " Preview" else ""} | v${BuildConfig.VERSION_NAME}").assertExists() }.isSuccess }
         compose.onAllNodesWithContentDescription("GhostKeys",useUnmergedTree=true).assertCountEquals(0)
         compose.onNodeWithText("Sender${if(BuildConfig.IS_PREVIEW) " Preview" else ""} | v${BuildConfig.VERSION_NAME}").assertExists()
         Assert.assertTrue("System navigation must use dark controls on the light background",WindowCompat.getInsetsController(compose.activity.window,compose.activity.window.decorView).isAppearanceLightNavigationBars)

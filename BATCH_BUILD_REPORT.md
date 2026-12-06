@@ -15,3 +15,9 @@ Both iOS roles remain **hardware untested**. At every build update, request an i
 ## Distribution
 
 This is a branch update, not a newly tagged stable release. Version identifiers and the latest stable release are unchanged. Use the existing role installer/source checkout; Android test APKs and unsigned iOS simulator packages are review artifacts. iOS device installation still requires appropriate signing. See [BATCH_PROTOCOL.md](BATCH_PROTOCOL.md) and the role's installation guide.
+
+## CI idle-transport follow-up
+
+The full network UI suite exposed stale idle pooled HTTP connections after long pauses. The pool now expires idle sockets after one second, before the receiver's three-second idle timeout. Input retries remain disabled. The real SSH UI regression now selects Batch/64 and covers Pause/Resume, background pause, Stop and reconnect. The startup test now waits for actual post-splash screen readiness instead of treating a temporarily absent Compose root as a valid empty splash. Final CI is rerun on this follow-up commit.
+
+The follow-up Android 15 emulator run passed the full real SSH Batch/64 UI workflow. Recorded receiver output matched the entire source exactly (89 Unicode scalars / 90 UTF-16 editor units, including emoji, spaces and Return). Pause UI now becomes confirmed only after the remote pause acknowledgement and cursor snapshot. Unit tests, debug/release APKs and lint passed again. API 31/35/36 CI is rerun for this commit.

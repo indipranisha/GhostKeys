@@ -64,7 +64,7 @@ class Playback(
         }
     }
     suspend fun runBatch(features:Set<String>,request:suspend(String,org.json.JSONObject)->org.json.JSONObject,
-                         progress:(Int,Int,Boolean)->Unit,report:(String)->Unit,begin:suspend()->String) {
+                         progress:(Int,Int,Boolean)->Unit,report:(String)->Unit,begin:suspend()->String,pauseConfirmed:(Boolean)->Unit={}) {
         config.validate();require("humanised_batch_v2" in features) { "Update and restart the receiver for Batch mode" }
         waitMs(config.countdown.toLong()) { report("Starts in $it ms — focus destination") }
         val session=begin()
@@ -80,7 +80,7 @@ class Playback(
                 remotePaused=target
             }
             val reply=if(job==null) {
-                if(paused) { request("heartbeat",org.json.JSONObject());sleep(100);continue }
+                if(paused) { pauseConfirmed(remotePaused);request("heartbeat",org.json.JSONObject());sleep(100);continue }
                 chunkStart=cursor;chunkCount=minOf(config.batchSize,text.codePointCount(cursor,text.length));chunkEnd=text.offsetByCodePoints(cursor,chunkCount)
                 progress(chunkStart,chunkEnd,false)
                 request("batch_submit",org.json.JSONObject().put("session",session).put("index",sourceIndex).put("text",text.substring(chunkStart,chunkEnd))
@@ -89,6 +89,7 @@ class Playback(
             val applied=reply.getInt("applied");val state=reply.getString("state")
             require(reply.getString("id")==job && reply.getInt("index")==sourceIndex && applied in acknowledged..chunkCount && reply.getInt("next_index")==sourceIndex+applied && state in setOf("running","done","error","cancelled") && reply.getBoolean("complete")== (state=="done") && (state!="done" || applied==chunkCount)) { "Ambiguous batch acknowledgement; inspect destination" }
             if(applied>acknowledged) { val end=text.offsetByCodePoints(chunkStart,applied);progress(cursor,end,true);cursor=end;acknowledged=applied }
+            pauseConfirmed(remotePaused)
             report("Sent ${sourceIndex+applied}/${characterCount(text)} characters")
             check(state!="error" && state!="cancelled") { reply.optString("error","Session ended; inspect destination") }
             if(state=="done") { sourceIndex+=applied;job=null } else sleep(100)

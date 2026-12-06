@@ -155,7 +155,7 @@ class SenderViewModel(application: Application): AndroidViewModel(application) {
     @Volatile private var activeBatchSession:String?=null
     fun send() {
         if(state.value.mode=="Bluetooth") { sendBluetooth();return }
-        if(state.value.paused && typing?.isActive==true) { playback?.paused=false;mutable.update { it.copy(paused=false,status="Sending…") };return }
+        if(state.value.paused && typing?.isActive==true) { playback?.paused=false;mutable.update { it.copy(paused=if(it.config.batchMode)it.paused else false,status="Resuming…") };return }
         if(state.value.downloading || state.value.sending || state.value.busy || !state.value.connected || state.value.armed!=true)return
         val c=receiver ?: return
         val snapshot=state.value
@@ -172,7 +172,8 @@ class SenderViewModel(application: Application): AndroidViewModel(application) {
                         if(receiver===c)accept(reply)
                         reply
                     },progress={start,end,sent->mutable.update {it.copy(currentStart=start,currentEnd=end,currentAcknowledged=sent,sentEnd=if(sent)end else it.sentEnd)}},
-                        report={message(it)},begin={withContext(NonCancellable+Dispatchers.IO){session=c.request("begin").getString("session");activeBatchSession=session;session!!}})
+                        report={message(it)},begin={withContext(NonCancellable+Dispatchers.IO){session=c.request("begin").getString("session");activeBatchSession=session;session!!}},
+                        pauseConfirmed={paused->mutable.update{it.copy(paused=paused)}})
                 } else p.run(send={ char,wrong ->
                     val data=JSONObject().put("session",session).put("char",char)
                     if(wrong!=null)data.put("wrong",wrong)
@@ -229,7 +230,10 @@ class SenderViewModel(application: Application): AndroidViewModel(application) {
             finally { mutable.update { it.copy(sending=false,paused=false,currentEnd=0) };playback=null }
         }
     }
-    fun pause() { if(state.value.sending) { playback?.paused=true;mutable.update { it.copy(paused=true,status="Paused — Start / Resume continues here") } } }
+    fun pause() { if(state.value.sending) {
+        playback?.paused=true
+        mutable.update { it.copy(paused=if(it.mode=="SSH" && it.config.batchMode)it.paused else true,status=if(it.mode=="SSH" && it.config.batchMode)"Pausing receiver…" else "Paused — Start / Resume continues here") }
+    } }
     fun stop() {
         val c=receiver;val sid=activeBatchSession
         if(c!=null && sid!=null)viewModelScope.launch(Dispatchers.IO) { try{c.request("stop",JSONObject().put("session",sid))}catch(_:Exception){} }

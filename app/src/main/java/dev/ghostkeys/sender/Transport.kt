@@ -14,6 +14,7 @@ import java.util.Base64
 import java.util.UUID
 import java.util.concurrent.TimeUnit
 import okhttp3.OkHttpClient
+import okhttp3.ConnectionPool
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.MediaType.Companion.toMediaType
@@ -24,7 +25,7 @@ class SshReceiver(private val dir: File, private val config: Config, private val
     @Volatile private var session: Session? = null
     @Volatile private var networkSocket: Socket? = null
     private val http = OkHttpClient.Builder().connectTimeout(3,TimeUnit.SECONDS).readTimeout(3,TimeUnit.SECONDS)
-        .callTimeout(4,TimeUnit.SECONDS).retryOnConnectionFailure(false).proxy(java.net.Proxy.NO_PROXY).build()
+        .callTimeout(4,TimeUnit.SECONDS).connectionPool(ConnectionPool(4,1,TimeUnit.SECONDS)).retryOnConnectionFailure(false).proxy(java.net.Proxy.NO_PROXY).build()
     private val identity = UUID.randomUUID().toString()
     override var features:Set<String> = emptySet();private set
     var senderIp = "—"; private set
