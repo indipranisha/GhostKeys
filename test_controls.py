@@ -128,25 +128,28 @@ class SenderControlTests(unittest.TestCase):
 
  def test_live_counts_cover_edits_paste_undo_clear_and_unicode(self):
   from ui import clipboard
-  # This test exercises editor events, not the recurring connection monitor.
-  # On a slow native runner update() can otherwise keep servicing the 50 ms
-  # poll forever rather than returning after the editor's Modified event.
-  self.root.after_cancel(self.app.poll_after);self.app.poll_after=None
+  def editor_events():
+   # Modified virtual events are window events. Do not drain unrelated native
+   # idle/redraw work with unbounded update() on a withdrawn macOS window.
+   import _tkinter
+   for _ in range(100):
+    if not self.root.tk.dooneevent(_tkinter.WINDOW_EVENTS | _tkinter.DONT_WAIT):return
+   self.fail('Editor event queue did not settle')
   self.assertEqual(self.app.text_count.get(),'Words: 0  ·  Characters: 0')
   text=' a🙂  b\n\nc '
-  self.app.text.insert('1.0',text);self.root.update()
+  self.app.text.insert('1.0',text);editor_events()
   self.assertEqual(self.app.text_count.get(),f'Words: 3  ·  Characters: {len(text)}')
-  self.app.text.edit_separator();self.app.text.insert('end','tail');self.root.update()
+  self.app.text.edit_separator();self.app.text.insert('end','tail');editor_events()
   self.assertIn(f'Characters: {len(text)+4}',self.app.text_count.get())
-  clipboard(self.app.text,'undo');self.root.update()
+  clipboard(self.app.text,'undo');editor_events()
   self.assertEqual(self.app.text_count.get(),f'Words: 3  ·  Characters: {len(text)}')
   try:previous=self.root.clipboard_get()
   except tk.TclError:previous=None
   try:
    self.root.clipboard_clear();self.root.clipboard_append('one  two\nthree')
-   clipboard(self.app.text,'select_all');clipboard(self.app.text,'paste');self.root.update()
+   clipboard(self.app.text,'select_all');clipboard(self.app.text,'paste');editor_events()
    self.assertEqual(self.app.text_count.get(),'Words: 3  ·  Characters: 14')
-   clipboard(self.app.text,'clear');self.root.update()
+   clipboard(self.app.text,'clear');editor_events()
    self.assertEqual(self.app.text_count.get(),'Words: 0  ·  Characters: 0')
   finally:
    self.root.clipboard_clear()
