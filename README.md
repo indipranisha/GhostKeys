@@ -4,7 +4,7 @@
 
 # GhostKeys — Linux Sender
 
-Version **2.1.0** · Public open-source repository · Role branch `sender-linux`
+Version **2.3.0** · Public open-source repository · Role branch `sender-linux`
 
 **GhostKeys - Sent text remotely. Effortlessly!**
 
@@ -94,7 +94,7 @@ The release pins the audited dependency versions in `requirements-constraints.tx
 
 The stable [2.0.0 release](https://github.com/indipranisha/GhostKeys/releases/tag/v2.0.0) provides the signed Android APK, separate role source archives, checksums and exact CI/security/upgrade evidence. Physical all-device certification and an unlimited soak test are outside the acceptance matrix.
 
-## 2.1.0 local controls candidate
+## 2.3.0 local controls candidate
 
 The Network and Receiver status ovals now use matching Lucide plug/unplug artwork and antialiased edges. The receiver also uses icon-only QR/eye controls; sender timing accepts up to 800 WPM. This work remains a local candidate until native role tests and release gates pass.
 
