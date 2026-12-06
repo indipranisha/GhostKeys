@@ -1,6 +1,6 @@
-# GhostKeys 2.1.2 — receiver-macos
+# GhostKeys 2.3.0 — receiver-macos
 
-[Download installer/test package](https://github.com/indipranisha/GhostKeys/releases/tag/v2.1.2)
+[Download installer/test package](https://github.com/indipranisha/GhostKeys/releases/tag/v2.3.0)
 
 Extract the matching setup ZIP, then double-click **Install GhostKeys Receiver.command**. If macOS blocks it, use Finder → Open and review the warning. The online setup is unsigned; Python 3.11+ with Tk and Git are required. Homebrew can supply Python/Tk.
 
