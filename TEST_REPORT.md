@@ -13,3 +13,7 @@ Open gates: physical iPhone/iPad installation and SSH→relay→keyboard interop
 Local-network privacy follow-up: Apple's TN3179 requires the usage description on the containing app, not the extension. The description was moved accordingly, and the companion app now has an explicit foreground HTTPS health check so iOS can request Local Network permission before the extension connects. The authenticated health endpoint does not claim the keyboard lease; a test verifies that separation. Native probe validation tests reject HTTP, URL credentials, paths, queries and invalid tokens before any network request. Final Release simulator compilation and app Info.plist validation passed. The actual physical-device permission prompt remains untested; simulator localhost networking does not prove it. Test 2 supersedes Test 1's permission setup.
 
 Arming lifetime: controllers now share a process-level receiver engine, so recreating a keyboard controller does not itself clear arming. Existing protocol assertions verify arming survives disconnect. OS extension-process termination still clears memory and requires rearming. Full physical lifecycle acceptance remains open.
+
+## Current publication evidence
+
+Earlier dated results are historical. [Current physical validation, cleanup and remaining acceptance gates](IOS_PUBLICATION_2.3.0.md) supersede earlier statements that no signing identity or phone is available.

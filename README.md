@@ -6,7 +6,7 @@ Version 2.3.0. The custom keyboard now receives authenticated commands through a
 
 [Transport setup and installation](TRANSPORT_SETUP.md) · [Tests](TEST_REPORT.md) · [Documentation](DOCUMENTATION.md)
 
-The Release simulator app builds, installs and launches. Live simulator testing verified HTTPS remote insertion, repeated spaces, Return, wrong-letter correction and disconnect acknowledgement. Leaving the keyboard made the receiver unavailable. Python relay/TLS integration tests use the production Swift protocol code with a fixture input sink. Physical iPhone distribution requires an Apple signing team; no identity is installed here. Simulator apps cannot be installed on phones. This is not a stable mobile release.
+The Release simulator app builds, installs and launches. Live simulator testing verified HTTPS remote insertion, repeated spaces, Return, wrong-letter correction and disconnect acknowledgement. Leaving the keyboard made the receiver unavailable. Python relay/TLS integration tests use the production Swift protocol code with a fixture input sink. Physical iPhone distribution requires your own Apple signing team; local Personal Team signing and core physical tests have passed. Simulator apps cannot be installed on phones. This is not a stable mobile release.
 
 Created with ❤️ by [Prateek Dubey](http://prateekdubey.in). Apache 2.0.
 
@@ -19,3 +19,7 @@ Character/Batch mode, 2–64 character jobs, receiver-side timing and retained r
 Build evidence and limitations: [BATCH_BUILD_REPORT.md](BATCH_BUILD_REPORT.md).
 
 [Release 2.3.0: installation, changes and validation limits](RELEASE_2.3.0.md).
+
+## Latest iOS test publication
+
+[Download the current iOS test build](DOWNLOADS.md) · [Verified physical tests and outstanding acceptance gates](IOS_PUBLICATION_2.3.0.md). This publication is a prerelease; application version remains 2.3.0.
