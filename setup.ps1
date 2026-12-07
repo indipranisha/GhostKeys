@@ -73,7 +73,6 @@ if ($Mode -eq 'Check') {
     if (Get-Command ssh.exe -ErrorAction SilentlyContinue) { Write-Host 'PASS: OpenSSH Client' } else { Write-Host 'FAIL: OpenSSH Client'; $failed = $true }
     if (Test-NetworkReady) { Write-Host 'PASS: adapter, route and DNS' } else { Write-Host 'FAIL: adapter, route or DNS'; $failed = $true }
     try { Invoke-WebRequest -Uri 'https://github.com/' -Method Head -TimeoutSec 10 -UseBasicParsing | Out-Null; Write-Host 'PASS: HTTPS to GitHub' } catch { Write-Host 'FAIL: HTTPS to GitHub'; $failed = $true }
-    if ($problemDevices.Count -gt 0) { $failed = $true }
     if ($failed) { exit 1 }
     exit 0
 }
@@ -112,8 +111,7 @@ $networkDevices = Get-PnpDevice -Class Net -PresentOnly -ErrorAction SilentlyCon
 $problemDevices = @($networkDevices | Where-Object Status -ne 'OK')
 if ($problemDevices.Count -gt 0) {
     $problemDevices | Select-Object Status, FriendlyName, InstanceId | Format-Table -AutoSize
-    Write-Warning 'Windows has detected network hardware without a working driver. Open Settings > Windows Update > Advanced options > Optional updates > Driver updates, install the offered network driver, restart, and rerun setup.ps1.'
-    exit 2
+    Write-Warning 'Some network adapters need a driver. Setup checks whether the active connection can reach GitHub before continuing.'
 }
 
 Write-Section 'Final validation'
