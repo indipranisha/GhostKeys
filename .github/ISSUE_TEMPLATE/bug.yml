@@ -1,0 +1,28 @@
+name: Bug report
+description: Report a reproducible GhostKeys problem.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Use private vulnerability reporting for security issues. Remove secrets, identifying data, and real pasted text.
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Include the GhostKeys version, sender and receiver OS and versions, role branches, install method, and Network or Bluetooth mode.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Use sample text and include any relevant input mode or keyboard layout.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected and observed behavior
+      description: Include sanitized logs or screenshots if relevant.
+    validations:
+      required: true
