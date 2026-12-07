@@ -14,7 +14,9 @@ GhostKeys is an open-source, cross-platform remote input project that lets one d
 
 **This branch contains the Windows Sender.**
 
-[Downloads](DOWNLOADS.md) · [Installation and permissions](HOW_TO_INSTALL.md) · [How to use](HOW_TO_USE.md) · [Known issues](KNOWN_ISSUES.md)
+[Install and download for all platforms](GETTING_STARTED.md) · [This branch’s downloads](DOWNLOADS.md) · [Installation and permissions](HOW_TO_INSTALL.md) · [How to use](HOW_TO_USE.md) · [Known issues](KNOWN_ISSUES.md)
+
+[Architecture](ARCHITECTURE.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Report a vulnerability](SECURITY.md)
 
 ---
 
@@ -42,7 +44,7 @@ Just an open-source sender, an explicitly armed receiver, and a secure connectio
 
 GhostKeys started as an independent experiment in cross-device input. It is now an invitation to developers, accessibility researchers, automation enthusiasts, security engineers, designers, and curious builders to explore what programmable input can become.
 
-> **GhostKeys will remain open source.**
+> **GhostKeys is committed to remaining permanently open source. The project’s source code and future releases will remain publicly available under the [Apache License 2.0](LICENSE), with the freedom to use, study, modify, and redistribute the code under that license.**
 
 ---
 
@@ -418,7 +420,7 @@ This list is deliberately open-ended.
 
 GhostKeys is not being built as a closed ecosystem.
 
-The project is intended to remain inspectable, modifiable, forkable, and extensible.
+Anyone can inspect, modify, fork, and extend the project under the [Apache License 2.0](LICENSE).
 
 The goal is simple:
 
