@@ -4,7 +4,7 @@
 
 # GhostKeys — macOS Sender
 
-**Version 2.3.0.** This branch contains only the sender-macos installation role.
+**Version 2.3.1.** This branch contains only the sender-macos installation role.
 
 GhostKeys sends pasted text over an authenticated SSH tunnel to a GhostKeys receiver. It preserves spaces and line breaks, offers 1–800 WPM pacing, countdown, fixed or random character pauses, optional corrected typing mistakes, live text highlighting, and acknowledged transfer counts. The Network and Receiver ovals control connection and arming. The receiver must be running and accessible through an SSH server; this sender does not create a USB or Bluetooth keyboard.
 
@@ -51,4 +51,6 @@ Character/Batch mode, 2–64 character jobs, receiver-side timing and retained r
 
 Build evidence and limitations: [BATCH_BUILD_REPORT.md](BATCH_BUILD_REPORT.md).
 
-[Release 2.3.0: installation, changes and validation limits](RELEASE_2.3.0.md).
+[Release 2.3.1: installation, changes and validation limits](RELEASE_2.3.1.md).
+
+[Patch 2.3.1: fixes, installation and validation scope](RELEASE_2.3.1.md).

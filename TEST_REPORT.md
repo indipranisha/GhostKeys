@@ -9,3 +9,7 @@ Automated checks cover protocol handling, settings, update safeguards, GUI state
 The stable release's verification manifest records the exact published commits, checksums and any final limits.
 
 A headless Python 3.11 run intermittently returned a nonzero Launch Services status before its temporary test bundle was registered. The launcher test now retries the same Finder link and requires the fixture process to write its launch marker. The targeted test passed on the local Mac after this change; the final GitHub matrix must also pass before release.
+
+## 2.3.1 targeted validation
+
+Desktop role snapshot/updater and IP tests passed locally. Receiver roles additionally passed protocol, pairing and preference regressions (35 cases per receiver role); sender desktop roles passed 13 targeted updater/IP cases. Linux/macOS bootstrap tests use a fake public clone to verify pre-existing edited checkouts remain untouched. Native Windows and Linux GUI/installer checks are delegated to branch CI and are not claimed as local physical-device tests.
