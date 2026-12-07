@@ -72,3 +72,5 @@ The 2.3.0 physical Character/Batch/Humanise, exact-destination, pause/resume and
 ### 2.3.1 final simulator verification
 
 All seven Sender simulator tests passed on the local Apple Silicon Mac after the 2.3.1 version update. GitHub’s arm64 runner job could not acquire a host because of reported capacity constraints; the same workflow now uses the macOS 26 Intel runner already available to Receiver CI. This changes CI infrastructure only, not the shipped application. Final CI evidence is attached to the release.
+
+The first Intel CI run built the app and passed credential/QR tests, but its cold simulator startup plus build exceeded the 20-minute step budget as editor tests began. CI now boots the simulator concurrently with build-for-testing, then runs the complete suite using test-without-building, with a 35-minute limit and separate boot/build/test diagnostics. No test is disabled and no runtime code changes.
