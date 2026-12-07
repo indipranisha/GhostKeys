@@ -1,19 +1,11 @@
-# GhostKeys 2.3.1 — sender-ios
+# Download GhostKeys iOS Sender
 
-[Download installer/test package](https://github.com/indipranisha/GhostKeys/releases/tag/v2.3.1)
+Version **2.4.0** · [release and checksums](https://github.com/indipranisha/GhostKeys/releases/tag/v2.4.0)
 
-Download the matching **iOS simulator test ZIP**, extract it on a Mac with Xcode, boot an iPhone Simulator and double-click **Install Simulator Test.command**. This is not an iPhone IPA. Physical-device installation requires your own Apple signing team and Xcode. See TEST_BUILD_INSTALL.md.
+- [GhostKeys-2.4.0-sender-ios-development-signed.ipa](https://github.com/indipranisha/GhostKeys/releases/download/v2.4.0/GhostKeys-2.4.0-sender-ios-development-signed.ipa)
+- [GhostKeys-2.4.0-sender-ios-arm64-simulator-test.zip](https://github.com/indipranisha/GhostKeys/releases/download/v2.4.0/GhostKeys-2.4.0-sender-ios-arm64-simulator-test.zip)
+- [GhostKeys-2.4.0-sender-ios-source.zip](https://github.com/indipranisha/GhostKeys/releases/download/v2.4.0/GhostKeys-2.4.0-sender-ios-source.zip)
 
-Public downloads require no GitHub token. Desktop setup downloads dependencies from the Internet; it is not an offline or vendor-signed binary. Configuration and credential storage remain on your device.
+Choose **this role** for this machine and the opposite role on your other machine. Desktop installers are online/source packages; Android APKs are signed updates; iOS IPAs are registered-device development builds with expiry, not general-public App Store packages. Verify `SHA256SUMS.txt` before installation.
 
-## Terminal/source installation
-
-```sh
-git clone --branch sender-ios --single-branch https://github.com/indipranisha/GhostKeys.git
-```
-
-Follow [installation instructions](HOW_TO_INSTALL.md), [usage](HOW_TO_USE.md) and [known issues](KNOWN_ISSUES.md). Only the ten sender/receiver platform branches are maintained. Earlier branch heads are preserved as archive tags.
-
-## Signed test iPhone package
-
-[Download the development-signed IPA](https://github.com/indipranisha/GhostKeys/releases/download/v2.3.1/GhostKeys-2.3.1-sender-ios-development-signed.ipa) · [Installation and provisioning limits](SIGNED_INSTALL.md). Restricted to the registered test iPhone; provisioning expires 14 December 2026 at approximately 01:58 IST. This is not general public iPhone distribution.
+[How to install and grant permissions](HOW_TO_INSTALL.md) · [Use](HOW_TO_USE.md) · [Known issues](KNOWN_ISSUES.md) · [All platforms](FEATURE_MATRIX.md).

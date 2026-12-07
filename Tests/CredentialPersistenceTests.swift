@@ -125,3 +125,15 @@ final class ReceiverPairingTests: XCTestCase {
         XCTAssertThrowsError(try ReceiverPairing.parse(String(repeating:"x",count:1025)))
     }
 }
+
+final class ReleaseDiscoveryTests: XCTestCase {
+    func testOnlyNewerStableReleasesRaiseTheUpdateDot() {
+        func release(_ version: String, prerelease: Bool = false) -> Data {
+            try! JSONSerialization.data(withJSONObject: ["tag_name":version,"draft":false,"prerelease":prerelease])
+        }
+        XCTAssertEqual(GhostKeysUpdateState.newerRelease(release("v2.4.0"), current:"2.3.1"), "2.4.0")
+        XCTAssertNil(GhostKeysUpdateState.newerRelease(release("v2.3.1"), current:"2.4.0"))
+        XCTAssertNil(GhostKeysUpdateState.newerRelease(release("v2.5.0", prerelease:true), current:"2.4.0"))
+        XCTAssertNil(GhostKeysUpdateState.newerRelease(release("v2.4.0-beta"), current:"2.3.1"))
+    }
+}

@@ -1,11 +1,34 @@
-# Install iOS sender
+# Install GhostKeys Sender on iOS
 
-Use [test build installation](TEST_BUILD_INSTALL.md) for the simulator ZIP and launcher. A Mac with Xcode is required. Physical iPhone installation requires a signing team selected in the Xcode project. The simulator package is not a phone IPA. iOS 16+ is the deployment floor; testing used iOS 26.5.
+Version **2.4.0** · branch `sender-ios` · [release downloads](https://github.com/indipranisha/GhostKeys/releases/tag/v2.4.0)
 
-## Install the signed iPhone build
+## Installation choices
 
-[Download the 2.3.1 Sender IPA](https://github.com/indipranisha/GhostKeys/releases/download/v2.3.1/GhostKeys-2.3.1-sender-ios-development-signed.ipa). Follow [signed installation](SIGNED_INSTALL.md) for checksum verification, extraction, Developer Mode and device installation. This Personal Team build only installs on the registered test iPhone and expires 14 December 2026 around 01:58 IST. A different phone requires rebuilding with your own signing team. Installing over the existing app preserves its data; do not uninstall first.
+Requires iOS 16+ and an Apple-signed build. The [release](https://github.com/indipranisha/GhostKeys/releases/tag/v2.4.0) provides `GhostKeys-2.4.0-sender-ios-development-signed.ipa` for the registered test iPhone, source, and an Apple Silicon simulator ZIP. A simulator app cannot be installed on an iPhone. The development IPA is not general-public App Store/TestFlight distribution.
 
-## Humanised batch mode
+The published Personal Team profile expires according to the embedded signing profile; see [signed package details](SIGNED_INSTALL.md). Free Personal Team profiles normally last seven days. Paid development profiles also expire; App Store distribution avoids this development-profile refresh but requires Apple review. GitHub hosting does not extend Apple signing validity.
 
-Update both role branches and reconnect to negotiate receiver-paced jobs. In the sender, use the Batch tab to choose Character or Batch and 2–64 characters. Humanise remains active but read-only in Batch mode. See [BATCH_PROTOCOL.md](BATCH_PROTOCOL.md). [Verified physical tests and remaining coverage limits](IOS_HARDWARE_TESTING.md).
+## Install the registered-device IPA
+
+Download and verify SHA256SUMS.txt, extract the IPA on a Mac with Xcode, connect/unlock the registered iPhone with Developer Mode enabled, then install:
+
+```sh
+xcrun devicectl list devices
+xcrun devicectl device install app --device YOUR_DEVICE_ID "Payload/GhostKeys Sender.app"
+```
+
+Trust your own development identity in Settings → General → VPN & Device Management if iOS requests it. Install over the same app to preserve data. A different iPhone needs its own valid signing/provisioning; an expired profile requires re-signing/installing.
+
+## Build with your Apple Account
+
+Clone `sender-ios`. Open the included Xcode project, select the GhostKeysSender target → Signing & Capabilities → Automatic Signing → your team. Build/Run on your device. XcodeGen can regenerate the project from project.yml; preserve your local signing-team selection. No private signing key is stored in this public repository.
+
+For the simulator, use [simulator installation](TEST_BUILD_INSTALL.md). iOS does not allow the app to silently replace itself from GitHub or force-quit; About opens the current release and the app switcher closes it.
+
+## Permissions and first run
+
+Allow Local Network for LAN receivers, Camera for QR scanning if supported, and iOS paste access only when deliberately pasting. Enter and verify the complete receiver SSH host public key through a trusted channel. Secrets use This Device Only Keychain; keep the app foreground for sending.
+
+## Upgrade and recovery
+
+Back up settings and verify checksums before installing. In-place official updates preserve application identity and credentials. Do not uninstall to fix ordinary network errors. Public GitHub downloads require no token. Keep SSH/private signing keys outside the repository. If an old desktop updater refuses local edits, run the fresh role click installer once; it uses a new source cache and preserves your edited checkout. See [known issues](KNOWN_ISSUES.md).

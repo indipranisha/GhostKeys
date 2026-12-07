@@ -1,55 +1,40 @@
-# GhostKeys — iOS sender
+<p align="center"><img src="ghostkeys-logo.svg" width="96" height="96" alt="GhostKeys logo"></p>
 
-**[Download and install GhostKeys](DOWNLOADS.md)**
+# GhostKeys — iOS Sender
 
-**Version 2.3.1.** This branch contains the iPhone and iPad sender only. It sends text to a GhostKeys receiver over an authenticated SSH connection. It does not make the phone a Bluetooth or USB keyboard. GhostKeys is open source under Apache 2.0; preserve the attribution in [NOTICE](NOTICE).
+**GhostKeys - Sent text remotely. Effortlessly!**
 
-## Build and install
+Version **2.4.0** · public open source · Apache 2.0 · role branch `sender-ios`
 
-Requirements: Xcode 26.6, iOS 16 or newer, a reachable receiver with SSH password authentication and TCP forwarding enabled, and the receiver token. Install XcodeGen (`brew install xcodegen`), run `xcodegen generate`, open `GhostKeysSender.xcodeproj`, select your device and signing team, then Build and Run. For a simulator-only build, run:
+[Download / install](DOWNLOADS.md) · [Permissions](HOW_TO_INSTALL.md#permissions-and-first-run) · [How to use](HOW_TO_USE.md) · [Known issues](KNOWN_ISSUES.md) · [Documentation index](DOCUMENTATION.md) · [Wiki](https://github.com/indipranisha/GhostKeys/wiki)
 
-```sh
-xcodebuild -project GhostKeysSender.xcodeproj -scheme GhostKeysSender -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- build
-```
+This branch contains the **iOS Sender**. Install a Sender on the machine holding your pasted text and a Receiver on the destination. Network mode sends authenticated commands inside SSH; receivers apply text as keyboard operations in a supported focused field. Android additionally supports Bluetooth HID sending where its hardware/profile permits it. A normal laptop USB cable does not provide USB keyboard/device mode.
 
-Apple device installation generally requires your own valid signing identity. A [development-signed test IPA](SIGNED_INSTALL.md) is available for the registered test iPhone only; it expires 14 December 2026 at approximately 01:58 IST.
+## What is standardized
 
-## Connect and send
+Character/Batch typing (2–64), 1–800 WPM, millisecond timing, Humanise pauses/corrected mistakes, Start/Resume/Pause/Stop, seven editing actions, live counts, acknowledgement-based status/metrics and GhostKeys branding. [The feature matrix](FEATURE_MATRIX.md) lists intentional platform differences; native UI and OS security rules take precedence over identical pixels.
 
-1. Start a compatible receiver and its SSH server. Focus a text field on the receiver and grant any required input permission.
-2. In Settings, enter the receiver IPv4 address, SSH port, username and password, receiver token, receiver port, and the receiver SSH host's **complete OpenSSH public key**. Verify that key through a trusted channel. The app rejects a changed key.
-3. Save, tap Network to connect, then tap Receiver to arm. Paste text, set the typing options, and tap Send. Pause/Resume keeps its place; Stop ends the current send.
+## Install and start
 
-The password and token use the device Keychain with the This Device Only accessibility class. The receiver uses a bearer token inside the SSH connection. Spaces and line breaks are sent as individual receiver key operations. Timing and Humanise settings are independent. The app requires a foreground connection; iOS may suspend it when it enters the background.
+[Follow the iOS Sender installation guide](HOW_TO_INSTALL.md) for click and terminal/source options, dependencies and permissions. Download only the matching role package. Desktop online setup installs dependencies; Android bundles its runtime libraries; iOS installation requires Apple signing and the keyboard receiver’s HTTPS relay. Keep your token and passwords private. **No GitHub access token is needed.**
 
-## Known limits and validation
+Allow Local Network for LAN receivers, Camera for QR scanning if supported, and iOS paste access only when deliberately pasting. Enter and verify the complete receiver SSH host public key through a trusted channel. Secrets use This Device Only Keychain; keep the app foreground for sending.
 
-Simulator and unsigned device-target compilation passed. Native SSH password authentication, pinned-host verification, forwarding, text requests and changed-key rejection passed against an isolated recording fixture. Simulator Keychain persistence and rejected-settings isolation tests passed. Physical signing and targeted UI checks passed. Core physical exact-destination interoperability passed on 7 December 2026; broader accessibility and lifecycle acceptance remain open. Password authentication and validated QR import are implemented; SSH key authentication is not implemented. A compatible receiver must support `persistent_arming_v2`, `remote_arm`, `transfer_stats_v1` and `corrected_key`. See [TEST_REPORT.md](TEST_REPORT.md). The signed IPA is a registered-device development build, distributed alongside the coordinated 2.3.1 release.
+## Choose your two branches
 
-## Documentation
+| OS | Sender | Receiver |
+|---|---|---|
+| Linux | [sender-linux](https://github.com/indipranisha/GhostKeys/tree/sender-linux) | [receiver-linux](https://github.com/indipranisha/GhostKeys/tree/receiver-linux) |
+| Windows | [sender-windows](https://github.com/indipranisha/GhostKeys/tree/sender-windows) | [receiver-windows](https://github.com/indipranisha/GhostKeys/tree/receiver-windows) |
+| macOS | [sender-macos](https://github.com/indipranisha/GhostKeys/tree/sender-macos) | [receiver-macos](https://github.com/indipranisha/GhostKeys/tree/receiver-macos) |
+| Android | [sender-android](https://github.com/indipranisha/GhostKeys/tree/sender-android) | [receiver-android](https://github.com/indipranisha/GhostKeys/tree/receiver-android) |
+| iOS | [sender-ios](https://github.com/indipranisha/GhostKeys/tree/sender-ios) | [receiver-ios](https://github.com/indipranisha/GhostKeys/tree/receiver-ios) |
 
-[All guides](DOCUMENTATION.md) · [Install](HOW_TO_INSTALL.md) · [Use](HOW_TO_USE.md) · [Known issues](KNOWN_ISSUES.md)
 
-Created with ❤️ by [Prateek Dubey](http://prateekdubey.in).
+## Updates and validation
 
-[Install the simulator test build or build for an iPhone](TEST_BUILD_INSTALL.md).
+About reports public update availability and links to the repository. Desktop updates preserve source edits; Android verifies signed APK updates; iOS requires a valid Apple-signed installation. [2.4.0 changes and distribution limits](RELEASE_2.4.0.md) · [Tests and coverage](TEST_REPORT.md) · [UI standard](UI_DESIGN_STANDARD.md).
 
-[Installed Sender/Receiver application names](APP_NAMING.md).
+iOS packages are development-signed for registered test hardware and expire; see [SIGNED_INSTALL](SIGNED_INSTALL.md). Previous core physical testing is distinct from fresh 2.4.0 UI validation.
 
-## Humanised batching across platforms
-
-Character/Batch mode, 2–64 character jobs, receiver-side timing and retained read-only Humanise settings are described in [BATCH_PROTOCOL.md](BATCH_PROTOCOL.md). Update both endpoints to negotiate `humanised_batch_v2`; older Character connections remain supported. [Physical iOS validation results](IOS_HARDWARE_TESTING.md).
-
-Build evidence and limitations: [BATCH_BUILD_REPORT.md](BATCH_BUILD_REPORT.md).
-
-[Release 2.3.1: installation, changes and validation limits](RELEASE_2.3.1.md).
-
-## Latest iOS test publication
-
-[Download the current iOS test build](DOWNLOADS.md) · [Verified physical tests and remaining coverage limits](IOS_HARDWARE_TESTING.md). The coordinated 2.3.1 release includes restricted development-signed iOS test packages.
-
-[Signed test iPhone package and installation](SIGNED_INSTALL.md) — registered-device-only Personal Team provisioning, expires 14 December 2026 at approximately 01:58 IST.
-
-Latest local validation: Character and Batch/Humanise text matched exactly on the physical iPhone in both directions. See [current hardware results](IOS_HARDWARE_TESTING.md) and [the detailed test report](TEST_REPORT.md). Temporary test trust and services were removed after validation.
-
-[Patch 2.3.1: fixes, installation and validation scope](RELEASE_2.3.1.md).
+Created with ❤️ by [Prateek Dubey](http://prateekdubey.in) · [LinkedIn](https://www.linkedin.com/in/progressiveprateek/). Preserve attribution in [NOTICE](NOTICE); licensing details are in [LICENSE](LICENSE).

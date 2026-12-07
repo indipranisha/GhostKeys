@@ -116,6 +116,7 @@ private struct SenderTextEditor: UIViewRepresentable {
 }
 
 struct SenderView: View {
+    @StateObject private var updates = GhostKeysUpdateState()
     @EnvironmentObject private var model: SenderModel
     @StateObject private var editor = SenderEditorState()
     @State private var showSettings = false
@@ -149,7 +150,7 @@ struct SenderView: View {
                         Divider()
                         SenderTextEditor(text: $model.text, state: editor, sending: model.sending, acknowledged: model.sentCharacters)
                             .frame(height: 180)
-                        Text("\(counts.words) words · \(model.text.count) characters · \(counts.spaces) spaces · \(counts.sentences) sentences")
+                        Text("\(counts.words) words · \(counts.characters) characters · \(counts.spaces) spaces · \(counts.sentences) sentences")
                             .font(.caption2).foregroundStyle(.secondary)
                             .frame(maxWidth: .infinity, alignment: .trailing).padding(.horizontal, 10).padding(.bottom, 8)
                             .accessibilityIdentifier("text-counts")
@@ -160,7 +161,7 @@ struct SenderView: View {
                     if model.sending {
                         ProgressView(value: Double(min(model.sentCharacters, model.text.count)), total: Double(max(1, model.text.count)))
                             .tint(brand).accessibilityLabel("Typing progress")
-                        Text("Sent \(model.sentCharacters) of \(model.text.count) characters").font(.caption).foregroundStyle(brand)
+                        Text("Sent \(model.text.prefix(model.sentCharacters).unicodeScalars.count) of \(counts.characters) characters").font(.caption).foregroundStyle(brand)
                     }
                     HStack(spacing: 8) {
                         Button { editor.view?.resignFirstResponder(); model.paused ? model.pauseOrResume() : model.send() } label: { Label("Start / Resume", systemImage: "play.fill") }
@@ -185,12 +186,12 @@ struct SenderView: View {
             }
         }
         .sheet(isPresented: $showSettings) { SettingsView().environmentObject(model) }
-        .sheet(isPresented: $showAbout) { AboutView() }
+        .sheet(isPresented: $showAbout) { AboutView().environmentObject(updates) }
         .alert("End session?", isPresented: $showEndSession) {
             Button("End session", role: .destructive) { editor.view?.resignFirstResponder(); model.disconnect() }
             Button("Cancel", role: .cancel) { }
         } message: { Text("Stop typing and disconnect from the receiver. To close GhostKeys, use the iOS app switcher.") }
-        .onAppear { counts = TextCounts(model.text) }
+        .onAppear { counts = TextCounts(model.text); updates.check() }
         .onChange(of: model.sending) { running in
             if running { transferStarted = Date(); transferElapsed = 0; transferredText = ""; transferSource = model.text }
             else if let transferStarted { transferElapsed = Date().timeIntervalSince(transferStarted) }
@@ -206,7 +207,7 @@ struct SenderView: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text("GhostKeys").font(.title3.bold()).foregroundStyle(Color.primary)
-                Text("Sender | v2.3.1").font(.caption).foregroundStyle(.secondary)
+                Text("Sender | v\(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—")").font(.caption).foregroundStyle(.secondary)
             }
             Spacer(minLength: 0)
             headerAction("Settings", icon: "gearshape.fill", color: Color(red: 0.53, green: 0.58, blue: 0.60)) { showSettings = true }
@@ -215,7 +216,7 @@ struct SenderView: View {
         }
     }
     private func headerAction(_ label: String, icon: String, color: Color, action: @escaping () -> Void) -> some View {
-        Button { editor.view?.resignFirstResponder(); action() } label: { Image(systemName: icon).font(.system(size: 23, weight: .medium)).frame(width: 44, height: 44) }
+        Button { editor.view?.resignFirstResponder(); action() } label: { ZStack(alignment: .topTrailing) { Image(systemName: icon).font(.system(size: 23, weight: .medium)).frame(width: 44, height: 44); if label == "About" && updates.available != nil { Circle().fill(Color.green).frame(width: 7, height: 7) } } }
             .foregroundStyle(color).accessibilityLabel(label).help(label)
     }
     private var editingToolbar: some View {
@@ -286,9 +287,9 @@ struct SenderView: View {
                 let seconds = model.sending ? context.date.timeIntervalSince(transferStarted ?? context.date) : transferElapsed
                 let divisor = max(1, seconds)
                 let words = acknowledged.split(whereSeparator: \.isWhitespace).count
-                Text("Transferred: \(words) words · \(acknowledged.count) characters · \(acknowledged.utf8.count) bytes")
-                Text(String(format: "%.0f B/s · %.1f char/s · %.1f words/s", Double(acknowledged.utf8.count)/divisor, Double(acknowledged.count)/divisor, Double(words)/divisor))
-                Text(String(format: "%.0f char/min · %.0f words/min", Double(acknowledged.count)*60/divisor, Double(words)*60/divisor))
+                Text("Transferred: \(words) words · \(acknowledged.unicodeScalars.count) characters · \(acknowledged.utf8.count) bytes")
+                Text(String(format: "%.0f B/s · %.1f char/s · %.1f words/s", Double(acknowledged.utf8.count)/divisor, Double(acknowledged.unicodeScalars.count)/divisor, Double(words)/divisor))
+                Text(String(format: "%.0f char/min · %.0f words/min", Double(acknowledged.unicodeScalars.count)*60/divisor, Double(words)*60/divisor))
             }
         }.font(.caption).foregroundStyle(.secondary)
     }
@@ -334,14 +335,13 @@ private struct TextCounts {
     let words: Int
     let spaces: Int
     let sentences: Int
+    let characters: Int
     init(_ text: String) {
         words = text.split(whereSeparator: \.isWhitespace).count
         spaces = text.filter { $0 == " " }.count
-        let tokenizer = NLTokenizer(unit: .sentence)
-        tokenizer.string = text
-        var count = 0
-        tokenizer.enumerateTokens(in: text.startIndex..<text.endIndex) { _, _ in count += 1; return true }
-        sentences = count
+        characters = text.unicodeScalars.count
+        let expression = try? NSRegularExpression(pattern: "[.!?。！？]+(?=\\s|$)")
+        sentences = expression?.numberOfMatches(in: text, range: NSRange(text.startIndex..., in: text)) ?? 0
     }
 }
 
@@ -466,24 +466,92 @@ private func senderIPv4() -> String {
 }
 
 private struct AboutView: View {
+    var body: some View { GhostKeysAboutSheet(role: "Sender") }
+}
+
+private struct GhostKeysAboutSheet: View {
+    @EnvironmentObject private var updates: GhostKeysUpdateState
+    @Environment(\.openURL) private var openURL
     @Environment(\.dismiss) private var dismiss
+    let role: String
+    private var version: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—" }
     var body: some View {
         NavigationStack {
-            VStack(spacing: 16) {
-                Image(uiImage: UIImage(contentsOfFile: Bundle.main.path(forResource: "ghostkeys-logo", ofType: "png") ?? "") ?? UIImage())
-                    .resizable().scaledToFit().frame(width: 120, height: 120)
-                    .shadow(color: .black.opacity(0.10), radius: 5, x: 0, y: 3)
-                Text("GhostKeys").font(.title.bold())
-                Text("Sent text remotely. Effortlessly!")
-                Text("Version 2.3.1 development candidate").font(.caption).foregroundStyle(.secondary)
-                Link("Open repository", destination: URL(string: "https://github.com/indipranisha/GhostKeys")!)
-                Link("Check updates", destination: URL(string: "https://github.com/indipranisha/GhostKeys/releases")!)
-                HStack { Text("Created with ❤️ by"); Link("Prateek Dubey", destination: URL(string: "http://prateekdubey.in")!) }
-                Link("Developer on LinkedIn", destination: URL(string: "https://www.linkedin.com/in/progressiveprateek/")!)
-                Spacer()
-            }.padding(24).frame(maxWidth: .infinity).background(canvas)
-                .navigationTitle("About")
-                .toolbar { ToolbarItem(placement: .topBarTrailing) { Button { dismiss() } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(.red) }.accessibilityLabel("Close") } }
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    HStack(spacing: 12) {
+                        GhostKeysMark().frame(width: 64, height: 64)
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text("GhostKeys").font(.title3.bold())
+                            Text("\(role) | v\(version)").font(.caption).foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        Button { dismiss() } label: { Image(systemName: "xmark").font(.headline).frame(width: 44, height: 44) }
+                            .foregroundStyle(.red).accessibilityLabel("Close About")
+                    }
+                    Text("GhostKeys - Sent text remotely. Effortlessly!").font(.subheadline)
+                    HStack(spacing: 3) { Text("Created with ❤️ by"); Link("Prateek Dubey", destination: URL(string: "http://prateekdubey.in")!) }.font(.footnote)
+                    Link("Developer on LinkedIn", destination: URL(string: "https://www.linkedin.com/in/progressiveprateek/")!).font(.footnote)
+                    HStack {
+                        Link(destination: URL(string: "https://github.com/indipranisha/GhostKeys")!) { Label("Repository", systemImage: "arrow.up.right.square") }
+                        Button { if updates.available != nil { openURL(URL(string: "https://github.com/indipranisha/GhostKeys/releases/latest")!) } else { updates.check(force: true) } } label: { Label(updates.available == nil ? "Check updates" : "Update", systemImage: "arrow.triangle.2.circlepath") }.disabled(updates.checking)
+                    }.font(.footnote).buttonStyle(.bordered).controlSize(.small)
+                    Text(updates.message).font(.caption).foregroundStyle(.secondary)
+                    Text("iOS updates require an Apple-signed installation. Development builds expire when their provisioning profile expires.").font(.caption).foregroundStyle(.secondary)
+                }.padding(20)
+            }.background(Color(uiColor: .systemGroupedBackground))
+                .toolbar(.hidden, for: .navigationBar)
+        }.tint(Color(red: 8/255, green: 126/255, blue: 116/255))
+    }
+}
+private struct GhostKeysMark: View {
+    private var image: UIImage {
+        UIImage(named: "GhostKeysLogo") ?? UIImage(contentsOfFile: Bundle.main.path(forResource: "ghostkeys-logo", ofType: "png") ?? "") ?? UIImage()
+    }
+    var body: some View {
+        Image(uiImage: image).resizable().scaledToFit()
+            .shadow(color: .black.opacity(0.10), radius: 5, x: 0, y: 3).accessibilityHidden(true)
+    }
+}
+
+final class GhostKeysUpdateState: ObservableObject {
+    @Published var available: String?
+    @Published var message = "Updates are checked through public GitHub."
+    @Published var checking = false
+    private var lastCheck = Date.distantPast
+    static func newerRelease(_ data: Data, current: String) -> String? {
+        func parts(_ value: String) -> [Int]? {
+            let clean = value.hasPrefix("v") ? String(value.dropFirst()) : value
+            let values = clean.split(separator: ".", omittingEmptySubsequences: false)
+            guard values.count == 3, values.allSatisfy({ !$0.isEmpty && $0.utf8.allSatisfy { (48...57).contains($0) } }) else { return nil }
+            let numbers = values.compactMap { Int($0) }
+            return numbers.count == 3 ? numbers : nil
         }
+        guard data.count <= 262144, let item = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              item["draft"] as? Bool == false, item["prerelease"] as? Bool == false,
+              let tag = item["tag_name"] as? String, let remote = parts(tag), let local = parts(current),
+              local.lexicographicallyPrecedes(remote) else { return nil }
+        return tag.hasPrefix("v") ? String(tag.dropFirst()) : tag
+    }
+    func check(force: Bool = false) {
+        guard !checking, force || Date().timeIntervalSince(lastCheck) >= 900 else { return }
+        checking = true; lastCheck = Date(); message = "Checking for updates…"
+        let config = URLSessionConfiguration.ephemeral
+        config.timeoutIntervalForRequest = 10; config.httpCookieStorage = nil; config.urlCache = nil
+        let session = URLSession(configuration: config)
+        var request = URLRequest(url: URL(string: "https://api.github.com/repos/indipranisha/GhostKeys/releases/latest")!)
+        request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
+        session.dataTask(with: request) { [weak self] data, response, error in
+            DispatchQueue.main.async {
+                guard let self else { return }
+                self.checking = false
+                if error == nil, (response as? HTTPURLResponse)?.statusCode == 200, let data, data.count <= 262144 {
+                    let current = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.0.0"
+                    self.available = Self.newerRelease(data, current: current)
+                    self.message = self.available.map { "Version \($0) is available." } ?? "Up to date."
+                } else { self.message = "Could not check updates. Try again when Internet access is available." }
+                session.finishTasksAndInvalidate()
+            }
+        }.resume()
     }
 }

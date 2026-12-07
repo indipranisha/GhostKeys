@@ -74,3 +74,9 @@ The 2.3.0 physical Character/Batch/Humanise, exact-destination, pause/resume and
 All seven Sender simulator tests passed on the local Apple Silicon Mac after the 2.3.1 version update. GitHub’s arm64 runner job could not acquire a host because of reported capacity constraints; the same workflow now uses the macOS 26 Intel runner already available to Receiver CI. This changes CI infrastructure only, not the shipped application. Final CI evidence is attached to the release.
 
 The first Intel CI run built the app and passed credential/QR tests, but its cold simulator startup plus build exceeded the 20-minute step budget as editor tests began. CI now boots the simulator concurrently with build-for-testing, then runs the complete suite using test-without-building, with a 35-minute limit and separate boot/build/test diagnostics. No test is disabled and no runtime code changes.
+
+## 2.4.0 standardization validation
+
+Signed Release and simulator builds passed locally. Sender simulator suite: eight tests, including stable-release discovery. Receiver Swift protocol/local arming, relay-probe validation and seven Python relay tests passed. The Receiver simulator home screen was visually inspected. New 2.4.0 UI/local controls have not been physically exercised on every iOS target; prior physical 2.3.0 core transport evidence is historical.
+
+Current README/installation/index links, role manifests, version metadata and shell/Python syntax were checked. Source-only secret scanning passed. Final CI, source commits and package digests are attached to the 2.4.0 release. No general public iOS installation or signed/notarized offline desktop package is claimed. Full battery/performance/accessibility and fresh all-platform hardware matrices were not run for this UI/documentation pass.

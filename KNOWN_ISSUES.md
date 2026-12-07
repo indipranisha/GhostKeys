@@ -1,13 +1,34 @@
-# iOS sender known issues
+# Known issues and troubleshooting
 
-- Physical iPhone installation and complete physical receiver interoperability remain unverified. Device distribution needs Apple signing/provisioning.
-- The simulator app has test-only Keychain entitlements; device builds use the normal signing team. Failed secret saves now show an error.
-- Current authentication is password-based; private-key and keyboard-interactive authentication are not implemented in this candidate. Do not weaken a server policy to accommodate the test app.
-- The trusted host public key must be a supported Ed25519/ECDSA key verified through a trusted source. Changed keys are rejected.
-- This build provides Network sending, not Bluetooth HID sending.
-- Test packages are installed manually; the About update link opens GitHub rather than silently replacing an iOS app.
-- High-WPM throughput, long-duration battery, extensive font/device matrices and physical lifecycle behaviour are not certified.
+## Connection and authentication
 
-[Installation](TEST_BUILD_INSTALL.md) · [Test evidence](TEST_REPORT.md).
+- A reachable IP is required. Use the same trusted LAN; hotspots/guest Wi-Fi/VPN local-network blocking or AP isolation can block peers. A successful ping does not prove the SSH port is open.
+- Set the SSH port to the actual server: desktop commonly 22, built-in Android commonly 8022. Receiver Port is a different loopback service, usually 8765. Keep the receiver running and verify local TCP forwarding is permitted.
+- “Connection refused” means check the server/listener and port; a timeout/no-route error means check reachability and firewall. “Administratively prohibited” means inspect SSH forwarding policy and destination restrictions. Do not enable unrestricted forwarding to fix it.
+- Verify SSH host keys through a trusted channel. Never disable host-key verification to bypass a changed-key warning. A receiver token is independent of an SSH password. Never publish either.
+- After ambiguous acknowledgement, inspect the target before reconnecting. Stop and reconnect do not automatically replay uncertain text.
 
-Current release-gate status and physical testing evidence: [iOS publication report](IOS_PUBLICATION_2.3.0.md). Camera QR decoding and final Sender exact-destination acceptance are pending.
+## QR and credentials
+
+- QR v1 is IPv4-only. Desktop Receivers refresh discovery and allow an optional QR pairing IPv4 override; choose the reachable LAN IPv4 rather than `—`, loopback or an IPv6 address.
+- QR holds username/IP/token only. Enter SSH password and the correct ports yourself. Manual settings entry is always supported.
+- Android Sender: when host/port/username changes, explicitly re-enter the password or select/import credentials for that exact destination. Retyping the same password is accepted. Save applies the draft; Cancel preserves active settings.
+
+## Desktop updates and installation
+
+- Current updates preserve edited files, untracked files and local commits by installing an isolated official snapshot. An older installed updater may need the fresh role installer once before it can update itself. Keep source folders and private credential storage.
+- Linux/macOS click installers create a fresh source cache. Windows click installers also avoid modifying an old cache. Do not run desktop GUIs as root/administrator to solve ordinary input permissions.
+- Desktop setup archives and bootstrap scripts download dependencies. macOS PKGs are unsigned online setup packages. No notarized macOS application, signed Windows EXE/MSI or offline desktop bundle is claimed.
+- If tray support is unavailable, minimize falls back to the window/taskbar; use the installed launcher to restore the single app instance. A Linux tray needs a compatible desktop/AppIndicator provider.
+
+## Input behavior and validation limits
+
+Host keyboard layout, autocorrect, smart punctuation and application formatting can transform text. Test repeated spaces/newlines in a plain editor. Secure desktops/login fields, firmware/UEFI and applications forbidding synthetic/custom keyboard input are outside the supported target surface. No USB HID mode is provided.
+
+The previous 2.3.1 CI/build evidence remains historical. The 2.4.0 validation report identifies freshly executed checks and reusable transport evidence. New UI and local controls do not imply fresh physical acceptance on every OS/device. [Test evidence](TEST_REPORT.md) · [feature matrix](FEATURE_MATRIX.md).
+
+## iOS Sender
+
+Allow Local Network for LAN receivers, Camera for QR scanning if supported, and iOS paste access only when deliberately pasting. Enter and verify the complete receiver SSH host public key through a trusted channel. Secrets use This Device Only Keychain; keep the app foreground for sending.
+
+iOS development profiles expire. Both iOS core transport paths passed physical 2.3.0 testing; the new 2.4.0 UI/local controls still require fresh physical coverage. Do not describe the new UI as fully hardware-certified.
