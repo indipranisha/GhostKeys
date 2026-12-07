@@ -1,19 +1,10 @@
-# GhostKeys 2.3.1 — sender-macos
+# Download GhostKeys macOS Sender
 
-[Download installer/test package](https://github.com/indipranisha/GhostKeys/releases/tag/v2.3.1)
+Version **2.4.0** · [release and checksums](https://github.com/indipranisha/GhostKeys/releases/tag/v2.4.0)
 
-Extract the matching setup ZIP, then double-click **Install GhostKeys Sender.command**. If macOS blocks it, use Finder → Open and review the warning. The online setup is unsigned; Python 3.11+ with Tk and Git are required. Homebrew can supply Python/Tk.
+- [GhostKeys-2.4.0-sender-macos-setup.zip](https://github.com/indipranisha/GhostKeys/releases/download/v2.4.0/GhostKeys-2.4.0-sender-macos-setup.zip)
+- [GhostKeys-2.4.0-sender-macos-online-setup.pkg](https://github.com/indipranisha/GhostKeys/releases/download/v2.4.0/GhostKeys-2.4.0-sender-macos-online-setup.pkg)
 
-Public downloads require no GitHub token. Desktop setup downloads dependencies from the Internet; it is not an offline or vendor-signed binary. Configuration and credential storage remain on your device.
+Choose **this role** for this machine and the opposite role on your other machine. Desktop installers are online/source packages; Android APKs are signed updates; iOS IPAs are registered-device development builds with expiry, not general-public App Store packages. Verify `SHA256SUMS.txt` before installation.
 
-## Terminal/source installation
-
-```sh
-git clone --branch sender-macos --single-branch https://github.com/indipranisha/GhostKeys.git
-```
-
-Follow [installation instructions](HOW_TO_INSTALL.md), [usage](HOW_TO_USE.md) and [known issues](KNOWN_ISSUES.md). Only the ten sender/receiver platform branches are maintained. Earlier branch heads are preserved as archive tags.
-
-## Native online setup package
-
-Alternatively download the unsigned `online-setup.pkg` for this role from the same release. Installing it adds **GhostKeys Sender Setup** or **GhostKeys Receiver Setup** to Applications. Open that setup app to download dependencies and install the normal GhostKeys application in your user account. The package requires administrator approval; it does not bypass Gatekeeper or grant Accessibility/SSH permissions. It is an online bootstrap, not a self-contained app. Build it locally with `python3 build_online_setup.py output.pkg`.
+[How to install and grant permissions](HOW_TO_INSTALL.md) · [Use](HOW_TO_USE.md) · [Known issues](KNOWN_ISSUES.md) · [All platforms](FEATURE_MATRIX.md).

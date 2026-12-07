@@ -1,15 +1,29 @@
-# macOS sender installation
+# Install GhostKeys Sender on macOS
 
-1. Install Homebrew (optional), Git, and Python 3.11+ with Tk. The installer uses Homebrew Python/Tk if the selected Python lacks Tk. Internet access is needed for the first dependency installation.
-2. Clone the public `sender-macos` role branch and run `./install.sh` as your ordinary user. Keep the checkout for future in-app updates.
-3. Double-click **GhostKeys Sender** in Applications or on the Desktop. If macOS asks for approval to open a downloaded app, use Finder's Open action. The sender needs network access, not Accessibility permission.
-4. On the destination computer, install the appropriate GhostKeys receiver, enable its SSH service and required input permissions, and launch it in the unlocked desktop session.
-5. Configure the receiver IPv4 address, SSH port, SSH username, password or key, receiver token and ports in sender Settings. Confirm the first SSH host fingerprint using a separate trusted channel.
+Version **2.4.0** · branch `sender-macos` · [release downloads](https://github.com/indipranisha/GhostKeys/releases/tag/v2.4.0)
 
-The installer uses `~/.local/share/ghostkeys-sender` and creates `~/.local/bin/ghostkeys-sender`. Keychain stores credentials only when requested. `~/.config/ssh-hid-keyboard/sender.json` contains nonsecret settings; never share the receiver token or password publicly.
+## Requirements
 
-If a connection fails, verify IP reachability, SSH Remote Login, port and TCP forwarding. If GhostKeys reports a token or protocol mismatch, update the receiver and re-copy its token. If the launcher shows an old version, fully quit all sender instances and reopen it. To repair the installation, rerun `./install.sh` from the original checkout; do not delete the Keychain entries or settings unless you intend to reset them.
+macOS with Git and Python 3.11+ including Tk/venv. The installer can use an existing Homebrew Python/Tk; install Homebrew or a Python/Tk distribution if missing. Internet access is required for desktop dependencies. Run as your ordinary desktop user.
 
-## Humanised batch upgrade
+## Click installation
 
-Update the role-specific sender and receiver from their respective branches and restart/reconnect both. Choose Batch in typing preferences, then set 2–64 characters. Configure Humanise in Character mode before switching to Batch; the values remain active. See [protocol and usage](BATCH_PROTOCOL.md) and [iOS hardware status](IOS_HARDWARE_TESTING.md).
+Download `GhostKeys-2.4.0-sender-macos-online-setup.pkg` from the [release](https://github.com/indipranisha/GhostKeys/releases/tag/v2.4.0), verify its checksum and open it. Open **GhostKeys Sender Setup** in Applications to run the online installer. Alternatively extract the `sender-macos` setup ZIP and open **Install GhostKeys Sender.command**. These online setup packages are unsigned; review macOS’s approval prompt for this known download. Do not disable Gatekeeper globally.
+
+## Terminal installation
+
+```sh
+git clone --branch sender-macos --single-branch --depth 1 https://github.com/indipranisha/GhostKeys.git ghostkeys-sender-macos
+cd ghostkeys-sender-macos
+./install.sh
+```
+
+Open **GhostKeys Sender** in Applications or its Desktop alias. If `/Applications` is not writable, the installer uses your Applications folder. Keep the installed Python/source paths stable for updates and permission identity.
+
+## Permissions and first run
+
+Allow ordinary network access. Sender does not need Accessibility input permission. Verify the remote SSH host key before entering/using destination credentials; remembered secrets use Keychain.
+
+## Upgrade and recovery
+
+Back up settings and verify checksums before installing. In-place official updates preserve application identity and credentials. Do not uninstall to fix ordinary network errors. Public GitHub downloads require no token. Keep SSH/private signing keys outside the repository. If an old desktop updater refuses local edits, run the fresh role click installer once; it uses a new source cache and preserves your edited checkout. See [known issues](KNOWN_ISSUES.md).

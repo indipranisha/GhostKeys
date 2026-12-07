@@ -77,7 +77,7 @@ def run(app_dir, report):
 def install_snapshot(source,app,report):
     report('Validating downloaded files…')
     names=git(source,'ls-files').splitlines()
-    runtime=[name for name in names if '/' not in name and (name in ('RELEASE_2.3.1.md','RELEASE_2.3.0.md','BATCH_PROTOCOL.md','BATCH_BUILD_REPORT.md','IOS_HARDWARE_TESTING.md','README.md','CHANGELOG.md','VERSION','THIRD_PARTY_NOTICES.md','ICON_SOURCES.json','app-icon.png','app-icon.ico','app-icon.icns','ghostkeys-logo.png','ghostkeys-logo.svg','BRAND.md','TEST_REPORT.md','INSTALLATION.md') or name.startswith('requirements-') or (name.endswith('.py') and not name.startswith(('test_','setup'))))]
+    runtime=[name for name in names if '/' not in name and (name.endswith('.md') or name in ('RELEASE_2.4.0.md','RELEASE_2.3.1.md','RELEASE_2.3.0.md','BATCH_PROTOCOL.md','BATCH_BUILD_REPORT.md','IOS_HARDWARE_TESTING.md','README.md','CHANGELOG.md','VERSION','THIRD_PARTY_NOTICES.md','ICON_SOURCES.json','app-icon.png','app-icon.ico','app-icon.icns','ghostkeys-logo.png','ghostkeys-logo.svg','BRAND.md','TEST_REPORT.md','INSTALLATION.md') or name.startswith('requirements-') or (name.endswith('.py') and not name.startswith(('test_','setup'))))]
     required=['VERSION','updater.py','desktop.py','requirements-app.txt',('mac_sender.py' if BRANCH=='sender-macos' else 'linux_sender.py') if BRANCH.startswith('sender') else 'receiver.py']
     if any(name not in runtime for name in required): raise UpdateError('Downloaded branch is missing required application files. Installation unchanged.')
     for name in runtime:

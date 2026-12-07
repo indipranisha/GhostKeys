@@ -24,6 +24,16 @@ class ClipboardTests(unittest.TestCase):
         clipboard(widget,'undo');self.assertEqual(widget.get('1.0','end-1c'),'')
         self.assertTrue(widget.bind('<Control-v>'));self.assertTrue(widget.bind('<Button-3>'))
         widget.destroy()
+    def test_redo_restores_an_undone_edit_and_disabled_editor_blocks_it(self):
+        widget=tk.Text(self.root,undo=True);bind_clipboard(widget)
+        widget.insert('1.0','first');widget.edit_separator();widget.insert('end',' second')
+        clipboard(widget,'undo');self.assertEqual(widget.get('1.0','end-1c'),'first')
+        widget.configure(state='disabled');clipboard(widget,'redo')
+        self.assertEqual(widget.get('1.0','end-1c'),'first')
+        widget.configure(state='normal');clipboard(widget,'redo')
+        self.assertEqual(widget.get('1.0','end-1c'),'first second')
+        self.assertTrue(widget.bind('<Control-y>'));widget.destroy()
+
     def test_entry_selected_text_and_readonly(self):
         widget=ttk.Entry(self.root);bind_clipboard(widget);widget.insert(0,'left-token-right')
         widget.selection_range(5,10);clipboard(widget,'copy');self.assertEqual(self.root.clipboard_get(),'token')

@@ -1,56 +1,40 @@
 <p align="center"><img src="ghostkeys-logo.svg" width="96" height="96" alt="GhostKeys logo"></p>
 
-**[Download and install GhostKeys](DOWNLOADS.md)**
-
 # GhostKeys — macOS Sender
 
-**Version 2.3.1.** This branch contains only the sender-macos installation role.
+**GhostKeys - Sent text remotely. Effortlessly!**
 
-GhostKeys sends pasted text over an authenticated SSH tunnel to a GhostKeys receiver. It preserves spaces and line breaks, offers 1–800 WPM pacing, countdown, fixed or random character pauses, optional corrected typing mistakes, live text highlighting, and acknowledged transfer counts. The Network and Receiver ovals control connection and arming. The receiver must be running and accessible through an SSH server; this sender does not create a USB or Bluetooth keyboard.
+Version **2.4.0** · public open source · Apache 2.0 · role branch `sender-macos`
 
-## Install on a Mac
+[Download / install](DOWNLOADS.md) · [Permissions](HOW_TO_INSTALL.md#permissions-and-first-run) · [How to use](HOW_TO_USE.md) · [Known issues](KNOWN_ISSUES.md) · [Documentation index](DOCUMENTATION.md) · [Wiki](https://github.com/indipranisha/GhostKeys/wiki)
 
-Install Git and Python 3.11+ with Tk, then run:
+This branch contains the **macOS Sender**. Install a Sender on the machine holding your pasted text and a Receiver on the destination. Network mode sends authenticated commands inside SSH; receivers apply text as keyboard operations in a supported focused field. Android additionally supports Bluetooth HID sending where its hardware/profile permits it. A normal laptop USB cable does not provide USB keyboard/device mode.
 
-```sh
-git clone --branch sender-macos https://github.com/indipranisha/GhostKeys.git GhostKeys-macOS-Sender
-cd GhostKeys-macOS-Sender
-./install.sh
-```
+## What is standardized
 
-The installer can install Homebrew Python/Tk when Homebrew is already available. It creates a separate sender environment at `~/.local/share/ghostkeys-sender` and a **GhostKeys Sender** launcher in Applications and on the Desktop. It does not replace an installed Mac receiver. Open the launcher by double-clicking it. No macOS Accessibility permission is needed on the sender; the receiver needs its platform's text-input permission.
+Character/Batch typing (2–64), 1–800 WPM, millisecond timing, Humanise pauses/corrected mistakes, Start/Resume/Pause/Stop, seven editing actions, live counts, acknowledgement-based status/metrics and GhostKeys branding. [The feature matrix](FEATURE_MATRIX.md) lists intentional platform differences; native UI and OS security rules take precedence over identical pixels.
 
-## Connect and send
+## Install and start
 
-1. On the receiver, start GhostKeys and enable the SSH service for its machine. Note its IPv4 address, SSH username, token and receiver port.
-2. Open sender Settings. Enter the receiver IPv4 address, SSH port, username, password or private-key path, token, local port and receiver port. Password and token are saved in the macOS Keychain only when **Remember** is selected. Check the SSH host fingerprint before accepting it.
-3. Click the Network oval to connect, then the Receiver oval to arm. Focus an ordinary text editor on the receiver. Paste text in the sender, set timing and Humanise preferences, and Start.
-4. Pause/Resume retains the current text position. Stop ends the session. Click the ovals again to disarm or disconnect.
+[Follow the macOS Sender installation guide](HOW_TO_INSTALL.md) for click and terminal/source options, dependencies and permissions. Download only the matching role package. Desktop online setup installs dependencies; Android bundles its runtime libraries; iOS installation requires Apple signing and the keyboard receiver’s HTTPS relay. Keep your token and passwords private. **No GitHub access token is needed.**
 
-The receiver remains armed until manually disarmed or quit. Disconnecting does not guarantee that uncertain keystrokes were delivered; inspect the last acknowledged highlight before restarting. A receiver must be in an unlocked graphical session. Firmware, UEFI, secure login screens and sleeping receivers are outside the SSH receiver's reach.
+Allow ordinary network access. Sender does not need Accessibility input permission. Verify the remote SSH host key before entering/using destination credentials; remembered secrets use Keychain.
 
-## Updates and limitations
+## Choose your two branches
 
-About displays the repository and checks for newer stable tags for the `sender-macos` role. A local candidate is not replaced by an older published version. Update checks require Internet access, Git and the original checkout. Automatic checks do not change files. Once a newer role release is published, stop playback, disconnect, use About → Check for updates, then fully quit and reopen the app. No GitHub token is needed for public read access.
+| OS | Sender | Receiver |
+|---|---|---|
+| Linux | [sender-linux](https://github.com/indipranisha/GhostKeys/tree/sender-linux) | [receiver-linux](https://github.com/indipranisha/GhostKeys/tree/receiver-linux) |
+| Windows | [sender-windows](https://github.com/indipranisha/GhostKeys/tree/sender-windows) | [receiver-windows](https://github.com/indipranisha/GhostKeys/tree/receiver-windows) |
+| macOS | [sender-macos](https://github.com/indipranisha/GhostKeys/tree/sender-macos) | [receiver-macos](https://github.com/indipranisha/GhostKeys/tree/receiver-macos) |
+| Android | [sender-android](https://github.com/indipranisha/GhostKeys/tree/sender-android) | [receiver-android](https://github.com/indipranisha/GhostKeys/tree/receiver-android) |
+| iOS | [sender-ios](https://github.com/indipranisha/GhostKeys/tree/sender-ios) | [receiver-ios](https://github.com/indipranisha/GhostKeys/tree/receiver-ios) |
 
-SSH must reach the receiver computer; phone hotspots may isolate clients. If forwarding fails, check that the GhostKeys receiver is running, the port matches and the SSH server permits TCP forwarding. If a connected receiver quits, GhostKeys detects the lost heartbeat and clears the state. At high WPM, round-trip time and receiver input processing can lower the actual rate.
 
-See [INSTALLATION.md](INSTALLATION.md) for setup and troubleshooting, [TEST_REPORT.md](TEST_REPORT.md) for verification scope, and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for asset and dependency licenses. The project is open source under [Apache 2.0](LICENSE); preserve the developer attribution in [NOTICE](NOTICE). Created with ❤️ by [Prateek Dubey](http://prateekdubey.in).
+## Updates and validation
 
-## Documentation
+About reports public update availability and links to the repository. Desktop updates preserve source edits; Android verifies signed APK updates; iOS requires a valid Apple-signed installation. [2.4.0 changes and distribution limits](RELEASE_2.4.0.md) · [Tests and coverage](TEST_REPORT.md) · [UI standard](UI_DESIGN_STANDARD.md).
 
-[All guides](DOCUMENTATION.md) · [Install](HOW_TO_INSTALL.md) · [Use](HOW_TO_USE.md) · [Known issues](KNOWN_ISSUES.md)
+Native/hardware acceptance is limited to recorded test evidence; CI passing is not a claim of every device/desktop being physically tested.
 
-Created with ❤️ by [Prateek Dubey](http://prateekdubey.in).
-
-[Installed Sender/Receiver application names](APP_NAMING.md).
-
-## Humanised batching across platforms
-
-Character/Batch mode, 2–64 character jobs, receiver-side timing and retained read-only Humanise settings are described in [BATCH_PROTOCOL.md](BATCH_PROTOCOL.md). Update both endpoints to negotiate `humanised_batch_v2`; older Character connections remain supported. [iOS Sender and Receiver remain hardware untested](IOS_HARDWARE_TESTING.md).
-
-Build evidence and limitations: [BATCH_BUILD_REPORT.md](BATCH_BUILD_REPORT.md).
-
-[Release 2.3.1: installation, changes and validation limits](RELEASE_2.3.1.md).
-
-[Patch 2.3.1: fixes, installation and validation scope](RELEASE_2.3.1.md).
+Created with ❤️ by [Prateek Dubey](http://prateekdubey.in) · [LinkedIn](https://www.linkedin.com/in/progressiveprateek/). Preserve attribution in [NOTICE](NOTICE); licensing details are in [LICENSE](LICENSE).
