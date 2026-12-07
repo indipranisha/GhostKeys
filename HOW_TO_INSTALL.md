@@ -1,9 +1,29 @@
-# How to install
+# Install GhostKeys Receiver on Windows
 
-See [README](README.md) for this role’s platform requirements and installation commands. See [installation instructions](INSTALLATION.md). Use the matching role branch. Public source downloads require no GitHub token.
+Version **2.4.0** · branch `receiver-windows` · [release downloads](https://github.com/indipranisha/GhostKeys/releases/tag/v2.4.0)
 
-Download the matching source archive from GitHub Releases and follow the role installer instructions. Configure SSH separately and grant input permission only to the receiver.
+## Requirements
 
-## Humanised batch mode
+Windows 10/11 with a graphical session, Git, Python 3.11+ with Tcl/Tk/venv and Internet access. Administrator approval may be required to install prerequisites/SSH. Everyday GhostKeys use runs as your desktop user.
 
-Update both role branches and reconnect to negotiate receiver-paced jobs. In the sender, use the Batch tab to choose Character or Batch and 2–64 characters. Humanise remains active but read-only in Batch mode. See [BATCH_PROTOCOL.md](BATCH_PROTOCOL.md). [iOS hardware testing is outstanding](IOS_HARDWARE_TESTING.md).
+## Click installation
+
+Download `GhostKeys-2.4.0-receiver-windows-setup.zip` from the [release](https://github.com/indipranisha/GhostKeys/releases/tag/v2.4.0), verify SHA256SUMS.txt, extract it and double-click **Install GhostKeys Receiver.cmd**. The bootstrap clones a fresh source cache, preserves older edited checkouts and requests elevation for setup. It creates Desktop/Start Menu shortcuts. It is a script/source installer, not a signed EXE/MSI or offline bundle.
+
+## PowerShell installation
+
+```powershell
+git clone --branch receiver-windows --single-branch --depth 1 https://github.com/indipranisha/GhostKeys.git ghostkeys-receiver-windows
+cd ghostkeys-receiver-windows
+powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
+```
+
+The execution-policy option applies only to this installer process; leave the global policy intact. If installing as another administrator account, return to the intended desktop account for the per-user launcher and credentials. Launch **GhostKeys Receiver** from Start/Desktop.
+
+## Permissions and first run
+
+Install/enable Windows OpenSSH Server, start sshd and allow its SSH port only on the intended private network. Run Receiver in the unlocked interactive desktop. Windows secure/UAC desktops and some elevated apps reject normal-user input; do not solve this by permanently running the app elevated.
+
+## Upgrade and recovery
+
+Back up settings and verify checksums before installing. In-place official updates preserve application identity and credentials. Do not uninstall to fix ordinary network errors. Public GitHub downloads require no token. Keep SSH/private signing keys outside the repository. If an old desktop updater refuses local edits, run the fresh role click installer once; it uses a new source cache and preserves your edited checkout. See [known issues](KNOWN_ISSUES.md).

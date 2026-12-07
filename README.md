@@ -1,113 +1,40 @@
 <p align="center"><img src="ghostkeys-logo.svg" width="96" height="96" alt="GhostKeys logo"></p>
 
-**[Download and install GhostKeys](DOWNLOADS.md)**
-
 # GhostKeys — Windows Receiver
-
-Version **2.3.1 stable** · Public open-source repository · Role branch `receiver-windows`
 
 **GhostKeys - Sent text remotely. Effortlessly!**
 
-> **2.3.1 source release:** validated on native Windows runners. Download this role from the [stable desktop release](https://github.com/indipranisha/GhostKeys/releases/tag/v2.3.1), or clone its stable branch. A signed native installer is not included.
+Version **2.4.0** · public open source · Apache 2.0 · role branch `receiver-windows`
+
+[Download / install](DOWNLOADS.md) · [Permissions](HOW_TO_INSTALL.md#permissions-and-first-run) · [How to use](HOW_TO_USE.md) · [Known issues](KNOWN_ISSUES.md) · [Documentation index](DOCUMENTATION.md) · [Wiki](https://github.com/indipranisha/GhostKeys/wiki)
+
+This branch contains the **Windows Receiver**. Install a Sender on the machine holding your pasted text and a Receiver on the destination. Network mode sends authenticated commands inside SSH; receivers apply text as keyboard operations in a supported focused field. Android additionally supports Bluetooth HID sending where its hardware/profile permits it. A normal laptop USB cable does not provide USB keyboard/device mode.
+
+## What is standardized
+
+Character/Batch typing (2–64), 1–800 WPM, millisecond timing, Humanise pauses/corrected mistakes, Start/Resume/Pause/Stop, seven editing actions, live counts, acknowledgement-based status/metrics and GhostKeys branding. [The feature matrix](FEATURE_MATRIX.md) lists intentional platform differences; native UI and OS security rules take precedence over identical pixels.
+
+## Install and start
+
+[Follow the Windows Receiver installation guide](HOW_TO_INSTALL.md) for click and terminal/source options, dependencies and permissions. Download only the matching role package. Desktop online setup installs dependencies; Android bundles its runtime libraries; iOS installation requires Apple signing and the keyboard receiver’s HTTPS relay. Keep your token and passwords private. **No GitHub access token is needed.**
+
+Install/enable Windows OpenSSH Server, start sshd and allow its SSH port only on the intended private network. Run Receiver in the unlocked interactive desktop. Windows secure/UAC desktops and some elevated apps reject normal-user input; do not solve this by permanently running the app elevated.
+
+## Choose your two branches
+
+| OS | Sender | Receiver |
+|---|---|---|
+| Linux | [sender-linux](https://github.com/indipranisha/GhostKeys/tree/sender-linux) | [receiver-linux](https://github.com/indipranisha/GhostKeys/tree/receiver-linux) |
+| Windows | [sender-windows](https://github.com/indipranisha/GhostKeys/tree/sender-windows) | [receiver-windows](https://github.com/indipranisha/GhostKeys/tree/receiver-windows) |
+| macOS | [sender-macos](https://github.com/indipranisha/GhostKeys/tree/sender-macos) | [receiver-macos](https://github.com/indipranisha/GhostKeys/tree/receiver-macos) |
+| Android | [sender-android](https://github.com/indipranisha/GhostKeys/tree/sender-android) | [receiver-android](https://github.com/indipranisha/GhostKeys/tree/receiver-android) |
+| iOS | [sender-ios](https://github.com/indipranisha/GhostKeys/tree/sender-ios) | [receiver-ios](https://github.com/indipranisha/GhostKeys/tree/receiver-ios) |
 
 
-This branch contains only this installation role. Other roles: [Linux sender](https://github.com/indipranisha/GhostKeys/tree/sender-linux), [Windows sender](https://github.com/indipranisha/GhostKeys/tree/sender-windows), [Android sender](https://github.com/indipranisha/GhostKeys/tree/sender-android), [macOS receiver](https://github.com/indipranisha/GhostKeys/tree/receiver-macos), [Linux receiver](https://github.com/indipranisha/GhostKeys/tree/receiver-linux), [Windows receiver](https://github.com/indipranisha/GhostKeys/tree/receiver-windows).
+## Updates and validation
 
-## Installation
+About reports public update availability and links to the repository. Desktop updates preserve source edits; Android verifies signed APK updates; iOS requires a valid Apple-signed installation. [2.4.0 changes and distribution limits](RELEASE_2.4.0.md) · [Tests and coverage](TEST_REPORT.md) · [UI standard](UI_DESIGN_STANDARD.md).
 
-Install Git and Python 3.11+ with Tcl/Tk from their official distributions. For a click install, download this role’s ZIP from the [2.3.1 release](https://github.com/indipranisha/GhostKeys/releases/tag/v2.3.1), verify its checksum, extract it, and double-click **Install GhostKeys Receiver.cmd**. It prompts for administrator approval and keeps a Git checkout for future updates. Use the same Windows account that will run GhostKeys. Alternatively, install from PowerShell:
+Native/hardware acceptance is limited to recorded test evidence; CI passing is not a claim of every device/desktop being physically tested.
 
-```powershell
-git clone --branch receiver-windows --depth 1 https://github.com/indipranisha/GhostKeys.git ssh-hid-keyboard-receiver
-cd ssh-hid-keyboard-receiver
-powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
-```
-
-The execution-policy option applies to this installer process; do not weaken the machine policy globally. Reopen PowerShell if a prerequisite was newly installed. Double-click **GhostKeys Receiver** on the Desktop or Start Menu afterward; everyday use runs as the signed-in desktop user without an open terminal.
-
-See [INSTALLATION.md](INSTALLATION.md) for current installation steps, permissions, and click-to-install availability. Desktop prerequisites include Python 3.11+ with Tk and the role-specific system packages; the installer creates a private virtual environment and installs Python requirements.
-
-## Required permissions and first run
-
-- The receiver installer requires Administrator rights to install/start **OpenSSH Server**. Verify `Get-Service sshd` and the SSH firewall rule. Permit the chosen SSH Port only on the intended network; TCP forwarding must be allowed. Receiver Port remains loopback-only.
-- Start GhostKeys in the signed-in user’s **unlocked interactive desktop**, not as a Windows service or a background SSH session.
-- Windows can block synthetic input into applications running at a higher integrity level. Prefer running the target app normally. UAC consent, lock/login screens and secure desktops are unsupported; granting admin rights does not make those supported.
-- Receiver Settings records SSH Port but does not configure sshd or the firewall. Follow [Microsoft’s OpenSSH setup guide](https://learn.microsoft.com/en-us/windows-server/administration/openssh/openssh_install_firstuse) when changing the service port.
-
-## Use
-
-1. Launch the receiver and share its token privately.
-2. In sender Settings save the receiver IPv4 address, SSH username/credentials, token and ports. Verify the first SSH host fingerprint against the receiver.
-3. Connect, arm locally or remotely, paste text, choose Timing/Humanise and focus the receiver’s destination before the countdown finishes.
-4. Pause/Resume retains the next character and remaining delay during a healthy session. Stop ends playback; Disarm explicitly disables input. Use Disconnect/Quit when finished.
-
-Typing supports 1–800 WPM, whole-millisecond countdown/pause bounds, fixed or random 1–N character pauses and independently randomized corrected ASCII-letter mistakes. Both endpoints show live connection/arming tags, IP/port details and intended-text transfer totals. Receiver token Copy/Refresh and configurable ports are in the receiver interface. About contains the logo, developer, repository and update action.
-
-## Automatic updates and launcher
-
-Checks run asynchronously at startup and every six hours through the public GitHub repository. Failed/offline checks retry after a minute. A dot appears on About only when a newer stable version tag for this installation role is confirmed; About displays the check result. Discovery never pulls source or changes installation files. About → Check for updates performs the role’s validated Git update only after stopping/disconnecting (receiver also disarmed), preserves secrets/configuration and refreshes launchers. Fully Quit and reopen afterward.
-
-Fresh processes show only the centered transparent logo at 300px height with its aspect ratio preserved. The last 500ms of the two-second splash smoothly zooms and fades before the main window appears. There is no window border; when transparency is unavailable the animation is skipped. Restoring an existing instance skips startup animation.
-
-## Known issues and resolutions
-
-| Symptom / known limitation | Resolution |
-| --- | --- |
-| Clone/update returns 401/403 or repository not found | Verify the public repository URL, network access and Git proxy configuration. Authentication is not required for public read access. Never paste a token into an issue/log. |
-| Connection refused or SSH forwarding cannot open channel | Check the receiver computer/IP, SSH service and SSH Port. Then start the receiver app, match Receiver Port, and verify sshd permits TCP forwarding. SSH running alone does not mean GhostKeys Receiver is running. |
-| Local port already in use | Close an old manual tunnel/duplicate sender or choose a free Local Port. Do not change SSH/Receiver Port to solve a local bind conflict. |
-| Token rejected after refresh | Copy the current token privately, update sender Settings and reconnect. Token refresh intentionally disconnects the old session. |
-| Receiver is disarmed / active session already exists | Arm explicitly for readiness. Stop/disconnect an existing typing session before starting a new one. Arming persists until Disarm or Quit; disconnected and armed can legitimately appear together. |
-| Connection drops during typing | Inspect the destination and last acknowledged highlight before restarting. Uncertain keystrokes are never automatically replayed; reconnecting cannot guarantee an exact resume point after a lost acknowledgement. |
-| Tabs or control characters rejected; some characters differ | Replace tabs with explicit spaces. Test the destination font/layout/input method; receivers have OS/layout-dependent Unicode limits. Line breaks normalize to Return and spaces remain individual Space events. |
-| 800 WPM selected but typing is slower | WPM is a pacing target. SSH round-trip time, corrected-key delays and destination input processing limit actual throughput. Use a reliable low-latency LAN. |
-| Hidden window or missing tray menu | Use the tray/menu-bar **Show GhostKeys** action or reopen the Desktop/Application shortcut. If a usable tray is absent, use the taskbar/Dock fallback. |
-| No automatic update dot | Open About to see the check status. The installation must have original checkout metadata and GitHub access. Only newer stable role version tags trigger the dot; offline checks retry without blocking. |
-| Update reports wrong role, local edits, divergence or missing checkout | Preserve your changes, restore the correct original branch/path and resolve Git history manually, then retry. Do not delete your configuration/credentials. Rerun the role installer if metadata is absent. |
-| App still shows old version after updating | Fully **Quit**, including tray instances, then reopen the installed launcher. Closing a receiver window only minimizes it. |
-| Logo splash does not appear | A fresh app process is required. Restore does not replay it. On Linux a compositor/XShape is required; unsupported transparency skips the splash instead of showing a square. |
-| Text works in Notepad but not an elevated app | Use a normal target window at the same privilege level. UAC/lock/login screens remain unsupported. |
-
-A changed SSH host key is intentionally rejected. Verify the receiver’s identity independently before updating its trusted-host entry; do not disable host-key validation. This app sends OS keyboard events through SSH, not physical USB HID. USB-B/USB-C connector shape does not establish device-mode support. Firmware/UEFI, secure login desktops and typing while the receiver is asleep are unsupported.
-
-## Configuration, verification and licensing
-
-Settings retain the legacy `ssh-hid-keyboard` identifiers: `~/.config/ssh-hid-keyboard` on Linux/macOS or `%APPDATA%\ssh-hid-keyboard` on Windows. Remembered sender secrets use the OS credential store. Keep receiver tokens private; the application does not log pasted text or authentication secrets.
-
-See [TEST_REPORT.md](TEST_REPORT.md), [CHANGELOG.md](CHANGELOG.md) and the release’s exact native CI results for tested scope and platform skips. Developer usability checks are not a participant study or an unlimited hardware/soak guarantee. Icons are bundled offline; licenses/sources are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [ICON_SOURCES.json](ICON_SOURCES.json).
-
-Created with ❤️ by [Prateek Dubey](http://prateekdubey.in). Repository: [GhostKeys](https://github.com/indipranisha/GhostKeys). GhostKeys is open source under the [Apache License 2.0](LICENSE). Preserve the developer attribution in [NOTICE](NOTICE) when redistributing it. Third-party components and assets retain their own notices.
-
-## 2.0.0 update-status fix
-
-Once a newer stable release has been confirmed, its About dot stays visible during an offline retry. About reports the check error, and retries continue; a successful check clears the dot when no newer release remains. Public read access does not require Git credentials. Update from your existing role branch, fully Quit the tray instance and reopen the launcher. Configuration paths and OS permissions are unchanged.
-
-## Migration to 2.0.0
-
-Desktop roles require **Python 3.11+ with Tk** for patched Pillow 13. Existing Python 3.11/3.13 installations can use About → Check for updates, then fully Quit/reopen. On Python 3.10, install a supported interpreter first, Quit the app, back up and rename only its `.venv` directory, then rerun the original role installer. Keep the surrounding app directory, source checkout and OS credential store: tokens, protected credentials and settings live outside `.venv`. Installers refuse to overwrite an installation whose existing virtual environment is too old. A 1.3.x updater may report dependency installation failure until this manual interpreter migration is completed; it does not replace the installed application files on that failure. macOS may require Accessibility approval for the new interpreter.
-
-The release pins the audited dependency versions in `requirements-constraints.txt`; installers and updates refresh the dependency graph to those versions. The desktop sender now uses Paramiko 5.1+; the SSH server must support modern signatures such as Ed25519 or RSA-SHA2. Upgrade a legacy RSA/SHA-1-only server. The GhostKeys receiver protocol is unchanged and 1.3.1 peers remain wire-compatible. Android sender packages have a separate release and compatibility policy; use the Android role guide for device requirements and upgrade instructions.
-
-The stable [2.3.1 desktop release](https://github.com/indipranisha/GhostKeys/releases/tag/v2.3.1) provides separate role source archives, checksums and exact validation evidence. It contains no Android APK or iOS build. Physical all-device certification and an unlimited soak test are outside the acceptance matrix.
-
-## 2.3.1 controls
-
-The Network and Receiver status ovals now use matching Lucide plug/unplug artwork and antialiased edges. The receiver also uses icon-only QR/eye controls; sender timing accepts up to 800 WPM. This role passed the native Windows release checks.
-
-## Documentation
-
-[All guides](DOCUMENTATION.md) · [Install](HOW_TO_INSTALL.md) · [Use](HOW_TO_USE.md) · [Known issues](KNOWN_ISSUES.md)
-
-Created with ❤️ by [Prateek Dubey](http://prateekdubey.in).
-
-[Installed Sender/Receiver application names](APP_NAMING.md).
-
-## Humanised batching across platforms
-
-Character/Batch mode, 2–64 character jobs, receiver-side timing and retained read-only Humanise settings are described in [BATCH_PROTOCOL.md](BATCH_PROTOCOL.md). Update both endpoints to negotiate `humanised_batch_v2`; older Character connections remain supported. [iOS Sender and Receiver remain hardware untested](IOS_HARDWARE_TESTING.md).
-
-Build evidence and limitations: [BATCH_BUILD_REPORT.md](BATCH_BUILD_REPORT.md).
-
-[Release 2.3.1: installation, changes and validation limits](RELEASE_2.3.1.md).
-
-[Patch 2.3.1: fixes, installation and validation scope](RELEASE_2.3.1.md).
+Created with ❤️ by [Prateek Dubey](http://prateekdubey.in) · [LinkedIn](https://www.linkedin.com/in/progressiveprateek/). Preserve attribution in [NOTICE](NOTICE); licensing details are in [LICENSE](LICENSE).
