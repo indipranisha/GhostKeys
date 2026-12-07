@@ -16,4 +16,4 @@ Follow [installation instructions](HOW_TO_INSTALL.md), [usage](HOW_TO_USE.md) an
 
 ## Signed test iPhone package
 
-[Download the development-signed IPA](https://github.com/indipranisha/GhostKeys/releases/download/v2.3.1/GhostKeys-2.3.1-ios-receiver-development-signed.ipa) · [Installation and provisioning limits](SIGNED_INSTALL.md). Restricted to the registered test iPhone; provisioning expires 14 December 2026 at approximately 01:58 IST. This is not general public iPhone distribution.
+[Download the development-signed IPA](https://github.com/indipranisha/GhostKeys/releases/download/v2.3.1/GhostKeys-2.3.1-receiver-ios-development-signed.ipa) · [Installation and provisioning limits](SIGNED_INSTALL.md). Restricted to the registered test iPhone; provisioning expires 14 December 2026 at approximately 01:58 IST. This is not general public iPhone distribution.

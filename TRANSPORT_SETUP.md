@@ -27,7 +27,7 @@ The two tokens **must be different**. Copy `sender.token` only into the sender's
 
 ## Limits
 
-- This candidate has passed simulator tests, not physical iPhone acceptance. It is not a stable mobile release.
+- Core physical iPhone Character/Batch typing and connection tests have passed. See IOS_HARDWARE_TESTING.md for coverage and remaining limits; signed packages remain restricted development builds.
 - iOS secure fields and apps that prohibit third-party keyboards cannot use this receiver. It cannot type into firmware or arbitrary system controls.
 - A reply acknowledges the `textDocumentProxy` operation, not persistence by the destination app. Host autocorrection and app-specific formatting can transform input. Space and Return use the keyboard proxy's space/newline operations.
 - Keep device clocks synchronized: commands expire after three seconds. The sender waits up to four seconds for an acknowledgement. Network failures require review, not blind resend.

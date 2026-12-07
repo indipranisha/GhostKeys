@@ -1,4 +1,4 @@
-# GhostKeys iOS receiver — transport test candidate
+# GhostKeys iOS Receiver
 
 **[Download and install GhostKeys](DOWNLOADS.md)**
 
@@ -6,7 +6,7 @@ Version 2.3.1. The custom keyboard now receives authenticated commands through a
 
 [Transport setup and installation](TRANSPORT_SETUP.md) · [Tests](TEST_REPORT.md) · [Documentation](DOCUMENTATION.md)
 
-The Release simulator app builds, installs and launches. Live simulator testing verified HTTPS remote insertion, repeated spaces, Return, wrong-letter correction and disconnect acknowledgement. Leaving the keyboard made the receiver unavailable. Python relay/TLS integration tests use the production Swift protocol code with a fixture input sink. Physical iPhone distribution requires your own Apple signing team; local Personal Team signing and core physical tests have passed. Simulator apps cannot be installed on phones. This is not a stable mobile release.
+The Release simulator app builds, installs and launches. Live simulator testing verified HTTPS remote insertion, repeated spaces, Return, wrong-letter correction and disconnect acknowledgement. Leaving the keyboard made the receiver unavailable. Python relay/TLS integration tests use the production Swift protocol code with a fixture input sink. Physical iPhone distribution requires your own Apple signing team; local Personal Team signing and core physical tests have passed. Simulator apps cannot be installed on phones. The signed IPA is a registered-device development build, distributed alongside the coordinated 2.3.1 release.
 
 Created with ❤️ by [Prateek Dubey](http://prateekdubey.in). Apache 2.0.
 
@@ -22,7 +22,7 @@ Build evidence and limitations: [BATCH_BUILD_REPORT.md](BATCH_BUILD_REPORT.md).
 
 ## Latest iOS test publication
 
-[Download the current iOS test build](DOWNLOADS.md) · [Verified physical tests and outstanding acceptance gates](IOS_PUBLICATION_2.3.1.md). This publication is a prerelease; application version remains 2.3.1.
+[Download the current iOS test build](DOWNLOADS.md) · [Verified physical tests and remaining coverage limits](IOS_HARDWARE_TESTING.md). The coordinated 2.3.1 release includes restricted development-signed iOS test packages.
 
 [Signed test iPhone package and installation](SIGNED_INSTALL.md) — registered-device-only Personal Team provisioning, expires 14 December 2026 at approximately 01:58 IST.
 
