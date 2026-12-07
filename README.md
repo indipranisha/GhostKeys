@@ -4,7 +4,7 @@ Sent text remotely. Effortlessly!
 
 Created with ❤️ by [Prateek Dubey](http://prateekdubey.in).
 
-This branch contains the Android 12+ receiver with its own SSH server. The current **2.3.0 UI review build** reuses the Mac receiver design; the published stable download remains **2.2.0** until the UI build is released. **Termux is not required.** Existing GhostKeys 2.3.0 senders remain compatible; this receiver-only release does not change other platform builds.
+This branch contains the Android 12+ receiver with its own SSH server. The current **2.3.1 UI review build** reuses the Mac receiver design; the published stable download remains **2.2.0** until the UI build is released. **Termux is not required.** Existing GhostKeys 2.3.1 senders remain compatible; this receiver-only release does not change other platform builds.
 
 ## Built-in SSH — no Termux required
 
@@ -33,7 +33,7 @@ Android permissions, input-method selection, Wi-Fi isolation and OEM battery man
 
 Licensed under [Apache 2.0](LICENSE); see [NOTICE](NOTICE) and [third-party notices](THIRD_PARTY_NOTICES.md).
 
-## Receiver UI refinement (2.3.0 review build)
+## Receiver UI refinement (2.3.1 review build)
 
 Navy/teal Mac receiver styling, the same pinned Lucide icon family as native Android vectors, a compact Settings/About/Quit header, confirmed-state status toggles and icon-only token controls. Keyboard and network setup now live in Settings. Read [the UI redesign and validation notes](UI_REDESIGN.md).
 
@@ -47,4 +47,6 @@ Character/Batch mode, 2–64 character jobs, receiver-side timing and retained r
 
 Build evidence and limitations: [BATCH_BUILD_REPORT.md](BATCH_BUILD_REPORT.md).
 
-[Release 2.3.0: installation, changes and validation limits](RELEASE_2.3.0.md).
+[Release 2.3.1: installation, changes and validation limits](RELEASE_2.3.1.md).
+
+[Patch 2.3.1: fixes, installation and validation scope](RELEASE_2.3.1.md).

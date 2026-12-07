@@ -73,3 +73,7 @@ Date: 2026-12-05. This report is for the isolated `work/receiver-android-2.1.0` 
 ## Test APK distribution preparation
 
 The test APK is development-signed and installable on Android 12+. The earlier final 2.1.1 code passed API31/36 CI (run 47551123895). Documentation-only run 47558277468 hit Maven HTTP 429 rate limits in its emulator jobs rather than an app assertion failure. CI now builds the app and instrumentation APKs once and runs those exact APKs through Android's instrumentation runner on both emulators, eliminating repeat Gradle dependency resolution in device jobs. PHONE_TEST_INSTALL.md documents installation, keyboard permission, Termux SSH setup and physical-phone limitations.
+
+## 2.3.1 version-only validation
+
+No receiver runtime logic changed. The version/build metadata advanced to 2.3.1 / 2003001. Release compilation, existing JVM tests and Android Lint passed locally; the APK retains the 2.3.0 signing certificate. Prior applicable protocol/emulator results remain separate from final-head CI.
