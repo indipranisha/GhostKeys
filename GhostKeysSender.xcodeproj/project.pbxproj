@@ -32,7 +32,7 @@
 		276F49AF54C773EB67B021EE /* SSHTransport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHTransport.swift; sourceTree = "<group>"; };
 		42E0B15BC7830A15D99F8540 /* CredentialPersistenceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CredentialPersistenceTests.swift; sourceTree = "<group>"; };
 		80FB9C7E13B7B27676A792B2 /* ghostkeys-logo.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "ghostkeys-logo.png"; sourceTree = "<group>"; };
-		B8A441621E5051F71127C0EB /* GhostKeysSender.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = GhostKeysSender.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B8A441621E5051F71127C0EB /* GhostKeys Sender.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "GhostKeys Sender.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		BA2721EE5C877584B4C2FD8E /* GhostKeysSenderApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GhostKeysSenderApp.swift; sourceTree = "<group>"; };
 		C8F32EB337E51127E591A3F3 /* BatchPlayback.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatchPlayback.swift; sourceTree = "<group>"; };
 		CAA41820002C08DF4F0C6884 /* GhostKeysSenderTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = GhostKeysSenderTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -93,7 +93,7 @@
 		768B4D02E6E01577CA8D38BA /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				B8A441621E5051F71127C0EB /* GhostKeysSender.app */,
+				B8A441621E5051F71127C0EB /* GhostKeys Sender.app */,
 				CAA41820002C08DF4F0C6884 /* GhostKeysSenderTests.xctest */,
 			);
 			name = Products;
@@ -121,7 +121,7 @@
 				1CA2F95A89A6E1057A467133 /* NIOSSH */,
 			);
 			productName = GhostKeysSender;
-			productReference = B8A441621E5051F71127C0EB /* GhostKeysSender.app */;
+			productReference = B8A441621E5051F71127C0EB /* GhostKeys Sender.app */;
 			productType = "com.apple.product-type.application";
 		};
 		53B4C7EA057B84B60F713784 /* GhostKeysSenderTests */ = {
@@ -150,8 +150,6 @@
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1600;
-				TargetAttributes = {
-				};
 			};
 			buildConfigurationList = 6A5EFE49C53CD5D3F0A31F82 /* Build configuration list for PBXProject "GhostKeysSender" */;
 			developmentRegion = en;
@@ -327,6 +325,7 @@
 				CURRENT_PROJECT_VERSION = 2003000;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "GhostKeys Sender";
+				INFOPLIST_KEY_NSCameraUsageDescription = "GhostKeys scans receiver pairing QR codes to fill your connection settings.";
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "GhostKeys connects to the receiver over your local network through SSH.";
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -351,6 +350,7 @@
 				CURRENT_PROJECT_VERSION = 2003000;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "GhostKeys Sender";
+				INFOPLIST_KEY_NSCameraUsageDescription = "GhostKeys scans receiver pairing QR codes to fill your connection settings.";
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "GhostKeys connects to the receiver over your local network through SSH.";
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				LD_RUNPATH_SEARCH_PATHS = (

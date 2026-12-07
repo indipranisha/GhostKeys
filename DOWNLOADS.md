@@ -1,6 +1,6 @@
 # GhostKeys 2.3.0 — sender-ios
 
-[Download installer/test package](https://github.com/indipranisha/GhostKeys/releases/tag/v2.3.0-mobile-test.1)
+[Download installer/test package](https://github.com/indipranisha/GhostKeys/releases/tag/v2.3.0-ios-sender.1)
 
 Download the matching **iOS simulator test ZIP**, extract it on a Mac with Xcode, boot an iPhone Simulator and double-click **Install Simulator Test.command**. This is not an iPhone IPA. Physical-device installation requires your own Apple signing team and Xcode. See TEST_BUILD_INSTALL.md.
 

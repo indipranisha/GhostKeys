@@ -9,3 +9,5 @@
 - High-WPM throughput, long-duration battery, extensive font/device matrices and physical lifecycle behaviour are not certified.
 
 [Installation](TEST_BUILD_INSTALL.md) · [Test evidence](TEST_REPORT.md).
+
+Current release-gate status and physical testing evidence: [iOS publication report](IOS_PUBLICATION_2.3.0.md). Camera QR decoding and final Sender exact-destination acceptance are pending.

@@ -36,3 +36,21 @@ Settings failure isolation: the Settings form now applies a draft through a snap
 Zero countdown persistence was also corrected: a stored zero is now distinguished from an absent setting rather than being reset to the 1000 ms default. The credential reload test includes that valid zero value and restores the previous countdown afterwards.
 
 Final local XCTest evidence: both credential/countdown persistence and rejected-draft isolation passed (2 tests, 0 failures, 0 skips). The final universal Release simulator app and unsigned device-target app compiled successfully.
+
+## iOS Sender UI refresh — 7 December 2026
+
+Local 2.3.0 development build; no version bump, tag or remote publication. The Sender now includes the seven editing actions, native UIKit selection/undo, a compact card layout, Timing/Humanise/Batch panels, accessible icon controls, Android-aligned header colours, logo shadows and a safe End session action. System colours retain dark appearance support. SSH, protocol, credential storage and typing-engine sources are unchanged.
+
+The final simulator test run passed all five tests: credential persistence, rejected-settings isolation, Unicode/spacing-preserving clipboard editing, undoable/redoable Clear, and mutation locking during playback. The signed Release iPhone build succeeded and installed on the connected iPhone. Physical UI automation is recorded separately below; successful compilation and editor tests do not close the outstanding end-to-end Sender transport acceptance gate.
+
+Physical iPhone UI validation passed on the final installed Release build: all seven editing actions were present; pasted Unicode/multiline text matched exactly; Clear/Undo/Redo and Select all/Cut/Paste completed successfully; Humanise and Batch fields opened; and the End session confirmation could be cancelled without losing the document. Switching preference panels now dismisses the editor keyboard. The physical UI workflow passed after the final installation. This was a disconnected editor/UI test, not a new network typing benchmark. Screenshots were inspected; broad Dynamic Type, VoiceOver, dark-appearance and extended stability sweeps remain unexecuted for this refresh.
+
+### Timing/status/Settings follow-up
+
+Moved WPM/countdown into Timing; made Pause/Stop persistent with state-dependent enablement; added a bottom connection/details card with acknowledged-text statistics and rates; replaced placeholder-only Settings fields with persistent labels; implemented Apple VisionKit QR scanning with Camera permission and unsupported/denied handling. QR parsing accepts the same five-field `ghostkeys-ssh` v1 payload as Android, validates all imported values, and only changes the Settings draft. Seven simulator tests passed, including valid pairing and malformed/version/credential-injection rejection. The signed Release device build passed. Live camera decoding of a physical QR has not been exercised; parser tests do not constitute a live scan. The earlier transport acceptance and cleanup limitations remain separate from these UI tests.
+
+The final installed iPhone build passed the targeted physical UI test: Pause/Stop are present and disabled when idle; WPM/countdown appear in Timing and are absent from Humanise; the bottom connection panel is present; all seven Settings labels and the QR button are present. Settings screenshot inspected. Camera-based decoding remains untested.
+
+## Current publication evidence
+
+Earlier dated results are historical. [Current physical validation, cleanup and remaining acceptance gates](IOS_PUBLICATION_2.3.0.md) supersede earlier statements that no signing identity or phone is available.

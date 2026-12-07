@@ -37,6 +37,7 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: GhostKeys Sender
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_NSCameraUsageDescription: GhostKeys scans receiver pairing QR codes to fill your connection settings.
         INFOPLIST_KEY_NSLocalNetworkUsageDescription: GhostKeys connects to the receiver over your local network through SSH.
   GhostKeysSenderTests:
     type: bundle.unit-test

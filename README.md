@@ -24,7 +24,7 @@ The password and token use the device Keychain with the This Device Only accessi
 
 ## Known limits and validation
 
-Simulator and unsigned device-target compilation passed. Native SSH password authentication, pinned-host verification, forwarding, text requests and changed-key rejection passed against an isolated recording fixture. Simulator Keychain persistence and rejected-settings isolation tests passed. Physical-device signing, complete physical receiver interoperability, UI and accessibility acceptance remain open. Only password authentication is implemented; SSH key authentication and QR import are not in this candidate. A compatible receiver must support `persistent_arming_v2`, `remote_arm`, `transfer_stats_v1` and `corrected_key`. See [TEST_REPORT.md](TEST_REPORT.md). This is not a stable release.
+Simulator and unsigned device-target compilation passed. Native SSH password authentication, pinned-host verification, forwarding, text requests and changed-key rejection passed against an isolated recording fixture. Simulator Keychain persistence and rejected-settings isolation tests passed. Physical signing and targeted UI checks passed. Final exact-destination interoperability and broad accessibility acceptance remain open. Password authentication and validated QR import are implemented; SSH key authentication is not implemented. A compatible receiver must support `persistent_arming_v2`, `remote_arm`, `transfer_stats_v1` and `corrected_key`. See [TEST_REPORT.md](TEST_REPORT.md). This is not a stable release.
 
 ## Documentation
 
@@ -43,3 +43,7 @@ Character/Batch mode, 2–64 character jobs, receiver-side timing and retained r
 Build evidence and limitations: [BATCH_BUILD_REPORT.md](BATCH_BUILD_REPORT.md).
 
 [Release 2.3.0: installation, changes and validation limits](RELEASE_2.3.0.md).
+
+## Latest iOS test publication
+
+[Download the current iOS test build](DOWNLOADS.md) · [Verified physical tests and outstanding acceptance gates](IOS_PUBLICATION_2.3.0.md). This publication is a prerelease; application version remains 2.3.0.
