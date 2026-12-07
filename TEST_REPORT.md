@@ -5,3 +5,7 @@ Native GitHub Windows runner checks on Python 3.11 and 3.13 passed. The final ca
 Pinned application requirements were scanned with pip-audit, which reported no known vulnerabilities at the time of the scan. A redacted gitleaks scan found no secrets in the candidate tree. These scans do not prove zero risk.
 
 Automated checks do not replace a physical end-to-end test across two Windows machines, every keyboard layout, an enterprise policy review, or prolonged soak testing. The Windows source installer uses the current user's profile and requires an elevated PowerShell session for prerequisite setup. A signed native installer is not included. See [installation guidance](INSTALLATION.md) and the release verification manifest for exact commits and artifacts.
+
+## 2.3.1 targeted validation
+
+Desktop role snapshot/updater and IP tests passed locally. Receiver roles additionally passed protocol, pairing and preference regressions (35 cases per receiver role); sender desktop roles passed 13 targeted updater/IP cases. Linux/macOS bootstrap tests use a fake public clone to verify pre-existing edited checkouts remain untouched. Native Windows and Linux GUI/installer checks are delegated to branch CI and are not claimed as local physical-device tests.
