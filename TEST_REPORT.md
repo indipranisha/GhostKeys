@@ -54,3 +54,17 @@ The final installed iPhone build passed the targeted physical UI test: Pause/Sto
 ## Current publication evidence
 
 Earlier dated results are historical. [Current physical validation, cleanup and remaining acceptance gates](IOS_PUBLICATION_2.3.0.md) supersede earlier statements that no signing identity or phone is available.
+
+## Physical end-to-end validation — 7 December 2026
+
+The locally patched, development-signed 2.3.0 Sender passed a direct Xcode workflow on the connected iPhone 16 Pro: pinned SSH connection, arming, Character typing, Batch/Humanise typing, pause/resume, disarming and disconnection. Character source: 49 characters, repeated spaces, newlines and `Café ✓`. Batch source: 27 characters in eight-character batches, random 80–140 ms pauses with an interval of four, and 100% ASCII-letter correction. The batch emitted 20 correction/backspace sequences. The newly received text matched both sources exactly in the native Mac test field. An existing 49-character fixture prefix was preserved; comparisons checked the appended test text and the independently recorded native event stream. No native events occurred during the measured 2.003-second paused interval. These are functional samples, not throughput benchmarks.
+
+The test found a keyboard dismissal usability gap. A native editor Done accessory and a SwiftUI numeric-keyboard Done toolbar now expose the playback controls after editing. Signed Release compilation and installation passed. The final direct physical workflow exercised both dismissal paths, and all seven simulator regression tests passed after the fix.
+
+Earlier unsuccessful attempts were caused by test-controller interactions with covered fields, a stalled Xcode device service, and macOS locking during setup. The focus guard rejected the login screen and prevented typing; security checks were preserved. The final passing workflow used a scoped keep-awake assertion and an isolated receiver endpoint with a disposable login. Existing release classifications and broader acceptance gates remain unchanged; this local patch has not been published as a new release.
+
+Cleanup completed after validation: the owner removed the temporary iPhone certificate profile and native UI checks verified its absence; the test runner was uninstalled and its absence checked. Disposable Sender credentials were cleared through Settings, normal typing defaults restored, and both app editors/drafts reset. Temporary Mac test services and the keep-awake assertion were stopped. The Mac double-space punctuation preference remained enabled. Both signed apps remain installed. Normal Receiver operation requires a configured, trusted HTTPS relay; the temporary validation relay is stopped.
+
+## 2.3.1 release validation
+
+The 2.3.0 physical Character/Batch/Humanise, exact-destination, pause/resume and cleanup results remain applicable: 2.3.1 only advances iOS version/build metadata around the already-tested Done-control patch. Both Release device apps were rebuilt, code signatures verified, and provisioning checked. The 2.3.1 packages use Personal Team provisioning restricted to the registered iPhone, expiring 14 December 2026 at approximately 01:58 IST. New release-head CI and install/launch results are reported separately; compilation is not a new transport benchmark.

@@ -44,4 +44,4 @@ jobs:
         if: always()
         run: |
           echo '## iOS hardware testing: NOT RUN' >> "$GITHUB_STEP_SUMMARY"
-          echo 'Build and simulator/portable checks are not physical-device validation. An iPhone 16 Pro reporting iOS 27.2.1 is identified. Both builds retain the hardware-untested classification by user request; see IOS_HARDWARE_TESTING.md for separate device-check evidence.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Build and simulator/portable checks are not physical-device validation. An iPhone 16 Pro reporting iOS 27.2.1 is identified. Core physical end-to-end workflows were verified locally on the connected iPhone; CI itself does not run phone tests. See IOS_HARDWARE_TESTING.md and TEST_REPORT.md for scope and remaining gates.' >> "$GITHUB_STEP_SUMMARY"

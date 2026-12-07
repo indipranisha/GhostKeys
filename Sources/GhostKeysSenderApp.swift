@@ -61,6 +61,13 @@ private struct SenderTextEditor: UIViewRepresentable {
     func makeCoordinator() -> Coordinator { Coordinator(self) }
     func makeUIView(context: Context) -> UITextView {
         let view = UITextView()
+        let accessory = UIToolbar()
+        accessory.sizeToFit()
+        accessory.items = [
+            UIBarButtonItem(barButtonSystemItem: .flexibleSpace, target: nil, action: nil),
+            UIBarButtonItem(barButtonSystemItem: .done, target: view, action: #selector(UIResponder.resignFirstResponder))
+        ]
+        view.inputAccessoryView = accessory
         view.font = .preferredFont(forTextStyle: .body)
         view.adjustsFontForContentSizeCategory = true
         view.backgroundColor = .clear
@@ -169,6 +176,14 @@ struct SenderView: View {
         }
         .background(canvas).tint(brand)
         .scrollDismissesKeyboard(.interactively)
+        .toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+                Button("Done") {
+                    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+                }.accessibilityLabel("Done")
+            }
+        }
         .sheet(isPresented: $showSettings) { SettingsView().environmentObject(model) }
         .sheet(isPresented: $showAbout) { AboutView() }
         .alert("End session?", isPresented: $showEndSession) {
@@ -191,7 +206,7 @@ struct SenderView: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text("GhostKeys").font(.title3.bold()).foregroundStyle(Color.primary)
-                Text("Sender | v2.3.0").font(.caption).foregroundStyle(.secondary)
+                Text("Sender | v2.3.1").font(.caption).foregroundStyle(.secondary)
             }
             Spacer(minLength: 0)
             headerAction("Settings", icon: "gearshape.fill", color: Color(red: 0.53, green: 0.58, blue: 0.60)) { showSettings = true }
@@ -460,7 +475,7 @@ private struct AboutView: View {
                     .shadow(color: .black.opacity(0.10), radius: 5, x: 0, y: 3)
                 Text("GhostKeys").font(.title.bold())
                 Text("Sent text remotely. Effortlessly!")
-                Text("Version 2.3.0 development candidate").font(.caption).foregroundStyle(.secondary)
+                Text("Version 2.3.1 development candidate").font(.caption).foregroundStyle(.secondary)
                 Link("Open repository", destination: URL(string: "https://github.com/indipranisha/GhostKeys")!)
                 Link("Check updates", destination: URL(string: "https://github.com/indipranisha/GhostKeys/releases")!)
                 HStack { Text("Created with ❤️ by"); Link("Prateek Dubey", destination: URL(string: "http://prateekdubey.in")!) }

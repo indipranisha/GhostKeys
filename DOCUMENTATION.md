@@ -21,3 +21,5 @@ Created with ❤️ by [Prateek Dubey](http://prateekdubey.in).
 - [Archived branch tips](BRANCH_ARCHIVE.json)
 
 [Release 2.3.0: installation, changes and validation limits](RELEASE_2.3.0.md).
+
+[Patch 2.3.1: fixes, installation and validation scope](RELEASE_2.3.1.md).

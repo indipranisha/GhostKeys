@@ -2,7 +2,7 @@
 
 **[Download and install GhostKeys](DOWNLOADS.md)**
 
-**Version 2.3.0 test candidate.** This branch contains the iPhone and iPad sender only. It sends text to a GhostKeys receiver over an authenticated SSH connection. It does not make the phone a Bluetooth or USB keyboard. GhostKeys is open source under Apache 2.0; preserve the attribution in [NOTICE](NOTICE).
+**Version 2.3.1 test candidate.** This branch contains the iPhone and iPad sender only. It sends text to a GhostKeys receiver over an authenticated SSH connection. It does not make the phone a Bluetooth or USB keyboard. GhostKeys is open source under Apache 2.0; preserve the attribution in [NOTICE](NOTICE).
 
 ## Build and install
 
@@ -12,7 +12,7 @@ Requirements: Xcode 26.6, iOS 16 or newer, a reachable receiver with SSH passwor
 xcodebuild -project GhostKeysSender.xcodeproj -scheme GhostKeysSender -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- build
 ```
 
-Apple device installation generally requires your own valid signing identity. A [development-signed test IPA](SIGNED_INSTALL.md) is available for the registered test iPhone only; it expires 13 December 2026.
+Apple device installation generally requires your own valid signing identity. A [development-signed test IPA](SIGNED_INSTALL.md) is available for the registered test iPhone only; it expires 14 December 2026 at approximately 01:58 IST.
 
 ## Connect and send
 
@@ -24,7 +24,7 @@ The password and token use the device Keychain with the This Device Only accessi
 
 ## Known limits and validation
 
-Simulator and unsigned device-target compilation passed. Native SSH password authentication, pinned-host verification, forwarding, text requests and changed-key rejection passed against an isolated recording fixture. Simulator Keychain persistence and rejected-settings isolation tests passed. Physical signing and targeted UI checks passed. Final exact-destination interoperability and broad accessibility acceptance remain open. Password authentication and validated QR import are implemented; SSH key authentication is not implemented. A compatible receiver must support `persistent_arming_v2`, `remote_arm`, `transfer_stats_v1` and `corrected_key`. See [TEST_REPORT.md](TEST_REPORT.md). This is not a stable release.
+Simulator and unsigned device-target compilation passed. Native SSH password authentication, pinned-host verification, forwarding, text requests and changed-key rejection passed against an isolated recording fixture. Simulator Keychain persistence and rejected-settings isolation tests passed. Physical signing and targeted UI checks passed. Core physical exact-destination interoperability passed on 7 December 2026; broader accessibility and lifecycle acceptance remain open. Password authentication and validated QR import are implemented; SSH key authentication is not implemented. A compatible receiver must support `persistent_arming_v2`, `remote_arm`, `transfer_stats_v1` and `corrected_key`. See [TEST_REPORT.md](TEST_REPORT.md). This is not a stable release.
 
 ## Documentation
 
@@ -38,14 +38,18 @@ Created with ❤️ by [Prateek Dubey](http://prateekdubey.in).
 
 ## Humanised batching across platforms
 
-Character/Batch mode, 2–64 character jobs, receiver-side timing and retained read-only Humanise settings are described in [BATCH_PROTOCOL.md](BATCH_PROTOCOL.md). Update both endpoints to negotiate `humanised_batch_v2`; older Character connections remain supported. [iOS Sender and Receiver remain hardware untested](IOS_HARDWARE_TESTING.md).
+Character/Batch mode, 2–64 character jobs, receiver-side timing and retained read-only Humanise settings are described in [BATCH_PROTOCOL.md](BATCH_PROTOCOL.md). Update both endpoints to negotiate `humanised_batch_v2`; older Character connections remain supported. [Physical iOS validation results](IOS_HARDWARE_TESTING.md).
 
 Build evidence and limitations: [BATCH_BUILD_REPORT.md](BATCH_BUILD_REPORT.md).
 
-[Release 2.3.0: installation, changes and validation limits](RELEASE_2.3.0.md).
+[Release 2.3.1: installation, changes and validation limits](RELEASE_2.3.1.md).
 
 ## Latest iOS test publication
 
-[Download the current iOS test build](DOWNLOADS.md) · [Verified physical tests and outstanding acceptance gates](IOS_PUBLICATION_2.3.0.md). This publication is a prerelease; application version remains 2.3.0.
+[Download the current iOS test build](DOWNLOADS.md) · [Verified physical tests and outstanding acceptance gates](IOS_PUBLICATION_2.3.1.md). This publication is a prerelease; application version remains 2.3.1.
 
-[Signed test iPhone package and installation](SIGNED_INSTALL.md) — registered-device-only Personal Team provisioning, expires 13 December 2026.
+[Signed test iPhone package and installation](SIGNED_INSTALL.md) — registered-device-only Personal Team provisioning, expires 14 December 2026 at approximately 01:58 IST.
+
+Latest local validation: Character and Batch/Humanise text matched exactly on the physical iPhone in both directions. See [current hardware results](IOS_HARDWARE_TESTING.md) and [the detailed test report](TEST_REPORT.md). Temporary test trust and services were removed after validation.
+
+[Patch 2.3.1: fixes, installation and validation scope](RELEASE_2.3.1.md).

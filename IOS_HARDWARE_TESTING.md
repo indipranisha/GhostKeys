@@ -1,3 +1,9 @@
 # iOS hardware testing status
 
-Both builds retain the **hardware-untested release classification** pending complete acceptance. Physical installation and targeted tests on an iPhone 16 Pro have now run; this classification does not mean no device tests were executed. See [current results and remaining gates](IOS_PUBLICATION_2.3.0.md). Personal Team provisioning is for local development and may expire.
+**Core physical end-to-end validation: PASSED on 7 December 2026.** Both installed, development-signed 2.3.0 apps were exercised on the connected iPhone 16 Pro. The previously open Sender exact-destination gate is now closed for the tested vectors.
+
+- Sender → native Mac text field: 49 Character-mode and 27 Batch/Humanise characters matched exactly. Pause/resume, arming/disarming and disconnection passed; 20 corrections were observed and the paused interval had no native events.
+- Mac Sender → iOS Receiver keyboard preview: 51 Character-mode and 27 Batch/Humanise characters matched exactly. Pause/resume, Stop, stale-session rejection, disarmed rejection and Remote disable passed through pinned SSH and certificate-validated HTTPS.
+- Sender keyboard dismissal was repaired and validated on the signed installed app. Seven simulator regression tests also passed.
+
+See [detailed results and limitations](TEST_REPORT.md). These core results supersede earlier hardware-untested statements for the tested workflows. They do not certify all third-party target apps, long background/reconnect cycles, accessibility or performance limits. The existing GitHub prereleases are historical publications; this validation did not publish a new stable release. Personal Team provisioning remains limited to registered devices and may expire.

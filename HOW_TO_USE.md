@@ -19,3 +19,7 @@ The red power icon opens **End session**. Confirming stops typing and disconnect
 Speed and start countdown are in **Timing**. Pause and Stop remain visible when idle, and become enabled only during an applicable active send. The last card shows sender/receiver IP addresses, SSH/receiver ports, acknowledged text totals and average B/s, characters/s, words/s, characters/min and words/min. These are text-delivery rates, not SSH traffic volume.
 
 In Settings, field labels remain visible after values have been entered. The QR icon opens Apple's native camera scanner, requesting Camera permission only when opened. Supported GhostKeys receiver QR codes fill the IPv4 address, SSH username and receiver token in the draft. They cannot import passwords or SSH trust keys, and do not connect automatically. Cancel discards the draft; Save applies it. If Camera access is denied or scanning is unsupported, enter the fields manually.
+
+## Dismiss the keyboard
+
+Use **Done** above the keyboard to return to the full Sender controls. The editor uses a native keyboard accessory; numeric preference fields use the standard iOS keyboard toolbar. This makes Send, Pause and Stop accessible without opening Settings.
