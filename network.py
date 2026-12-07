@@ -17,13 +17,34 @@ def display_ip(value):
     try:return str(ipaddress.ip_address(str(value)))
     except ValueError:return '—'
 
-def machine_info():
+def pairing_ipv4(value):
+    """The v1 QR format is IPv4-only; never encode a placeholder or IPv6."""
     try:
-        addresses=[item[4][0] for item in socket.getaddrinfo(socket.gethostname(),None)]
-        usable=[ipaddress.ip_address(value.split('%')[0]) for value in addresses]
-        usable=[value for value in usable if not value.is_loopback and not value.is_link_local]
-        return {'ip':str(sorted(usable,key=lambda address:address.version)[0]) if usable else '—'}
-    except (OSError,ValueError):return {'ip':'—'}
+        address=ipaddress.ip_address(str(value).strip())
+        if address.version!=4 or address in ipaddress.ip_network("192.0.0.0/24") or address.is_loopback or address.is_link_local or address.is_unspecified or address.is_multicast:
+            raise ValueError()
+        return str(address)
+    except ValueError:
+        raise ValueError('No usable IPv4 address for QR pairing. Connect to an IPv4 LAN or set QR pairing IPv4 in Receiver settings. IPv6 QR pairing is not supported.') from None
+
+def machine_info():
+    addresses=[]
+    try:addresses.extend(item[4][0] for item in socket.getaddrinfo(socket.gethostname(),None))
+    except OSError:pass
+    # UDP connect chooses a route without sending a packet or needing Internet access.
+    try:
+        with socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as route:
+            route.connect(('192.0.2.1',9));addresses.append(route.getsockname()[0])
+    except OSError:pass
+    usable=[]
+    for value in addresses:
+        try:
+            address=ipaddress.ip_address(value.split('%')[0])
+            if address.version==4 and address in ipaddress.ip_network('192.0.0.0/24'):continue
+            if not (address.is_loopback or address.is_link_local or address.is_unspecified or address.is_multicast):usable.append(address)
+        except ValueError:pass
+    usable.sort(key=lambda address:address.version)
+    return {'ip':str(usable[0]) if usable else '—'}
 
 def details(sender_ip,receiver_ip,local_port,receiver_port,ssh_port=None):
     text=f'Sender IP: {display_ip(sender_ip)}  ·  Receiver IP: {display_ip(receiver_ip)}\nLocal Port: {local_port}  ·  Receiver Port: {receiver_port}'

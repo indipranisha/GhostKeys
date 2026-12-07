@@ -18,14 +18,14 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from tkinter import ttk
 from ui import theme, header, card, about, bind_clipboard, Button, StatusToggle, show_window
 from button_icons import image as button_image
-from network import machine_info, details, transfer_details
+from network import machine_info, details, transfer_details, pairing_ipv4
 from receiver_settings import Listener, load as load_preferences, validate as validate_preferences, config_path as preferences_path
 from batch_playback import BatchPlayer, FEATURE as BATCH_FEATURE
 from common import normalize, LEASE_SECONDS, HEARTBEAT_SECONDS, TransferStats
 APP_VERSION=Path(__file__).with_name("VERSION").read_text().strip()
 
 def pairing_payload(ip,username,token):
-    ipaddress.IPv4Address(ip)
+    ip=pairing_ipv4(ip)
     if not username or len(username)>128 or not token or len(token)>256:raise ValueError('Pairing details are incomplete')
     return json.dumps({'type':'ghostkeys-ssh','version':1,'ip':ip,'username':username,'token':token},separators=(',',':'))
 
@@ -297,7 +297,8 @@ def run_receiver(commands,instance):
         try:
             import qrcode
             from PIL import ImageTk
-            payload=pairing_payload(listener.server.info.get('ip'),preferences['ssh_username'],token_value.get())
+            listener.server.info.update(machine_info())
+            payload=pairing_payload(preferences.get('pairing_ip') or listener.server.info.get('ip'),preferences['ssh_username'],token_value.get())
             picture=qrcode.make(payload).resize((320,320))
             if qr_window and qr_window.winfo_exists():qr_window.destroy()
             window=tk.Toplevel(root);qr_window=window;window.title('Pair Android sender');window.transient(root)
@@ -354,7 +355,10 @@ def run_receiver(commands,instance):
         ttk.Label(panel,text='SSH username for QR pairing').grid(row=4,column=0,sticky='w',padx=(0,14),pady=6)
         fields['ssh_username']=tk.StringVar(value=preferences['ssh_username'])
         ssh_name=ttk.Entry(panel,textvariable=fields['ssh_username'],width=20);ssh_name.grid(row=4,column=1);bind_clipboard(ssh_name)
-        ttk.Label(panel,text='Receiver Port applies immediately. Update the sender to match.\nSSH Port and username describe the existing OS SSH service; they do not change it.',style='Muted.TLabel',wraplength=410).grid(row=5,columnspan=2,sticky='w',pady=12)
+        ttk.Label(panel,text='QR pairing IPv4 (optional)').grid(row=5,column=0,sticky='w',padx=(0,14),pady=6)
+        fields['pairing_ip']=tk.StringVar(value=preferences.get('pairing_ip',''))
+        pairing_entry=ttk.Entry(panel,textvariable=fields['pairing_ip'],width=20);pairing_entry.grid(row=5,column=1);bind_clipboard(pairing_entry)
+        ttk.Label(panel,text='Receiver Port applies immediately. Update the sender to match.\nSSH Port and username describe the existing OS SSH service; they do not change it.',style='Muted.TLabel',wraplength=410).grid(row=6,columnspan=2,sticky='w',pady=12)
         def apply():
             with gate.lock:
                 gate.expire()
@@ -371,7 +375,7 @@ def run_receiver(commands,instance):
                 dialog.destroy()
             except (OSError,ValueError) as error:messagebox.showerror('Receiver settings',str(error),parent=dialog)
             finally:gate.maintenance=False
-        buttons=ttk.Frame(panel,style='Card.TFrame');buttons.grid(row=6,columnspan=2,sticky='e')
+        buttons=ttk.Frame(panel,style='Card.TFrame');buttons.grid(row=7,columnspan=2,sticky='e')
         Button(buttons,text='Cancel',command=dialog.destroy).pack(side='left',padx=6)
         Button(buttons,text='Save',style='Primary.TButton',command=apply).pack(side='left')
         dialog.grab_set()
