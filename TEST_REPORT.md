@@ -68,3 +68,7 @@ Cleanup completed after validation: the owner removed the temporary iPhone certi
 ## 2.3.1 release validation
 
 The 2.3.0 physical Character/Batch/Humanise, exact-destination, pause/resume and cleanup results remain applicable: 2.3.1 only advances iOS version/build metadata around the already-tested Done-control patch. Both Release device apps were rebuilt, code signatures verified, and provisioning checked. The 2.3.1 packages use Personal Team provisioning restricted to the registered iPhone, expiring 14 December 2026 at approximately 01:58 IST. New release-head CI and install/launch results are reported separately; compilation is not a new transport benchmark.
+
+### 2.3.1 final simulator verification
+
+All seven Sender simulator tests passed on the local Apple Silicon Mac after the 2.3.1 version update. GitHub’s arm64 runner job could not acquire a host because of reported capacity constraints; the same workflow now uses the macOS 26 Intel runner already available to Receiver CI. This changes CI infrastructure only, not the shipped application. Final CI evidence is attached to the release.
