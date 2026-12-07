@@ -24,7 +24,7 @@ GhostKeys is an open-source, cross-platform remote input project that lets one d
 
 ![GhostKeys animated demonstration](docs/media/GhostKeys-Demo.gif)
 
-*14-second illustrated workflow showing paste, connect, arm and live typing. This is an animation, not a live screen recording.*
+*Illustrated workflow showing paste, connect, arm and live typing.*
 
 ---
 
