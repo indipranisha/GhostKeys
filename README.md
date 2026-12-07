@@ -10,6 +10,8 @@ GhostKeys is an open-source, cross-platform remote input project that lets one d
 
 **Built by one. Open to everyone.**
 
+[Project website](https://ghostkeys.prateekdubey.in/) · [Video library](https://github.com/indipranisha/GhostKeys/wiki/Video-Library)
+
 [Get Started](#getting-started) · [How It Works](#how-it-works) · [Contribute](#contributing) · [Documentation](#documentation)
 
 **This branch contains the iOS Sender.**
