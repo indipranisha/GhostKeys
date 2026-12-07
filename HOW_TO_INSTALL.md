@@ -7,7 +7,7 @@ Version **2.4.0** · branch `receiver-android` · [release downloads](https://gi
 1. Requires Android 12+ (API 31 or newer). Download `GhostKeys-2.4.0-android-receiver.apk` from the [2.4.0 release](https://github.com/indipranisha/GhostKeys/releases/tag/v2.4.0).
 2. Verify its SHA-256 against SHA256SUMS.txt. Open the APK with your browser/file manager, allow that app to install unknown apps when prompted, and approve Install/Update.
 3. Use an in-place update of the official package to retain settings and Keystore data. Old Preview packages are separate apps; stop them before reusing their SSH ports and remove them only after the regular app works. A different signing certificate cannot update the official package.
-4. Open **GhostKeys Receiver**. Its Python/SSH libraries are packaged; Python, Termux and a separate runtime download are not required. Sender QR scanning may need Google Play services and its first-use scanner module.
+4. Open **GhostKeys Receiver**. Its runtime and SSH dependencies are packaged; Python, Termux and a separate runtime download are not required. Sender QR scanning may need Google Play services and its first-use scanner module.
 
 ## Build from source
 
