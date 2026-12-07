@@ -1,6 +1,6 @@
 # Install GhostKeys — Linux sender
 
-This guide covers Linux sender source version **2.3.0**. Check [GitHub releases](https://github.com/indipranisha/GhostKeys/releases) for the latest published build. GhostKeys is public under [Apache 2.0](LICENSE); keep [NOTICE](NOTICE) and [third-party notices](THIRD_PARTY_NOTICES.md) with redistributed copies.
+This guide covers Linux sender source version **2.3.1**. Check [GitHub releases](https://github.com/indipranisha/GhostKeys/releases) for the latest published build. GhostKeys is public under [Apache 2.0](LICENSE); keep [NOTICE](NOTICE) and [third-party notices](THIRD_PARTY_NOTICES.md) with redistributed copies.
 
 ## Requirements
 
@@ -46,3 +46,13 @@ Linux sender now has a **Batch** tab beside Humanise, with **Character / Batch**
 ## Humanised batch upgrade
 
 Update the role-specific sender and receiver from their respective branches and restart/reconnect both. Choose Batch in typing preferences, then set 2–64 characters. Configure Humanise in Character mode before switching to Batch; the values remain active. See [protocol and usage](BATCH_PROTOCOL.md) and [iOS hardware status](IOS_HARDWARE_TESTING.md).
+
+## Repair an update blocked by a dirty checkout
+
+Quit GhostKeys, then run this one-command bootstrap. It creates a fresh official source checkout and keeps your old checkout, app settings and stored credentials. The installer may request your normal Debian administrator permission.
+
+```sh
+task_setup=$(mktemp) && curl -fsSL "https://raw.githubusercontent.com/indipranisha/GhostKeys/sender-linux/Install%20GhostKeys%20Sender.sh" -o "$task_setup" && bash "$task_setup"
+```
+
+Future About → Update operations use the isolated snapshot updater. No GitHub token is required.

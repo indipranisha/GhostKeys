@@ -1,6 +1,6 @@
-# GhostKeys 2.3.0 — sender-linux
+# GhostKeys 2.3.1 — sender-linux
 
-[Download installer/test package](https://github.com/indipranisha/GhostKeys/releases/tag/v2.3.0)
+[Download installer/test package](https://github.com/indipranisha/GhostKeys/releases/tag/v2.3.1)
 
 Extract the matching setup ZIP, then open a terminal in the extracted folder and run `bash "Install GhostKeys Sender.sh"`. Debian/Ubuntu with a graphical X11 session, Internet and administrator privileges are required. After setup, launch GhostKeys from Applications.
 
