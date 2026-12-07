@@ -9,3 +9,5 @@ Version **2.4.0** · [release and checksums](https://github.com/indipranisha/Gho
 Choose **this role** for this machine and the opposite role on your other machine. Desktop installers are online/source packages; Android APKs are signed updates; iOS IPAs are registered-device development builds with expiry, not general-public App Store packages. Verify `SHA256SUMS.txt` before installation.
 
 [How to install and grant permissions](HOW_TO_INSTALL.md) · [Use](HOW_TO_USE.md) · [Known issues](KNOWN_ISSUES.md) · [All platforms](FEATURE_MATRIX.md).
+
+[Compare downloads and installation steps for every platform](GETTING_STARTED.md).
