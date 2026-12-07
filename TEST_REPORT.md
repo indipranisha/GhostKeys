@@ -45,3 +45,9 @@ JVM tests and Android Lint passed; the Release APK built. A real Compose Setting
 The full emulator matrix exposed test isolation and asynchronous timing assumptions. Sender credential fixtures now clear their profile after the test; background Batch pause waits for the receiver acknowledgment rather than assuming 250 ms. Receiver foreground-notification validation waits for Android’s asynchronous publication. Assertions and security checks remain enabled; application runtime logic is unchanged by these harness corrections. Final CI results are attached to the release as `CI_VERIFICATION.json`.
 
 All 14 Sender instrumentation tests passed in the API 31, 35 and 36 second matrix runs. The post-run checker still expected the former 13-test count and incorrectly failed the job; its exact expected count is now updated to include the new credential regression. The same required network-event verification follows this check.
+
+## 2.4.0 standardization validation
+
+JVM unit tests, lint and debug/release builds passed locally. The new Receiver rate sampler has independent acknowledged-counter/reset tests. Native device/SSH suites run in CI; no fresh physical Bluetooth acceptance is claimed.
+
+Current README/installation/index links, role manifests, version metadata and shell/Python syntax were checked. Source-only secret scanning passed. Final CI, source commits and package digests are attached to the 2.4.0 release. No general public iOS installation or signed/notarized offline desktop package is claimed. Full battery/performance/accessibility and fresh all-platform hardware matrices were not run for this UI/documentation pass.

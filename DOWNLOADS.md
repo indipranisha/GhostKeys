@@ -1,15 +1,9 @@
-# GhostKeys 2.3.1 — sender-android
+# Download GhostKeys Android Sender
 
-[Download the official Android sender APK](https://github.com/indipranisha/GhostKeys/releases/tag/v2.3.1)
+Version **2.4.0** · [release and checksums](https://github.com/indipranisha/GhostKeys/releases/tag/v2.4.0)
 
-Download **GhostKeys-2.3.1-android.apk** from the stable release. On Android 12+, open it and approve the system installation prompt. Install over the existing official GhostKeys app; do not uninstall it first. The production application ID and signing certificate are preserved. A preview installation is a separate app with separate settings. Public downloads and update checks need no GitHub token.
+- [GhostKeys-2.4.0-android.apk](https://github.com/indipranisha/GhostKeys/releases/download/v2.4.0/GhostKeys-2.4.0-android.apk)
 
-APK installation does not require Git, Python or Android Studio. Build tools below are needed only when compiling from source. Saved credentials remain on your device in Android Keystore-backed storage.
+Choose **this role** for this machine and the opposite role on your other machine. Desktop installers are online/source packages; Android APKs are signed updates; iOS IPAs are registered-device development builds with expiry, not general-public App Store packages. Verify `SHA256SUMS.txt` before installation.
 
-## Terminal/source installation
-
-```sh
-git clone --branch sender-android --single-branch https://github.com/indipranisha/GhostKeys.git
-```
-
-Follow [installation instructions](HOW_TO_INSTALL.md), [usage](HOW_TO_USE.md) and [known issues](KNOWN_ISSUES.md). Only the ten sender/receiver platform branches are maintained. Earlier branch heads are preserved as archive tags.
+[How to install and grant permissions](HOW_TO_INSTALL.md) · [Use](HOW_TO_USE.md) · [Known issues](KNOWN_ISSUES.md) · [All platforms](FEATURE_MATRIX.md).
