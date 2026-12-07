@@ -381,7 +381,8 @@ class MainActivity:ComponentActivity() {
     var port by remember { mutableStateOf(s.config.receiverPort.toString()) };var password by remember { mutableStateOf(s.secrets.password) }
     var token by remember { mutableStateOf(s.secrets.token) }
     var key by remember { mutableStateOf(s.secrets.privateKey) };var rememberSecrets by remember { mutableStateOf(s.rememberSecrets) }
-    var credentialSelected by remember { mutableStateOf(false) }
+    var credentialDestination by remember { mutableStateOf<CredentialDestination?>(null) }
+    fun currentCredentialDestination()=CredentialDestination(host.trim(),username.trim(),ssh.toIntOrNull() ?: -1)
     var error by remember { mutableStateOf("") }
     val tab=s.mode
     val context=androidx.compose.ui.platform.LocalContext.current
@@ -390,7 +391,7 @@ class MainActivity:ComponentActivity() {
         try {
             val pairing=parsePairing(raw)
             if (pairing.ip != host || pairing.username != username) {
-                password="";key="";credentialSelected=false
+                password="";key="";credentialDestination=null
                 error="New destination: enter its SSH password or import its key before saving. Existing saved settings are unchanged until Save."
             } else error=""
             host=pairing.ip;username=pairing.username;token=pairing.token
@@ -404,7 +405,7 @@ class MainActivity:ComponentActivity() {
     }
     val importKey=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if(uri!=null)try {
         context.contentResolver.openInputStream(uri)?.use { input ->
-            val buffer=java.io.ByteArrayOutputStream();val chunk=ByteArray(4096);while(buffer.size()<=65536) { val n=input.read(chunk);if(n<0)break;buffer.write(chunk,0,n) };val bytes=buffer.toByteArray();require(bytes.size<=65536) { "Private key must be under 64 KB" };key=String(bytes,Charsets.UTF_8)
+            val buffer=java.io.ByteArrayOutputStream();val chunk=ByteArray(4096);while(buffer.size()<=65536) { val n=input.read(chunk);if(n<0)break;buffer.write(chunk,0,n) };val bytes=buffer.toByteArray();require(bytes.size<=65536) { "Private key must be under 64 KB" };key=String(bytes,Charsets.UTF_8);credentialDestination=currentCredentialDestination()
         }
     }catch(e:Exception){error=e.message ?: "Could not import key"} }
     BasicAlertDialog(onDismissRequest=onClose) {
@@ -444,8 +445,8 @@ class MainActivity:ComponentActivity() {
                 }
                 Field("SSH username",username,{username=it})
                 val savedProfile=remember(host,username) { vm.savedCredentials(host.trim(),username.trim()) }
-                if(savedProfile!=null)GButton("Use saved credentials for this destination",{password=savedProfile.password;key=savedProfile.privateKey;credentialSelected=true;error=""},reduced=true)
-                Field("Password / passphrase",password,{password=it},secret=true)
+                if(savedProfile!=null)GButton("Use saved credentials for this destination",{password=savedProfile.password;key=savedProfile.privateKey;credentialDestination=currentCredentialDestination();error=""},reduced=true)
+                Field("Password / passphrase",password,{password=it;credentialDestination=currentCredentialDestination();error=""},secret=true)
                 Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)) {
                     Text(if(key.isBlank())"Private key: none" else "Private key: imported",fontSize=12.sp,modifier=Modifier.weight(1f))
                     GButton("Import key",{importKey.launch(arrayOf("*/*"))});if(key.isNotBlank())GButton("Remove",{key=""})
@@ -469,8 +470,7 @@ class MainActivity:ComponentActivity() {
                         try {
                             val c=s.config.copy(host=host.trim(),username=username.trim(),sshPort=ssh.toInt(),localPort=local.toInt(),receiverPort=port.toInt())
                             c.validate(true)
-                            if ((c.host!=s.config.host || c.username!=s.config.username) && !credentialSelected && password==s.secrets.password && key==s.secrets.privateKey && (password.isNotEmpty() || key.isNotEmpty()))
-                                throw IllegalArgumentException("Enter credentials for this destination before saving")
+                            validateCredentialDestination(s.config,c,Secrets(password,token,key),credentialDestination)
                             if(vm.save(c,Secrets(password,token,key),rememberSecrets))onClose()else error=vm.state.value.status
                         }catch(e:Exception){error=e.message ?: "Check settings"}
                     },enabled=!s.connected&&!s.sending&&!s.busy&&!s.downloading,primary=true,reduced=true,modifier=Modifier.widthIn(min=72.dp))

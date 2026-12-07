@@ -35,3 +35,7 @@ The stable release verification.json pins the exact final Android source commit,
 The compact UI baseline passed source run 46589844778 before version/dependency advancement. Fresh release CI validates the new 2.0.0 metadata and Bouncy Castle 1.85.2; reuse of the earlier UI review does not substitute for these gates. See the release's attached TEST_REPORT.md, verification.json and security-report.json for completed results, exact SHAs and current advisory snapshots. RELEASE_WORKFLOW.md defines publication rules.
 
 Physical phones, every OEM policy, a live owner's GitHub token, participant usability studies and indefinite soak are outside this matrix. Test credentials are isolated fixtures. Typing pauses on background/lock; unsent text remains memory-only; uncertain input is not replayed. End users still confirm installation and grant the receiver's documented permissions.
+
+## 2.3.1 credential validation
+
+JVM tests and Android Lint passed; the Release APK built. A real Compose Settings workflow passed on the API 35 emulator: change the destination and username to `hid`, clear/re-enter an identical fixture password, Save successfully, then change destination again without entering credentials and verify Save is rejected while active settings remain unchanged. Five pure policy regressions cover same-value entry, inherited credentials, destination binding, SSH port changes and unchanged destinations. No personal password is used in these fixtures. The APK uses the same signing certificate as 2.3.0.

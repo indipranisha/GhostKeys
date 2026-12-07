@@ -4,15 +4,15 @@
 
 Sent text remotely. Effortlessly!
 
-**Android sender 2.3.0** targets Android 12+ (API 31–36). It supports Network (SSH), Android Bluetooth HID where the phone permits the profile, QR settings import, up to 800 WPM, acknowledged transfer counters and secure saved credentials. Bluetooth success still depends on the phone and paired host; emulator tests cannot certify physical radio behaviour.
+**Android sender 2.3.1** targets Android 12+ (API 31–36). It supports Network (SSH), Android Bluetooth HID where the phone permits the profile, QR settings import, up to 800 WPM, acknowledged transfer counters and secure saved credentials. Bluetooth success still depends on the phone and paired host; emulator tests cannot certify physical radio behaviour.
 
-The production signing key has been located and its certificate verified against the published 2.0.1 sender. The official 2.3.0 package preserves the original application ID and signing certificate; install it over the existing app without uninstalling. Separately labelled preview APKs retain their own package and settings and do not migrate automatically. Official publication requires the real signed-upgrade gates on API 31/35/36.
+The production signing key has been located and its certificate verified against the published 2.0.1 sender. The official 2.3.1 package preserves the original application ID and signing certificate; install it over the existing app without uninstalling. Separately labelled preview APKs retain their own package and settings and do not migrate automatically. Official publication requires the real signed-upgrade gates on API 31/35/36.
 
 GhostKeys is public and open source under [Apache 2.0](LICENSE). Preserve attribution in [NOTICE](NOTICE). No GitHub access token is needed to install or check public updates. See [downloads](DOWNLOADS.md), [installation](HOW_TO_INSTALL.md), [signing](SIGNING.md) and [test results](TEST_REPORT.md).
 
 ## Android Sender redesign
 
-Version **2.3.0** includes the compact Sender design, Android 12+ support and receiver-paced humanised batching. See [release details](RELEASE_2.3.0.md) for build evidence and limitations.
+Version **2.3.1** includes the compact Sender design, Android 12+ support and receiver-paced humanised batching. See [release details](RELEASE_2.3.1.md) for build evidence and limitations.
 
 ## Install or update
 
@@ -86,7 +86,7 @@ The native Android system splash is retained. The app-controlled logo transition
 
 ## Historical published 2.0.0 baseline (previous UI)
 
-Install the official signed 2.3.0 APK over 2.0.1 without uninstalling. Existing encrypted credentials and trusted hosts are checked by real signed-upgrade tests on API 31/35/36. Android 12+ is required. Keep the original app when testing the separate preview package.
+Install the official signed 2.3.1 APK over 2.0.1 without uninstalling. Existing encrypted credentials and trusted hosts are checked by real signed-upgrade tests on API 31/35/36. Android 12+ is required. Keep the original app when testing the separate preview package.
 
 This release publishes the compact connection/clipboard controls, Timing/Humanise tabs, compact settings/preference input frames and dark grey system navigation foreground. Visible action backgrounds fit their content with 2% padding per side, captions are 20% smaller and existing images 25% smaller. Android's minimum touch layout remains independent of the small background. Humanise option-row gaps are 70% smaller and Remember secrets text is 40% smaller. Input labels are outside their 33.6dp minimum frames so values can remain readable and accessibility text can grow.
 
@@ -114,9 +114,9 @@ Created with ❤️ by [Prateek Dubey](http://prateekdubey.in).
 
 [Installed Sender/Receiver application names](APP_NAMING.md).
 
-## 2.3.0 naming review build
+## 2.3.1 naming review build
 
-The regular installed app label is now **GhostKeys Sender**, with the same package ID and saved settings. Isolated testing flavor is **GhostKeys Sender Preview**. The published stable Sender remains 2.3.0 until a new release is explicitly published; this source review build does not claim a new stable release.
+The regular installed app label is now **GhostKeys Sender**, with the same package ID and saved settings. Isolated testing flavor is **GhostKeys Sender Preview**. The published stable Sender remains 2.3.1 until a new release is explicitly published; this source review build does not claim a new stable release.
 
 ## Humanised batching across platforms
 
@@ -124,4 +124,6 @@ Character/Batch mode, 2–64 character jobs, receiver-side timing and retained r
 
 Build evidence and limitations: [BATCH_BUILD_REPORT.md](BATCH_BUILD_REPORT.md).
 
-[Release 2.3.0: installation, changes and validation limits](RELEASE_2.3.0.md).
+[Release 2.3.1: installation, changes and validation limits](RELEASE_2.3.1.md).
+
+[Patch 2.3.1: fixes, installation and validation scope](RELEASE_2.3.1.md).
