@@ -12,7 +12,7 @@ Requirements: Xcode 26.6, iOS 16 or newer, a reachable receiver with SSH passwor
 xcodebuild -project GhostKeysSender.xcodeproj -scheme GhostKeysSender -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- build
 ```
 
-Apple device installation requires your own valid signing identity. No signed IPA is provided by this branch.
+Apple device installation generally requires your own valid signing identity. A [development-signed test IPA](SIGNED_INSTALL.md) is available for the registered test iPhone only; it expires 13 December 2026.
 
 ## Connect and send
 
