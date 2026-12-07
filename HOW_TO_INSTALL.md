@@ -1,19 +1,31 @@
-# How to install
+# Install GhostKeys Sender on Linux
 
-See [README](README.md) for this role’s platform requirements and installation commands. See [installation instructions](INSTALLATION.md). Use the matching role branch. Public source downloads require no GitHub token.
+Version **2.4.0** · branch `sender-linux` · [release downloads](https://github.com/indipranisha/GhostKeys/releases/tag/v2.4.0)
 
-Download the matching source archive from GitHub Releases and follow the role installer instructions. Configure SSH separately and grant input permission only to the receiver.
+## Requirements
 
-## Humanised batch mode
+Debian/Ubuntu with a graphical desktop, Internet access, Git, Python 3.11+ with Tk/venv, and a normal user allowed to install system packages. Use an established Ethernet/Wi-Fi/tethering connection before running setup. Package and Wi-Fi driver availability depends on distribution/hardware; this installer is not a universal OS/network-driver image.
 
-Update both role branches and reconnect to negotiate receiver-paced jobs. In the sender, use the Batch tab to choose Character or Batch and 2–64 characters. Humanise remains active but read-only in Batch mode. See [BATCH_PROTOCOL.md](BATCH_PROTOCOL.md). [iOS hardware testing is outstanding](IOS_HARDWARE_TESTING.md).
+## Click installation
 
-## Repair an update blocked by a dirty checkout
+Download the matching `sender-linux` setup ZIP from the [2.4.0 release](https://github.com/indipranisha/GhostKeys/releases/tag/v2.4.0), verify SHA256SUMS.txt, extract it and run **Install GhostKeys Sender.sh**. Permit “Run as program”/Allow Launching if your file manager asks. It creates a fresh public Git source cache and installs dependencies; package installation may request sudo.
 
-Quit GhostKeys, then run this one-command bootstrap. It creates a fresh official source checkout and keeps your old checkout, app settings and stored credentials. The installer may request your normal Debian administrator permission.
+## Terminal installation
 
 ```sh
-task_setup=$(mktemp) && curl -fsSL "https://raw.githubusercontent.com/indipranisha/GhostKeys/sender-linux/Install%20GhostKeys%20Sender.sh" -o "$task_setup" && bash "$task_setup"
+sudo apt update
+sudo apt install -y git
+git clone --branch sender-linux --single-branch --depth 1 https://github.com/indipranisha/GhostKeys.git ghostkeys-sender-linux
+cd ghostkeys-sender-linux
+./install.sh
 ```
 
-Future About → Update operations use the isolated snapshot updater. No GitHub token is required.
+Launch **GhostKeys Sender** from the application menu/Desktop. Keep the source checkout for updates. Run the GUI as your normal logged-in user.
+
+## Permissions and first run
+
+Use a graphical session. Secret Service/gnome-keyring must be available and unlocked to remember secrets; choose memory-only credentials if unavailable. Sender does not require receiver input-injection permission.
+
+## Upgrade and recovery
+
+Back up settings and verify checksums before installing. In-place official updates preserve application identity and credentials. Do not uninstall to fix ordinary network errors. Public GitHub downloads require no token. Keep SSH/private signing keys outside the repository. If an old desktop updater refuses local edits, run the fresh role click installer once; it uses a new source cache and preserves your edited checkout. See [known issues](KNOWN_ISSUES.md).

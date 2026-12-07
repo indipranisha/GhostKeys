@@ -51,3 +51,22 @@ def normalize(text):
 def delay(index, config, rng=random):
     wpm, frequency, low, high = config
     return 60 / (5 * wpm) + (rng.uniform(low, high) if frequency and index % frequency == 0 else 0)
+
+
+def text_counts(text):
+    """UI counts: Unicode code points, literal spaces, punctuation-ended sentences."""
+    import re
+    return {'words':len(text.split()),'characters':len(text),'spaces':text.count(' '),
+            'sentences':len(re.findall(r'[.!?。！？]+(?=\s|$)',text))}
+
+class TransferRates:
+    """Sample receiver-acknowledged text counters; never count transport overhead."""
+    def __init__(self):self.previous=None;self.time=None
+    def sample(self,stats,now):
+        zero={key:0.0 for key in ('bytes','characters','words')}
+        if not valid_transfer(stats):return zero
+        result=zero
+        if self.previous is not None and now>self.time and all(stats[k]>=self.previous[k] for k in zero):
+            result={k:(stats[k]-self.previous[k])/(now-self.time) for k in zero}
+        self.previous=dict(stats);self.time=now
+        return result

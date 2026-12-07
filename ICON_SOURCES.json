@@ -54,5 +54,13 @@
       "unavailable": "shield-x"
     },
     "role": "desktop sender status and action icons"
-  }
+  },
+  "derived_assets": [
+    {
+      "name": "redo",
+      "source": "Bundled Fluent undo icon",
+      "transform": "horizontal reflection",
+      "license": "MIT (same Microsoft Fluent attribution)"
+    }
+  ]
 }
