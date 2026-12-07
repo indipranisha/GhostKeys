@@ -1,0 +1,23 @@
+1
+00:00:00,000 --> 00:00:01,500
+GhostKeys: send text remotely.
+
+2
+00:00:01,500 --> 00:00:03,100
+Paste your text into the Sender.
+
+3
+00:00:03,100 --> 00:00:04,700
+Connect to the intended Receiver and arm it.
+
+4
+00:00:04,700 --> 00:00:09,100
+Text is typed into the focused receiving app; progress follows acknowledgements.
+
+5
+00:00:09,100 --> 00:00:11,400
+Spaces and line breaks are preserved in this example.
+
+6
+00:00:11,400 --> 00:00:14,000
+GhostKeys. Paste, connect and watch it type.

@@ -1,0 +1,219 @@
+{
+  "kind": "media verification",
+  "overview": {
+    "duration_seconds": 14,
+    "gif_duration_ms": 14000,
+    "gif_exact_pixel_comparison": "passed",
+    "video_reused_from_previously_verified_demo": true
+  },
+  "guides": {
+    "01-network-connection": {
+      "codec": "H.264",
+      "decode_checks_seconds": [
+        2.5,
+        10.5,
+        26.5
+      ],
+      "duration_seconds": 28,
+      "encoded_samples": 280,
+      "fps": 10,
+      "height": 720,
+      "result": "passed",
+      "width": 1280,
+      "gif_duration_ms": 28000,
+      "gif_dimensions": [
+        960,
+        540
+      ],
+      "kind": "illustrated walkthrough",
+      "gif_compression": {
+        "exact_decoded_pixel_comparison": "passed",
+        "frame_timing_preserved": true,
+        "bytes_before": 12731758,
+        "bytes_after": 834287
+      }
+    },
+    "02-qr-pairing": {
+      "codec": "H.264",
+      "decode_checks_seconds": [
+        2.5,
+        10.5,
+        26.5
+      ],
+      "duration_seconds": 28,
+      "encoded_samples": 280,
+      "fps": 10,
+      "height": 720,
+      "result": "passed",
+      "width": 1280,
+      "gif_duration_ms": 28000,
+      "gif_dimensions": [
+        960,
+        540
+      ],
+      "kind": "illustrated walkthrough",
+      "gif_compression": {
+        "exact_decoded_pixel_comparison": "passed",
+        "frame_timing_preserved": true,
+        "bytes_before": 12695666,
+        "bytes_after": 792526
+      }
+    },
+    "03-macos-receiver": {
+      "codec": "H.264",
+      "decode_checks_seconds": [
+        2.5,
+        10.5,
+        26.5
+      ],
+      "duration_seconds": 28,
+      "encoded_samples": 280,
+      "fps": 10,
+      "height": 720,
+      "result": "passed",
+      "width": 1280,
+      "gif_duration_ms": 28000,
+      "gif_dimensions": [
+        960,
+        540
+      ],
+      "kind": "illustrated walkthrough",
+      "gif_compression": {
+        "exact_decoded_pixel_comparison": "passed",
+        "frame_timing_preserved": true,
+        "bytes_before": 12008220,
+        "bytes_after": 677913
+      }
+    },
+    "04-android-receiver": {
+      "codec": "H.264",
+      "decode_checks_seconds": [
+        2.5,
+        10.5,
+        26.5
+      ],
+      "duration_seconds": 28,
+      "encoded_samples": 280,
+      "fps": 10,
+      "height": 720,
+      "result": "passed",
+      "width": 1280,
+      "gif_duration_ms": 28000,
+      "gif_dimensions": [
+        960,
+        540
+      ],
+      "kind": "illustrated walkthrough",
+      "gif_compression": {
+        "exact_decoded_pixel_comparison": "passed",
+        "frame_timing_preserved": true,
+        "bytes_before": 12403427,
+        "bytes_after": 752991
+      }
+    },
+    "05-timing-humanise-batch": {
+      "codec": "H.264",
+      "decode_checks_seconds": [
+        2.5,
+        10.5,
+        26.5
+      ],
+      "duration_seconds": 28,
+      "encoded_samples": 280,
+      "fps": 10,
+      "height": 720,
+      "result": "passed",
+      "width": 1280,
+      "gif_duration_ms": 28000,
+      "gif_dimensions": [
+        960,
+        540
+      ],
+      "kind": "illustrated walkthrough",
+      "gif_compression": {
+        "exact_decoded_pixel_comparison": "passed",
+        "frame_timing_preserved": true,
+        "bytes_before": 12673634,
+        "bytes_after": 741168
+      }
+    },
+    "06-pause-resume-stop": {
+      "codec": "H.264",
+      "decode_checks_seconds": [
+        2.5,
+        10.5,
+        26.5
+      ],
+      "duration_seconds": 28,
+      "encoded_samples": 280,
+      "fps": 10,
+      "height": 720,
+      "result": "passed",
+      "width": 1280,
+      "gif_duration_ms": 28000,
+      "gif_dimensions": [
+        960,
+        540
+      ],
+      "kind": "illustrated walkthrough",
+      "gif_compression": {
+        "exact_decoded_pixel_comparison": "passed",
+        "frame_timing_preserved": true,
+        "bytes_before": 13072087,
+        "bytes_after": 689576
+      }
+    },
+    "07-network-errors": {
+      "codec": "H.264",
+      "decode_checks_seconds": [
+        2.5,
+        10.5,
+        26.5
+      ],
+      "duration_seconds": 28,
+      "encoded_samples": 280,
+      "fps": 10,
+      "height": 720,
+      "result": "passed",
+      "width": 1280,
+      "gif_duration_ms": 28000,
+      "gif_dimensions": [
+        960,
+        540
+      ],
+      "kind": "illustrated walkthrough",
+      "gif_compression": {
+        "exact_decoded_pixel_comparison": "passed",
+        "frame_timing_preserved": true,
+        "bytes_before": 13037061,
+        "bytes_after": 718864
+      }
+    },
+    "08-dos-and-donts": {
+      "codec": "H.264",
+      "decode_checks_seconds": [
+        2.5,
+        10.5,
+        26.5
+      ],
+      "duration_seconds": 28,
+      "encoded_samples": 280,
+      "fps": 10,
+      "height": 720,
+      "result": "passed",
+      "width": 1280,
+      "gif_duration_ms": 28000,
+      "gif_dimensions": [
+        960,
+        540
+      ],
+      "kind": "illustrated walkthrough",
+      "gif_compression": {
+        "exact_decoded_pixel_comparison": "passed",
+        "frame_timing_preserved": true,
+        "bytes_before": 14007326,
+        "bytes_after": 704402
+      }
+    }
+  }
+}

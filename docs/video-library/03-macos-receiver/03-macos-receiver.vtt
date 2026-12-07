@@ -1,0 +1,25 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:01.500
+Set up the macOS Receiver
+
+2
+00:00:01.500 --> 00:00:07.500
+Enable Remote Login. Open System Settings → General → Sharing. Enable Remote Login for your account. Use that account on the Sender.
+
+3
+00:00:07.500 --> 00:00:13.500
+Grant Accessibility. Open Privacy & Security → Accessibility. Allow the Receiver’s actual GUI runtime. Restart GhostKeys Receiver afterward.
+
+4
+00:00:13.500 --> 00:00:19.500
+Focus a supported text field. Keep the Mac unlocked. Focus a plain editor for the first test. Arm the Receiver for that target.
+
+5
+00:00:19.500 --> 00:00:25.500
+Check the exact output. Send repeated spaces and two lines. Compare source and received text. Review autocorrect if the text changes.
+
+6
+00:00:25.500 --> 00:00:28.000
+Allow access. Restart. Focus. Keep the Receiver runtime path stable.

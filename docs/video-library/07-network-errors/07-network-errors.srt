@@ -1,0 +1,23 @@
+1
+00:00:00,000 --> 00:00:01,500
+Fix Network connection errors
+
+2
+00:00:01,500 --> 00:00:07,500
+Timeout or No route to host. Confirm the receiver’s current IP. Check that the local network is reachable. Review VPN, guest Wi-Fi and isolation.
+
+3
+00:00:07,500 --> 00:00:13,500
+Connection refused. Check the SSH service is running. Check the actual listening SSH port. Check the host’s specific firewall rule.
+
+4
+00:00:13,500 --> 00:00:19,500
+SSH works, Receiver unavailable. SSH Port and Receiver Port differ. Keep the Receiver app running. Check its loopback forwarding destination.
+
+5
+00:00:19,500 --> 00:00:25,500
+Administratively prohibited. Inspect the SSH forwarding policy. Allow only the needed loopback service. Keep SSH host-key verification enabled.
+
+6
+00:00:25,500 --> 00:00:28,000
+Find the failing layer first. A successful ping does not prove SSH is reachable.

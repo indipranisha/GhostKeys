@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ghostkeys.prateekdubey.in/sitemap.xml

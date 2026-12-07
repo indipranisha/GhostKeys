@@ -1,0 +1,23 @@
+1
+00:00:00,000 --> 00:00:01,500
+Pause, resume and stop safely
+
+2
+00:00:01,500 --> 00:00:07,500
+Start with the target focused. Check the receiving app before Start. Watch the acknowledged progress. Keep the intended text field in focus.
+
+3
+00:00:07,500 --> 00:00:13,500
+Pause holds your position. Press Pause during a send. The acknowledged position is retained. You do not need to paste again.
+
+4
+00:00:13,500 --> 00:00:19,500
+Resume continues from there. Choose Start / Resume. Continue the same paused session. Do not restart an uncertain send.
+
+5
+00:00:19,500 --> 00:00:25,500
+Stop ends the current send. Stop cancels pending work. Inspect the target before a fresh send. Disarm when you are finished.
+
+6
+00:00:25,500 --> 00:00:28,000
+Pause to continue. Stop to end. Inspect uncertain output before starting a fresh send.

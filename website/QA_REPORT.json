@@ -1,0 +1,185 @@
+{
+  "result": "passed",
+  "layoutChecks": [
+    {
+      "width": 320,
+      "route": "/",
+      "accessibility": "passed",
+      "overflow": "none"
+    },
+    {
+      "width": 320,
+      "route": "/videos/",
+      "accessibility": "passed",
+      "overflow": "none"
+    },
+    {
+      "width": 390,
+      "route": "/",
+      "accessibility": "passed",
+      "overflow": "none"
+    },
+    {
+      "width": 390,
+      "route": "/videos/",
+      "accessibility": "passed",
+      "overflow": "none"
+    },
+    {
+      "width": 768,
+      "route": "/",
+      "accessibility": "passed",
+      "overflow": "none"
+    },
+    {
+      "width": 768,
+      "route": "/videos/",
+      "accessibility": "passed",
+      "overflow": "none"
+    },
+    {
+      "width": 1440,
+      "route": "/",
+      "accessibility": "passed",
+      "overflow": "none"
+    },
+    {
+      "width": 1440,
+      "route": "/videos/",
+      "accessibility": "passed",
+      "overflow": "none"
+    }
+  ],
+  "media": [
+    {
+      "duration": 14,
+      "width": 1080,
+      "height": 680,
+      "tracks": 1,
+      "cues": 6,
+      "pixels": 4
+    },
+    {
+      "duration": 28,
+      "width": 1280,
+      "height": 720,
+      "tracks": 1,
+      "cues": 6,
+      "pixels": 4
+    },
+    {
+      "duration": 28,
+      "width": 1280,
+      "height": 720,
+      "tracks": 1,
+      "cues": 6,
+      "pixels": 4
+    },
+    {
+      "duration": 28,
+      "width": 1280,
+      "height": 720,
+      "tracks": 1,
+      "cues": 6,
+      "pixels": 4
+    },
+    {
+      "duration": 28,
+      "width": 1280,
+      "height": 720,
+      "tracks": 1,
+      "cues": 6,
+      "pixels": 4
+    },
+    {
+      "duration": 28,
+      "width": 1280,
+      "height": 720,
+      "tracks": 1,
+      "cues": 6,
+      "pixels": 4
+    },
+    {
+      "duration": 28,
+      "width": 1280,
+      "height": 720,
+      "tracks": 1,
+      "cues": 6,
+      "pixels": 4
+    },
+    {
+      "duration": 28,
+      "width": 1280,
+      "height": 720,
+      "tracks": 1,
+      "cues": 6,
+      "pixels": 4
+    },
+    {
+      "duration": 28,
+      "width": 1280,
+      "height": 720,
+      "tracks": 1,
+      "cues": 6,
+      "pixels": 4
+    }
+  ],
+  "downloadCombinations": [
+    {
+      "role": "receiver",
+      "platform": "linux",
+      "href": "https://github.com/indipranisha/GhostKeys/releases/download/v2.4.0/GhostKeys-2.4.0-receiver-linux-setup.zip"
+    },
+    {
+      "role": "receiver",
+      "platform": "ios",
+      "href": "https://github.com/indipranisha/GhostKeys/releases/download/v2.4.0/GhostKeys-2.4.0-receiver-ios-source.zip"
+    },
+    {
+      "role": "receiver",
+      "platform": "macos",
+      "href": "https://github.com/indipranisha/GhostKeys/releases/download/v2.4.0/GhostKeys-2.4.0-receiver-macos-online-setup.pkg"
+    },
+    {
+      "role": "receiver",
+      "platform": "android",
+      "href": "https://github.com/indipranisha/GhostKeys/releases/download/v2.4.0/GhostKeys-2.4.0-android-receiver.apk"
+    },
+    {
+      "role": "receiver",
+      "platform": "windows",
+      "href": "https://github.com/indipranisha/GhostKeys/releases/download/v2.4.0/GhostKeys-2.4.0-receiver-windows-setup.zip"
+    },
+    {
+      "role": "sender",
+      "platform": "linux",
+      "href": "https://github.com/indipranisha/GhostKeys/releases/download/v2.4.0/GhostKeys-2.4.0-sender-linux-setup.zip"
+    },
+    {
+      "role": "sender",
+      "platform": "ios",
+      "href": "https://github.com/indipranisha/GhostKeys/releases/download/v2.4.0/GhostKeys-2.4.0-sender-ios-source.zip"
+    },
+    {
+      "role": "sender",
+      "platform": "macos",
+      "href": "https://github.com/indipranisha/GhostKeys/releases/download/v2.4.0/GhostKeys-2.4.0-sender-macos-online-setup.pkg"
+    },
+    {
+      "role": "sender",
+      "platform": "android",
+      "href": "https://github.com/indipranisha/GhostKeys/releases/download/v2.4.0/GhostKeys-2.4.0-android.apk"
+    },
+    {
+      "role": "sender",
+      "platform": "windows",
+      "href": "https://github.com/indipranisha/GhostKeys/releases/download/v2.4.0/GhostKeys-2.4.0-sender-windows-setup.zip"
+    }
+  ],
+  "galleryFilters": "passed",
+  "captions": "passed",
+  "singlePlayback": "passed",
+  "consoleErrors": [],
+  "scope": "Local headless Chrome; not confirmation of live deployment",
+  "library_index_sha256": "04f17a4c73151d028c1a86d424d17faf3af5cffa50cf444458eb2df759e4d4ec"
+}

@@ -1,0 +1,23 @@
+1
+00:00:00,000 --> 00:00:01,500
+Your first Network connection
+
+2
+00:00:01,500 --> 00:00:07,500
+Prepare the receiving device. Open the Receiver and its SSH service. Use a trusted network both devices can reach. Keep the receiver token private.
+
+3
+00:00:07,500 --> 00:00:13,500
+Save the connection settings. Enter the receiver’s reachable IP. Enter the account, password and token. Check both ports, then Save.
+
+4
+00:00:13,500 --> 00:00:19,500
+Connect, then arm. Verify the SSH fingerprint first. Wait for Network connection success. Arm only the intended Receiver.
+
+5
+00:00:19,500 --> 00:00:25,500
+Focus the target, then Start. Focus a supported plain-text editor. Choose Start / Resume on the Sender. Check spaces, newlines and progress.
+
+6
+00:00:25,500 --> 00:00:28,000
+Connect. Arm. Focus. Type. Check the destination before every send.

@@ -1,0 +1,432 @@
+{
+  "kind": "illustrated video collection",
+  "count": 9,
+  "total_seconds": 238,
+  "videos": [
+    {
+      "id": "00-overview",
+      "title": "GhostKeys in 14 seconds",
+      "subtitle": "Paste, connect, arm and watch the text arrive.",
+      "category": "Overview",
+      "duration": 14
+    },
+    {
+      "id": "01-network-connection",
+      "title": "Your first Network connection",
+      "subtitle": "Connect securely, arm the Receiver, and send your first text.",
+      "category": "Walkthrough",
+      "summary": "Connect. Arm. Focus. Type.",
+      "takeaway": "Check the destination before every send.",
+      "steps": [
+        [
+          "Prepare the receiving device",
+          [
+            "Open the Receiver and its SSH service.",
+            "Use a trusted network both devices can reach.",
+            "Keep the receiver token private."
+          ],
+          "Receiver availability and SSH are separate checks."
+        ],
+        [
+          "Save the connection settings",
+          [
+            "Enter the receiver’s reachable IP.",
+            "Enter the account, password and token.",
+            "Check both ports, then Save."
+          ],
+          "Example settings are shown; use your own values."
+        ],
+        [
+          "Connect, then arm",
+          [
+            "Verify the SSH fingerprint first.",
+            "Wait for Network connection success.",
+            "Arm only the intended Receiver."
+          ],
+          "An unavailable Receiver cannot be armed."
+        ],
+        [
+          "Focus the target, then Start",
+          [
+            "Focus a supported plain-text editor.",
+            "Choose Start / Resume on the Sender.",
+            "Check spaces, newlines and progress."
+          ],
+          "Green highlighting follows acknowledged text."
+        ]
+      ],
+      "duration": 28
+    },
+    {
+      "id": "02-qr-pairing",
+      "title": "QR pairing without sharing passwords",
+      "subtitle": "Import pairing details, review the draft, and save deliberately.",
+      "category": "Instruction",
+      "summary": "Scan. Review. Save privately.",
+      "takeaway": "The receiver token and its QR are secrets.",
+      "steps": [
+        [
+          "Choose a reachable IPv4",
+          [
+            "QR v1 needs the receiver’s LAN IPv4.",
+            "Do not use an IPv6 address or a dash.",
+            "Use the IPv4 override when needed."
+          ],
+          "Choose an address the Sender can reach."
+        ],
+        [
+          "Scan on a supported Sender",
+          [
+            "Show the Receiver’s private QR.",
+            "Open the Sender’s QR scanner.",
+            "Manual settings entry remains available."
+          ],
+          "Android and iOS Senders support camera import."
+        ],
+        [
+          "Check password and ports",
+          [
+            "QR v1 imports IP, username and token.",
+            "Enter the SSH password separately.",
+            "Inspect SSH and Receiver ports."
+          ],
+          "QR v1 does not contain passwords or ports."
+        ],
+        [
+          "Save applies the imported draft",
+          [
+            "Save commits the new settings.",
+            "Cancel keeps the active settings.",
+            "Refresh invalidates the old receiver token."
+          ],
+          "Token refresh does not change the SSH password."
+        ]
+      ],
+      "duration": 28
+    },
+    {
+      "id": "03-macos-receiver",
+      "title": "Set up the macOS Receiver",
+      "subtitle": "Remote Login, Accessibility and the correct focused app.",
+      "category": "Setup",
+      "summary": "Allow access. Restart. Focus.",
+      "takeaway": "Keep the Receiver runtime path stable.",
+      "steps": [
+        [
+          "Enable Remote Login",
+          [
+            "Open System Settings → General → Sharing.",
+            "Enable Remote Login for your account.",
+            "Use that account on the Sender."
+          ],
+          "Use the SSH port your Mac is actually listening on."
+        ],
+        [
+          "Grant Accessibility",
+          [
+            "Open Privacy & Security → Accessibility.",
+            "Allow the Receiver’s actual GUI runtime.",
+            "Restart GhostKeys Receiver afterward."
+          ],
+          "The Python / GUI runtime may need the permission."
+        ],
+        [
+          "Focus a supported text field",
+          [
+            "Keep the Mac unlocked.",
+            "Focus a plain editor for the first test.",
+            "Arm the Receiver for that target."
+          ],
+          "Secure login and firmware screens are unsupported."
+        ],
+        [
+          "Check the exact output",
+          [
+            "Send repeated spaces and two lines.",
+            "Compare source and received text.",
+            "Review autocorrect if the text changes."
+          ],
+          "Host autocorrect and formatting can transform input."
+        ]
+      ],
+      "duration": 28
+    },
+    {
+      "id": "04-android-receiver",
+      "title": "Set up the Android Receiver",
+      "subtitle": "Use the built-in SSH service and the GhostKeys keyboard.",
+      "category": "Setup",
+      "summary": "Built-in SSH. Selected keyboard.",
+      "takeaway": "The regular Receiver needs no Termux.",
+      "steps": [
+        [
+          "Install the regular Receiver",
+          [
+            "Use the signed GhostKeys Receiver APK.",
+            "Android 12 or newer is required.",
+            "Its SSH service is built in."
+          ],
+          "An in-place official update preserves app settings."
+        ],
+        [
+          "Create the app’s SSH account",
+          [
+            "Choose an app-specific username.",
+            "Set a password of 12–256 characters.",
+            "Save the SSH port, normally 8022."
+          ],
+          "This is the app’s account, not a Termux account."
+        ],
+        [
+          "Start SSH and allow access",
+          [
+            "Start the Built-in SSH oval.",
+            "Allow Local Network if requested.",
+            "Allow notifications if requested."
+          ],
+          "Keep the Sender on a reachable trusted network."
+        ],
+        [
+          "Enable and select the keyboard",
+          [
+            "Enable GhostKeys Receiver as a keyboard.",
+            "Select it in the target text field.",
+            "Connect, arm, then test plain text."
+          ],
+          "Read Android’s input-method permission notice."
+        ]
+      ],
+      "duration": 28
+    },
+    {
+      "id": "05-timing-humanise-batch",
+      "title": "Timing, Humanise and Batch",
+      "subtitle": "Understand intentional pauses and keep typing receiver-paced.",
+      "category": "Controls",
+      "summary": "Fast transport. Controlled typing.",
+      "takeaway": "Configured WPM is not a throughput guarantee.",
+      "steps": [
+        [
+          "Set speed and start countdown",
+          [
+            "Timing sets speed and initial delay.",
+            "Choose 1–800 words per minute.",
+            "Countdown values are milliseconds."
+          ],
+          "WPM uses the standard five-character word."
+        ],
+        [
+          "Understand typing pauses",
+          [
+            "N above 0 inserts typing pauses.",
+            "Min / Max set the random duration.",
+            "Random interval changes pause positions."
+          ],
+          "A Pause countdown can be an intentional delay."
+        ],
+        [
+          "Use 0 to turn pauses off",
+          [
+            "Set Pause interval to 0.",
+            "Unticking Random keeps fixed intervals.",
+            "Typing mistakes are a separate option."
+          ],
+          "Turning off Random alone does not disable pauses."
+        ],
+        [
+          "Batch retains Humanise settings",
+          [
+            "Choose a batch size from 2–64.",
+            "The Receiver handles pacing and Humanise.",
+            "Switch to Character to edit Humanise."
+          ],
+          "Batch boundaries can still incur network latency."
+        ]
+      ],
+      "duration": 28
+    },
+    {
+      "id": "06-pause-resume-stop",
+      "title": "Pause, resume and stop safely",
+      "subtitle": "Keep a known position and avoid duplicate text on recovery.",
+      "category": "Controls",
+      "summary": "Pause to continue. Stop to end.",
+      "takeaway": "Inspect uncertain output before starting a fresh send.",
+      "steps": [
+        [
+          "Start with the target focused",
+          [
+            "Check the receiving app before Start.",
+            "Watch the acknowledged progress.",
+            "Keep the intended text field in focus."
+          ],
+          "A connected Receiver still needs a valid target."
+        ],
+        [
+          "Pause holds your position",
+          [
+            "Press Pause during a send.",
+            "The acknowledged position is retained.",
+            "You do not need to paste again."
+          ],
+          "A user Pause is different from a timed Humanise pause."
+        ],
+        [
+          "Resume continues from there",
+          [
+            "Choose Start / Resume.",
+            "Continue the same paused session.",
+            "Do not restart an uncertain send."
+          ],
+          "The known acknowledged prefix stays highlighted."
+        ],
+        [
+          "Stop ends the current send",
+          [
+            "Stop cancels pending work.",
+            "Inspect the target before a fresh send.",
+            "Disarm when you are finished."
+          ],
+          "An input operation already in flight may finish."
+        ]
+      ],
+      "duration": 28
+    },
+    {
+      "id": "07-network-errors",
+      "title": "Fix Network connection errors",
+      "subtitle": "Identify reachability, SSH and Receiver forwarding separately.",
+      "category": "Troubleshooting",
+      "summary": "Find the failing layer first.",
+      "takeaway": "A successful ping does not prove SSH is reachable.",
+      "steps": [
+        [
+          "Timeout or No route to host",
+          [
+            "Confirm the receiver’s current IP.",
+            "Check that the local network is reachable.",
+            "Review VPN, guest Wi-Fi and isolation."
+          ],
+          "Check local access without disabling all protection."
+        ],
+        [
+          "Connection refused",
+          [
+            "Check the SSH service is running.",
+            "Check the actual listening SSH port.",
+            "Check the host’s specific firewall rule."
+          ],
+          "Common examples: desktop 22, Android built-in 8022."
+        ],
+        [
+          "SSH works, Receiver unavailable",
+          [
+            "SSH Port and Receiver Port differ.",
+            "Keep the Receiver app running.",
+            "Check its loopback forwarding destination."
+          ],
+          "The Receiver Port commonly uses 8765."
+        ],
+        [
+          "Administratively prohibited",
+          [
+            "Inspect the SSH forwarding policy.",
+            "Allow only the needed loopback service.",
+            "Keep SSH host-key verification enabled."
+          ],
+          "Do not enable unrestricted forwarding as a shortcut."
+        ]
+      ],
+      "duration": 28
+    },
+    {
+      "id": "08-dos-and-donts",
+      "title": "Do’s and don’ts for safe sending",
+      "subtitle": "Verify the destination, protect secrets and recover carefully.",
+      "category": "Good practice",
+      "summary": "Verify. Focus. Protect. Review.",
+      "takeaway": "Disarm and disconnect when you are finished.",
+      "steps": [
+        [
+          "Verify who receives the text",
+          [
+            "Confirm the host’s SSH fingerprint.",
+            "Check the Receiver and focused field.",
+            "Start with a harmless test message."
+          ],
+          "A host-key warning deserves investigation."
+        ],
+        [
+          "Protect passwords and pairing",
+          [
+            "Keep the token and QR private.",
+            "Enter the SSH password yourself.",
+            "Treat screenshots as potential disclosures."
+          ],
+          "The QR is convenient because it contains a secret."
+        ],
+        [
+          "Respect supported targets",
+          [
+            "Use an unlocked, supported application.",
+            "Check spaces and line breaks first.",
+            "Follow the target OS’s input permissions."
+          ],
+          "A laptop USB cable does not create USB HID mode."
+        ],
+        [
+          "Recover without duplicate text",
+          [
+            "Review an uncertain acknowledgement.",
+            "Resume only a known paused session.",
+            "Keep the Receiver Port on loopback."
+          ],
+          "Never blindly resend an uncertain block."
+        ]
+      ],
+      "pairs": [
+        [
+          [
+            "Verify the host fingerprint.",
+            "Confirm the focused target."
+          ],
+          [
+            "Bypass a changed-key warning.",
+            "Send secrets to an unknown host."
+          ]
+        ],
+        [
+          [
+            "Keep the QR and token private.",
+            "Enter the SSH password privately."
+          ],
+          [
+            "Post tokens or QR screenshots.",
+            "Assume QR includes ports or passwords."
+          ]
+        ],
+        [
+          [
+            "Use supported, unlocked fields.",
+            "Test exact spaces and newlines."
+          ],
+          [
+            "Expect typing into UEFI / secure prompts.",
+            "Assume a USB cable means USB HID."
+          ]
+        ],
+        [
+          [
+            "Inspect uncertain target text.",
+            "Resume a known paused session."
+          ],
+          [
+            "Blindly resend an uncertain block.",
+            "Expose Receiver Port publicly."
+          ]
+        ]
+      ],
+      "duration": 28
+    }
+  ]
+}

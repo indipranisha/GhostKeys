@@ -1,0 +1,26 @@
+{
+  "codec": "H.264",
+  "decode_checks_seconds": [
+    2.5,
+    10.5,
+    26.5
+  ],
+  "duration_seconds": 28,
+  "encoded_samples": 280,
+  "fps": 10,
+  "height": 720,
+  "result": "passed",
+  "width": 1280,
+  "gif_duration_ms": 28000,
+  "gif_dimensions": [
+    960,
+    540
+  ],
+  "kind": "illustrated walkthrough",
+  "gif_compression": {
+    "exact_decoded_pixel_comparison": "passed",
+    "frame_timing_preserved": true,
+    "bytes_before": 12673634,
+    "bytes_after": 741168
+  }
+}

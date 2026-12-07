@@ -1,0 +1,23 @@
+1
+00:00:00,000 --> 00:00:01,500
+Do’s and don’ts for safe sending
+
+2
+00:00:01,500 --> 00:00:07,500
+Verify who receives the text. Confirm the host’s SSH fingerprint. Check the Receiver and focused field. Start with a harmless test message.
+
+3
+00:00:07,500 --> 00:00:13,500
+Protect passwords and pairing. Keep the token and QR private. Enter the SSH password yourself. Treat screenshots as potential disclosures.
+
+4
+00:00:13,500 --> 00:00:19,500
+Respect supported targets. Use an unlocked, supported application. Check spaces and line breaks first. Follow the target OS’s input permissions.
+
+5
+00:00:19,500 --> 00:00:25,500
+Recover without duplicate text. Review an uncertain acknowledgement. Resume only a known paused session. Keep the Receiver Port on loopback.
+
+6
+00:00:25,500 --> 00:00:28,000
+Verify. Focus. Protect. Review. Disarm and disconnect when you are finished.

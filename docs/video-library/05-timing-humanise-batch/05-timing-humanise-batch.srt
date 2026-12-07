@@ -1,0 +1,23 @@
+1
+00:00:00,000 --> 00:00:01,500
+Timing, Humanise and Batch
+
+2
+00:00:01,500 --> 00:00:07,500
+Set speed and start countdown. Timing sets speed and initial delay. Choose 1–800 words per minute. Countdown values are milliseconds.
+
+3
+00:00:07,500 --> 00:00:13,500
+Understand typing pauses. N above 0 inserts typing pauses. Min / Max set the random duration. Random interval changes pause positions.
+
+4
+00:00:13,500 --> 00:00:19,500
+Use 0 to turn pauses off. Set Pause interval to 0. Unticking Random keeps fixed intervals. Typing mistakes are a separate option.
+
+5
+00:00:19,500 --> 00:00:25,500
+Batch retains Humanise settings. Choose a batch size from 2–64. The Receiver handles pacing and Humanise. Switch to Character to edit Humanise.
+
+6
+00:00:25,500 --> 00:00:28,000
+Fast transport. Controlled typing. Configured WPM is not a throughput guarantee.

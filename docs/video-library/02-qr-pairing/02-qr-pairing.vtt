@@ -1,0 +1,25 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:01.500
+QR pairing without sharing passwords
+
+2
+00:00:01.500 --> 00:00:07.500
+Choose a reachable IPv4. QR v1 needs the receiver’s LAN IPv4. Do not use an IPv6 address or a dash. Use the IPv4 override when needed.
+
+3
+00:00:07.500 --> 00:00:13.500
+Scan on a supported Sender. Show the Receiver’s private QR. Open the Sender’s QR scanner. Manual settings entry remains available.
+
+4
+00:00:13.500 --> 00:00:19.500
+Check password and ports. QR v1 imports IP, username and token. Enter the SSH password separately. Inspect SSH and Receiver ports.
+
+5
+00:00:19.500 --> 00:00:25.500
+Save applies the imported draft. Save commits the new settings. Cancel keeps the active settings. Refresh invalidates the old receiver token.
+
+6
+00:00:25.500 --> 00:00:28.000
+Scan. Review. Save privately. The receiver token and its QR are secrets.

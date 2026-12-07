@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GhostKeys: Open-Source Cross-Device Input</title>
+  <meta name="description" content="GhostKeys sends text over SSH and types it on another device. Explore supported platforms, receiver controls, and ways to contribute to open-source input.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#10111d">
+  <link rel="canonical" href="https://ghostkeys.prateekdubey.in/">
+  <link rel="icon" href="assets/favicon.png" sizes="128x128" type="image/png">
+  <link rel="icon" href="assets/ghostkeys-logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="downloads.js" defer></script>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="GhostKeys">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="GhostKeys: Open-Source Cross-Device Input">
+  <meta property="og:description" content="Send text over SSH and watch it type on another device. Built by one. Open to everyone.">
+  <meta property="og:url" content="https://ghostkeys.prateekdubey.in/">
+  <meta property="og:image" content="https://ghostkeys.prateekdubey.in/assets/social.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta property="og:image:alt" content="GhostKeys cover showing a laptop, monitor, and phone linked to an illuminated key.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="GhostKeys: Open-Source Cross-Device Input">
+  <meta name="twitter:description" content="Send text over SSH and watch it type on another device. Built by one. Open to everyone.">
+  <meta name="twitter:image" content="https://ghostkeys.prateekdubey.in/assets/social.jpg">
+  <meta name="twitter:image:alt" content="GhostKeys cover showing a laptop, monitor, and phone linked to an illuminated key.">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://ghostkeys.prateekdubey.in/#website",
+        "url": "https://ghostkeys.prateekdubey.in/",
+        "name": "GhostKeys",
+        "inLanguage": "en",
+        "publisher": {"@id": "https://ghostkeys.prateekdubey.in/#creator"},
+        "about": {"@id": "https://ghostkeys.prateekdubey.in/#software"}
+      },
+      {
+        "@type": "SoftwareSourceCode",
+        "@id": "https://ghostkeys.prateekdubey.in/#software",
+        "name": "GhostKeys",
+        "url": "https://ghostkeys.prateekdubey.in/",
+        "description": "Open-source cross-device text input using authenticated SSH in Network mode.",
+        "codeRepository": "https://github.com/indipranisha/GhostKeys",
+        "license": "https://www.apache.org/licenses/LICENSE-2.0",
+        "runtimePlatform": ["Linux", "macOS", "Windows", "Android", "iOS"],
+        "image": "https://ghostkeys.prateekdubey.in/assets/social.jpg",
+        "author": {"@id": "https://ghostkeys.prateekdubey.in/#creator"}
+      },
+      {
+        "@type": "Person",
+        "@id": "https://ghostkeys.prateekdubey.in/#creator",
+        "name": "Prateek Dubey",
+        "url": "https://prateekdubey.in/",
+        "sameAs": ["https://github.com/indipranisha"]
+      }
+    ]
+  }
+  </script>
+</head>
+<body id="top">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top"><img src="assets/ghostkeys-logo.svg" width="38" height="38" alt=""><span>GhostKeys</span></a>
+      <nav aria-label="Main navigation">
+        <a href="#how">How it works</a>
+        <a href="#videos">Videos</a>
+        <a href="#platforms">Platforms</a>
+        <a href="#download">Download</a>
+        <a href="#security">Security</a>
+        <a href="#contribute">Contribute</a>
+        <a href="https://www.linkedin.com/in/progressiveprateek/">Contact</a>
+      </nav>
+      <a class="header-link" href="https://github.com/indipranisha/GhostKeys">GitHub</a>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap hero-grid">
+        <div>
+          <p class="eyebrow hero-kicker">Open-source cross-device input</p>
+          <h1 id="hero-title">Input without<br class="desktop-break"> <em>boundaries.</em></h1>
+          <p class="hero-copy">Send text from one device and watch it type on another. GhostKeys uses authenticated SSH in Network mode and gives the receiving user control over when typing starts.</p>
+          <div class="actions">
+            <a class="button primary" href="#platforms">Get started</a>
+            <a class="button secondary" href="https://github.com/indipranisha/GhostKeys">View source on GitHub</a>
+          </div>
+          <p class="hero-note"><a href="#download">Stable release <span data-release-version>2.4.0</span></a><span aria-hidden="true"> · </span>Apache License 2.0</p>
+        </div>
+        <figure class="flow">
+          <div class="flow-window" aria-hidden="true">
+            <div class="window-bar"><span class="lights"><i></i><i></i><i></i></span><span>GHOSTKEYS / NETWORK MODE</span></div>
+            <div class="flow-content">
+              <div class="flow-box">
+                <div class="box-label"><span>Sender</span><span>Text ready</span></div>
+                <div class="message">Hello from another device.</div>
+              </div>
+              <div class="wire"><span>Authenticated SSH</span></div>
+              <div class="flow-box receiver">
+                <div class="box-label"><span>Receiver</span><span>Armed</span></div>
+                <div class="message">Hello from another device.<i class="cursor"></i></div>
+              </div>
+            </div>
+          </div>
+          <figcaption>Illustrated transfer from the Sender to a focused text field on the Receiver.</figcaption>
+        </figure>
+      </div>
+    </section>
+    <section class="section wrap intro" aria-labelledby="about-title">
+      <div>
+        <p class="eyebrow">The idea</p>
+        <h2 id="about-title">What if your keyboard could reach another device?</h2>
+      </div>
+      <div>
+        <p>GhostKeys turns text you write or paste on one device into keyboard input on another. The receiving device types into the application or text field you’ve focused.</p>
+        <p>That makes it possible to work with a text field even when the destination app has no API or shared clipboard. The project started as one developer’s experiment in input interoperability and is open to anyone who wants to see where it can go.</p>
+      </div>
+    </section>
+    <section class="section band" id="how" aria-labelledby="how-title">
+      <div class="wrap">
+        <p class="eyebrow">How it works</p>
+        <h2 id="how-title">Two roles. One transfer.</h2>
+        <p class="section-lead">Install the Sender where you compose and the Receiver where you want the text typed.</p>
+        <ol class="steps">
+          <li><h3>Compose</h3><p>Write or paste text in the Sender and choose your typing pace and transfer mode.</p></li>
+          <li><h3>Connect</h3><p>In Network mode, verify the SSH host key and pair using the receiver token. Follow the platform guide for iOS relay setup.</p></li>
+          <li><h3>Arm and type</h3><p>Focus an input field on the destination and arm the Receiver. Start the transfer from the Sender. Pause or stop it as needed.</p></li>
+        </ol>
+        <div class="demo">
+          <div>
+            <h3>See a transfer in action</h3>
+            <p>The project’s illustrated demo follows a message from paste and connection through arming and live typing in the destination field.</p>
+            <a href="https://github.com/indipranisha/GhostKeys/blob/sender-linux/HOW_TO_USE.md">Read the usage guide</a>
+            <p><a href="videos/#00-overview">Overview with captions</a> · <a href="assets/demo.mp4" download>MP4 video</a> · <a href="assets/demo.gif" download>Animated GIF</a></p>
+          </div>
+          <video controls preload="none" playsinline poster="assets/demo-poster.jpg" width="1080" height="680" aria-label="Illustrated GhostKeys workflow demo">
+            <source src="assets/demo.mp4" type="video/mp4">
+            Your browser cannot play the video. <a href="assets/demo.mp4">Download the illustrated demo</a>.
+          </video>
+          <details class="demo-description">
+            <summary>Read the video description</summary>
+            <p>The silent demo shows the Sender on the left and a focused text editor on the Receiver on the right. The Sender holds two lines of sample text. The network connects and the Receiver changes from disarmed to armed. The two lines appear in the editor as keyboard input, with the spaces and line break preserved. The acknowledgement counter reaches 57 of 57 characters.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+    <section class="section wrap" id="videos" aria-labelledby="videos-title">
+      <p class="eyebrow">Video guides</p>
+      <h2 id="videos-title">Short guides for everyday use.</h2>
+      <p class="section-lead">Start with the overview above, then follow eight illustrated walkthroughs for setup, QR pairing, typing controls, connection errors and safe sending. MP4, GIF, captions and transcripts are included.</p>
+      <div class="actions video-actions"><a class="button dark" href="videos/">Browse all nine videos</a><a class="button outline" href="https://github.com/indipranisha/GhostKeys/wiki/Video-Library">Read the Wiki video index</a></div>
+      <div class="video-guide-grid"><a class="video-guide" href="videos/#01-network-connection"><img src="videos/01-network-connection/poster.jpg" width="1280" height="720" alt="" loading="lazy" decoding="async"><div><p class="video-meta">Walkthrough · 28 seconds</p><h3 id="guide-01-network-connection">Your first Network connection</h3><span>Watch guide</span></div></a><a class="video-guide" href="videos/#02-qr-pairing"><img src="videos/02-qr-pairing/poster.jpg" width="1280" height="720" alt="" loading="lazy" decoding="async"><div><p class="video-meta">Instruction · 28 seconds</p><h3 id="guide-02-qr-pairing">QR pairing without sharing passwords</h3><span>Watch guide</span></div></a><a class="video-guide" href="videos/#03-macos-receiver"><img src="videos/03-macos-receiver/poster.jpg" width="1280" height="720" alt="" loading="lazy" decoding="async"><div><p class="video-meta">Setup · 28 seconds</p><h3 id="guide-03-macos-receiver">Set up the macOS Receiver</h3><span>Watch guide</span></div></a><a class="video-guide" href="videos/#04-android-receiver"><img src="videos/04-android-receiver/poster.jpg" width="1280" height="720" alt="" loading="lazy" decoding="async"><div><p class="video-meta">Setup · 28 seconds</p><h3 id="guide-04-android-receiver">Set up the Android Receiver</h3><span>Watch guide</span></div></a><a class="video-guide" href="videos/#05-timing-humanise-batch"><img src="videos/05-timing-humanise-batch/poster.jpg" width="1280" height="720" alt="" loading="lazy" decoding="async"><div><p class="video-meta">Controls · 28 seconds</p><h3 id="guide-05-timing-humanise-batch">Timing, Humanise and Batch</h3><span>Watch guide</span></div></a><a class="video-guide" href="videos/#06-pause-resume-stop"><img src="videos/06-pause-resume-stop/poster.jpg" width="1280" height="720" alt="" loading="lazy" decoding="async"><div><p class="video-meta">Controls · 28 seconds</p><h3 id="guide-06-pause-resume-stop">Pause, resume and stop safely</h3><span>Watch guide</span></div></a><a class="video-guide" href="videos/#07-network-errors"><img src="videos/07-network-errors/poster.jpg" width="1280" height="720" alt="" loading="lazy" decoding="async"><div><p class="video-meta">Troubleshooting · 28 seconds</p><h3 id="guide-07-network-errors">Fix Network connection errors</h3><span>Watch guide</span></div></a><a class="video-guide" href="videos/#08-dos-and-donts"><img src="videos/08-dos-and-donts/poster.jpg" width="1280" height="720" alt="" loading="lazy" decoding="async"><div><p class="video-meta">Good practice · 28 seconds</p><h3 id="guide-08-dos-and-donts">Do’s and don’ts for safe sending</h3><span>Watch guide</span></div></a></div>
+    </section>
+    <section class="section wrap" aria-labelledby="features-title">
+      <p class="eyebrow">Current features</p>
+      <h2 id="features-title">Control how the text arrives.</h2>
+      <div class="feature-list">
+        <article><h3>Adjustable typing</h3><p>Set a target speed, vary timing, and optionally simulate pauses and corrected mistakes. Character and Batch modes offer different transfer pacing.</p></article>
+        <article><h3>Visible progress</h3><p>Supported endpoints show connection or transfer state and acknowledged progress. An acknowledgement confirms a receiver input operation.</p></article>
+        <article><h3>Receiver-side controls</h3><p>Arming is explicit. Disarm to stop accepting input. In Network mode, a disconnect and the armed state are separate.</p></article>
+      </div>
+    </section>
+    <section class="section wrap" id="download" data-fallback-version="2.4.0" aria-labelledby="download-title">
+      <p class="eyebrow" id="release-label">Stable release</p>
+      <h2 id="download-title">Download GhostKeys <span data-release-version>2.4.0</span></h2>
+      <p class="release-status" id="release-status" role="status"></p>
+      <p class="section-lead">Choose Receiver for the device that will type the text, or Sender for the device where you compose it.</p>
+      <div class="download-picker" hidden>
+        <div>
+          <label for="download-role">1. Role</label>
+          <select id="download-role">
+            <option value="receiver">Receiver</option>
+            <option value="sender">Sender</option>
+          </select>
+        </div>
+        <div>
+          <label for="download-platform">2. Platform</label>
+          <select id="download-platform">
+                <option value="linux">Debian</option>
+                <option value="ios">iOS</option>
+                <option value="macos">macOS</option>
+                <option value="android">Android</option>
+                <option value="windows">Windows</option>
+          </select>
+        </div>
+        <a class="button dark" id="selected-download" href="https://github.com/indipranisha/GhostKeys/releases/download/v2.4.0/GhostKeys-2.4.0-receiver-linux-setup.zip">Download Receiver for Debian (Setup ZIP)</a>
+      </div>
+      <p class="release-status" id="download-availability" role="status"></p>
+      <p class="download-note" id="download-note">Debian and Windows ZIPs and macOS PKGs are online installers. iOS downloads are source ZIPs and require Xcode and Apple signing for physical devices.</p>
+      <div class="release-links">
+        <a href="https://github.com/indipranisha/GhostKeys/releases/latest" id="release-page">View latest release and all packages</a>
+        <a id="release-checksums" href="https://github.com/indipranisha/GhostKeys/releases/download/v2.4.0/SHA256SUMS.txt">SHA-256 checksums for <span data-release-version>2.4.0</span></a>
+      </div>
+      <details class="download-alternatives" open>
+        <summary>Direct download links by role and platform</summary>
+        <table class="platform-table">
+          <caption class="sr-only">GhostKeys <span data-release-version>2.4.0</span> download links</caption>
+          <thead><tr><th scope="col">Platform</th><th scope="col">Receiver</th><th scope="col">Sender</th></tr></thead>
+          <tbody>
+              <tr><th scope="row">Debian</th><td><a data-download="receiver-linux" href="https://github.com/indipranisha/GhostKeys/releases/download/v2.4.0/GhostKeys-2.4.0-receiver-linux-setup.zip" aria-label="Debian Receiver Setup ZIP">Setup ZIP</a></td><td><a data-download="sender-linux" href="https://github.com/indipranisha/GhostKeys/releases/download/v2.4.0/GhostKeys-2.4.0-sender-linux-setup.zip" aria-label="Debian Sender Setup ZIP">Setup ZIP</a></td></tr>
+              <tr><th scope="row">iOS</th><td><a data-download="receiver-ios" href="https://github.com/indipranisha/GhostKeys/releases/download/v2.4.0/GhostKeys-2.4.0-receiver-ios-source.zip" aria-label="iOS Receiver Source ZIP">Source ZIP</a></td><td><a data-download="sender-ios" href="https://github.com/indipranisha/GhostKeys/releases/download/v2.4.0/GhostKeys-2.4.0-sender-ios-source.zip" aria-label="iOS Sender Source ZIP">Source ZIP</a></td></tr>
+              <tr><th scope="row">macOS</th><td><a data-download="receiver-macos" href="https://github.com/indipranisha/GhostKeys/releases/download/v2.4.0/GhostKeys-2.4.0-receiver-macos-online-setup.pkg" aria-label="macOS Receiver Online installer PKG">Online installer PKG</a></td><td><a data-download="sender-macos" href="https://github.com/indipranisha/GhostKeys/releases/download/v2.4.0/GhostKeys-2.4.0-sender-macos-online-setup.pkg" aria-label="macOS Sender Online installer PKG">Online installer PKG</a></td></tr>
+              <tr><th scope="row">Android</th><td><a data-download="receiver-android" href="https://github.com/indipranisha/GhostKeys/releases/download/v2.4.0/GhostKeys-2.4.0-android-receiver.apk" aria-label="Android Receiver APK">APK</a></td><td><a data-download="sender-android" href="https://github.com/indipranisha/GhostKeys/releases/download/v2.4.0/GhostKeys-2.4.0-android.apk" aria-label="Android Sender APK">APK</a></td></tr>
+              <tr><th scope="row">Windows</th><td><a data-download="receiver-windows" href="https://github.com/indipranisha/GhostKeys/releases/download/v2.4.0/GhostKeys-2.4.0-receiver-windows-setup.zip" aria-label="Windows Receiver Setup ZIP">Setup ZIP</a></td><td><a data-download="sender-windows" href="https://github.com/indipranisha/GhostKeys/releases/download/v2.4.0/GhostKeys-2.4.0-sender-windows-setup.zip" aria-label="Windows Sender Setup ZIP">Setup ZIP</a></td></tr>
+          </tbody>
+        </table>
+      </details>
+    </section>
+    <section class="section soft-band" id="platforms" aria-labelledby="platform-title">
+      <div class="wrap">
+        <p class="eyebrow">Platform support</p>
+        <h2 id="platform-title">Choose where you send and receive.</h2>
+        <p class="section-lead">Select a role guide for platform requirements, installation steps, and permissions.</p>
+        <table class="platform-table">
+          <caption class="sr-only">GhostKeys Sender and Receiver setup by platform</caption>
+          <thead><tr><th scope="col">Platform</th><th scope="col">Setup guides</th><th scope="col">Receiver requirements</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Linux</th><td><a href="https://github.com/indipranisha/GhostKeys/blob/sender-linux/HOW_TO_INSTALL.md" aria-label="Linux Sender setup">Sender</a> <a href="https://github.com/indipranisha/GhostKeys/blob/receiver-linux/HOW_TO_INSTALL.md" aria-label="Linux Receiver setup">Receiver</a></td><td>OpenSSH and an X11 graphical session. Debian/Ubuntu setup is documented.</td></tr>
+            <tr><th scope="row">macOS</th><td><a href="https://github.com/indipranisha/GhostKeys/blob/sender-macos/HOW_TO_INSTALL.md" aria-label="macOS Sender setup">Sender</a> <a href="https://github.com/indipranisha/GhostKeys/blob/receiver-macos/HOW_TO_INSTALL.md" aria-label="macOS Receiver setup">Receiver</a></td><td>Remote Login and Accessibility permission for the Receiver runtime.</td></tr>
+            <tr><th scope="row">Windows</th><td><a href="https://github.com/indipranisha/GhostKeys/blob/sender-windows/HOW_TO_INSTALL.md" aria-label="Windows Sender setup">Sender</a> <a href="https://github.com/indipranisha/GhostKeys/blob/receiver-windows/HOW_TO_INSTALL.md" aria-label="Windows Receiver setup">Receiver</a></td><td>Windows 10 or 11, OpenSSH Server, and an interactive desktop.</td></tr>
+            <tr><th scope="row">Android</th><td><a href="https://github.com/indipranisha/GhostKeys/blob/sender-android/HOW_TO_INSTALL.md" aria-label="Android Sender setup">Sender</a> <a href="https://github.com/indipranisha/GhostKeys/blob/receiver-android/HOW_TO_INSTALL.md" aria-label="Android Receiver setup">Receiver</a></td><td>Android 12+, built-in SSH service, and the GhostKeys input method selected.</td></tr>
+            <tr><th scope="row">iOS</th><td><a href="https://github.com/indipranisha/GhostKeys/blob/sender-ios/HOW_TO_INSTALL.md" aria-label="iOS Sender setup">Sender</a> <a href="https://github.com/indipranisha/GhostKeys/blob/receiver-ios/HOW_TO_INSTALL.md" aria-label="iOS Receiver setup">Receiver</a></td><td>iOS 16+, the selected GhostKeys keyboard with Full Access, and a trusted Mac/Linux HTTPS relay.</td></tr>
+          </tbody>
+        </table>
+        <p class="table-note">Desktop packages download dependencies. Android offers signed APKs. iOS offers source builds with your Apple signing team, Apple Silicon simulator builds, and development IPAs limited to the registered test device and signing-profile expiry.</p>
+        <div class="actions">
+          <a class="button dark" href="https://github.com/indipranisha/GhostKeys/blob/sender-linux/GETTING_STARTED.md">Installation and downloads</a>
+          <a class="button outline" href="https://github.com/indipranisha/GhostKeys/blob/sender-linux/FEATURE_MATRIX.md">Full feature matrix</a>
+        </div>
+      </div>
+    </section>
+    <section class="section wrap safety-grid" id="security" aria-labelledby="security-title">
+      <div>
+        <p class="eyebrow">Security</p>
+        <h2 id="security-title">The Receiver is in control.</h2>
+        <p>In Network mode, the Sender authenticates over SSH and verifies the host key. The Receiver also checks its own session token and must be armed before accepting input. Verify host fingerprints independently and keep tokens and pairing QR codes private.</p>
+        <p>Remembered secrets use the platform credential store where supported. Use a trusted network and devices you’re authorized to control. The iOS relay handles the text it forwards and uses separate Sender and keyboard tokens, so run it on a host you trust.</p>
+        <a href="https://github.com/indipranisha/GhostKeys/blob/sender-linux/SECURITY.md">Security policy and private reporting</a>
+      </div>
+      <aside class="limits" aria-labelledby="limits-title">
+        <h3 id="limits-title">Current limitations</h3>
+        <ul>
+          <li>Typing requires an active, supported input field. Firmware, secure login desktops, and fields that block synthetic or custom keyboard input are outside the supported surface.</li>
+          <li>Keyboard layouts, Unicode handling, and autocorrect can change the text. After an interrupted transfer, inspect the destination. Uncertain input is never replayed automatically.</li>
+          <li>There is no USB HID mode. Bluetooth HID sending is specific to compatible Android devices and Bluetooth profiles.</li>
+        </ul>
+        <a href="https://github.com/indipranisha/GhostKeys/blob/sender-linux/KNOWN_ISSUES.md">Known issues</a> · <a href="https://github.com/indipranisha/GhostKeys/blob/sender-linux/TEST_REPORT.md">Test evidence</a>
+      </aside>
+    </section>
+    <section class="section band" aria-labelledby="uses-title">
+      <div class="wrap">
+        <p class="eyebrow">Use cases to explore</p>
+        <h2 id="uses-title">Where cross-device input can help.</h2>
+        <div class="use-grid">
+          <article><h3>Accessibility</h3><p>Try composing with a more comfortable device or input method, then sending text to a supported destination field.</p></article>
+          <article><h3>Software testing</h3><p>Use paced input to exercise editors, forms, and text fields. Help document how layouts and input methods affect the result.</p></article>
+          <article><h3>Cross-device work</h3><p>Move prepared notes or sample text into a focused editor or legacy tool without adding an integration to that application.</p></article>
+          <article><h3>Automation research</h3><p>Explore how assistive tools or AI-assisted workflows could hand off approved text. Developer APIs and agent integrations are ideas for contributors.</p></article>
+        </div>
+      </div>
+    </section>
+    <section class="section wrap community" id="contribute" aria-labelledby="contribute-title">
+      <div>
+        <p class="eyebrow">Open source, permanently</p>
+        <h2 id="contribute-title">Built by one.<br>Open to everyone.</h2>
+        <p><a href="https://prateekdubey.in/">Prateek Dubey</a> built GhostKeys independently. The project commits to keeping its source and future releases public under <a href="https://github.com/indipranisha/GhostKeys/blob/sender-linux/LICENSE">Apache License 2.0</a>, so anyone can study, use, modify, and share it under the license terms.</p>
+        <p>Wherever you’re building from, a tested setup guide, a keyboard-layout report, or a focused pull request can make GhostKeys better for the next person.</p>
+        <div class="actions">
+          <a class="button dark" href="https://github.com/indipranisha/GhostKeys/blob/sender-linux/CONTRIBUTING.md">Start contributing</a>
+          <a class="button outline" href="https://github.com/indipranisha/GhostKeys/issues">Browse issues</a>
+        </div>
+      </div>
+      <div class="roadmap">
+        <h3>What the community can build next</h3>
+        <ul>
+          <li><a href="https://github.com/indipranisha/GhostKeys/issues/16">Installation and accessibility checks</a><p>Test clean installs and document keyboard-only and assistive-technology workflows.</p></li>
+          <li><a href="https://github.com/indipranisha/GhostKeys/issues/17">Keyboard layouts and Unicode</a><p>Help build repeatable test cases with clear platform expectations.</p></li>
+          <li><a href="https://github.com/indipranisha/GhostKeys/issues/18">Transfer recovery and status</a><p>Improve feedback when a connection drops and the destination needs inspection.</p></li>
+        </ul>
+        <a href="https://github.com/indipranisha/GhostKeys/blob/sender-linux/ROADMAP.md">Read the public roadmap</a>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div>
+        <a class="brand" href="#top"><img src="assets/ghostkeys-logo.svg" width="38" height="38" alt=""><span>GhostKeys</span></a>
+      </div>
+      <nav aria-label="Project links">
+        <a href="https://github.com/indipranisha/GhostKeys">Repository</a>
+        <a href="https://github.com/indipranisha/GhostKeys/blob/sender-linux/DOCUMENTATION.md">Documentation</a>
+        <a href="videos/">Video library</a>
+        <a href="https://github.com/indipranisha/GhostKeys/releases">Releases</a>
+        <a href="https://github.com/indipranisha/GhostKeys/blob/sender-linux/CODE_OF_CONDUCT.md">Code of conduct</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
