@@ -21,7 +21,7 @@ from button_icons import image as button_image
 from network import machine_info, details, transfer_details, pairing_ipv4
 from receiver_settings import Listener, load as load_preferences, validate as validate_preferences, config_path as preferences_path
 from batch_playback import BatchPlayer, FEATURE as BATCH_FEATURE
-from common import normalize, LEASE_SECONDS, HEARTBEAT_SECONDS, TransferStats
+from common import TransferRates, normalize, LEASE_SECONDS, HEARTBEAT_SECONDS, TransferStats
 APP_VERSION=Path(__file__).with_name("VERSION").read_text().strip()
 
 def pairing_payload(ip,username,token):
@@ -257,7 +257,7 @@ def run_receiver(commands,instance):
     preferences['receiver_port']=listener.port
     root=tk.Tk();root.withdraw();version=APP_VERSION
     root.title(f'GhostKeys {version} — Receiver')
-    theme(root);root.minsize(780,350);root.geometry('800x350')
+    theme(root);root._ghostkeys_role='receiver';root.minsize(780,350);root.geometry('800x350')
     state_card=ttk.Frame(root,style='Card.TFrame',padding=10);state_card.pack(fill='x',padx=16,pady=(0,8))
     connection=tk.StringVar(value=details(None,listener.server.info.get('ip'),'—',listener.port,preferences['ssh_port'])+'\n'+transfer_details(gate.transfer.snapshot()))
     indicators=ttk.Frame(state_card,style='Card.TFrame');indicators.pack(fill='x')
@@ -308,10 +308,10 @@ def run_receiver(commands,instance):
             Button(window,text='Close',command=window.destroy).pack(pady=(0,18))
         except (ValueError,ImportError) as error:messagebox.showerror('Pairing QR',str(error),parent=root)
     Button(token_row,text='',icon='qr',tooltip='Show pairing QR code',style='Icon.TButton',command=show_qr).pack(side='left',padx=(6,0))
-    network=ttk.Frame(root,style='Card.TFrame',padding=10);network.pack(fill='x',padx=16,pady=(0,8))
-    ttk.Label(network,textvariable=connection,style='Muted.TLabel',wraplength=650,justify='left').pack(anchor='w')
+    network=ttk.Frame(root,style='Card.TFrame',padding=(10,6));network.pack(fill='x',padx=16,pady=(0,8))
+    ttk.Label(network,textvariable=connection,style='Details.TLabel',wraplength=650,justify='left').pack(anchor='w')
     sender_summary=tk.StringVar(value='Sender: none connected')
-    ttk.Label(network,textvariable=sender_summary,style='Muted.TLabel',wraplength=650,justify='left').pack(anchor='w')
+    ttk.Label(network,textvariable=sender_summary,style='Details.TLabel',wraplength=650,justify='left').pack(anchor='w')
 
     footer=ttk.Frame(root,padding=(16,0,16,12));footer.pack(side='bottom',fill='x')
     tray=Tray(commands,role='receiver')
@@ -385,7 +385,7 @@ def run_receiver(commands,instance):
     root.update_idletasks()
     compact_height=max(350,root.winfo_reqheight())
     root.minsize(780,compact_height);root.geometry(f'800x{compact_height}')
-    last_bytes=0;last_time=time.monotonic()
+    last_bytes=0;last_time=time.monotonic();sampler=TransferRates()
     def poll():
         nonlocal last_bytes,last_time,updating,poll_after
         import queue
@@ -416,14 +416,14 @@ def run_receiver(commands,instance):
             refresh_button.state(['disabled'] if updating else ['!disabled'])
             now=time.monotonic()
             if not updating and now-last_time>=HEARTBEAT_SECONDS:
-                totals=gate.transfer.snapshot()
+                totals=gate.transfer.snapshot();rates=sampler.sample(totals,now)
                 speed=max(0,totals['bytes']-last_bytes)/(now-last_time);last_bytes=totals['bytes'];last_time=now
                 peer=gate.peer
                 reported=', '.join(filter(None,(peer.get('sender_os'),peer.get('sender_version'),peer.get('sender_device'))))
                 sender_summary.set(('Sender (reported): '+(reported or 'unknown') if gate.owner else 'Sender: none connected')+
                     (f'  ·  Target: {gate.pid}' if gate.session and gate.pid else ''))
                 receiver_ip=peer.get('receiver_host') or listener.server.info.get('ip','—')
-                connection.set(details(peer.get('ip'),receiver_ip,peer.get('local_port','—'),listener.port,peer.get('ssh_port',preferences['ssh_port']))+'\n'+transfer_details(totals,speed if gate.owner else 0))
+                connection.set(details(peer.get('ip'),receiver_ip,peer.get('local_port','—'),listener.port,peer.get('ssh_port',preferences['ssh_port']))+'\n'+transfer_details(totals,speed if gate.owner else 0,rates if gate.owner else None))
                 tray.check(root)
 
         if not closing: poll_after=root.after(50,poll)

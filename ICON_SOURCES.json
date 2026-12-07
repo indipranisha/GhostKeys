@@ -52,5 +52,13 @@
       "save": "save",
       "cancel": "x"
     }
-  }
+  },
+  "derived_assets": [
+    {
+      "name": "redo",
+      "source": "Bundled Fluent undo icon",
+      "transform": "horizontal reflection",
+      "license": "MIT (same Microsoft Fluent attribution)"
+    }
+  ]
 }
