@@ -30,8 +30,11 @@ def details(sender_ip,receiver_ip,local_port,receiver_port,ssh_port=None):
     if ssh_port is not None:text+=f'  ·  SSH Port: {ssh_port}'
     return text
 
-def transfer_details(stats,speed=0):
-    return f'Transferred: {stats["words"]:,} words · {stats["characters"]:,} characters · {stats["bytes"]:,} bytes  |  {max(0,speed):.0f} B/s'
+def transfer_details(stats,speed=0,rates=None):
+    rates=rates or {'bytes':max(0,speed),'characters':0,'words':0}
+    return (f'Transferred: {stats["words"]:,} words · {stats["characters"]:,} characters · {stats["bytes"]:,} bytes'
+            f'\n{max(0,rates["bytes"]):.0f} B/s · {max(0,rates["characters"]):.1f} char/s · {max(0,rates["words"]):.1f} words/s'
+            f' · {max(0,rates["characters"])*60:.0f} char/min · {max(0,rates["words"])*60:.0f} words/min')
 
 def local_address(receiver_ip):
     try:

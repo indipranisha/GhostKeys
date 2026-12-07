@@ -1,15 +1,9 @@
-# GhostKeys 2.3.1 — sender-windows
+# Download GhostKeys Windows Sender
 
-[Download installer/test package](https://github.com/indipranisha/GhostKeys/releases/tag/v2.3.1)
+Version **2.4.0** · [release and checksums](https://github.com/indipranisha/GhostKeys/releases/tag/v2.4.0)
 
-Extract the matching setup ZIP and double-click **Install GhostKeys Sender.cmd**. Install Python 3.11+ with Tk and Git first. Review the administrator prompt. After setup, use the Start menu shortcut.
+- [GhostKeys-2.4.0-sender-windows-setup.zip](https://github.com/indipranisha/GhostKeys/releases/download/v2.4.0/GhostKeys-2.4.0-sender-windows-setup.zip)
 
-Public downloads require no GitHub token. Desktop setup downloads dependencies from the Internet; it is not an offline or vendor-signed binary. Configuration and credential storage remain on your device.
+Choose **this role** for this machine and the opposite role on your other machine. Desktop installers are online/source packages; Android APKs are signed updates; iOS IPAs are registered-device development builds with expiry, not general-public App Store packages. Verify `SHA256SUMS.txt` before installation.
 
-## Terminal/source installation
-
-```sh
-git clone --branch sender-windows --single-branch https://github.com/indipranisha/GhostKeys.git
-```
-
-Follow [installation instructions](HOW_TO_INSTALL.md), [usage](HOW_TO_USE.md) and [known issues](KNOWN_ISSUES.md). Only the ten sender/receiver platform branches are maintained. Earlier branch heads are preserved as archive tags.
+[How to install and grant permissions](HOW_TO_INSTALL.md) · [Use](HOW_TO_USE.md) · [Known issues](KNOWN_ISSUES.md) · [All platforms](FEATURE_MATRIX.md).

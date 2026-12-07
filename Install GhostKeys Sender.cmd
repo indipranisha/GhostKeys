@@ -1,7 +1,6 @@
 @echo off
 setlocal
 set "GHOSTKEYS_INSTALL_SCRIPT=%~dp0install.ps1"
-if exist "%~dp0.git" goto install
 where git.exe >nul 2>&1
 if errorlevel 1 (
   echo Install Git from git-scm.com, then run this installer again.
@@ -9,28 +8,11 @@ if errorlevel 1 (
 )
 if not exist "%LOCALAPPDATA%\GhostKeys\Sources" mkdir "%LOCALAPPDATA%\GhostKeys\Sources"
 if errorlevel 1 goto failed
-set "GHOSTKEYS_SOURCE=%LOCALAPPDATA%\GhostKeys\Sources\sender-windows"
-if exist "%GHOSTKEYS_SOURCE%" (
-  if not exist "%GHOSTKEYS_SOURCE%\.git" (
-    echo The managed source folder already exists and is not a Git checkout. Nothing was changed.
-    goto failed
-  )
-  git -C "%GHOSTKEYS_SOURCE%" remote get-url origin | findstr /i /x /c:"https://github.com/indipranisha/GhostKeys.git" >nul
-  if errorlevel 1 (
-    echo The managed source has an unexpected Git remote. Nothing was changed.
-    goto failed
-  )
-  git -C "%GHOSTKEYS_SOURCE%" branch --show-current | findstr /x /c:"sender-windows" >nul
-  if errorlevel 1 (
-    echo The managed source is on another branch. Nothing was changed.
-    goto failed
-  )
-  git -C "%GHOSTKEYS_SOURCE%" pull --ff-only
-  if errorlevel 1 goto failed
-) else (
-  git clone --branch sender-windows --depth 1 https://github.com/indipranisha/GhostKeys.git "%GHOSTKEYS_SOURCE%"
-  if errorlevel 1 goto failed
-)
+:choose_source
+set "GHOSTKEYS_SOURCE=%LOCALAPPDATA%\GhostKeys\Sources\sender-windows-%RANDOM%-%RANDOM%"
+if exist "%GHOSTKEYS_SOURCE%" goto choose_source
+git -c credential.helper= -c http.https://github.com/.extraHeader= clone --branch sender-windows --single-branch --depth 1 https://github.com/indipranisha/GhostKeys.git "%GHOSTKEYS_SOURCE%"
+if errorlevel 1 goto failed
 set "GHOSTKEYS_INSTALL_SCRIPT=%GHOSTKEYS_SOURCE%\install.ps1"
 :install
 if not exist "%GHOSTKEYS_INSTALL_SCRIPT%" (

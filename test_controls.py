@@ -124,22 +124,22 @@ class SenderControlTests(unittest.TestCase):
 
  def test_live_counts_cover_edits_paste_undo_clear_and_unicode(self):
   from ui import clipboard
-  self.assertEqual(self.app.text_count.get(),'Words: 0  ·  Characters: 0')
+  self.assertEqual(self.app.text_count.get(),'Words: 0  ·  Characters: 0  ·  Spaces: 0  ·  Sentences: 0')
   text=' a🙂  b\n\nc '
   self.app.text.insert('1.0',text);self.root.update()
-  self.assertEqual(self.app.text_count.get(),f'Words: 3  ·  Characters: {len(text)}')
+  self.assertEqual(self.app.text_count.get(),f'Words: 3  ·  Characters: {len(text)}  ·  Spaces: 4  ·  Sentences: 0')
   self.app.text.edit_separator();self.app.text.insert('end','tail');self.root.update()
   self.assertIn(f'Characters: {len(text)+4}',self.app.text_count.get())
   clipboard(self.app.text,'undo');self.root.update()
-  self.assertEqual(self.app.text_count.get(),f'Words: 3  ·  Characters: {len(text)}')
+  self.assertEqual(self.app.text_count.get(),f'Words: 3  ·  Characters: {len(text)}  ·  Spaces: 4  ·  Sentences: 0')
   try:previous=self.root.clipboard_get()
   except tk.TclError:previous=None
   try:
    self.root.clipboard_clear();self.root.clipboard_append('one  two\nthree')
    clipboard(self.app.text,'select_all');clipboard(self.app.text,'paste');self.root.update()
-   self.assertEqual(self.app.text_count.get(),'Words: 3  ·  Characters: 14')
+   self.assertEqual(self.app.text_count.get(),'Words: 3  ·  Characters: 14  ·  Spaces: 2  ·  Sentences: 0')
    clipboard(self.app.text,'clear');self.root.update()
-   self.assertEqual(self.app.text_count.get(),'Words: 0  ·  Characters: 0')
+   self.assertEqual(self.app.text_count.get(),'Words: 0  ·  Characters: 0  ·  Spaces: 0  ·  Sentences: 0')
   finally:
    self.root.clipboard_clear()
    if previous is not None:self.root.clipboard_append(previous)
