@@ -88,6 +88,7 @@ object ReceiverRuntime {
             }
         }
     }
+    internal fun transferSnapshot(): TransferSnapshot = synchronized(lock) { TransferSnapshot(words.toLong(), characters.toLong(), textBytes.toLong()) }
     fun transfer(): String = synchronized(lock) { "$words words · $characters characters · $textBytes B" }
 
     fun rotateToken(context: Context): Boolean = synchronized(lock) {

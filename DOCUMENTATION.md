@@ -1,32 +1,43 @@
-# GhostKeys documentation
+# GhostKeys documentation index — Android Receiver
 
-Created with ❤️ by [Prateek Dubey](http://prateekdubey.in).
+The current installation and behavior contract is version **2.4.0**. Earlier release/test documents are historical evidence and do not override current instructions.
 
-- [BRAND](BRAND.md)
-- [CHANGELOG](CHANGELOG.md)
-- [README](README.md)
-- [RELEASE_WORKFLOW](RELEASE_WORKFLOW.md)
-- [TEST_REPORT](TEST_REPORT.md)
+## Start here
 
-- [How to install](HOW_TO_INSTALL.md)
-- [How to use](HOW_TO_USE.md)
-- [Known issues](KNOWN_ISSUES.md)
+- [README.md](README.md)
+- [DOWNLOADS.md](DOWNLOADS.md)
+- [HOW_TO_INSTALL.md](HOW_TO_INSTALL.md)
+- [HOW_TO_USE.md](HOW_TO_USE.md)
+- [KNOWN_ISSUES.md](KNOWN_ISSUES.md)
+- [FEATURE_MATRIX.md](FEATURE_MATRIX.md)
+- [UI_DESIGN_STANDARD.md](UI_DESIGN_STANDARD.md)
+- [TEST_REPORT.md](TEST_REPORT.md)
+- [RELEASE_2.4.0.md](RELEASE_2.4.0.md)
+- [LICENSE](LICENSE)
+- [NOTICE](NOTICE)
+- [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
 
-- [2.1.2 release plan](RELEASE_PLAN_2.1.2.md)
+## Platform and engineering guides
 
-[Physical-phone installation and built-in SSH setup](PHONE_TEST_INSTALL.md).
+- [ANDROID_COMPLETION.md](ANDROID_COMPLETION.md)
+- [APP_NAMING.md](APP_NAMING.md)
+- [BATCH_BUILD_REPORT.md](BATCH_BUILD_REPORT.md)
+- [BATCH_PROTOCOL.md](BATCH_PROTOCOL.md)
+- [BRAND.md](BRAND.md)
+- [CHANGELOG.md](CHANGELOG.md)
+- [EMBEDDED_SSH.md](EMBEDDED_SSH.md)
+- [IOS_HARDWARE_TESTING.md](IOS_HARDWARE_TESTING.md)
+- [PHONE_TEST_INSTALL.md](PHONE_TEST_INSTALL.md)
+- [UI_REDESIGN.md](UI_REDESIGN.md)
 
-- [Downloads and setup](DOWNLOADS.md)
-- [2.1.2 maintenance changes](MAINTENANCE_2.1.2.md)
-- [Archived branch tips](BRANCH_ARCHIVE.json)
+## Historical releases and test records
 
-- [Built-in SSH setup and security restrictions](EMBEDDED_SSH.md)
-- [Third-party notices](THIRD_PARTY_NOTICES.md)
+- [MAINTENANCE_2.1.2.md](MAINTENANCE_2.1.2.md)
+- [RELEASE_2.3.0.md](RELEASE_2.3.0.md)
+- [RELEASE_2.3.1.md](RELEASE_2.3.1.md)
+- [RELEASE_PLAN_2.1.1.md](RELEASE_PLAN_2.1.1.md)
+- [RELEASE_PLAN_2.1.2.md](RELEASE_PLAN_2.1.2.md)
+- [RELEASE_PLAN_2.2.0.md](RELEASE_PLAN_2.2.0.md)
+- [RELEASE_WORKFLOW.md](RELEASE_WORKFLOW.md)
 
-- [Android receiver 2.2.0 stable release plan](RELEASE_PLAN_2.2.0.md)
-
-- [Receiver UI redesign and validation](UI_REDESIGN.md)
-
-[Release 2.3.0: installation, changes and validation limits](RELEASE_2.3.0.md).
-
-[Patch 2.3.1: fixes, installation and validation scope](RELEASE_2.3.1.md).
+[Central Wiki](https://github.com/indipranisha/GhostKeys/wiki) · Created with ❤️ by [Prateek Dubey](http://prateekdubey.in).

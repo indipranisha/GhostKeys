@@ -12,8 +12,8 @@ android {
         manifestPlaceholders["appLabel"] = if (receiverPreview) "GhostKeys Receiver Preview" else "GhostKeys Receiver"
         minSdk = 31
         targetSdk = 36
-        versionCode = 2003001
-        versionName = "2.3.1"
+        versionCode = 2004000
+        versionName = "2.4.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildFeatures { buildConfig = true }

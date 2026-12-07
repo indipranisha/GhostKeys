@@ -1,16 +1,32 @@
-# Android receiver known issues — 2.2.0 stable
+# Known issues and troubleshooting
 
-- The built-in SSH server removes the Termux prerequisite; optional legacy external-SSH use remains compatible with the loopback backend.
-- Default SSH port 8022 can conflict with an existing Termux SSH server. Use another port during migration.
-- The embedded server has a different host key from Termux. Verify it; do not bypass changed-key warnings. Uninstalling or clearing app data removes the account and host identity.
-- Notifications and applicable Local Network permission must be allowed before Start SSH. Android 17 phone permissions are distinct from Android 12/16 emulator coverage.
-- Android/OEM power management can still suspend or stop network activity. A foreground notification is not a universal battery exemption. There is no automatic boot/process-death restart.
-- Select GhostKeys and focus a supported text field to type. Secure surfaces and apps that reject third-party keyboards are unsupported. Hiding/unbinding the keyboard invalidates the typing session but preserves arming.
-- SSH deliberately has no shell, commands, file transfer or generic forwarding. Plain interactive `ssh` is expected to reject a shell; use the sender or `ssh -N` for tunnelling.
-- The isolated Preview package uses separate credentials/token/host key and Receiver Port 8766; it does not import or replace the existing receiver. Regular stable receiver uses 8765 by default.
-- Earlier debug-signed test packages may need removal before an owner-signed APK can be installed, losing only that receiver's local data. Do not uninstall the sender to address a receiver signature error.
-- Physical-phone SSH, foreground lifecycle and typing acceptance are reported separately in TEST_REPORT.md. Do not assume emulator tests establish every phone's radio, battery or keyboard behaviour.
+## Connection and authentication
 
-## UI review update (2.2.1)
+- A reachable IP is required. Use the same trusted LAN; hotspots/guest Wi-Fi/VPN local-network blocking or AP isolation can block peers. A successful ping does not prove the SSH port is open.
+- Set the SSH port to the actual server: desktop commonly 22, built-in Android commonly 8022. Receiver Port is a different loopback service, usually 8765. Keep the receiver running and verify local TCP forwarding is permitted.
+- “Connection refused” means check the server/listener and port; a timeout/no-route error means check reachability and firewall. “Administratively prohibited” means inspect SSH forwarding policy and destination restrictions. Do not enable unrestricted forwarding to fix it.
+- Verify SSH host keys through a trusted channel. Never disable host-key verification to bypass a changed-key warning. A receiver token is independent of an SSH password. Never publish either.
+- After ambiguous acknowledgement, inspect the target before reconnecting. Stop and reconnect do not automatically replay uncertain text.
 
-Android may switch the selected keyboard during an APK update. If Receiver shows Unavailable, open header Settings → Choose and select GhostKeys again, then focus a supported text field. The SSH account/token remain saved. Start SSH explicitly after an update if stopped.
+## QR and credentials
+
+- QR v1 is IPv4-only. Desktop Receivers refresh discovery and allow an optional QR pairing IPv4 override; choose the reachable LAN IPv4 rather than `—`, loopback or an IPv6 address.
+- QR holds username/IP/token only. Enter SSH password and the correct ports yourself. Manual settings entry is always supported.
+- Android Sender: when host/port/username changes, explicitly re-enter the password or select/import credentials for that exact destination. Retyping the same password is accepted. Save applies the draft; Cancel preserves active settings.
+
+## Desktop updates and installation
+
+- Current updates preserve edited files, untracked files and local commits by installing an isolated official snapshot. An older installed updater may need the fresh role installer once before it can update itself. Keep source folders and private credential storage.
+- Linux/macOS click installers create a fresh source cache. Windows click installers also avoid modifying an old cache. Do not run desktop GUIs as root/administrator to solve ordinary input permissions.
+- Desktop setup archives and bootstrap scripts download dependencies. macOS PKGs are unsigned online setup packages. No notarized macOS application, signed Windows EXE/MSI or offline desktop bundle is claimed.
+- If tray support is unavailable, minimize falls back to the window/taskbar; use the installed launcher to restore the single app instance. A Linux tray needs a compatible desktop/AppIndicator provider.
+
+## Input behavior and validation limits
+
+Host keyboard layout, autocorrect, smart punctuation and application formatting can transform text. Test repeated spaces/newlines in a plain editor. Secure desktops/login fields, firmware/UEFI and applications forbidding synthetic/custom keyboard input are outside the supported target surface. No USB HID mode is provided.
+
+The previous 2.3.1 CI/build evidence remains historical. The 2.4.0 validation report identifies freshly executed checks and reusable transport evidence. New UI and local controls do not imply fresh physical acceptance on every OS/device. [Test evidence](TEST_REPORT.md) · [feature matrix](FEATURE_MATRIX.md).
+
+## Android Receiver
+
+Open header Settings → SSH account settings; choose your own app-specific username/password (12–256 characters) and SSH port (normally 8022). Save, then use the Built-in SSH oval to start the foreground server. Allow notifications and Local Network if requested. Under header Settings, enable/select GhostKeys Receiver as an input method; read Android’s keyboard warning. No root, Accessibility Service or Termux is required. Arm only for the intended target field.

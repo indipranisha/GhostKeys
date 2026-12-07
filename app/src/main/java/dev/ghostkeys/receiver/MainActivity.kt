@@ -30,6 +30,7 @@ import android.widget.TextView
 import android.widget.Toast
 
 class MainActivity : Activity() {
+    private val transferRates = TransferRateSampler()
     private val clock = Handler(Looper.getMainLooper())
     private lateinit var networkTag: ReceiverStatusControl
     private lateinit var receiverTag: ReceiverStatusControl
@@ -117,7 +118,7 @@ class MainActivity : Activity() {
             receiverTag.render(if (available) { if (ReceiverRuntime.armed()) "Armed" else "Disarmed" } else "Unavailable", ReceiverRuntime.armed(), available)
             receiverTag.contentDescription = "Receiver: ${if (ReceiverRuntime.armed()) "Armed" else "Disarmed"}. ${if (!available) "Keyboard unavailable. " else ""}Tap to change arming."
             status.text = ReceiverRuntime.status()
-            transfer.text = "${ReceiverRuntime.transfer()} acknowledged"
+            transfer.text = "${ReceiverRuntime.transfer()} acknowledged\n${transferRates.sample(ReceiverRuntime.transferSnapshot(), android.os.SystemClock.elapsedRealtime())}"
             sshStatus.text = SshStatus.message
             sshStatus.visibility = if (SshStatus.running || (!SshStatus.active && SshStatus.message == "SSH server stopped")) android.view.View.GONE else android.view.View.VISIBLE
             val login = SshSettings.load(this@MainActivity)
@@ -135,7 +136,7 @@ class MainActivity : Activity() {
     private fun notify(message: String) = Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
     private fun card(parent: LinearLayout): LinearLayout = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL; setPadding(14.dp, 14.dp, 14.dp, 14.dp)
-        background = ReceiverDesign.shape(this@MainActivity, Color.WHITE, 12, ReceiverDesign.border)
+        background = ReceiverDesign.shape(this@MainActivity, Color.WHITE, 14, ReceiverDesign.border)
         parent.addView(this, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 10.dp })
     }
     private fun row(parent: LinearLayout): LinearLayout = LinearLayout(this).apply {

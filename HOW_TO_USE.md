@@ -1,13 +1,11 @@
-# Use Android receiver
+# How to use GhostKeys Receiver
 
-Follow [embedded SSH setup](EMBEDDED_SSH.md) to configure an app-specific SSH username/password, choose a port and Start SSH. Keep notifications and applicable Local Network access enabled. Enter the phone's Wi-Fi IP, configured login/SSH port, receiver port and separate token in your sender. Verify the host-key fingerprint.
+1. Complete [installation and permissions](HOW_TO_INSTALL.md). Open the correct Receiver in the unlocked target session. Keep its token/QR private.
+2. Desktop receivers use the host’s SSH account; Android Receiver uses its built-in app-specific SSH account. iOS Receiver requires the separate trusted HTTPS relay described in [iOS Receiver transport setup](https://github.com/indipranisha/GhostKeys/blob/receiver-ios/TRANSPORT_SETUP.md).
+3. On desktop/Android, copy the token or show the pairing QR. Copy/Refresh/View use icon buttons with tooltips/accessibility labels. Refresh rotates the token and invalidates the old connection; it does not rotate an OS SSH password. iOS relay tokens are managed on the relay host and imported into the selected keyboard; they cannot be rotated independently by the companion app.
+4. Configure the Sender with the correct address, SSH/Receiver ports, account and token. Compare host-key fingerprints through a trusted channel. QR v1 does not include passwords or ports.
+5. Use the Receiver oval to arm/disarm. The Network oval disconnects a current peer; it does not initiate a sender connection. Input requires a focused supported target; disarm/Stop cancels active work. An unavailable keyboard cannot receive.
+6. Android must keep GhostKeys selected as its input method; start its built-in SSH server with the Built-in SSH oval. iOS must keep GhostKeys Keyboard selected, Full Access granted, and its Network oval connected to the relay. The iOS companion only checks relay setup; it does not claim the keyboard’s live connection/arming status.
+7. Inspect sender-reported OS/device/version and acknowledged counters where supported. Desktop tray/menu-bar menus restore/minimize/quit; relaunching the installed shortcut restores the same instance. Mobile apps use their system lifecycle. Never assume keyboard state persists after OS process termination.
 
-Enable/select the correct GhostKeys keyboard, arm the receiver and focus a supported text editor. Start a short test containing repeated spaces and Return. Existing sender typing speed, pauses/humanisation, session acknowledgements and corrected-key behaviour are unchanged.
-
-Closing the receiver window leaves the explicitly started SSH foreground service running. **Stop SSH** or the notification's **Stop** closes it. SSH state and keyboard arming are independent; stopping SSH does not disarm. A process kill resets in-memory arming; saved account/token/host key survive normal signed updates.
-
-The server provides tunnelling to GhostKeys only. It cannot execute Android shell commands or access your files through SSH. Do not open its port on an Internet router. Physical phone/OEM background restrictions remain documented in [known issues](KNOWN_ISSUES.md).
-
-## Humanised batch mode
-
-Update both role branches and reconnect to negotiate receiver-paced jobs. In the sender, use the Batch tab to choose Character or Batch and 2–64 characters. Humanise remains active but read-only in Batch mode. See [BATCH_PROTOCOL.md](BATCH_PROTOCOL.md). [iOS hardware testing is outstanding](IOS_HARDWARE_TESTING.md).
+Tokens, input permissions and signing limits are described in [known issues](KNOWN_ISSUES.md) and the [feature matrix](FEATURE_MATRIX.md).

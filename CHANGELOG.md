@@ -1,5 +1,9 @@
 # 2.2.2 — Android UI / naming review build (not a stable release)
 
+## 2.4.0
+
+Standardized desktop editing/counts/rates and branding, iOS About/update/Receiver UI, Android Receiver telemetry, fresh Windows setup caches, and current cross-platform guides/Wiki. See RELEASE_2.4.0.md.
+
 ## 2.3.1
 
 QR IPv4 discovery and manual override, Android explicit credential confirmation, safe Debian updates with local edits, and tested iOS keyboard dismissal. Unaffected roles receive coordinated version metadata. See RELEASE_2.3.1.md.

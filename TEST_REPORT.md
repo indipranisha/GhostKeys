@@ -81,3 +81,9 @@ No receiver runtime logic changed. The version/build metadata advanced to 2.3.1 
 ### 2.3.1 CI harness corrections
 
 The full emulator matrix exposed test isolation and asynchronous timing assumptions. Sender credential fixtures now clear their profile after the test; background Batch pause waits for the receiver acknowledgment rather than assuming 250 ms. Receiver foreground-notification validation waits for Android’s asynchronous publication. Assertions and security checks remain enabled; application runtime logic is unchanged by these harness corrections. Final CI results are attached to the release as `CI_VERIFICATION.json`.
+
+## 2.4.0 standardization validation
+
+JVM unit tests, lint and debug/release builds passed locally. The new Receiver rate sampler has independent acknowledged-counter/reset tests. Native device/SSH suites run in CI; no fresh physical Bluetooth acceptance is claimed.
+
+Current README/installation/index links, role manifests, version metadata and shell/Python syntax were checked. Source-only secret scanning passed. Final CI, source commits and package digests are attached to the 2.4.0 release. No general public iOS installation or signed/notarized offline desktop package is claimed. Full battery/performance/accessibility and fresh all-platform hardware matrices were not run for this UI/documentation pass.
