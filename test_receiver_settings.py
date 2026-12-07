@@ -21,7 +21,7 @@ class ReceiverSettingsTests(unittest.TestCase):
             path=Path(directory)/'preferences.json'
             with socket.socket() as probe:probe.bind(('127.0.0.1',0));new_port=probe.getsockname()[1]
             listener.apply({'receiver_port':new_port,'ssh_port':2222},path)
-            self.assertEqual(load(path),{'receiver_port':new_port,'ssh_port':2222,'auto_disarm_minutes':0,'ssh_username':DEFAULTS['ssh_username']})
+            self.assertEqual(load(path),{'receiver_port':new_port,'ssh_port':2222,'auto_disarm_minutes':0,'ssh_username':DEFAULTS['ssh_username'],'pairing_ip':''})
             with opener.open(f'http://127.0.0.1:{new_port}') as response:self.assertEqual(response.read(),b'listening')
             with socket.socket() as occupied:
                 occupied.bind(('127.0.0.1',0));occupied.listen()
@@ -29,3 +29,15 @@ class ReceiverSettingsTests(unittest.TestCase):
             self.assertEqual(listener.port,new_port);self.assertEqual(load(path)['ssh_port'],2222)
             with opener.open(f'http://127.0.0.1:{new_port}') as response:self.assertEqual(response.status,200)
 if __name__=='__main__':unittest.main()
+
+class PairingPreferenceTests(unittest.TestCase):
+ def test_manual_ipv4_persists_without_changing_ssh_ports(self):
+  import tempfile
+  from pathlib import Path
+  from receiver_settings import DEFAULTS,save,load,validate
+  values={**DEFAULTS,'pairing_ip':'192.168.1.22'}
+  with tempfile.TemporaryDirectory() as folder:
+   path=Path(folder)/'settings.json';save(values,path)
+   self.assertEqual(load(path)['pairing_ip'],'192.168.1.22')
+   self.assertEqual(load(path)['ssh_port'],22)
+  with self.assertRaisesRegex(ValueError,'IPv4 LAN'):validate({**values,'pairing_ip':'2001:db8::1'})

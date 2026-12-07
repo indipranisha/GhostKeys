@@ -7,3 +7,7 @@ Pinned Python application dependencies were scanned with pip-audit, with no know
 Automated checks cover protocol handling, settings, update safeguards, GUI state and launcher behavior relevant to this role. They do not certify every display, peripheral, operating system revision or physical input surface. Network mode requires SSH and a running user-session receiver; it is not a USB or Bluetooth HID device. Linux receiver input requires X11. The macOS applications are source-installed launchers and are not signed or notarized.
 
 The stable release's verification manifest records the exact published commits, checksums and any final limits.
+
+## 2.3.1 targeted validation
+
+Desktop role snapshot/updater and IP tests passed locally. Receiver roles additionally passed protocol, pairing and preference regressions (35 cases per receiver role); sender desktop roles passed 13 targeted updater/IP cases. Linux/macOS bootstrap tests use a fake public clone to verify pre-existing edited checkouts remain untouched. Native Windows and Linux GUI/installer checks are delegated to branch CI and are not claimed as local physical-device tests.

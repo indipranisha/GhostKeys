@@ -4,7 +4,7 @@
 
 # GhostKeys — macOS Receiver
 
-Version **2.3.0** · Public open-source repository · Role branch `receiver-macos`
+Version **2.3.1** · Public open-source repository · Role branch `receiver-macos`
 
 **GhostKeys - Sent text remotely. Effortlessly!**
 
@@ -110,4 +110,6 @@ Character/Batch mode, 2–64 character jobs, receiver-side timing and retained r
 
 Build evidence and limitations: [BATCH_BUILD_REPORT.md](BATCH_BUILD_REPORT.md).
 
-[Release 2.3.0: installation, changes and validation limits](RELEASE_2.3.0.md).
+[Release 2.3.1: installation, changes and validation limits](RELEASE_2.3.1.md).
+
+[Patch 2.3.1: fixes, installation and validation scope](RELEASE_2.3.1.md).

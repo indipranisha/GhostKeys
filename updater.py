@@ -26,7 +26,7 @@ def git(source, *args, timeout=120):
     except (OSError,subprocess.TimeoutExpired) as error:
         raise UpdateError('Git is unavailable or timed out. Check Git installation and network access.') from error
     if result.returncode:
-        raise UpdateError('Git '+args[0]+' failed. Check GitHub access, network, and SSH keys if using SSH.')
+        raise UpdateError('Git '+('fetch' if args[0]=='-c' else args[0])+' failed. Check public GitHub access and network connectivity.')
     return result.stdout.strip()
 
 def validate(source):
@@ -34,7 +34,6 @@ def validate(source):
     remote=git(source,'config','--get','remote.origin.url')
     allowed={url for name in (REPOSITORY,LEGACY_REPOSITORY) for url in (f'https://github.com/{name}.git',f'https://github.com/{name}',f'git@github.com:{name}.git',f'ssh://git@github.com/{name}.git')}
     if remote not in allowed: raise UpdateError('Update source must use the official public GitHub repository as origin.')
-    if git(source,'status','--porcelain'): raise UpdateError('The source checkout has local changes. Commit or move them before updating; nothing was overwritten.')
     return source
 
 def register(source, app_dir=None):
@@ -54,18 +53,15 @@ def run(app_dir, report):
     except (OSError,ValueError): raise UpdateError('Update source is missing. Pull and rerun this branch’s installer once to enable in-app updates.')
     if metadata.get('branch') != BRANCH: raise UpdateError('Update metadata belongs to a different role; rerun the correct installer.')
     source=validate(metadata['source'])
+    if git(source,'status','--porcelain'):
+        report('Local checkout changes are preserved; installing from an isolated official snapshot…')
     if source==app: raise UpdateError('Run the app from its installed desktop launcher, then update; the installation must be separate from its source checkout.')
     remote=git(source,'config','--get','remote.origin.url')
     if LEGACY_REPOSITORY in remote:
         git(source,'remote','set-url','origin',remote.replace(LEGACY_REPOSITORY,REPOSITORY))
     report(f'Fetching {BRANCH}…')
-    git(source,'fetch','origin',f'+refs/heads/{BRANCH}:refs/remotes/origin/{BRANCH}')
+    git(source,'-c','credential.helper=','-c','http.https://github.com/.extraHeader=','fetch',f'https://github.com/{REPOSITORY}.git',f'+refs/heads/{BRANCH}:refs/remotes/origin/{BRANCH}')
     remote=git(source,'rev-parse',f'origin/{BRANCH}')
-    if git(source,'branch','--show-current')==BRANCH:
-        # A role checkout with local commits still needs manual review.
-        head=git(source,'rev-parse','HEAD')
-        try: git(source,'merge-base','--is-ancestor',head,remote)
-        except UpdateError: raise UpdateError('Source has local commits or diverged history. Resolve it manually before updating.')
     published=git(source,'show',f'{remote}:VERSION')
     try: installed=(app/'VERSION').read_text().strip()
     except OSError: raise UpdateError('Installed version is missing; rerun the role installer.') from None
@@ -81,8 +77,8 @@ def run(app_dir, report):
 def install_snapshot(source,app,report):
     report('Validating downloaded files…')
     names=git(source,'ls-files').splitlines()
-    runtime=[name for name in names if '/' not in name and (name in ('RELEASE_2.3.0.md','BATCH_PROTOCOL.md','BATCH_BUILD_REPORT.md','IOS_HARDWARE_TESTING.md','README.md','CHANGELOG.md','VERSION','THIRD_PARTY_NOTICES.md','ICON_SOURCES.json','app-icon.png','app-icon.ico','app-icon.icns','ghostkeys-logo.png','ghostkeys-logo.svg','BRAND.md','TEST_REPORT.md','INSTALLATION.md') or name.startswith('requirements-') or (name.endswith('.py') and not name.startswith(('test_','setup'))))]
-    required=['VERSION','updater.py','desktop.py','requirements-app.txt','linux_sender.py' if BRANCH.startswith('sender') else 'receiver.py']
+    runtime=[name for name in names if '/' not in name and (name in ('RELEASE_2.3.1.md','RELEASE_2.3.0.md','BATCH_PROTOCOL.md','BATCH_BUILD_REPORT.md','IOS_HARDWARE_TESTING.md','README.md','CHANGELOG.md','VERSION','THIRD_PARTY_NOTICES.md','ICON_SOURCES.json','app-icon.png','app-icon.ico','app-icon.icns','ghostkeys-logo.png','ghostkeys-logo.svg','BRAND.md','TEST_REPORT.md','INSTALLATION.md') or name.startswith('requirements-') or (name.endswith('.py') and not name.startswith(('test_','setup'))))]
+    required=['VERSION','updater.py','desktop.py','requirements-app.txt',('mac_sender.py' if BRANCH=='sender-macos' else 'linux_sender.py') if BRANCH.startswith('sender') else 'receiver.py']
     if any(name not in runtime for name in required): raise UpdateError('Downloaded branch is missing required application files. Installation unchanged.')
     for name in runtime:
         path=source/name
@@ -108,7 +104,7 @@ def install_snapshot(source,app,report):
         try:
             for name in runtime:
                 staged=app/(name+'.update');shutil.copy2(source/name,staged);os.replace(staged,app/name)
-            result=run_process([sys.executable,str(app/'desktop.py'),str(app),'linux_sender.py' if BRANCH.startswith('sender') else 'receiver.py','sender' if BRANCH.startswith('sender') else 'receiver'],capture_output=True,text=True,timeout=60)
+            result=run_process([sys.executable,str(app/'desktop.py'),str(app),('mac_sender.py' if BRANCH=='sender-macos' else 'linux_sender.py') if BRANCH.startswith('sender') else 'receiver.py','sender' if BRANCH.startswith('sender') else 'receiver'],capture_output=True,text=True,timeout=60)
             if result.returncode: raise UpdateError('Desktop launcher refresh failed; application files restored. Rerun the installer.')
         except Exception:
             for name in runtime:

@@ -4,9 +4,10 @@ import os
 from pathlib import Path
 import threading
 import getpass
+from network import pairing_ipv4
 from http.server import ThreadingHTTPServer
 
-DEFAULTS={'receiver_port':8765,'ssh_port':22,'auto_disarm_minutes':0,'ssh_username':getpass.getuser()}
+DEFAULTS={'receiver_port':8765,'ssh_port':22,'auto_disarm_minutes':0,'ssh_username':getpass.getuser(),'pairing_ip':''}
 
 def config_path():
     return Path(os.environ.get('APPDATA',Path.home()/'.config'))/'ssh-hid-keyboard'/'receiver-settings.json'
@@ -27,6 +28,8 @@ def validate(values):
     username=str(values.get('ssh_username',DEFAULTS['ssh_username'])).strip()
     if not 1<=len(username)<=128 or any(ord(char)<32 or ord(char)==127 for char in username):raise ValueError('Enter a valid SSH username')
     result['ssh_username']=username
+    pairing_ip=str(values.get('pairing_ip','')).strip()
+    result['pairing_ip']=pairing_ipv4(pairing_ip) if pairing_ip else ''
     return result
 
 def load(path=None):

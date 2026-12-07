@@ -18,7 +18,7 @@ class UpdaterTests(unittest.TestCase):
         self.git('config','user.name','Fixture');self.git('config','user.email','fixture@example.invalid')
         self.git('remote','add','origin','https://github.com/'+updater.REPOSITORY+'.git')
         self.git('config',f'url.{self.remote}.insteadOf','https://github.com/'+updater.REPOSITORY+'.git')
-        files={'VERSION':'99.0.0\n','updater.py':f'BRANCH = {updater.BRANCH!r}\n','desktop.py':'# fixture\n','requirements-app.txt':'','linux_sender.py' if updater.BRANCH.startswith('sender') else 'receiver.py':'# fixture\n'}
+        files={'VERSION':'99.0.0\n','updater.py':f'BRANCH = {updater.BRANCH!r}\n','desktop.py':'# fixture\n','requirements-app.txt':'',('mac_sender.py' if updater.BRANCH=='sender-macos' else 'linux_sender.py') if updater.BRANCH.startswith('sender') else 'receiver.py':'# fixture\n'}
         for name,value in files.items():(self.source/name).write_text(value)
         self.git('add','.');self.git('commit','-m','fixture');self.git('push','-u','origin',updater.BRANCH)
         (self.app/'VERSION').write_text('0.0.0\n');(self.app/'receiver-token').write_text('preserve-this-secret')
@@ -57,9 +57,15 @@ class UpdaterTests(unittest.TestCase):
         self.assertEqual((self.source/'VERSION').read_text(),'99.0.0\n')
         self.assertEqual((self.app/'VERSION').read_text(),'100.0.0\n')
 
-    def test_dirty_checkout_rejected(self):
-        (self.source/'VERSION').write_text('dirty')
-        with self.assertRaisesRegex(updater.UpdateError,'local changes'):self.run_update()
+    def test_dirty_tracked_and_untracked_files_are_preserved(self):
+        (self.source/'VERSION').write_text('private local edit')
+        (self.source/'untracked-note.txt').write_text('preserve this')
+        before=self.git('status','--porcelain')
+        self.assertIn('99.0.0',self.run_update())
+        self.assertEqual((self.source/'VERSION').read_text(),'private local edit')
+        self.assertEqual((self.source/'untracked-note.txt').read_text(),'preserve this')
+        self.assertEqual(before,self.git('status','--porcelain'))
+        self.assertEqual((self.app/'VERSION').read_text(),'99.0.0\n')
     def test_other_branch_updates_without_switching_checkout(self):
         self.git('checkout','-b','other-work')
         before=self.git('rev-parse','HEAD')
@@ -79,9 +85,12 @@ class UpdaterTests(unittest.TestCase):
         self.git('remote','set-url','origin','https://github.com/'+updater.LEGACY_REPOSITORY+'.git')
         self.assertIn('99.0.0',self.run_update())
         self.assertEqual(self.git('config','--get','remote.origin.url'),'https://github.com/'+updater.REPOSITORY+'.git')
-    def test_local_commits_rejected(self):
+    def test_local_commits_are_not_executed_or_overwritten(self):
         (self.source/'VERSION').write_text('local');self.git('add','.');self.git('commit','-m','local')
-        with self.assertRaisesRegex(updater.UpdateError,'local commits'):self.run_update()
+        head=self.git('rev-parse','HEAD')
+        self.assertIn('99.0.0',self.run_update())
+        self.assertEqual(self.git('rev-parse','HEAD'),head)
+        self.assertEqual((self.source/'VERSION').read_text(),'local')
     def test_failed_launcher_restores_files(self):
         with self.assertRaisesRegex(updater.UpdateError,'restored'):self.run_update(desktop_result=1)
         self.assertEqual((self.app/'VERSION').read_text(),'0.0.0\n')
