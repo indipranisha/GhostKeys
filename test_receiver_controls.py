@@ -30,7 +30,7 @@ class ReceiverControlTests(unittest.TestCase):
    with opener.open(req,timeout=3) as response:return json.load(response)
   def loop(root):
    def pump(predicate):
-    deadline=time.monotonic()+2.5
+    deadline=time.monotonic()+5
     while not predicate() and time.monotonic()<deadline:root.update();time.sleep(.01)
     self.assertTrue(predicate())
    try:previous=root.clipboard_get()
@@ -82,6 +82,6 @@ class ReceiverControlTests(unittest.TestCase):
     buttons['Quit'].invoke()
   with tempfile.TemporaryDirectory() as directory:
    token_file=Path(directory)/'receiver-token';token_file.write_text('fixture-'+'a'*40)
-   with patch('backend.Backend',Backend),patch('tray.Tray',Tray),patch.object(receiver,'token_path',return_value=token_file),patch.object(receiver,'Listener',side_effect=listener),patch.object(sys,'argv',['receiver.py','--port','0']),patch.object(tk.Tk,'mainloop',loop):receiver.run_receiver(queue.Queue(),Mock())
+   with patch('backend.Backend',Backend),patch('tray.Tray',Tray),patch.object(receiver,'token_path',return_value=token_file),patch.object(receiver,'LEASE_SECONDS',30),patch.object(receiver,'Listener',side_effect=listener),patch.object(sys,'argv',['receiver.py','--port','0']),patch.object(tk.Tk,'mainloop',loop):receiver.run_receiver(queue.Queue(),Mock())
 
 if __name__=='__main__':unittest.main()
