@@ -1,0 +1,66 @@
+{
+  "measurement_id": "G-DEWCFT7402",
+  "result": "passed",
+  "scope": "Local headless Chrome; Google loader requests stubbed and collection blocked to avoid test visits",
+  "tracked_pages": [
+    {
+      "route": "/",
+      "loaders": [
+        {
+          "src": "https://www.googletagmanager.com/gtag/js?id=G-DEWCFT7402",
+          "async": true
+        }
+      ],
+      "configs": [
+        "G-DEWCFT7402"
+      ],
+      "initializations": 1
+    },
+    {
+      "route": "/videos/",
+      "loaders": [
+        {
+          "src": "https://www.googletagmanager.com/gtag/js?id=G-DEWCFT7402",
+          "async": true
+        }
+      ],
+      "configs": [
+        "G-DEWCFT7402"
+      ],
+      "initializations": 1
+    }
+  ],
+  "google_loader_requests_intercepted": 2,
+  "duplicate_tracking": "none",
+  "async_load": "verified",
+  "gallery_smoke": "9 videos and Setup filter passed",
+  "console_errors": [],
+  "production_verification": "Google accepted page_view collection requests with HTTP 204 on the live homepage and /videos/; Google Analytics reporting UI was not inspected",
+  "production_collection": {
+    "scope": "Two real public-site verification visits; no account/reporting UI access",
+    "pages": [
+      {
+        "path": "/",
+        "google_loader": 1,
+        "collection_responses": [
+          {
+            "measurement_id": "G-DEWCFT7402",
+            "event": "page_view",
+            "status": 204
+          }
+        ]
+      },
+      {
+        "path": "/videos/",
+        "google_loader": 1,
+        "collection_responses": [
+          {
+            "measurement_id": "G-DEWCFT7402",
+            "event": "page_view",
+            "status": 204
+          }
+        ]
+      }
+    ]
+  }
+}
