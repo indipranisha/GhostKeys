@@ -140,8 +140,10 @@ struct SenderView: View {
                         stateControl(label: "Receiver", active: model.armed, available: model.connected,
                                      action: { model.setArmed(!model.armed) })
                     }
-                    Text(model.status).font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
-                        .accessibilityIdentifier("sender-status")
+                    if !["Connected", "Disconnected"].contains(model.status) {
+                        Text(model.status).font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
+                            .accessibilityIdentifier("sender-status")
+                    }
                 }
                 card {
                     sectionTitle("Text to send", icon: "text.alignleft")
