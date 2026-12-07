@@ -2,7 +2,7 @@
 
 **[Download and install GhostKeys](DOWNLOADS.md)**
 
-**Version 2.3.1 test candidate.** This branch contains the iPhone and iPad sender only. It sends text to a GhostKeys receiver over an authenticated SSH connection. It does not make the phone a Bluetooth or USB keyboard. GhostKeys is open source under Apache 2.0; preserve the attribution in [NOTICE](NOTICE).
+**Version 2.3.1.** This branch contains the iPhone and iPad sender only. It sends text to a GhostKeys receiver over an authenticated SSH connection. It does not make the phone a Bluetooth or USB keyboard. GhostKeys is open source under Apache 2.0; preserve the attribution in [NOTICE](NOTICE).
 
 ## Build and install
 
@@ -24,7 +24,7 @@ The password and token use the device Keychain with the This Device Only accessi
 
 ## Known limits and validation
 
-Simulator and unsigned device-target compilation passed. Native SSH password authentication, pinned-host verification, forwarding, text requests and changed-key rejection passed against an isolated recording fixture. Simulator Keychain persistence and rejected-settings isolation tests passed. Physical signing and targeted UI checks passed. Core physical exact-destination interoperability passed on 7 December 2026; broader accessibility and lifecycle acceptance remain open. Password authentication and validated QR import are implemented; SSH key authentication is not implemented. A compatible receiver must support `persistent_arming_v2`, `remote_arm`, `transfer_stats_v1` and `corrected_key`. See [TEST_REPORT.md](TEST_REPORT.md). This is not a stable release.
+Simulator and unsigned device-target compilation passed. Native SSH password authentication, pinned-host verification, forwarding, text requests and changed-key rejection passed against an isolated recording fixture. Simulator Keychain persistence and rejected-settings isolation tests passed. Physical signing and targeted UI checks passed. Core physical exact-destination interoperability passed on 7 December 2026; broader accessibility and lifecycle acceptance remain open. Password authentication and validated QR import are implemented; SSH key authentication is not implemented. A compatible receiver must support `persistent_arming_v2`, `remote_arm`, `transfer_stats_v1` and `corrected_key`. See [TEST_REPORT.md](TEST_REPORT.md). The signed IPA is a registered-device development build, distributed alongside the coordinated 2.3.1 release.
 
 ## Documentation
 
@@ -46,7 +46,7 @@ Build evidence and limitations: [BATCH_BUILD_REPORT.md](BATCH_BUILD_REPORT.md).
 
 ## Latest iOS test publication
 
-[Download the current iOS test build](DOWNLOADS.md) · [Verified physical tests and outstanding acceptance gates](IOS_PUBLICATION_2.3.1.md). This publication is a prerelease; application version remains 2.3.1.
+[Download the current iOS test build](DOWNLOADS.md) · [Verified physical tests and remaining coverage limits](IOS_HARDWARE_TESTING.md). The coordinated 2.3.1 release includes restricted development-signed iOS test packages.
 
 [Signed test iPhone package and installation](SIGNED_INSTALL.md) — registered-device-only Personal Team provisioning, expires 14 December 2026 at approximately 01:58 IST.
 
