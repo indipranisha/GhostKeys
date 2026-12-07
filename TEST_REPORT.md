@@ -77,3 +77,7 @@ The test APK is development-signed and installable on Android 12+. The earlier f
 ## 2.3.1 version-only validation
 
 No receiver runtime logic changed. The version/build metadata advanced to 2.3.1 / 2003001. Release compilation, existing JVM tests and Android Lint passed locally; the APK retains the 2.3.0 signing certificate. Prior applicable protocol/emulator results remain separate from final-head CI.
+
+### 2.3.1 CI harness corrections
+
+The full emulator matrix exposed test isolation and asynchronous timing assumptions. Sender credential fixtures now clear their profile after the test; background Batch pause waits for the receiver acknowledgment rather than assuming 250 ms. Receiver foreground-notification validation waits for Android’s asynchronous publication. Assertions and security checks remain enabled; application runtime logic is unchanged by these harness corrections. Final CI results are attached to the release as `CI_VERIFICATION.json`.

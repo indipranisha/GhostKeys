@@ -114,7 +114,11 @@ class EmbeddedSshTest {
             repeat(2) {
                 context.startForegroundService(Intent(context, SshServerService::class.java).setAction(SshServerService.START))
                 waitFor("Foreground SSH server must start") { SshStatus.running }
-                assertTrue(context.getSystemService(android.app.NotificationManager::class.java).activeNotifications.any { n -> n.id == 8022 })
+                // Notification publication is asynchronous on Android 12. Keep the
+                // assertion, but wait for the actual system-visible notification.
+                waitFor("Foreground notification must become visible") {
+                    context.getSystemService(android.app.NotificationManager::class.java).activeNotifications.any { n -> n.id == 8022 }
+                }
                 try { SshSettings.save(context, "changed", freePort(), charArrayOf(), ReceiverRuntime.port()); fail("Live settings changed") }
                 catch (_: IllegalStateException) { }
                 assertEquals("fixture", SshSettings.load(context)!!.username)
