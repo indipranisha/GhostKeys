@@ -30,7 +30,7 @@ private struct ReceiverHome: View {
                             .accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 3) {
                             Text("GhostKeys").font(.title2.bold())
-                            Text("Receiver | v2.3.0").foregroundStyle(.secondary)
+                            Text("Receiver | v2.3.1").foregroundStyle(.secondary)
                         }
                     }
                     .padding(.bottom, 4)

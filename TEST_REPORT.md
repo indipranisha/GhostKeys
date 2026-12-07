@@ -17,3 +17,19 @@ Arming lifetime: controllers now share a process-level receiver engine, so recre
 ## Current publication evidence
 
 Earlier dated results are historical. [Current physical validation, cleanup and remaining acceptance gates](IOS_PUBLICATION_2.3.0.md) supersede earlier statements that no signing identity or phone is available.
+
+## Physical end-to-end validation — 7 December 2026
+
+The installed, development-signed 2.3.0 Receiver passed the direct Xcode workflow on the connected iPhone 16 Pro. The production Mac Sender transport sent commands through pinned SSH and a certificate-validated HTTPS relay to the actual iOS keyboard extension and companion preview field. The actual field text was read by XCTest and decoded independently on the Mac for strict source comparison.
+
+- Character: all 51 source characters matched exactly, including repeated spaces, Return and `Café ✓`; transmission completed in 4.045 seconds.
+- Batch/Humanise: all 27 source characters matched exactly in 5.899 seconds, including a deliberate 1.2-second pause; eight paused progress snapshots were stable. Eight-character batches used random 80–140 ms pauses with an interval of four and 100% ASCII-letter corrections.
+- Stop halted after two acknowledged characters. The final field matched the acknowledged prefix exactly; later snapshots stayed unchanged. Stale-session keys and disarmed begin requests were rejected. Remote input was disabled at the end.
+
+The containing app's foreground TLS health check passed after the owner enabled temporary CA trust and keyboard Full Access. These are small functional tests, not performance limits or App Store acceptance. The Receiver source was unchanged. Simulator test results remain separate from these physical results. Earlier statements that physical core interoperability is untested are superseded by this dated section; broader lifecycle, accessibility, high-WPM and resource gates remain open.
+
+Cleanup completed after validation: the owner removed the temporary iPhone certificate profile and native UI checks verified its absence; the test runner was uninstalled and its absence checked. Disposable Sender credentials were cleared through Settings, normal typing defaults restored, and both app editors/drafts reset. Temporary Mac test services and the keep-awake assertion were stopped. The Mac double-space punctuation preference remained enabled. Both signed apps remain installed. Normal Receiver operation requires a configured, trusted HTTPS relay; the temporary validation relay is stopped.
+
+## 2.3.1 release validation
+
+The 2.3.0 physical Character/Batch/Humanise, exact-destination, pause/resume and cleanup results remain applicable: 2.3.1 only advances iOS version/build metadata around the already-tested Done-control patch. Both Release device apps were rebuilt, code signatures verified, and provisioning checked. The 2.3.1 packages use Personal Team provisioning restricted to the registered iPhone, expiring 14 December 2026 at approximately 01:58 IST. New release-head CI and install/launch results are reported separately; compilation is not a new transport benchmark.

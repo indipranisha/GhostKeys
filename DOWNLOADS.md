@@ -1,6 +1,6 @@
-# GhostKeys 2.3.0 — receiver-ios
+# GhostKeys 2.3.1 — receiver-ios
 
-[Download installer/test package](https://github.com/indipranisha/GhostKeys/releases/tag/v2.3.0-ios-receiver.1)
+[Download installer/test package](https://github.com/indipranisha/GhostKeys/releases/tag/v2.3.1)
 
 Download the matching **iOS simulator test ZIP**, extract it on a Mac with Xcode, boot an iPhone Simulator and double-click **Install Simulator Test.command**. This is not an iPhone IPA. Physical-device installation requires your own Apple signing team and Xcode. See TEST_BUILD_INSTALL.md.
 
@@ -16,4 +16,4 @@ Follow [installation instructions](HOW_TO_INSTALL.md), [usage](HOW_TO_USE.md) an
 
 ## Signed test iPhone package
 
-[Download the development-signed IPA](https://github.com/indipranisha/GhostKeys/releases/download/v2.3.0-ios-receiver.1/GhostKeys-2.3.0-ios-receiver-development-signed.ipa) · [Installation and provisioning limits](SIGNED_INSTALL.md). Restricted to the registered test iPhone; provisioning expires 13 December 2026. This is not general public iPhone distribution.
+[Download the development-signed IPA](https://github.com/indipranisha/GhostKeys/releases/download/v2.3.1/GhostKeys-2.3.1-ios-receiver-development-signed.ipa) · [Installation and provisioning limits](SIGNED_INSTALL.md). Restricted to the registered test iPhone; provisioning expires 14 December 2026 at approximately 01:58 IST. This is not general public iPhone distribution.

@@ -1,6 +1,6 @@
 # GhostKeys iOS Receiver — signed test installation
 
-Version 2.3.0, Apple Development / Personal Team signing. Provisioning expires 13 December 2026. This package is restricted to the registered test iPhone; it is not an App Store, TestFlight, enterprise or general public installation package. The embedded Apple provisioning profile contains signing and registered-device metadata, as required by this installation method. No signing private key is included.
+Version 2.3.1, Apple Development / Personal Team signing. Provisioning expires 14 December 2026 at approximately 01:58 IST. This package is restricted to the registered test iPhone; it is not an App Store, TestFlight, enterprise or general public installation package. The embedded Apple provisioning profile contains signing and registered-device metadata, as required by this installation method. No signing private key is included.
 
 Download the matching development-signed IPA and verify it with `shasum -a 256`. On a Mac with Xcode, connect your registered iPhone with Developer Mode enabled, unlock it, and extract the IPA using Archive Utility or `unzip`. Then install the extracted application:
 
