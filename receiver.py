@@ -116,18 +116,18 @@ class Gate:
             if not self.session or session!=self.session or index!=self.batch_cursor or self.batch_busy:
                 raise ValueError('Invalid batch cursor or session; do not replay')
             self.batch_busy=True
-        applied=0;error=None;started=time.monotonic();deadline=started
+        applied=0;error=None;started=time.perf_counter();deadline=started
         try:
             for char in text:
-                delay=deadline-time.monotonic()
+                delay=deadline-time.perf_counter()
                 if delay>0:time.sleep(delay)
                 with self.lock:
                     self.touch(owner)
-                    if time.monotonic()-started>.75:raise ValueError('Batch deadline exceeded')
+                    if time.perf_counter()-started>.75:raise ValueError('Batch deadline exceeded')
                     self.key(session,char)
                     # Pace from completed emission so a slow focus/backend call
                     # cannot compress the following key interval.
-                    emitted=time.monotonic()
+                    emitted=time.perf_counter()
                     applied+=1;self.batch_cursor+=1
                 deadline=emitted+60/(5*wpm)
         except Exception as failure:

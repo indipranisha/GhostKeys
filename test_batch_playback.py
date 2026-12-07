@@ -12,7 +12,7 @@ class Backend:
     def check(self):pass
     def focus(self):return self.target
     def emit(self,char):
-        self.events.append((char,time.monotonic()));self.first.set()
+        self.events.append((char,time.perf_counter()));self.first.set()
         self.output=self.output[:-1] if char=='\b' else self.output+char
 
 class JobTests(unittest.TestCase):

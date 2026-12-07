@@ -17,3 +17,5 @@ Desktop role snapshot/updater and IP tests passed locally. Receiver roles additi
 Portable UI/metrics/updater/transport checks passed locally on macOS. Full native Linux/Windows coverage is delegated to the matching CI runner.
 
 Current README/installation/index links, role manifests, version metadata and shell/Python syntax were checked. Source-only secret scanning passed. Final CI, source commits and package digests are attached to the 2.4.0 release. No general public iOS installation or signed/notarized offline desktop package is claimed. Full battery/performance/accessibility and fresh all-platform hardware matrices were not run for this UI/documentation pass.
+
+Native Windows 3.11 exposed an intermittent 12ms minimum-gap assertion on 800-WPM legacy batches. Batch-local deadlines and worker elapsed timing now use perf_counter, as do emission measurements; heartbeat/lease clocks remain unchanged. The original pacing thresholds remain enforced.
