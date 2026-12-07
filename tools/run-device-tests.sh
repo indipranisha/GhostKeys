@@ -25,8 +25,8 @@ import re,xml.etree.ElementTree as ET
 text=Path('app/build/outputs/device-tests/instrumentation.txt').read_text()
 assert re.search(r'OK \(14 tests\)',text),text
 assert 'FAILURES!!!' not in text and 'INSTRUMENTATION_FAILED' not in text,text
-suite=ET.Element('testsuite',name='GhostKeys native device acceptance',tests='13',failures='0',errors='0',skipped='0')
-for cls,name in [('DeviceTest','launchSettingsAboutAndKeystore'),('SshInteropTest','packagedSshCryptoProtocolAndTrust'),
+suite=ET.Element('testsuite',name='GhostKeys native device acceptance',tests='14',failures='0',errors='0',skipped='0')
+for cls,name in [('CredentialSettingsTest','identicalReenteredPasswordCanBeSavedForHidButDoesNotFollowAnotherHost'),('DeviceTest','launchSettingsAboutAndKeystore'),('SshInteropTest','packagedSshCryptoProtocolAndTrust'),
     ('PreferenceTest','typingPreferencesDoNotPersistMemoryOnlySecrets'),('PreferenceTest','legacyRememberChoiceMigratesWithoutOptingIn'),
     ('PreferenceTest','unreadableCredentialsRetainOrdinaryConnectionSettings'),
     ('UpdateTest','discoversOnlyCompatibleStableApksWithoutGitHubAuth'),('UpdateTest','rejectsCorruptTruncatedWrongVersionPackageAndSigningIdentity'),
