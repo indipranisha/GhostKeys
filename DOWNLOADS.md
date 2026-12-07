@@ -13,3 +13,7 @@ git clone --branch receiver-ios --single-branch https://github.com/indipranisha/
 ```
 
 Follow [installation instructions](HOW_TO_INSTALL.md), [usage](HOW_TO_USE.md) and [known issues](KNOWN_ISSUES.md). Only the ten sender/receiver platform branches are maintained. Earlier branch heads are preserved as archive tags.
+
+## Signed test iPhone package
+
+[Download the development-signed IPA](https://github.com/indipranisha/GhostKeys/releases/download/v2.3.0-ios-receiver.1/GhostKeys-2.3.0-ios-receiver-development-signed.ipa) · [Installation and provisioning limits](SIGNED_INSTALL.md). Restricted to the registered test iPhone; provisioning expires 13 December 2026. This is not general public iPhone distribution.

@@ -23,3 +23,5 @@ Build evidence and limitations: [BATCH_BUILD_REPORT.md](BATCH_BUILD_REPORT.md).
 ## Latest iOS test publication
 
 [Download the current iOS test build](DOWNLOADS.md) · [Verified physical tests and outstanding acceptance gates](IOS_PUBLICATION_2.3.0.md). This publication is a prerelease; application version remains 2.3.0.
+
+[Signed test iPhone package and installation](SIGNED_INSTALL.md) — registered-device-only Personal Team provisioning, expires 13 December 2026.
