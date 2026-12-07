@@ -8,11 +8,27 @@ permissions:
 jobs:
   simulator-build:
     runs-on: macos-26-intel
-    timeout-minutes: 45
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v7
       - name: Show Xcode version
         run: xcodebuild -version
+      - name: Resolve pinned Swift packages
+        timeout-minutes: 12
+        env:
+          GIT_CONFIG_COUNT: '1'
+          GIT_CONFIG_KEY_0: http.version
+          GIT_CONFIG_VALUE_0: HTTP/1.1
+        run: |
+          for attempt in 1 2 3; do
+            if xcodebuild -resolvePackageDependencies -project GhostKeysSender.xcodeproj -scheme GhostKeysSender \
+              -scmProvider system -onlyUsePackageVersionsFromResolvedFile \
+              -clonedSourcePackagesDirPath "$RUNNER_TEMP/GhostKeysPackages"; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then sleep "$((attempt * 5))"; fi
+          done
+          exit 1
       - name: Verify simulator Keychain persistence
         timeout-minutes: 35
         run: |
@@ -25,6 +41,8 @@ jobs:
           test_args=(-jobs 2 -project GhostKeysSender.xcodeproj -scheme GhostKeysSender
             -configuration Debug -destination "platform=iOS Simulator,id=$test_device"
             -derivedDataPath "$RUNNER_TEMP/GhostKeysDerivedData"
+            -clonedSourcePackagesDirPath "$RUNNER_TEMP/GhostKeysPackages"
+            -disableAutomaticPackageResolution -onlyUsePackageVersionsFromResolvedFile
             CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- -parallel-testing-enabled NO)
           xcodebuild "${test_args[@]}" build-for-testing 2>&1 | tee "$RUNNER_TEMP/ios-sender-build.log"
           wait "$boot_job"
