@@ -8,7 +8,7 @@ class Backend:
     def __init__(self):self.output='';self.target=1;self.emitted=threading.Event();self.times=[]
     def check(self):pass
     def focus(self):return self.target
-    def emit(self,char):self.output+=char;self.times.append(time.monotonic());self.emitted.set()
+    def emit(self,char):self.output+=char;self.times.append(time.perf_counter());self.emitted.set()
 
 class BatchTests(unittest.TestCase):
     def setUp(self):
