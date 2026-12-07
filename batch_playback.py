@@ -100,12 +100,12 @@ class BatchPlayer:
 
     def _wait(self, job, seconds):
         remaining = seconds
-        last = time.monotonic()
+        last = time.perf_counter()
         while True:
             with self.gate.lock:
                 self._check(job)
                 paused = self.paused
-                now = time.monotonic()
+                now = time.perf_counter()
                 if not paused:
                     remaining -= now-last
                 if not paused and remaining <= 0:
@@ -124,7 +124,7 @@ class BatchPlayer:
                         self._check(job)
                         if self.paused:
                             continue
-                        started = time.monotonic()
+                        started = time.perf_counter()
                         wrong = None
                         if (options['mistakes'] and char in string.ascii_letters
                                 and self.mistake_rng.random()*100 < options['mistake_rate']):
@@ -139,7 +139,7 @@ class BatchPlayer:
                         job['applied'] += 1
                         g.batch_cursor += 1
                         final_char = job['final'] and job['applied'] == len(job['text'])
-                        delay = max(0, 60/(5*options['wpm'])-(time.monotonic()-started))
+                        delay = max(0, 60/(5*options['wpm'])-(time.perf_counter()-started))
                         if self.next_pause is not None and g.batch_cursor == self.next_pause:
                             delay += self.pause_rng.uniform(options['pause_min'], options['pause_max'])/1000
                             self.next_pause += self._interval()
