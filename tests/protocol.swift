@@ -21,6 +21,12 @@ import Foundation
     _ = try call("/connect"); r.lastSeen = Date(timeIntervalSinceNow:-6)
     rejects { _ = try call("/heartbeat") }
     precondition(r.owner == nil)
+    let localState = ReceiverProtocol()
+    localState.setArmed(true)
+    precondition(localState.armed && localState.revision == 1)
+    localState.session = "fixture"
+    localState.setArmed(false)
+    precondition(!localState.armed && localState.session == nil && localState.revision == 2)
     print("PASS: receiver protocol spaces/newlines/correction/counters/arming/owner/lease/session rejection")
  }
 }

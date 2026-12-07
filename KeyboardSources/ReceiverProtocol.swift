@@ -95,6 +95,10 @@ final class ReceiverProtocol {
         if char.unicodeScalars.allSatisfy({ CharacterSet.whitespacesAndNewlines.contains($0) }) { inWord=false }
         else if !inWord { words += 1;inWord=true }
     }
+    func setArmed(_ value: Bool) {
+        if armed != value { armed = value; revision += 1 }
+        if !value { session = nil }
+    }
     func stop() { session = nil; owner = nil }
     func process(_ path: String, _ data: [String: Any]) throws -> [String: Any] {
         func fail(_ message: String) -> NSError { NSError(domain: "GhostKeys", code: 1, userInfo: [NSLocalizedDescriptionKey: message]) }
@@ -111,9 +115,9 @@ final class ReceiverProtocol {
         var reply: [String: Any] = [:]
         switch path {
         case "/connect", "/heartbeat":
-            reply = ["armed":armed,"online":available(),"state_revision":revision,"version":"2.3.1","port":8765,"ip":"127.0.0.1","bytes":bytes,"features":["persistent_arming_v2","remote_arm","corrected_key","transfer_stats_v1","humanised_batch_v2"]]
-        case "/arm": if !armed { armed = true; revision += 1 }; reply = ["armed":armed,"state_revision":revision]
-        case "/disarm": if armed { armed = false; revision += 1 }; session = nil; reply = ["armed":armed,"state_revision":revision]
+            reply = ["armed":armed,"online":available(),"state_revision":revision,"version":"2.4.0","port":8765,"ip":"127.0.0.1","bytes":bytes,"features":["persistent_arming_v2","remote_arm","corrected_key","transfer_stats_v1","humanised_batch_v2"]]
+        case "/arm": setArmed(true); reply = ["armed":armed,"state_revision":revision]
+        case "/disarm": setArmed(false); reply = ["armed":armed,"state_revision":revision]
         case "/begin":
             guard armed, available(), session == nil else { throw fail("Arm receiver and focus a supported field before starting") }
             cancelBatch();job=nil;timing=nil;cursor=0;nextPause=nil;batchPaused=false

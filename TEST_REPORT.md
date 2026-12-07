@@ -33,3 +33,9 @@ Cleanup completed after validation: the owner removed the temporary iPhone certi
 ## 2.3.1 release validation
 
 The 2.3.0 physical Character/Batch/Humanise, exact-destination, pause/resume and cleanup results remain applicable: 2.3.1 only advances iOS version/build metadata around the already-tested Done-control patch. Both Release device apps were rebuilt, code signatures verified, and provisioning checked. The 2.3.1 packages use Personal Team provisioning restricted to the registered iPhone, expiring 14 December 2026 at approximately 01:58 IST. New release-head CI and install/launch results are reported separately; compilation is not a new transport benchmark.
+
+## 2.4.0 standardization validation
+
+Signed Release and simulator builds passed locally. Sender simulator suite: eight tests, including stable-release discovery. Receiver Swift protocol/local arming, relay-probe validation and seven Python relay tests passed. The Receiver simulator home screen was visually inspected. New 2.4.0 UI/local controls have not been physically exercised on every iOS target; prior physical 2.3.0 core transport evidence is historical.
+
+Current README/installation/index links, role manifests, version metadata and shell/Python syntax were checked. Source-only secret scanning passed. Final CI, source commits and package digests are attached to the 2.4.0 release. No general public iOS installation or signed/notarized offline desktop package is claimed. Full battery/performance/accessibility and fresh all-platform hardware matrices were not run for this UI/documentation pass.

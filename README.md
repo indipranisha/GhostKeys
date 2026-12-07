@@ -1,31 +1,40 @@
-# GhostKeys iOS Receiver
+<p align="center"><img src="ghostkeys-logo.svg" width="96" height="96" alt="GhostKeys logo"></p>
 
-**[Download and install GhostKeys](DOWNLOADS.md)**
+# GhostKeys — iOS Receiver
 
-Version 2.3.1. The custom keyboard now receives authenticated commands through an HTTPS relay on your Mac/Linux SSH host. The sender uses its existing SSH protocol against the relay. Remote input runs only while the keyboard is selected and explicitly enabled. Local keys work without network access.
+**GhostKeys - Sent text remotely. Effortlessly!**
 
-[Transport setup and installation](TRANSPORT_SETUP.md) · [Tests](TEST_REPORT.md) · [Documentation](DOCUMENTATION.md)
+Version **2.4.0** · public open source · Apache 2.0 · role branch `receiver-ios`
 
-The Release simulator app builds, installs and launches. Live simulator testing verified HTTPS remote insertion, repeated spaces, Return, wrong-letter correction and disconnect acknowledgement. Leaving the keyboard made the receiver unavailable. Python relay/TLS integration tests use the production Swift protocol code with a fixture input sink. Physical iPhone distribution requires your own Apple signing team; local Personal Team signing and core physical tests have passed. Simulator apps cannot be installed on phones. The signed IPA is a registered-device development build, distributed alongside the coordinated 2.3.1 release.
+[Download / install](DOWNLOADS.md) · [Permissions](HOW_TO_INSTALL.md#permissions-and-first-run) · [How to use](HOW_TO_USE.md) · [Known issues](KNOWN_ISSUES.md) · [Documentation index](DOCUMENTATION.md) · [Wiki](https://github.com/indipranisha/GhostKeys/wiki)
 
-Created with ❤️ by [Prateek Dubey](http://prateekdubey.in). Apache 2.0.
+This branch contains the **iOS Receiver**. Install a Sender on the machine holding your pasted text and a Receiver on the destination. Network mode sends authenticated commands inside SSH; receivers apply text as keyboard operations in a supported focused field. Android additionally supports Bluetooth HID sending where its hardware/profile permits it. A normal laptop USB cable does not provide USB keyboard/device mode.
 
-[Installed Sender/Receiver application names](APP_NAMING.md).
+## What is standardized
 
-## Humanised batching across platforms
+Character/Batch typing (2–64), 1–800 WPM, millisecond timing, Humanise pauses/corrected mistakes, Start/Resume/Pause/Stop, seven editing actions, live counts, acknowledgement-based status/metrics and GhostKeys branding. [The feature matrix](FEATURE_MATRIX.md) lists intentional platform differences; native UI and OS security rules take precedence over identical pixels.
 
-Character/Batch mode, 2–64 character jobs, receiver-side timing and retained read-only Humanise settings are described in [BATCH_PROTOCOL.md](BATCH_PROTOCOL.md). Update both endpoints to negotiate `humanised_batch_v2`; older Character connections remain supported. [Physical iOS validation results](IOS_HARDWARE_TESTING.md).
+## Install and start
 
-Build evidence and limitations: [BATCH_BUILD_REPORT.md](BATCH_BUILD_REPORT.md).
+[Follow the iOS Receiver installation guide](HOW_TO_INSTALL.md) for click and terminal/source options, dependencies and permissions. Download only the matching role package. Desktop online setup installs dependencies; Android bundles its runtime libraries; iOS installation requires Apple signing and the keyboard receiver’s HTTPS relay. Keep your token and passwords private. **No GitHub access token is needed.**
 
-[Release 2.3.1: installation, changes and validation limits](RELEASE_2.3.1.md).
+Add GhostKeys Keyboard under Settings → General → Keyboard → Keyboards and enable Allow Full Access for its network transport. Configure a trusted HTTPS relay on your Mac/Linux SSH host, allow Local Network after the foreground relay check, copy the keyboard relay settings, select the keyboard in a target field, then use Paste relay and its Network oval. Its Receiver oval controls local arming. The iPhone does not run SSH and cannot receive into secure fields or apps blocking custom keyboards.
 
-## Latest iOS test publication
+## Choose your two branches
 
-[Download the current iOS test build](DOWNLOADS.md) · [Verified physical tests and remaining coverage limits](IOS_HARDWARE_TESTING.md). The coordinated 2.3.1 release includes restricted development-signed iOS test packages.
+| OS | Sender | Receiver |
+|---|---|---|
+| Linux | [sender-linux](https://github.com/indipranisha/GhostKeys/tree/sender-linux) | [receiver-linux](https://github.com/indipranisha/GhostKeys/tree/receiver-linux) |
+| Windows | [sender-windows](https://github.com/indipranisha/GhostKeys/tree/sender-windows) | [receiver-windows](https://github.com/indipranisha/GhostKeys/tree/receiver-windows) |
+| macOS | [sender-macos](https://github.com/indipranisha/GhostKeys/tree/sender-macos) | [receiver-macos](https://github.com/indipranisha/GhostKeys/tree/receiver-macos) |
+| Android | [sender-android](https://github.com/indipranisha/GhostKeys/tree/sender-android) | [receiver-android](https://github.com/indipranisha/GhostKeys/tree/receiver-android) |
+| iOS | [sender-ios](https://github.com/indipranisha/GhostKeys/tree/sender-ios) | [receiver-ios](https://github.com/indipranisha/GhostKeys/tree/receiver-ios) |
 
-[Signed test iPhone package and installation](SIGNED_INSTALL.md) — registered-device-only Personal Team provisioning, expires 14 December 2026 at approximately 01:58 IST.
 
-Latest local validation: Character and Batch/Humanise text matched exactly on the physical iPhone in both directions. See [current hardware results](IOS_HARDWARE_TESTING.md) and [the detailed test report](TEST_REPORT.md). Temporary test trust and services were removed after validation.
+## Updates and validation
 
-[Patch 2.3.1: fixes, installation and validation scope](RELEASE_2.3.1.md).
+About reports public update availability and links to the repository. Desktop updates preserve source edits; Android verifies signed APK updates; iOS requires a valid Apple-signed installation. [2.4.0 changes and distribution limits](RELEASE_2.4.0.md) · [Tests and coverage](TEST_REPORT.md) · [UI standard](UI_DESIGN_STANDARD.md).
+
+iOS packages are development-signed for registered test hardware and expire; see [SIGNED_INSTALL](SIGNED_INSTALL.md). Previous core physical testing is distinct from fresh 2.4.0 UI validation.
+
+Created with ❤️ by [Prateek Dubey](http://prateekdubey.in) · [LinkedIn](https://www.linkedin.com/in/progressiveprateek/). Preserve attribution in [NOTICE](NOTICE); licensing details are in [LICENSE](LICENSE).

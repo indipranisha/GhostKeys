@@ -13,10 +13,13 @@ final class KeyboardViewController: UIInputViewController {
     private var relayURL: URL?
     private var relayToken = ""
     private var remoteEnabled = false
+    private var relayConnected = false
+    private var networkButton: UIButton?
+    private var armButton: UIButton?
     private var document: UUID?
 
     override func viewWillDisappear(_ animated: Bool) {
-        remote.stop(); receiver.stop(); remoteEnabled = false
+        remote.stop(); receiver.stop(); remoteEnabled = false; relayConnected = false
         super.viewWillDisappear(animated)
     }
     override func textWillChange(_ textInput: UITextInput?) { receiver.session = nil }
@@ -27,13 +30,28 @@ final class KeyboardViewController: UIInputViewController {
               let raw = value["relay_url"], let url = URL(string: raw), url.scheme == "https",
               let token = value["token"], token.count >= 32 else { relayStatus.text = "Copy relay settings in GhostKeys Receiver first"; return }
         remote.stop(); receiver.stop(); remoteEnabled = false
+        relayConnected = false; renderStatus()
         relayURL = url; relayToken = token
         relayStatus.text = "Relay configured. Tap Remote to enable."
     }
+    private func renderStatus() {
+        let ready = remoteEnabled && relayConnected
+        networkButton?.setTitle(remoteEnabled ? (ready ? "Network: Connected" : "Connecting…") : "Network: Disconnected", for: .normal)
+        networkButton?.backgroundColor = ready ? UIColor.systemGreen.withAlphaComponent(0.12) : UIColor.systemRed.withAlphaComponent(0.08)
+        networkButton?.setTitleColor(ready ? .systemGreen : .systemRed, for: .normal)
+        armButton?.setTitle(ready ? (receiver.armed ? "Receiver: Armed" : "Receiver: Disarmed") : "Receiver: Unavailable", for: .normal)
+        armButton?.setTitleColor(ready ? (receiver.armed ? .systemGreen : .systemRed) : .secondaryLabel, for: .normal)
+        armButton?.backgroundColor = ready ? (receiver.armed ? UIColor.systemGreen : UIColor.systemRed).withAlphaComponent(0.08) : UIColor.secondarySystemFill
+        armButton?.isEnabled = ready
+    }
+    @objc private func toggleArmed() {
+        guard remoteEnabled && relayConnected else { return }
+        receiver.setArmed(!receiver.armed); renderStatus()
+    }
     @objc private func toggleRemote() {
-        if remoteEnabled { remote.stop(); receiver.stop(); remoteEnabled = false; relayStatus.text = "Remote input disabled"; return }
+        if remoteEnabled { remote.stop(); receiver.stop(); remoteEnabled = false; relayConnected = false; renderStatus(); relayStatus.text = "Remote input disabled"; return }
         guard hasFullAccess, let relayURL else { relayStatus.text = "Enable Full Access, then paste relay settings"; return }
-        remoteEnabled = true
+        remoteEnabled = true; relayConnected = false; renderStatus()
         remote.start(url: relayURL, token: relayToken)
     }
 
@@ -60,11 +78,15 @@ final class KeyboardViewController: UIInputViewController {
             if path == "/key" || path == "/corrected_key" {
                 guard self.document == self.textDocumentProxy.documentIdentifier else { self.receiver.stop(); throw NSError(domain: "GhostKeys", code: 2, userInfo: [NSLocalizedDescriptionKey:"Target field changed; restart the send"]) }
             }
-            return try self.receiver.process(path, data)
+            let result = try self.receiver.process(path, data)
+            self.renderStatus()
+            return result
         }
         remote.status = { [weak self] message in
             self?.relayStatus.text = message
+            self?.relayConnected = message.hasPrefix("Relay connected")
             if !message.hasPrefix("Relay connected") { self?.receiver.stop(); self?.remoteEnabled = false }
+            self?.renderStatus()
         }
         renderKeys()
     }
@@ -79,7 +101,13 @@ final class KeyboardViewController: UIInputViewController {
         paste.addTarget(self, action: #selector(pasteRelay), for: .touchUpInside)
         let toggle = key("Remote", id: "remote", label: "Enable or disable remote input")
         toggle.addTarget(self, action: #selector(toggleRemote), for: .touchUpInside)
-        controls.addArrangedSubview(paste); controls.addArrangedSubview(toggle); stack.addArrangedSubview(controls)
+        networkButton = toggle; toggle.layer.cornerRadius = 20
+        let arm = key("Receiver: Unavailable", id: "arming", label: "Arm or disarm receiver")
+        arm.addTarget(self, action: #selector(toggleArmed), for: .touchUpInside)
+        armButton = arm; arm.layer.cornerRadius = 20
+        controls.addArrangedSubview(toggle); controls.addArrangedSubview(arm); stack.addArrangedSubview(controls)
+        stack.addArrangedSubview(paste)
+        renderStatus()
         relayStatus.text = remoteEnabled ? "Relay connected" : "Remote input disabled"
         relayStatus.font = .systemFont(ofSize: 11); relayStatus.numberOfLines = 2
         stack.addArrangedSubview(relayStatus)
@@ -135,7 +163,7 @@ final class KeyboardViewController: UIInputViewController {
 
     @objc private func keyPressed(_ sender: UIButton) {
         guard let id = sender.accessibilityIdentifier else { return }
-        if id == "pasteRelay" || id == "remote" { return }
+        if id == "pasteRelay" || id == "remote" || id == "arming" { return }
         receiver.session = nil
         switch id {
         case "shift":

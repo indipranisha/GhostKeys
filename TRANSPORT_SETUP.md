@@ -6,7 +6,7 @@ This build uses a Mac/Linux HTTPS relay. The sender connects through SSH to the 
 
 Requirements: Python 3.11+, an existing secure SSH server allowing local TCP forwarding, and an HTTPS certificate/key for a hostname reachable from the phone. The certificate must be trusted by iOS, with its hostname matching the URL. There is no certificate-warning bypass. For a private lab, use your managed CA and provision its trust on the test device through the normal iOS certificate settings; never install an unknown CA. Keep the relay on your trusted LAN and restrict the HTTPS port with the host firewall. Do not expose this development relay directly to the internet.
 
-Clone `receiver-ios-candidate` from the public GhostKeys repository. In that checkout:
+Clone `receiver-ios` from the public GhostKeys repository. In that checkout:
 
 ```sh
 umask 077
@@ -21,9 +21,9 @@ The two tokens **must be different**. Copy `sender.token` only into the sender's
 1. Install the app through Xcode with your Apple signing team, or install the supplied simulator `.app` in Xcode's iOS Simulator. A simulator package cannot be installed on a physical iPhone.
 2. In Settings → General → Keyboard → Keyboards → Add New Keyboard, choose GhostKeys Receiver. Open its keyboard entry and enable **Allow Full Access**. This is required by Apple's keyboard network sandbox. The app cannot grant it automatically.
 3. In the GhostKeys Receiver app, enter the HTTPS relay URL, for example `https://your-relay-hostname:8766`, and the **keyboard token**. Tap **Check relay access** while the app is in the foreground and approve iOS Local Network access if prompted. Wait for the verified message, then tap **Copy relay settings**. The clipboard item is local-only and expires after two minutes; other software with clipboard permission could read it during that interval.
-4. Focus a supported target text field, select GhostKeys Keyboard using the globe key, tap **Paste relay**, accept iOS's paste prompt if requested, then tap **Remote**. Wait for “Relay connected”. Configuration remains only in keyboard memory; repeat this import after iOS recreates the extension. Nothing connects automatically.
+4. Focus a supported target text field, select GhostKeys Keyboard using the globe key, tap **Paste relay**, accept iOS's paste prompt if requested, then tap the **Network** oval. Wait for “Relay connected”. Configuration remains only in keyboard memory; repeat this import after iOS recreates the extension. Nothing connects automatically.
 5. Configure any existing GhostKeys Network sender with the **relay machine's SSH address**, SSH username/password or key, receiver port 8765 (or your chosen sender port), and **sender token**. Verify the SSH host fingerprint. Connect, Arm, focus the iOS destination and start sending.
-6. Tap Remote again to stop remote input. Switching keyboards or leaving the field ends the typing session. Arming remains in extension-process memory until Disarm or process exit; controller recreation does not itself clear it. An unavailable keyboard rejects sending. On any acknowledgement error, inspect the destination before reconnecting; no unacknowledged character is automatically replayed.
+6. Tap the Network oval again to stop remote input. Switching keyboards or leaving the field ends the typing session. Arming remains in extension-process memory until Disarm or process exit; controller recreation does not itself clear it. An unavailable keyboard rejects sending. On any acknowledgement error, inspect the destination before reconnecting; no unacknowledged character is automatically replayed.
 
 ## Limits
 

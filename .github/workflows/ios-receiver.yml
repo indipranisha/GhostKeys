@@ -1,4 +1,4 @@
-name: iOS receiver candidate
+name: iOS Receiver verification
 on:
   push:
     branches: [receiver-ios]
