@@ -66,7 +66,12 @@ class NetworkUiTest {
                     capture("connected-armed-live-paused")
                     compose.onNodeWithText("Start / Resume").performSemanticsAction(SemanticsActions.OnClick) {it()}
                     compose.activityRule.scenario.moveToState(androidx.lifecycle.Lifecycle.State.CREATED)
-                    Thread.sleep(250);assertTrue("Backgrounding must pause typing",vm.state.value.paused)
+                    // Batch mode is paused only after the receiver acknowledges it.
+                    // Poll wall time while the activity is stopped; do not assume a
+                    // network round trip completes within 250ms on a loaded emulator.
+                    val pauseDeadline=SystemClock.elapsedRealtime()+10000
+                    while(!vm.state.value.paused && SystemClock.elapsedRealtime()<pauseDeadline)Thread.sleep(50)
+                    assertTrue("Backgrounding must pause typing",vm.state.value.paused)
                     compose.activityRule.scenario.moveToState(androidx.lifecycle.Lifecycle.State.RESUMED)
                     compose.waitUntil(10000) {vm.state.value.paused}
                     compose.onNodeWithText("Start / Resume").performSemanticsAction(SemanticsActions.OnClick) {it()}

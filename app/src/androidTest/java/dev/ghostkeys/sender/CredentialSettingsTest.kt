@@ -4,11 +4,16 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.lifecycle.ViewModelProvider
 import org.junit.Assert.*
+import org.junit.After
 import org.junit.Rule
 import org.junit.Test
 
 class CredentialSettingsTest {
     @get:Rule val compose=createAndroidComposeRule<MainActivity>()
+    @After fun clearFixtureCredentials() {
+        // Do not leak this test's destination into the next UI test.
+        Storage(compose.activity.applicationContext).save(Config(),Secrets(),false)
+    }
     @Test fun identicalReenteredPasswordCanBeSavedForHidButDoesNotFollowAnotherHost() {
         lateinit var vm:SenderViewModel
         compose.runOnUiThread { vm=ViewModelProvider(compose.activity)[SenderViewModel::class.java] }

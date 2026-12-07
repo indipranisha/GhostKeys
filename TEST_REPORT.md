@@ -39,3 +39,7 @@ Physical phones, every OEM policy, a live owner's GitHub token, participant usab
 ## 2.3.1 credential validation
 
 JVM tests and Android Lint passed; the Release APK built. A real Compose Settings workflow passed on the API 35 emulator: change the destination and username to `hid`, clear/re-enter an identical fixture password, Save successfully, then change destination again without entering credentials and verify Save is rejected while active settings remain unchanged. Five pure policy regressions cover same-value entry, inherited credentials, destination binding, SSH port changes and unchanged destinations. No personal password is used in these fixtures. The APK uses the same signing certificate as 2.3.0.
+
+### 2.3.1 CI harness corrections
+
+The full emulator matrix exposed test isolation and asynchronous timing assumptions. Sender credential fixtures now clear their profile after the test; background Batch pause waits for the receiver acknowledgment rather than assuming 250 ms. Receiver foreground-notification validation waits for Android’s asynchronous publication. Assertions and security checks remain enabled; application runtime logic is unchanged by these harness corrections. Final CI results are attached to the release as `CI_VERIFICATION.json`.
