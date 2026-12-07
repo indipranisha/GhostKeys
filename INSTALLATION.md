@@ -1,44 +1,31 @@
-# Install GhostKeys — Linux receiver
+# Install GhostKeys Receiver on Linux
 
-This guide covers Linux receiver source version **2.3.1**. Check [GitHub releases](https://github.com/indipranisha/GhostKeys/releases) for the latest published build. GhostKeys is public under [Apache 2.0](LICENSE); keep [NOTICE](NOTICE) and [third-party notices](THIRD_PARTY_NOTICES.md) with redistributed copies.
+Version **2.4.0** · branch `receiver-linux` · [release downloads](https://github.com/indipranisha/GhostKeys/releases/tag/v2.4.0)
 
 ## Requirements
 
-Debian 13 or supported Debian/Ubuntu graphical X11 desktop, Python 3.11+ with Tk, Git, xdotool. Sender and receiver must reach each other over the network for SSH mode. A cable between two ordinary laptop USB host ports does not create a USB keyboard.
+Debian/Ubuntu with a graphical desktop, Internet access, Git, Python 3.11+ with Tk/venv, and a normal user allowed to install system packages. Use an established Ethernet/Wi-Fi/tethering connection before running setup. Package and Wi-Fi driver availability depends on distribution/hardware; this installer is not a universal OS/network-driver image.
 
-## Download and click
+## Click installation
 
-A signed, platform-tested click-to-install package for this role is **not yet available**. Use the terminal installation below. It creates a desktop/application-menu launcher that can be clicked for subsequent launches. Do not treat a source ZIP as a signed installer.
+Download the matching `receiver-linux` setup ZIP from the [2.4.0 release](https://github.com/indipranisha/GhostKeys/releases/tag/v2.4.0), verify SHA256SUMS.txt, extract it and run **Install GhostKeys Receiver.sh**. Permit “Run as program”/Allow Launching if your file manager asks. It creates a fresh public Git source cache and installs dependencies; package installation may request sudo.
 
 ## Terminal installation
 
 ```sh
-sudo apt update && sudo apt install -y git
-git clone --branch receiver-linux --depth 1 https://github.com/indipranisha/GhostKeys.git ghostkeys-receiver-linux
+sudo apt update
+sudo apt install -y git
+git clone --branch receiver-linux --single-branch --depth 1 https://github.com/indipranisha/GhostKeys.git ghostkeys-receiver-linux
 cd ghostkeys-receiver-linux
 ./install.sh
 ```
 
-Run the installer as the desktop user who will run GhostKeys. Linux system package setup may ask for sudo; do not launch the finished app as root. Keep the checkout because current desktop in-app updates use its Git metadata.
+Launch **GhostKeys Receiver** from the application menu/Desktop. Keep the source checkout for updates. Run the GUI as your normal logged-in user.
 
-## First launch and permissions
+## Permissions and first run
 
-Launch GhostKeys Receiver from the application menu. Use an X11 session; Wayland input injection is unsupported. Enable an SSH server, TCP forwarding, and firewall access only for the intended sender.
+Use an X11/Xorg session; the XTest/xdotool receiver cannot inject arbitrary input under Wayland. Run in the unlocked desktop session. Install/enable OpenSSH (`sudo systemctl enable --now ssh`) and restrict the firewall to trusted LAN SSH. Do not run the GUI as root.
 
-In Receiver Settings, set the existing SSH service port, receiver listener port, and SSH username used for QR pairing. QR contains only receiver IP, SSH username, and token. Copy/Refresh remain available. Keep QR and token private. Arm explicitly and use Disarm to halt input. Auto-disarm idle minutes defaults to 0 (off). A focus change ends the typing session before the next key; confirm the target before a new send.
+## Upgrade and recovery
 
-## Update and troubleshooting
-
-Open About → Check for updates, stop/disconnect and disarm the receiver if prompted, then fully Quit and reopen. If an older checkout lacks the updater, use `git pull --ff-only` from this role branch and rerun its installer. Public read access does not need GitHub authentication. Do not discard local edits or configuration to force an update.
-
-- **Connection refused:** check the receiver IP, SSH service, firewall, TCP forwarding, receiver app, and matching ports.
-- **No typing:** confirm the receiver is armed, the intended editor is focused, and required OS input permissions are granted.
-- **Unexpected stop after a focus change:** inspect the destination, refocus the intended editor, and explicitly start a new send. Uncertain keystrokes are never replayed automatically.
-- **No update dot:** confirm network access and the original role checkout; a dot appears only for a newer compatible published release.
-- **Hidden window:** use the tray/menu-bar Show action or reopen the installed launcher.
-
-See [README](README.md), [test evidence](TEST_REPORT.md), and [releases](https://github.com/indipranisha/GhostKeys/releases). Packaged Linux update, signed macOS/Windows installers, and physical Bluetooth validation remain release gates.
-
-## Humanised batch upgrade
-
-Update the role-specific sender and receiver from their respective branches and restart/reconnect both. Choose Batch in typing preferences, then set 2–64 characters. Configure Humanise in Character mode before switching to Batch; the values remain active. See [protocol and usage](BATCH_PROTOCOL.md) and [iOS hardware status](IOS_HARDWARE_TESTING.md).
+Back up settings and verify checksums before installing. In-place official updates preserve application identity and credentials. Do not uninstall to fix ordinary network errors. Public GitHub downloads require no token. Keep SSH/private signing keys outside the repository. If an old desktop updater refuses local edits, run the fresh role click installer once; it uses a new source cache and preserves your edited checkout. See [known issues](KNOWN_ISSUES.md).

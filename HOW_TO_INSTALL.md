@@ -1,9 +1,31 @@
-# How to install
+# Install GhostKeys Receiver on Linux
 
-See [README](README.md) for this role’s platform requirements and installation commands. See [installation instructions](INSTALLATION.md). Use the matching role branch. Public source downloads require no GitHub token.
+Version **2.4.0** · branch `receiver-linux` · [release downloads](https://github.com/indipranisha/GhostKeys/releases/tag/v2.4.0)
 
-Download the matching source archive from GitHub Releases and follow the role installer instructions. Configure SSH separately and grant input permission only to the receiver.
+## Requirements
 
-## Humanised batch mode
+Debian/Ubuntu with a graphical desktop, Internet access, Git, Python 3.11+ with Tk/venv, and a normal user allowed to install system packages. Use an established Ethernet/Wi-Fi/tethering connection before running setup. Package and Wi-Fi driver availability depends on distribution/hardware; this installer is not a universal OS/network-driver image.
 
-Update both role branches and reconnect to negotiate receiver-paced jobs. In the sender, use the Batch tab to choose Character or Batch and 2–64 characters. Humanise remains active but read-only in Batch mode. See [BATCH_PROTOCOL.md](BATCH_PROTOCOL.md). [iOS hardware testing is outstanding](IOS_HARDWARE_TESTING.md).
+## Click installation
+
+Download the matching `receiver-linux` setup ZIP from the [2.4.0 release](https://github.com/indipranisha/GhostKeys/releases/tag/v2.4.0), verify SHA256SUMS.txt, extract it and run **Install GhostKeys Receiver.sh**. Permit “Run as program”/Allow Launching if your file manager asks. It creates a fresh public Git source cache and installs dependencies; package installation may request sudo.
+
+## Terminal installation
+
+```sh
+sudo apt update
+sudo apt install -y git
+git clone --branch receiver-linux --single-branch --depth 1 https://github.com/indipranisha/GhostKeys.git ghostkeys-receiver-linux
+cd ghostkeys-receiver-linux
+./install.sh
+```
+
+Launch **GhostKeys Receiver** from the application menu/Desktop. Keep the source checkout for updates. Run the GUI as your normal logged-in user.
+
+## Permissions and first run
+
+Use an X11/Xorg session; the XTest/xdotool receiver cannot inject arbitrary input under Wayland. Run in the unlocked desktop session. Install/enable OpenSSH (`sudo systemctl enable --now ssh`) and restrict the firewall to trusted LAN SSH. Do not run the GUI as root.
+
+## Upgrade and recovery
+
+Back up settings and verify checksums before installing. In-place official updates preserve application identity and credentials. Do not uninstall to fix ordinary network errors. Public GitHub downloads require no token. Keep SSH/private signing keys outside the repository. If an old desktop updater refuses local edits, run the fresh role click installer once; it uses a new source cache and preserves your edited checkout. See [known issues](KNOWN_ISSUES.md).

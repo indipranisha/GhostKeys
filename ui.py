@@ -9,14 +9,14 @@ from button_icons import image as button_image
 from brand import LOGO_SMALL
 
 REPOSITORY='https://github.com/indipranisha/GhostKeys'
-DEVELOPER='Progressive Prateek (@indipranisha)'
+DEVELOPER='Prateek Dubey'
 
 TAB_CORNER_RADIUS=6
 BUTTON_CORNER_RADIUS=4
 _tab_ids=count()
 _button_style_ids=count()
 _Button=ttk.Button
-_ICON_NAMES={'Start / Resume':'start','Pause':'pause','Stop':'stop','Connect':'connect','Disconnect':'disconnect','Arm':'arm','Arm receiver':'arm','Disarm':'disarm','Quit':'quit','Quit sender':'quit','Quit receiver':'quit','Settings':'settings','About':'about','Copy':'copy','Copy Token':'copy','Cut':'cut','Paste':'paste','Select all':'select_all','Undo':'undo','Clear':'clear','Minimize to tray':'minimize','Check for updates':'update','Save':'save','Cancel':'cancel','Close':'cancel','Open repository':'repository'}
+_ICON_NAMES={'Start / Resume':'start','Pause':'pause','Stop':'stop','Connect':'connect','Disconnect':'disconnect','Arm':'arm','Arm receiver':'arm','Disarm':'disarm','Quit':'quit','Quit sender':'quit','Quit receiver':'quit','Settings':'settings','About':'about','Copy':'copy','Copy Token':'copy','Cut':'cut','Paste':'paste','Select all':'select_all','Undo':'undo','Redo':'redo','Clear':'clear','Minimize to tray':'minimize','Check for updates':'update','Save':'save','Cancel':'cancel','Close':'cancel','Open repository':'repository'}
 
 class Button(_Button):
     def __init__(self,master=None,**kwargs):
@@ -225,6 +225,7 @@ def theme(root):
     style.configure('Muted.TLabel',foreground='#697d8a',background='#ffffff')
     style.configure('Title.TLabel',font=('TkDefaultFont',13,'bold'),background='#f0f5f5')
     style.configure('Subtitle.TLabel',foreground='#697d8a',background='#f0f5f5')
+    style.configure('Details.TLabel',foreground='#697d8a',background='#ffffff',font=('TkDefaultFont',9))
     style.configure('Heading.TLabel',font=('TkDefaultFont',10,'bold'),background='#ffffff')
     style.configure('Badge.TLabel',foreground='#166344',font=('TkDefaultFont',10,'bold'),background='#ffffff')
     style.configure('Tag.TLabel',foreground='#166344',background='#e5f4eb',padding=(8,3),font=('TkDefaultFont',10,'bold'))
@@ -237,7 +238,7 @@ def theme(root):
     style.configure('Danger.TButton',foreground='#a02332',background='#fff0ef')
     style.configure('Compact.TButton',padding=(7,3),font=('TkDefaultFont',9),width=0)
     style.configure('Icon.TButton',padding=(5,4),width=0)
-    for name,foreground,background in [('Green','#11633f','#e4f4e9'),('Red','#9d2434','#fdecef')]:
+    for name,foreground,background in [('Green','#11633f','#e4f4e9'),('Red','#9d2434','#fdecef'),('Grey','#52616b','#e9eef1')]:
         key=f'Status.{name}.TButton'
         style.configure(key,foreground=foreground,background=background,padding=(12,8),font=('TkDefaultFont',10,'bold'))
         style.map(key,foreground=[('disabled',foreground),('!disabled',foreground)],
@@ -253,6 +254,7 @@ def theme(root):
     root.minsize(620,400)
 
 def header(root,role,actions):
+    root._ghostkeys_role=role.split('|')[0].strip().lower()
     bar=ttk.Frame(root,padding=(16,12,16,8));bar.pack(fill='x')
     logo=logo_photo(root,40)
     root._brand_logo=logo
@@ -261,7 +263,7 @@ def header(root,role,actions):
     ttk.Label(title,text='GhostKeys',style='Title.TLabel').pack(anchor='w')
     ttk.Label(title,text=role,style='Subtitle.TLabel').pack(anchor='w',pady=(4,0))
     for label,command in reversed(actions):
-        button=Button(bar,text=label,command=command);button.pack(side='right',padx=(8,0))
+        button=Button(bar,text='',icon=_ICON_NAMES.get(label,'about'),tooltip=label,command=command);button.icon_only=True;button.pack(side='right',padx=(8,0))
         if label=='About':
             from update_check import attach
             attach(root,button)
@@ -283,6 +285,7 @@ def about(root,on_update=None):
     identity=ttk.Frame(box,style='Card.TFrame');identity.pack(fill='x')
     dialog._about_logo=logo_photo(dialog,64)
     ttk.Label(identity,image=dialog._about_logo).pack(side='left',padx=(0,12))
+    Button(identity,text='',icon='cancel',tooltip='Close About',command=dialog.destroy).pack(side='right',anchor='n')
     copy=ttk.Frame(identity,style='Card.TFrame');copy.pack(side='left')
     ttk.Label(copy,text='GhostKeys',style='Heading.TLabel').pack(anchor='w')
     ttk.Label(copy,text=f'Version {version}',style='Muted.TLabel').pack(anchor='w',pady=(4,0))
@@ -299,6 +302,8 @@ def about(root,on_update=None):
     ttk.Label(credit,text='Created with ❤️ by ',style='Muted.TLabel').pack(side='left')
     author=ttk.Label(credit,text='Prateek Dubey',foreground='#1A9E8F',cursor='hand2');author.pack(side='left')
     author.bind('<Button-1>',lambda event:webbrowser.open('http://prateekdubey.in'))
+    linkedin=ttk.Label(box,text='Developer on LinkedIn',foreground='#087e74',cursor='hand2');linkedin.pack(anchor='w',pady=(0,10))
+    linkedin.bind('<Button-1>',lambda event:webbrowser.open('https://www.linkedin.com/in/progressiveprateek/'))
     status=getattr(root,'_update_status',None)
     if status is not None:ttk.Label(box,textvariable=status,style='Muted.TLabel',wraplength=430).pack(anchor='w',pady=(0,10))
     actions=ttk.Frame(box,style='Card.TFrame');actions.pack(fill='x')
@@ -307,7 +312,6 @@ def about(root,on_update=None):
         def update():
             dialog.destroy();on_update()
         Button(actions,text='Check for updates',image='',style='Compact.TButton',command=update).pack(side='left')
-    Button(box,text='Close',image='',style='Compact.TButton',command=dialog.destroy).pack(anchor='e',pady=(12,0))
     return dialog
 
 def clipboard(widget,action):
@@ -319,8 +323,10 @@ def clipboard(widget,action):
             else:widget.selection_range(0,'end');widget.icursor('end')
         elif action in ('copy','cut'):
             if text:
-                if not widget.tag_ranges('sel'):return
-                value=widget.get('sel.first','sel.last')
+                if not widget.tag_ranges('sel'):
+                    if action=='cut':return
+                    value=widget.get('1.0','end-1c')
+                else:value=widget.get('sel.first','sel.last')
             else:
                 if not widget.selection_present():return
                 value=widget.get()[widget.index('sel.first'):widget.index('sel.last')]
@@ -338,7 +344,11 @@ def clipboard(widget,action):
                 if widget.selection_present():widget.delete('sel.first','sel.last')
                 widget.insert('insert',value)
         elif action=='undo' and editable and text:widget.edit_undo()
-        elif action=='clear' and editable:widget.delete('1.0' if text else 0,'end')
+        elif action=='redo' and editable and text:widget.edit_redo()
+        elif action=='clear' and editable:
+            if text:widget.edit_separator()
+            widget.delete('1.0' if text else 0,'end')
+            if text:widget.edit_separator()
     except tk.TclError:pass
 
 def bind_clipboard(widget):
@@ -349,9 +359,14 @@ def bind_clipboard(widget):
     for letter,action in [('c','copy'),('v','paste'),('x','cut'),('a','select_all')]:
         for modifier in (['Control','Command'] if sys.platform=='darwin' else ['Control']):
             for key in (letter,letter.upper()):widget.bind(f'<{modifier}-{key}>',invoke(action))
+    if isinstance(widget,tk.Text):
+        for modifier in (['Control','Command'] if sys.platform=='darwin' else ['Control']):
+            widget.bind(f'<{modifier}-z>',invoke('undo'))
+            widget.bind(f'<{modifier}-Shift-Z>',invoke('redo'))
+        widget.bind('<Control-y>',invoke('redo'))
     widget.bind('<Shift-Insert>',invoke('paste'));widget.bind('<Control-Insert>',invoke('copy'))
     menu=tk.Menu(widget,tearoff=False)
-    for label,action in [('Cut','cut'),('Copy','copy'),('Paste','paste'),('Select all','select_all')]:menu.add_command(label=label,command=invoke(action))
+    for label,action in [('Cut','cut'),('Copy','copy'),('Paste','paste'),('Select all','select_all')]+([('Undo','undo'),('Redo','redo'),('Clear','clear')] if isinstance(widget,tk.Text) else []):menu.add_command(label=label,command=invoke(action))
     def popup(event):
         widget.focus_set()
         try:menu.tk_popup(event.x_root,event.y_root)
@@ -376,18 +391,18 @@ class ConnectionLight(ttk.Frame):
         self.label.configure(text='SSH: '+('Connected' if connected else 'Disconnected'),style='Tag.'+('Green' if connected else 'Red')+'.TLabel')
 
 class StatusToggle(Button):
-    """Android-style status oval; the network side can only disconnect an existing peer."""
+    """Connection and receiver state with an action appropriate to the current state."""
     def __init__(self,parent,kind,command):
         self.kind=kind
-        tooltip='Disconnect the connected sender' if kind=='Network' else 'Arm or disarm receiver'
+        tooltip=('Disconnect the connected sender' if getattr(parent.winfo_toplevel(),'_ghostkeys_role','')=='receiver' else 'Connect or disconnect from the receiver') if kind=='Network' else 'Arm or disarm receiver'
         super().__init__(parent,text='',tooltip=tooltip,command=command,style='Status.Red.TButton',corner_radius=20)
         self.set(False)
     def set(self,active,enabled=True):
         if getattr(self,'_last_state',None)==(active,enabled):return
         self._last_state=(active,enabled)
-        state=('Connected' if active else 'Disconnected') if self.kind=='Network' else ('Armed' if active else 'Disarmed')
-        icon=('connect' if active else 'disconnect') if self.kind=='Network' else ('arm' if active else 'disarm')
-        color='Green' if active else 'Red'
+        state=('Connected' if active else 'Disconnected') if self.kind=='Network' else ('Unavailable' if active is None else 'Armed' if active else 'Disarmed')
+        icon=('connect' if active else 'disconnect') if self.kind=='Network' else ('unavailable' if active is None else 'arm' if active else 'disarm')
+        color='Grey' if active is None else 'Green' if active else 'Red'
         self.configure(text=f'{self.kind}: {state}',image=button_image(self,icon),compound='left',
                        style=rounded_button_style(self.master,f'Status.{color}.TButton',20))
         self.state(['!disabled'] if enabled else ['disabled'])

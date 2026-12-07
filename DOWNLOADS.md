@@ -1,15 +1,9 @@
-# GhostKeys 2.3.1 — receiver-linux
+# Download GhostKeys Linux Receiver
 
-[Download installer/test package](https://github.com/indipranisha/GhostKeys/releases/tag/v2.3.1)
+Version **2.4.0** · [release and checksums](https://github.com/indipranisha/GhostKeys/releases/tag/v2.4.0)
 
-Extract the matching setup ZIP, then open a terminal in the extracted folder and run `bash "Install GhostKeys Receiver.sh"`. Debian/Ubuntu with a graphical X11 session, Internet and administrator privileges are required. After setup, launch GhostKeys from Applications.
+- [GhostKeys-2.4.0-receiver-linux-setup.zip](https://github.com/indipranisha/GhostKeys/releases/download/v2.4.0/GhostKeys-2.4.0-receiver-linux-setup.zip)
 
-Public downloads require no GitHub token. Desktop setup downloads dependencies from the Internet; it is not an offline or vendor-signed binary. Configuration and credential storage remain on your device.
+Choose **this role** for this machine and the opposite role on your other machine. Desktop installers are online/source packages; Android APKs are signed updates; iOS IPAs are registered-device development builds with expiry, not general-public App Store packages. Verify `SHA256SUMS.txt` before installation.
 
-## Terminal/source installation
-
-```sh
-git clone --branch receiver-linux --single-branch https://github.com/indipranisha/GhostKeys.git
-```
-
-Follow [installation instructions](HOW_TO_INSTALL.md), [usage](HOW_TO_USE.md) and [known issues](KNOWN_ISSUES.md). Only the ten sender/receiver platform branches are maintained. Earlier branch heads are preserved as archive tags.
+[How to install and grant permissions](HOW_TO_INSTALL.md) · [Use](HOW_TO_USE.md) · [Known issues](KNOWN_ISSUES.md) · [All platforms](FEATURE_MATRIX.md).
