@@ -16,6 +16,7 @@
 		9C64FA98947FB122347579D3 /* NIOSSH in Frameworks */ = {isa = PBXBuildFile; productRef = 1CA2F95A89A6E1057A467133 /* NIOSSH */; };
 		A4E8982A760EE0532AEF806D /* CredentialPersistenceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42E0B15BC7830A15D99F8540 /* CredentialPersistenceTests.swift */; };
 		CDAB7129FBBAE6CCDEED6753 /* NIOCore in Frameworks */ = {isa = PBXBuildFile; productRef = 60727E3D43E4D92893B5149A /* NIOCore */; };
+		AC77AB3E72BE4EE19D7D001A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E17A5CF71061E862E973C651 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -37,6 +38,7 @@
 		C8F32EB337E51127E591A3F3 /* BatchPlayback.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatchPlayback.swift; sourceTree = "<group>"; };
 		CAA41820002C08DF4F0C6884 /* GhostKeysSenderTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = GhostKeysSenderTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		F1750120615949F9841AFBA1 /* SenderModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SenderModel.swift; sourceTree = "<group>"; };
+		E17A5CF71061E862E973C651 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -56,6 +58,7 @@
 		411E597D0FF91AE32D762B03 /* Resources */ = {
 			isa = PBXGroup;
 			children = (
+				E17A5CF71061E862E973C651 /* Assets.xcassets */,
 				80FB9C7E13B7B27676A792B2 /* ghostkeys-logo.png */,
 			);
 			path = Resources;
@@ -180,6 +183,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				AC77AB3E72BE4EE19D7D001A /* Assets.xcassets in Resources */,
 				37DFF450B0450259F45070ED /* ghostkeys-logo.png in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
