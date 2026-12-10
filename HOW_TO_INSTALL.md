@@ -1,5 +1,7 @@
 # Install GhostKeys Sender on Android
 
+**Complete guide:** [installation, permissions, connection, usage and troubleshooting](INSTRUCTIONS.md) · [all ten builds](BUILD_GUIDE.md).
+
 Version **2.4.0** · branch `sender-android` · [release downloads](https://github.com/indipranisha/GhostKeys/releases/tag/v2.4.0)
 
 ## Install or update the signed APK
@@ -25,4 +27,4 @@ For Network, configure the receiver’s SSH account/password and token and verif
 
 ## Upgrade and recovery
 
-Back up settings and verify checksums before installing. In-place official updates preserve application identity and credentials. Do not uninstall to fix ordinary network errors. Public GitHub downloads require no token. Keep SSH/private signing keys outside the repository. If an old desktop updater refuses local edits, run the fresh role click installer once; it uses a new source cache and preserves your edited checkout. See [known issues](KNOWN_ISSUES.md).
+Use About → Update or download the matching official signed APK. Android requires normal install-source and installer confirmation; a different signature cannot update the app. Preview and production packages/settings are separate. Stop and disconnect before upgrading. Do not uninstall just to resolve networking or a signing mismatch. Uninstalling can remove app data/Keystore material; Receiver users should stop its service and switch keyboards before removal.
