@@ -36,6 +36,11 @@ def check(app_dir):
     if current is None:raise UpdateError('Automatic stable checks need a stable installed version.')
     return '.'.join(map(str,latest)) if latest and latest>current else None
 
+def _check_in_background(checker,app_dir,events):
+    # Worker threads must never own a Tk root/widget through a Watcher closure.
+    try:events.put((checker(app_dir),None))
+    except Exception as error:events.put((None,str(error)))
+
 class Watcher:
     def __init__(self,root,button,app_dir=None,*,checker=check,clock=time.monotonic):
         self.root,self.button=root,button
@@ -52,6 +57,9 @@ class Watcher:
             try:self.root.after_cancel(self.after_id)
             except Exception:pass
             self.after_id=None
+        root=self.root
+        if getattr(root,'_update_watcher',None) is self:del root._update_watcher
+        self.root=self.button=None  # Release GUI references on their owning thread.
     def request(self):
         if not self.running:self.next_check=0
     def tick(self):
@@ -69,10 +77,7 @@ class Watcher:
         except queue.Empty:pass
         if not self.running and self.clock()>=self.next_check:
             self.running=True
-            def worker():
-                try:self.events.put((self.checker(self.app_dir),None))
-                except Exception as error:self.events.put((None,str(error)))
-            threading.Thread(target=worker,daemon=True).start()
+            threading.Thread(target=_check_in_background,args=(self.checker,self.app_dir,self.events),daemon=True).start()
         self.after_id=self.root.after(500,self.tick)
 
 def attach(root,button):
