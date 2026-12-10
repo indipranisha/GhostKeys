@@ -1,5 +1,5 @@
 """Profile drafts and command routing without active connections or real secrets."""
-import tempfile,tkinter as tk,unittest
+import tempfile,tkinter as tk,unittest,time,_tkinter
 from tkinter import ttk
 from unittest.mock import patch
 from app_support import bind_shortcuts,profile_dialog,ProfileStore
@@ -7,7 +7,7 @@ from test_app_support import Vault
 from ui import theme,Button
 class ProfileDraftTests(unittest.TestCase):
  def setUp(self):
-  self.root=tk.Tk();self.root.withdraw();theme(self.root);self.temp=tempfile.TemporaryDirectory();self.addCleanup(self.temp.cleanup)
+  self.root=tk.Tk();self.root.geometry("640x640");theme(self.root);self.root.update_idletasks();self.temp=tempfile.TemporaryDirectory();self.addCleanup(self.temp.cleanup)
  def tearDown(self):self.root.destroy()
  def children(self,w):
   for c in w.winfo_children():yield c;yield from self.children(c)
@@ -16,7 +16,13 @@ class ProfileDraftTests(unittest.TestCase):
   fields={k:tk.StringVar(value=v) for k,v in {'host':'192.0.2.3','username':'original','token':'old','password':'old'}.items()}
   active={k:v.get() for k,v in fields.items()}
   win=profile_dialog(self.root,'sender',fields,store=store);self.root.update()
-  combo=next(w for w in self.children(win) if isinstance(w,ttk.Combobox));combo.current(0);combo.event_generate('<<ComboboxSelected>>');self.root.update()
+  # Native Cocoa does not reliably dispatch virtual selection events to a
+  # withdrawn transient hierarchy. Exercise the actual visible dialog event path.
+  win.deiconify();win.update_idletasks()
+  combo=next(w for w in self.children(win) if isinstance(w,ttk.Combobox));combo.current(0);combo.event_generate('<<ComboboxSelected>>',when='tail')
+  deadline=time.monotonic()+2
+  while fields['username'].get()!='draft-user' and time.monotonic()<deadline:
+   self.root.tk.dooneevent(_tkinter.DONT_WAIT);time.sleep(.005)
   self.assertEqual(fields['username'].get(),'draft-user');self.assertEqual(fields['token'].get(),'fixture-token')
   self.assertEqual(active['username'],'original')
   win.event_generate('<Escape>');self.root.update()
