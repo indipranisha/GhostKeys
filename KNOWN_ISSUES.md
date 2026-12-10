@@ -1,5 +1,7 @@
 # Known issues and troubleshooting
 
+For the current role-specific walkthrough, use [the complete instructions](INSTRUCTIONS.md), including [troubleshooting](INSTRUCTIONS.md#connection-checks-and-troubleshooting), [platform limits](INSTRUCTIONS.md#limits-and-safe-use) and [unpublished candidate differences](INSTRUCTIONS.md#unpublished-candidate-differences).
+
 ## Connection and authentication
 
 - A reachable IP is required. Use the same trusted LAN; hotspots/guest Wi-Fi/VPN local-network blocking or AP isolation can block peers. A successful ping does not prove the SSH port is open.
