@@ -1,5 +1,7 @@
 # Install GhostKeys Receiver on Android
 
+**Complete guide:** [installation, permissions, connection, usage and troubleshooting](INSTRUCTIONS.md) · [all ten builds](BUILD_GUIDE.md).
+
 Version **2.4.0** · branch `receiver-android` · [release downloads](https://github.com/indipranisha/GhostKeys/releases/tag/v2.4.0)
 
 ## Install or update the signed APK
@@ -7,7 +9,7 @@ Version **2.4.0** · branch `receiver-android` · [release downloads](https://gi
 1. Requires Android 12+ (API 31 or newer). Download `GhostKeys-2.4.0-android-receiver.apk` from the [2.4.0 release](https://github.com/indipranisha/GhostKeys/releases/tag/v2.4.0).
 2. Verify its SHA-256 against SHA256SUMS.txt. Open the APK with your browser/file manager, allow that app to install unknown apps when prompted, and approve Install/Update.
 3. Use an in-place update of the official package to retain settings and Keystore data. Old Preview packages are separate apps; stop them before reusing their SSH ports and remove them only after the regular app works. A different signing certificate cannot update the official package.
-4. Open **GhostKeys Receiver**. Its runtime and SSH dependencies are packaged; Python, Termux and a separate runtime download are not required. Sender QR scanning may need Google Play services and its first-use scanner module.
+4. Open **GhostKeys Receiver**. Its runtime and SSH dependencies are packaged; Python, Termux and a separate runtime download are not required.
 
 ## Build from source
 
@@ -25,4 +27,4 @@ Open header Settings → SSH account settings; choose your own app-specific user
 
 ## Upgrade and recovery
 
-Back up settings and verify checksums before installing. In-place official updates preserve application identity and credentials. Do not uninstall to fix ordinary network errors. Public GitHub downloads require no token. Keep SSH/private signing keys outside the repository. If an old desktop updater refuses local edits, run the fresh role click installer once; it uses a new source cache and preserves your edited checkout. See [known issues](KNOWN_ISSUES.md).
+Use About → Update or download the matching official signed APK. Android requires normal install-source and installer confirmation; a different signature cannot update the app. Preview and production packages/settings are separate. Stop and disconnect before upgrading. Do not uninstall just to resolve networking or a signing mismatch. Uninstalling can remove app data/Keystore material; Receiver users should stop its service and switch keyboards before removal.
