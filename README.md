@@ -1,5 +1,11 @@
 # GhostKeys
 
+## Start here — Linux Receiver
+
+[Complete instruction set](INSTRUCTIONS.md) · [All ten OS/role guides](BUILD_GUIDE.md) · [Installation](HOW_TO_INSTALL.md) · [Usage](HOW_TO_USE.md) · [Known issues](KNOWN_ISSUES.md).
+
+The instruction update is documentation only. Published application version remains 2.4.0; candidate application changes and the coordinated release remain pending cross-platform testing.
+
 ![GhostKeys — Input without boundaries. A sender and receiver exchange keyboard input over SSH.](ghostkeys-banner.png)
 
 **Input without boundaries.**

@@ -1,11 +1,24 @@
-# How to use GhostKeys Receiver
+# How to use GhostKeys Receiver on Linux
 
-1. Complete [installation and permissions](HOW_TO_INSTALL.md). Open the correct Receiver in the unlocked target session. Keep its token/QR private.
-2. Desktop receivers use the host’s SSH account; Android Receiver uses its built-in app-specific SSH account. iOS Receiver requires the separate trusted HTTPS relay described in [iOS Receiver transport setup](https://github.com/indipranisha/GhostKeys/blob/receiver-ios/TRANSPORT_SETUP.md).
-3. On desktop/Android, copy the token or show the pairing QR. Copy/Refresh/View use icon buttons with tooltips/accessibility labels. Refresh rotates the token and invalidates the old connection; it does not rotate an OS SSH password. iOS relay tokens are managed on the relay host and imported into the selected keyboard; they cannot be rotated independently by the companion app.
-4. Configure the Sender with the correct address, SSH/Receiver ports, account and token. Compare host-key fingerprints through a trusted channel. QR v1 does not include passwords or ports.
-5. Use the Receiver oval to arm/disarm. The Network oval disconnects a current peer; it does not initiate a sender connection. Input requires a focused supported target; disarm/Stop cancels active work. An unavailable keyboard cannot receive.
-6. Android must keep GhostKeys selected as its input method; start its built-in SSH server with the Built-in SSH oval. iOS must keep GhostKeys Keyboard selected, Full Access granted, and its Network oval connected to the relay. The iOS companion only checks relay setup; it does not claim the keyboard’s live connection/arming status.
-7. Inspect sender-reported OS/device/version and acknowledged counters where supported. Desktop tray/menu-bar menus restore/minimize/quit; relaunching the installed shortcut restores the same instance. Mobile apps use their system lifecycle. Never assume keyboard state persists after OS process termination.
+[Complete instructions](INSTRUCTIONS.md) · [Install and grant permissions](HOW_TO_INSTALL.md) · [All ten builds](BUILD_GUIDE.md)
 
-Tokens, input permissions and signing limits are described in [known issues](KNOWN_ISSUES.md) and the [feature matrix](FEATURE_MATRIX.md).
+## Receive text step by step
+
+1. Start this Receiver in the target user's supported desktop/session or select its mobile keyboard as described above. Verify SSH availability (the relay host for iOS).
+2. Obtain the current IPv4, actual SSH/Receiver ports, SSH account and private Receiver token. For iOS use the separate relay **sender token** for the Sender; the phone/keyboard uses its keyboard token.
+3. Share the token or supported Network pairing QR privately. A QR is not a passwordless login: the Sender still needs its SSH authentication separately. Desktop/Android token Refresh invalidates old tokens; stop active sends and reconnect with the new token. iOS relay rotation is managed on the relay host.
+4. Configure and Save the Sender. Confirm its host key before trusting the connection. A Receiver accepts a Sender connection; its Network control disconnects a current peer rather than initiating a connection.
+5. Open a blank disposable target field and arm using the Receiver oval or the connected Sender's control. Verify actual availability; app/keyboard permission and target focus are still required.
+6. Send a short multiline sample with repeated spaces. Compare it exactly. Watch the Receiver/keyboard status and acknowledged statistics where the platform exposes them. Sender device/OS/version is reported metadata, not an independently verified identity.
+7. Pause/Stop from the Sender or Disarm to interrupt input. End with Disarm and Disconnect; explicitly stop Android's SSH service if it should no longer listen. Arming is not an SSH connection and can remain armed while no Sender is connected, until manual Disarm/process exit or an explicitly configured supported idle policy.
+
+For iOS, keep GhostKeys Keyboard selected and visible. Switching keyboards/leaving the field can end the typing session. If the extension is recreated, reimport its relay settings. For desktop receivers, minimize only when a working tray/menu-bar Restore action is available; otherwise use the taskbar/Dock/app shortcut.
+
+## Limits and safe use
+
+- Network mode injects OS input operations or uses the selected mobile input method. It is not a physical USB keyboard and cannot operate firmware/UEFI or all secure login/UAC/password surfaces. Your normal keyboard remains usable.
+- Keep the intended field focused. Target autocorrection, smart punctuation, shortcuts or formatting can change received input. An acknowledgement confirms the input operation, not that the target app saved an identical document.
+- Start with a disposable multiline sample containing repeated spaces; compare it exactly before sending important text. Do not use Return-delimited content in a shell/command prompt unless you intend those commands to execute.
+- WPM uses five characters per word. Pauses, corrections, receiver work and network conditions add overhead. Displayed acknowledged-text rates are not SSH network-byte throughput or a guaranteed benchmark.
+- Stop/Disarm cooperate with in-flight work. After a disconnect or uncertain acknowledgement, inspect the destination rather than resending automatically. Keep applications open and mobile devices foreground/unlocked as their platform requires.
+- Optional candidate app metrics are off by default and are separate from website analytics. Metrics/Help/profile candidate controls may not exist in the published application. No GitHub installation token is required.
