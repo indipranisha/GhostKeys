@@ -17,7 +17,11 @@ class Profiles(unittest.TestCase):
   key=self.store.save('Office',{'host':'192.0.2.1','username':'hid','password':'forbidden'},{'token':'private-token','password':'private-pass'})
   self.assertEqual(self.store.secret(key)['token'],'private-token')
   self.assertNotIn('private',self.store.path.read_text());self.assertNotIn('forbidden',self.store.path.read_text())
-  self.assertEqual(os.stat(self.store.path).st_mode&0o777,0o600)
+  if os.name!='nt':self.assertEqual(os.stat(self.store.path).st_mode&0o777,0o600)
+  else:
+   # Windows reports DOS read/write attributes, not POSIX user/group permissions.
+   # Secrets remain in the protected vault; the metadata file is secret-free above.
+   self.assertTrue(os.stat(self.store.path).st_mode&0o200)
   self.store.save('Renamed',{'ssh_port':8023},{'token':'new'},key)
   self.assertEqual(len(self.store.all()),1);self.assertEqual(self.store.all()[0]['alias'],'Renamed')
   self.store.delete(key);self.assertEqual(self.store.all(),[]);self.assertFalse(self.vault.data)
