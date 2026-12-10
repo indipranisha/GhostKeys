@@ -40,20 +40,16 @@ Follow [complete transport setup](TRANSPORT_SETUP.md) to provision HTTPS trust a
 
 About checks/opens the GitHub release; iOS still requires a valid Apple-signed installation. Update the existing bundle in place through supported Xcode/device installation. Renew before the actual embedded profile expiry. Do not delete the app to renew signing; deleting it may reset preferences while some Keychain items survive. Use the app switcher to close the app; an iOS app cannot silently replace itself from GitHub or force-quit its process. Receiver users should switch keyboards/end remote input before removing it.
 
-## Candidate controls, profiles and offline help
+## Controls, profiles and offline help
 
 [Candidate controls and connection profiles](CONTROLS_AND_PROFILES.md) · [Help knowledgebase](docs/knowledgebase/README.md) · [Error codes](ERROR_CODES.md) · [Keyboard shortcuts](SHORTCUTS.md) · [Metrics and privacy](googleanaytics.md).
 
-This candidate remains unpublished pending cross-platform validation. Existing installation instructions continue to describe the published release.
+These controls are included in 2.5.0. Use this role’s download and installation instructions; review platform-specific permissions and verification limits before typing.
 
-## Unpublished cross-platform candidate
+## Version 2.5.0 changes
 
-The local 10 December 2026 candidate includes the parity fixes documented in [PARITY_FIXES_AND_TESTING.md](PARITY_FIXES_AND_TESTING.md). Its version metadata remains 2.5.0; it is not the published 2.5.0 build. See [validation and remaining release gates](CROSS_PLATFORM_VALIDATION.md). No stable release is published until cross-platform acceptance is complete.
+Version 2.5.0 includes the fixes documented in [PARITY_FIXES_AND_TESTING.md](PARITY_FIXES_AND_TESTING.md). [Historical candidate evidence](CROSS_PLATFORM_VALIDATION.md) retains its original dates and scope; consult the 2.5.0 release records for final CI, signing and package verification. Physical-platform limits are explicit in the release notes.
 
-### Installing this local candidate
+### Installing version 2.5.0
 
-Use the development-signed candidate IPA only on its registered iPhone before its embedded provisioning profile expires. Simulator ZIPs require Xcode and do not install on a phone. Installation commands and signing restrictions are described in SIGNED_INSTALL.md; inspect the candidate BUILD_MANIFEST.json for actual expiry. Read [the candidate report](PARITY_FIXES_AND_TESTING.md) before installation. The application remains an unpublished candidate, and its public updater will not offer these local changes.
-
-### iOS signing renewal — 10 December 2026
-
-The renewed development profiles expire on 17 December 2026. See [exact signing limits and dates](DEVELOPMENT_SIGNING.md) and [signed installation](SIGNED_INSTALL.md). These local builds are unpublished and do not advance the application version.
+Download the role-specific setup from [Downloads](DOWNLOADS.md), verify SHA256SUMS.txt, then use the click installer or documented terminal installation above. Desktop packages install their online dependencies; macOS setup PKGs are unsigned online bootstrap packages. Preserve the extracted source folder when required for future updates. `prepare_candidate.py` remains an optional developer snapshot tool, not the stable installer.

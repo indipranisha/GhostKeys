@@ -176,7 +176,7 @@ This is a user checklist, not a claim that every OS/device has passed final cand
 
 Version 2.5.0 includes the coordinated candidate changes. Its batch range is **2–128, default 16**; older humanised receivers negotiate the older 64-character cap. Named connection profiles, expanded Help/shortcuts/diagnostics, labeled preference switches, optional metrics and additional UI/installer fixes are included in 2.5.0. Do not expect an About update check to install unpublished changes with unchanged version metadata.
 
-Candidate preview Android apps are separately signed/package-named test apps. Unsigned release APKs are not installable until properly signed. Renewed iOS test IPAs have their own verified expiry; publishing this guide does not upload them or extend the already-published IPA. The 2.5.0 release records specify executed checks, package signatures and remaining physical-platform limits.
+Preview/debug Android apps are separate test packages. The official 2.5.0 APKs use the original production certificate; locally built unsigned APKs must be signed before installation. iOS development IPAs have their own verified expiry; publishing does not extend their validity. The 2.5.0 release records specify executed checks, package signatures and remaining physical-platform limits.
 
 ## Candidate iOS Settings fix
 
