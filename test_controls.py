@@ -40,7 +40,12 @@ class SenderControlTests(unittest.TestCase):
   __import__('gc').collect()
  def pump(self,predicate):
   deadline=time.monotonic()+2
-  while not predicate() and time.monotonic()<deadline:self.root.update();time.sleep(.01)
+  # update() drains *all* events and may never return on a busy headless Cocoa
+  # runner while the application schedules recurring polling. Dispatch one event
+  # at a time so the fixture deadline remains effective without skipping UI work.
+  import _tkinter
+  while not predicate() and time.monotonic()<deadline:
+   self.root.tk.dooneevent(_tkinter.DONT_WAIT);time.sleep(.005)
   self.assertTrue(predicate())
  def test_editor_toolbar_fits_at_minimum_width(self):
   self.root.geometry('936x680');self.root.deiconify();self.root.update_idletasks()
