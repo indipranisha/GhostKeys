@@ -149,7 +149,7 @@ class SenderControlTests(unittest.TestCase):
   self.app.values['frequency'].set('3');self.app.values['pause_min'].set('1000');self.app.values['pause_max'].set('2000')
   config=self.app.timing()
   self.assertTrue(config['random_pauses']);self.assertTrue(config['mistakes'])
-  self.assertIn('1–3 characters',self.app.pause_summary.get())
+  self.assertIn('1–3 chars',self.app.pause_summary.get())
   self.app.values['frequency'].set('0');self.assertIn('Pauses off',self.app.pause_summary.get())
 
  def test_humanise_tab_groups_random_pauses_and_mistakes(self):
@@ -174,9 +174,10 @@ class SenderControlTests(unittest.TestCase):
    dialog=self.app.settings_dialog();self.root.update()
    self.assertIs(self.app.settings_dialog(),dialog)
    widgets=dialog.field_widgets
-   self.assertEqual(widgets['host'].grid_info()['row'],widgets['ssh_port'].grid_info()['row'])
-   self.assertEqual(widgets['local_port'].grid_info()['row'],widgets['receiver_port'].grid_info()['row'])
-   self.assertLess(widgets['token'].grid_info()['row'],widgets['local_port'].grid_info()['row'])
+   cells=[widgets[key].master.master for key in ('host','ssh_port','local_port','receiver_port')]
+   self.assertEqual(len({cell.grid_info()['row'] for cell in cells}),1)
+   self.assertEqual([cell.grid_info()['column'] for cell in cells],[0,1,2,3])
+   self.assertEqual(widgets['username'].master.master.grid_info()['row'],widgets['password'].master.master.grid_info()['row'])
    def descendants(widget):
     return [child for node in widget.winfo_children() for child in [node,*descendants(node)]]
    labels=[widget.cget('text') for widget in descendants(dialog) if isinstance(widget,ttk.Label)]
@@ -186,7 +187,7 @@ class SenderControlTests(unittest.TestCase):
    dialog.fields['host'].set('192.0.2.5');dialog.fields['password'].set('unsaved')
    def buttons(widget):
     return [child for node in widget.winfo_children() for child in ([node] if isinstance(node,ttk.Button) else buttons(node))]
-   next(w for w in buttons(dialog) if w.cget('text')=='Cancel').invoke()
+   next(w for w in buttons(dialog) if getattr(w,'tooltip',None) and w.tooltip.text=='Cancel settings').invoke()
    save.assert_not_called()
   self.assertEqual(self.app.config,before);self.assertEqual(self.app.password,password);self.assertEqual(self.app.token,token)
 

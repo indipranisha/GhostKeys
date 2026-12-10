@@ -17,7 +17,7 @@ if (Test-Path $existingRuntime) {
 }
 
 $files = @(
-    'common.py', 'linux_sender.py', 'batch_sender.py', 'tray.py', 'connection.py', 'desktop.py', 'ui.py','launch.py','update_check.py', 'native_tooltip.py', 'brand.py', 'app_instance.py', 'ghostkeys-logo.png', 'ghostkeys-logo.svg', 'network.py', 'updater.py', 'button_icons.py', 'lucide_icons.py', 'app-icon.ico', 'LICENSE', 'NOTICE', 'THIRD_PARTY_NOTICES.md', 'ICON_SOURCES.json', 'requirements-app.txt', 'requirements-constraints.txt', 'README.md', 'RELEASE_2.4.0.md','RELEASE_2.3.1.md','RELEASE_2.3.0.md','BATCH_PROTOCOL.md', 'BATCH_BUILD_REPORT.md', 'IOS_HARDWARE_TESTING.md', 'HUMANISED_BATCH.md', 'INSTALLATION.md', 'TEST_REPORT.md', 'CHANGELOG.md', 'VERSION',
+    'usage_metrics.py','app_support.py','common.py','analytics-stream.json','CONTROLS_AND_PROFILES.md','ERROR_CODES.md','SHORTCUTS.md','googleanaytics.md','CROSS_PLATFORM_VALIDATION.md', 'linux_sender.py', 'batch_sender.py', 'tray.py', 'connection.py', 'desktop.py', 'ui.py','launch.py','update_check.py', 'native_tooltip.py', 'brand.py', 'app_instance.py', 'ghostkeys-logo.png', 'ghostkeys-logo.svg', 'network.py', 'updater.py', 'button_icons.py', 'lucide_icons.py', 'app-icon.ico', 'LICENSE', 'NOTICE', 'THIRD_PARTY_NOTICES.md', 'ICON_SOURCES.json', 'requirements-app.txt', 'requirements-constraints.txt', 'README.md', 'RELEASE_2.4.0.md','RELEASE_2.3.1.md','RELEASE_2.3.0.md','BATCH_PROTOCOL.md', 'BATCH_BUILD_REPORT.md', 'IOS_HARDWARE_TESTING.md', 'HUMANISED_BATCH.md', 'INSTALLATION.md', 'TEST_REPORT.md', 'CHANGELOG.md', 'VERSION',
     'requirements-windows.txt', 'setup.ps1'
 )
 foreach ($file in $files) {
@@ -58,3 +58,13 @@ if ($LASTEXITCODE -ne 0) { throw 'Desktop shortcut installation failed.' }
 
 & $venvPython (Join-Path $AppDir 'updater.py') --register $SourceDir
 if ($LASTEXITCODE -ne 0) { throw 'Could not register update source.' }
+
+# Bundle the new offline help with the installed application.
+if ((Resolve-Path $SourceDir).Path -ne (Resolve-Path $AppDir).Path) {
+    $helpSource = Join-Path $SourceDir 'docs\knowledgebase'
+    if (Test-Path $helpSource) {
+        $helpTarget = Join-Path $AppDir 'docs'
+        New-Item -ItemType Directory -Force -Path $helpTarget | Out-Null
+        Copy-Item -Path $helpSource -Destination $helpTarget -Recurse -Force
+    }
+}

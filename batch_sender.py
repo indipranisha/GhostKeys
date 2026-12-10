@@ -7,8 +7,8 @@ FEATURE = 'humanised_batch_v2'
 def batch_settings(mode, size):
     if mode not in ('char', 'batch'):
         raise ValueError('Select Character or Batch mode')
-    if type(size) is not int or not 2 <= size <= 64:
-        raise ValueError('Batch size must be a whole number from 2 to 64 characters')
+    if type(size) is not int or not 2 <= size <= 128:
+        raise ValueError('Batch size must be a whole number from 2 to 128 characters')
     return mode, size
 
 
@@ -18,6 +18,7 @@ def transmit_batches(client, session, text, config, playback, report, on_key, on
         raise ValueError('Update and restart the Mac receiver to use humanised Batch mode')
     options = {key: config[key] for key in ('wpm', 'frequency', 'pause_min', 'pause_max',
                                            'random_pauses', 'mistakes', 'mistake_rate')}
+    size=min(size,128 if 'batch_128_v1' in getattr(client,'features',()) else 64)
     cursor = 0
     job = None
     remote_paused = False

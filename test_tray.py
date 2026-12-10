@@ -4,7 +4,7 @@ import tkinter as tk
 import unittest
 from unittest.mock import Mock,patch
 from tray import Tray,desktop_supports_tray,interactive_icon_class
-from ui import show_window
+from ui import show_window,theme
 class TrayTests(unittest.TestCase):
  def test_no_restore_backend_minimizes_to_taskbar(self):
   root=Mock();tray=Tray(queue.Queue());tray.minimize(root)
@@ -45,7 +45,7 @@ class TrayTests(unittest.TestCase):
   tray._popup.invoke(3);self.assertEqual(events.get_nowait(),('window','quit'))
  def test_mac_menu_restores_hidden_window(self):
   if sys.platform!='darwin':self.skipTest('Native Mac menu test')
-  root=tk.Tk();self.addCleanup(root.destroy);events=queue.Queue();tray=Tray(events)
+  root=tk.Tk();theme(root);self.addCleanup(root.destroy);events=queue.Queue();tray=Tray(events)
   try:
    tray.start();self.assertTrue(tray.can_restore,tray.error)
    root.update();tray.minimize(root);root.update();self.assertEqual(root.state(),'withdrawn')
@@ -53,5 +53,10 @@ class TrayTests(unittest.TestCase):
    self.assertEqual(events.get(timeout=1),'show');show_window(root);root.update()
    self.assertEqual(root.state(),'normal');self.assertTrue(root.winfo_viewable())
    tray._menu.performActionForItemAtIndex_(1);self.assertEqual(events.get(timeout=1),'hide')
+   for _ in range(3):
+    tray.minimize(root);root.update();self.assertEqual(root.state(),'withdrawn')
+    tray._menu.performActionForItemAtIndex_(0);self.assertEqual(events.get(timeout=1),'show')
+    show_window(root);root.update();self.assertTrue(root.winfo_viewable())
+   root.withdraw();root.tk.call('::tk::mac::ReopenApplication');root.update();self.assertTrue(root.winfo_viewable())
   finally:tray.close()
 if __name__=='__main__':unittest.main()

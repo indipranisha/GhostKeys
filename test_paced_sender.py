@@ -53,11 +53,21 @@ class PacedSenderTests(unittest.TestCase):
         client=Client();self.send(client,'a',typing_mode='char')
         self.assertEqual([p for p,d in client.calls],['begin','key','stop'])
     def test_size_bounds_and_short_final_chunk(self):
-        for size in (2,64):
+        for size in (2,64,128):
             client=Client();self.send(client,'abc',batch_size=size)
             self.assertTrue(all(len(d['text'])<=size for p,d in client.calls if p=='batch_submit'))
-        for size in (1,65,True,2.5):
+        for size in (1,129,True,2.5):
             with self.assertRaises(ValueError):batch_settings('batch',size)
+    def test_extended_capability_and_legacy_limit(self):
+        for extended,expected in ((True,[128,2]),(False,[64,64,2])):
+            client=Client();client.features=set(client.features)
+            if extended:client.features.add('batch_128_v1')
+            text='a  b\n'+('x'*125)
+            self.send(client,text,batch_size=128)
+            chunks=[d['text'] for p,d in client.calls if p=='batch_submit']
+            self.assertEqual(list(map(len,chunks)),expected)
+            self.assertEqual(''.join(chunks),text)
+
     def test_pause_resume_keeps_the_in_flight_job(self):
         playback=Playback();client=Client(playback=playback)
         self.send(client,'abc',playback)
