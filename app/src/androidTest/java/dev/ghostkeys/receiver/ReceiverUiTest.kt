@@ -15,7 +15,7 @@ import org.junit.Test
 class ReceiverUiTest {
     private fun descendants(view: View): List<View> = listOf(view) + if (view is ViewGroup) (0 until view.childCount).flatMap { descendants(view.getChildAt(it)) } else emptyList()
     @Test fun compactActionsAreAccessibleAndDialogsDoNotMultiply() {
-        assumeTrue(android.os.Build.HARDWARE.contains("ranchu") || android.os.Build.FINGERPRINT.contains("generic"))
+        assumeTrue(BuildConfig.IS_PREVIEW || android.os.Build.HARDWARE.contains("ranchu") || android.os.Build.FINGERPRINT.contains("generic"))
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val context = instrumentation.targetContext
         val monitor = instrumentation.addMonitor(MainActivity::class.java.name, null, false)
@@ -26,6 +26,17 @@ class ReceiverUiTest {
             context.startActivity(Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             activity = instrumentation.waitForMonitorWithTimeout(monitor, 10000) as MainActivity
             instrumentation.waitForIdleSync()
+            // ActivityMonitor can return before onResume on physical devices.
+            val ready = java.util.concurrent.atomic.AtomicBoolean(false)
+            val deadline = android.os.SystemClock.uptimeMillis() + 10000
+            while (!ready.get() && android.os.SystemClock.uptimeMillis() < deadline) {
+                instrumentation.runOnMainSync {
+                    val controls = descendants(activity!!.findViewById<ViewGroup>(android.R.id.content)).filterIsInstance<ReceiverStatusControl>()
+                    ready.set(controls.size == 3 && controls.all { it.contentDescription != null })
+                }
+                if (!ready.get()) Thread.sleep(50)
+            }
+            assertTrue("Receiver must finish its initial status render", ready.get())
             instrumentation.runOnMainSync {
                 val root = activity!!.findViewById<ViewGroup>(android.R.id.content)
                 val icons = descendants(root).filterIsInstance<ImageButton>()

@@ -16,6 +16,19 @@ internal data class SshSettings(val username: String, val port: Int, val passwor
             val digest = p.getString("digest", null) ?: return null
             return SshSettings(p.getString("username", "ghostkeys") ?: "ghostkeys", p.getInt("port", 8022), PasswordHash(salt, digest, p.getInt("iterations", 0)))
         }
+        internal fun snapshot(context:Context):org.json.JSONObject {
+            val value=load(context) ?: error("Set an SSH password first")
+            return org.json.JSONObject().put("username",value.username).put("sshPort",value.port)
+                .put("_salt",value.password.salt).put("_digest",value.password.digest).put("_iterations",value.password.iterations)
+        }
+        internal fun restore(context:Context,raw:org.json.JSONObject,receiverPort:Int) {
+            val value=SshSettings(raw.getString("username"),raw.getString("sshPort").toInt(),PasswordHash(raw.getString("_salt"),raw.getString("_digest"),raw.getInt("_iterations")))
+            value.validate(receiverPort)
+            synchronized(SshStatus.lock) {
+                check(!SshStatus.active){"Stop SSH before applying a profile"}
+                check(prefs(context).edit().putString("username",value.username).putInt("port",value.port).putString("salt",value.password.salt).putString("digest",value.password.digest).putInt("iterations",value.password.iterations).commit())
+            }
+        }
         /** Hash on a worker, then atomically replace the profile only while stopped. */
         fun save(context: Context, username: String, port: Int, password: CharArray, receiverPort: Int) {
             synchronized(SshStatus.lock) { check(!SshStatus.active) { "Stop the SSH server before changing settings" } }

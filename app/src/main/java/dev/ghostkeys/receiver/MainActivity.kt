@@ -110,9 +110,17 @@ class MainActivity : Activity() {
     private val ink = ReceiverDesign.ink
     private val muted = ReceiverDesign.muted
     private val page = ReceiverDesign.page
+    private var metricsState: Pair<Boolean,Boolean>? = null
     private val refresh = object : Runnable {
         override fun run() {
             val connected = ReceiverRuntime.connected()
+            val currentMetrics=connected to ReceiverRuntime.armed()
+            val oldMetrics=metricsState
+            if(oldMetrics!=null) {
+                if(oldMetrics.first!=currentMetrics.first)UsageMetrics(this@MainActivity).event(if(connected) "connected" else "disconnected")
+                if(oldMetrics.second!=currentMetrics.second)UsageMetrics(this@MainActivity).event(if(currentMetrics.second) "armed" else "disarmed")
+            }
+            metricsState=currentMetrics
             networkTag.render(if (connected) "Connected" else "Disconnected", connected)
             val available = ReceiverRuntime.listening() && ReceiverRuntime.keyboardAvailable()
             receiverTag.render(if (available) { if (ReceiverRuntime.armed()) "Armed" else "Disarmed" } else "Unavailable", ReceiverRuntime.armed(), available)
@@ -133,7 +141,12 @@ class MainActivity : Activity() {
     }
     private val Int.dp: Int get() = ReceiverDesign.dp(this@MainActivity, this)
     private fun label(text: String, size: Float = 14f, color: Int = ink) = ReceiverDesign.text(this, text, size, color)
-    private fun notify(message: String) = Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+    private fun notify(message: String) {
+        val failed=Regex("failed|failure|error|could not|invalid|unavailable|cannot",RegexOption.IGNORE_CASE).containsMatchIn(message)
+        val display=if(failed)DiagnosticCodes.describe(message)else message
+        Toast.makeText(this,display,Toast.LENGTH_SHORT).show()
+        if(failed)UsageMetrics(this).event("coded_failure",display.substringBefore(" ·"))
+    }
     private fun card(parent: LinearLayout): LinearLayout = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL; setPadding(14.dp, 14.dp, 14.dp, 14.dp)
         background = ReceiverDesign.shape(this@MainActivity, Color.WHITE, 14, ReceiverDesign.border)
@@ -170,12 +183,26 @@ class MainActivity : Activity() {
         val heading = row(content)
         heading.addView(label("Settings", 20f).apply { typeface = Typeface.DEFAULT_BOLD }, LinearLayout.LayoutParams(0, -2, 1f))
         heading.addView(ReceiverDesign.iconButton(this, "Close settings", R.drawable.ic_x, ReceiverDesign.red) { settingsWindow?.dismiss() }, LinearLayout.LayoutParams(48.dp, 48.dp))
+        content.addView(ReceiverDesign.button(this,"Help and troubleshooting",R.drawable.ic_key_round){ApplicationHelp.show(this)})
+        content.addView(ReceiverDesign.button(this,"Privacy and metrics",R.drawable.ic_key_round){UsageMetrics(this).show(this)})
         content.addView(label("Network", 13f).apply { setPadding(0, 12.dp, 0, 8.dp); typeface = Typeface.DEFAULT_BOLD })
         sshSettings = ReceiverDesign.button(this, "SSH account settings", R.drawable.ic_key_round) {
             settingsWindow?.dismiss()
             sshDialog = SshSettingsDialog.show(this, ReceiverRuntime.port())
         }.apply { isEnabled = !SshStatus.active }
         content.addView(sshSettings)
+        content.addView(ReceiverDesign.button(this,"Connection profiles",R.drawable.ic_key_round) {
+            try {
+                ConnectionProfiles(this).show({SshSettings.snapshot(this).put("receiverPort",ReceiverRuntime.port()).put("token",ReceiverRuntime.token())},{v ->
+                    // Explicit Choose is followed by an Apply confirmation; stored login
+                    // verifiers remain hashes and are never exposed as passwords.
+                    android.app.AlertDialog.Builder(this).setMessage("Apply this profile? Stop SSH and receiver listener, disconnect and disarm first.").setNegativeButton("Cancel",null).setPositiveButton("Apply"){_,_->
+                        try{ReceiverRuntime.applyProfile(this,v);notify("Connection profile applied")}catch(e:Exception){notify("GK-PROFILE-1011 · Stop SSH, listener and receiver before applying. Check profile values.")}
+                    }.show()
+                })
+            }catch(e:Exception){notify("GK-PROFILE-1011 · Set up an SSH account first, then unlock protected storage.")}
+        })
+
         content.addView(label("Stop SSH before editing its username, password or port.", 12f, muted).apply { setPadding(0, 8.dp, 0, 12.dp) })
         val portRow = row(content)
         portRow.addView(label("Receiver Port", 13f), LinearLayout.LayoutParams(0, -2, 1f))
@@ -245,10 +272,10 @@ class MainActivity : Activity() {
         if (aboutWindow?.isShowing == true) return
         val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(20.dp, 16.dp, 20.dp, 20.dp) }
         val heading = row(content)
-        heading.addView(ImageView(this).apply { setImageResource(R.drawable.ghostkeys_logo); scaleType = ImageView.ScaleType.FIT_CENTER; importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO }, LinearLayout.LayoutParams(56.dp, 56.dp))
+        heading.addView(ImageView(this).apply { setImageResource(R.drawable.ghostkeys_logo); background = ReceiverDesign.shape(this@MainActivity, Color.WHITE, 12); elevation = 3.dp.toFloat(); setPadding(5.dp, 5.dp, 5.dp, 5.dp); scaleType = ImageView.ScaleType.FIT_CENTER; importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO }, LinearLayout.LayoutParams(56.dp, 56.dp))
         val brand = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(10.dp, 0, 0, 0) }
         brand.addView(label("GhostKeys", 21f).apply { typeface = Typeface.DEFAULT_BOLD })
-        brand.addView(label("Version ${BuildConfig.VERSION_NAME}", 13f, muted).apply { setPadding(0, 4.dp, 0, 0) })
+        brand.addView(label("Receiver | v${BuildConfig.VERSION_NAME}", 13f, muted).apply { setPadding(0, 4.dp, 0, 0) })
         heading.addView(brand, LinearLayout.LayoutParams(0, -2, 1f))
         heading.addView(ReceiverDesign.iconButton(this, "Close about", R.drawable.ic_x, ReceiverDesign.red) { aboutWindow?.dismiss() }, LinearLayout.LayoutParams(48.dp, 48.dp))
         content.addView(label("Sent text remotely. Effortlessly!", 14f).apply { setPadding(0, 16.dp, 0, 10.dp) })
@@ -284,6 +311,7 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        UsageMetrics(this).event("app_open")
         ReceiverRuntime.initialize(this)
         window.setDecorFitsSystemWindows(false)
         window.statusBarColor = page
@@ -307,7 +335,7 @@ class MainActivity : Activity() {
 
         val header = row(column)
         header.addView(ImageView(this).apply {
-            setImageResource(R.drawable.ghostkeys_logo); scaleType = ImageView.ScaleType.FIT_CENTER; contentDescription = "GhostKeys logo"
+            setImageResource(R.drawable.ghostkeys_logo); background = ReceiverDesign.shape(this@MainActivity, Color.WHITE, 12); elevation = 3.dp.toFloat(); setPadding(5.dp, 5.dp, 5.dp, 5.dp); scaleType = ImageView.ScaleType.FIT_CENTER; contentDescription = "GhostKeys logo"
         }, LinearLayout.LayoutParams(42.dp, 48.dp))
         val heading = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(10.dp, 0, 0, 0) }
         heading.addView(label("GhostKeys", 21f).apply { typeface = Typeface.DEFAULT_BOLD })
@@ -343,8 +371,12 @@ class MainActivity : Activity() {
             chips.addView(networkTag, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 8.dp })
             chips.addView(receiverTag, LinearLayout.LayoutParams(-1, -2))
         } else { addWeighted(chips, networkTag, right = 4); addWeighted(chips, receiverTag, left = 4) }
-        status = label("", 12f, muted).apply { setPadding(0, 10.dp, 0, 0) }
-        stateCard.addView(status)
+        status = label("", 12f, muted).apply { setPadding(0, 10.dp, 0, 0); setTextIsSelectable(true) }
+        val statusRow = row(stateCard)
+        statusRow.addView(status, LinearLayout.LayoutParams(0, -2, 1f))
+        statusRow.addView(ReceiverDesign.iconButton(this, "Copy status", R.drawable.ic_copy, muted) {
+            (getSystemService(CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("GhostKeys status", status.text))
+        }, LinearLayout.LayoutParams(48.dp, 48.dp))
 
         val tokenCard = card(column)
         title(tokenCard, "Receiver token · share privately")
@@ -382,14 +414,14 @@ class MainActivity : Activity() {
             if (SshStatus.running) stopService(Intent(this, SshServerService::class.java)) else if (!SshStatus.active) startSsh()
         }
         sshHeading.addView(sshToggle, LinearLayout.LayoutParams(-2, -2))
-        sshStatus = label(SshStatus.message, 12f, muted).apply { setPadding(0, 8.dp, 0, 0) }
+        sshStatus = label(SshStatus.message, 12f, muted).apply { setPadding(0, 8.dp, 0, 0); setTextIsSelectable(true) }
         sshCard.addView(sshStatus)
 
         val infoCard = card(column)
         title(infoCard, "Connection details")
         sshSummary = label("", 12f, muted).apply { setLineSpacing(4.dp.toFloat(), 1f); setTextIsSelectable(true) }
         infoCard.addView(sshSummary)
-        transfer = label("", 12f, ink).apply { setPadding(0, 12.dp, 0, 0) }
+        transfer = label("", 12f, ink).apply { setPadding(0, 12.dp, 0, 0); setTextIsSelectable(true) }
         infoCard.addView(transfer)
         val setup = ReceiverDesign.button(this, "Keyboard setup", R.drawable.ic_keyboard) { openSettings() }
         column.addView(setup, LinearLayout.LayoutParams(-1, -2))
@@ -397,7 +429,7 @@ class MainActivity : Activity() {
     }
 
     override fun onResume() {
-        super.onResume(); clock.post(refresh); checkUpdates()
+        super.onResume(); clock.removeCallbacks(refresh); refresh.run(); checkUpdates()
         kotlin.concurrent.thread(name = "ghostkeys-local-address", isDaemon = true) {
             val address = runCatching { dev.ghostkeys.receiver.ssh.LocalAddress.wifi(applicationContext) }.getOrNull()
             runOnUiThread { if (!isDestroyed) wifiAddress = address }

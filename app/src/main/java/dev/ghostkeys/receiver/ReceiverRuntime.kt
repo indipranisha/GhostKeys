@@ -102,6 +102,20 @@ object ReceiverRuntime {
         saved
     }
 
+    internal fun applyProfile(context:Context,raw:JSONObject) = synchronized(dev.ghostkeys.receiver.ssh.SshStatus.lock) {
+        synchronized(lock) {
+            check(!dev.ghostkeys.receiver.ssh.SshStatus.active && !armed && !connected() && !listening()) { "Stop SSH and listener, disconnect and disarm first" }
+            val newPort=raw.getString("receiverPort").toInt();val newToken=raw.getString("token")
+            require(newPort in 1024..65535 && newToken.length in 32..256 && newToken.all{it.isLetterOrDigit() || it=='-' || it=='_'})
+            val previous=dev.ghostkeys.receiver.ssh.SshSettings.snapshot(context)
+            dev.ghostkeys.receiver.ssh.SshSettings.restore(context,raw,newPort)
+            try {
+                check(context.getSharedPreferences("receiver",Context.MODE_PRIVATE).edit().putInt("port",newPort).putString("token",newToken).commit())
+            } catch(e:Exception) { dev.ghostkeys.receiver.ssh.SshSettings.restore(context,previous,port);throw e }
+            port=newPort;token=newToken
+        }
+    }
+
     fun setPort(context: Context, value: Int): Boolean = synchronized(lock) {
         if (value !in 1024..65535 || listener?.isClosed == false) return false
         val saved = context.applicationContext.getSharedPreferences("receiver", Context.MODE_PRIVATE)
@@ -182,7 +196,7 @@ object ReceiverRuntime {
         .put("port", port).put("bytes", transmittedBytes).put("armed", armed)
         .put("online", keyboard != null).put("state_revision", stateRevision)
         .put("version", VERSION).put("ip", "127.0.0.1")
-        .put("features", JSONArray(listOf("persistent_arming_v2", "corrected_key", "remote_arm", "transfer_stats_v1", "humanised_batch_v2")))
+        .put("features", JSONArray(listOf("persistent_arming_v2", "corrected_key", "remote_arm", "transfer_stats_v1", "humanised_batch_v2", "batch_128_v1")))
 
     private fun applyKey(char: String) {
         if (char.codePointCount(0, char.length) != 1 || char.any { it.code < 32 && it != '\n' || it.code == 127 })
@@ -376,7 +390,7 @@ object ReceiverRuntime {
                 val response = process(request[1], auth, JSONObject(String(body, StandardCharsets.UTF_8)))
                 write(client, 200, response)
             } catch (error: Exception) {
-                try { write(client, 400, JSONObject().put("error", error.message ?: "Request failed")) }
+                try { write(client, 400, JSONObject().put("error", DiagnosticCodes.describe(error.message ?: "Request failed")).put("code",DiagnosticCodes.describe(error.message ?: "Request failed").substringBefore(" ·"))) }
                 catch (_: Exception) { /* The sender has already closed the connection. */ }
             }
         }

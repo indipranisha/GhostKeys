@@ -104,17 +104,18 @@ class KeyboardInputTest {
             }
             Thread.sleep(250)
             session=request("/begin").getString("session")
-            val intended="A  b\nCd😀"
+            val intended="A  b\n😀".repeat(21)+"XY" // 128 Unicode scalars, including repeated spaces and Returns
+            assertEquals(128,intended.codePointCount(0,intended.length))
             val options=JSONObject().put("wpm",800).put("frequency",4).put("pause_min",30).put("pause_max",50)
                 .put("random_pauses",true).put("mistakes",true).put("mistake_rate",100)
             val job=request("/batch_submit",JSONObject().put("session",session).put("index",0).put("text",intended).put("options",options).put("final",true))
             var progress=job
-            val batchDeadline=System.currentTimeMillis()+8000
+            val batchDeadline=System.currentTimeMillis()+30000
             while(progress.getString("state")=="running" && System.currentTimeMillis()<batchDeadline) {
                 Thread.sleep(70);progress=request("/batch_status",JSONObject().put("session",session).put("id",job.getString("id")))
             }
             assertEquals(progress.optString("error"),"done",progress.getString("state"))
-            assertEquals(8,progress.getInt("applied"))
+            assertEquals(128,progress.getInt("applied"))
             instrumentation.runOnMainSync {
                 val content=activity!!.findViewById<ViewGroup>(android.R.id.content)
                 assertEquals(intended,(content.getChildAt(0) as EditText).text.toString())

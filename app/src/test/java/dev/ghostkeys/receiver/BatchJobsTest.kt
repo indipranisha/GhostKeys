@@ -5,13 +5,13 @@ import org.junit.Test
 
 class BatchJobsTest {
  private fun options()=JSONObject().put("wpm",800).put("frequency",0).put("pause_min",0).put("pause_max",0).put("random_pauses",false).put("mistakes",false).put("mistake_rate",0)
- @Test fun exact64CharactersAndDuplicateRejection() {
+ @Test fun exact128CharactersAndDuplicateRejection() {
   val lock=Any();var output="";val jobs=BatchJobs(lock,{require(it=="session")},{char,_,_->synchronized(lock){output+=char}},{JSONObject()})
-  fun submit(index:Int)=synchronized(lock){jobs.submit(JSONObject().put("session","session").put("index",index).put("text","x".repeat(64)).put("options",options()).put("final",true))}
+  fun submit(index:Int)=synchronized(lock){jobs.submit(JSONObject().put("session","session").put("index",index).put("text","x".repeat(128)).put("options",options()).put("final",true))}
   val job=submit(0);val deadline=System.nanoTime()+3_000_000_000
   var result:JSONObject
   do {Thread.sleep(10);result=synchronized(lock){jobs.snapshot("session",job.getString("id"))}}while(result.getString("state")=="running" && System.nanoTime()<deadline)
-  assertEquals("done",result.getString("state"));assertEquals("x".repeat(64),output);assertEquals(64,result.getInt("applied"))
+  assertEquals("done",result.getString("state"));assertEquals("x".repeat(128),output);assertEquals(128,result.getInt("applied"))
   try{submit(0);fail("Duplicate accepted")}catch(_:IllegalArgumentException){}
  }
  @Test fun humaniseCorrectionAndLongPauseCanBeCancelled() {
@@ -27,7 +27,7 @@ class BatchJobsTest {
  }
  @Test fun invalidOptionsAndOversizedTextRejectedBeforeInput() {
   val jobs=BatchJobs(Any(),{},{_,_,_->fail("Unexpected input")},{JSONObject()})
-  for(n in listOf(0,65))try{jobs.submit(JSONObject().put("session","s").put("index",0).put("text","a".repeat(n)).put("options",options()).put("final",true));fail()}catch(_:IllegalArgumentException){}
+  for(n in listOf(0,129))try{jobs.submit(JSONObject().put("session","s").put("index",0).put("text","a".repeat(n)).put("options",options()).put("final",true));fail()}catch(_:IllegalArgumentException){}
   try{BatchOptions.parse(options().put("wpm",801));fail()}catch(_:IllegalArgumentException){}
   try{BatchOptions.parse(options().put("frequency",true));fail()}catch(_:IllegalArgumentException){}
  }

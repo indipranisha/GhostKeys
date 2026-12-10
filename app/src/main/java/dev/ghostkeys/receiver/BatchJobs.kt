@@ -38,7 +38,7 @@ internal class BatchJobs(private val lock:Any,private val validate:(String)->Uni
         val session=data.getString("session");validate(session)
         val raw=data.get("index");require(raw is Int && raw>=0) { "Invalid cursor" };val index=raw
         val text=data.getString("text");val points=text.codePoints().toArray()
-        require(points.size in 1..64 && points.none { it<32 && it!=10 || it==127 || it in 0xD800..0xDFFF }) { "Expected 1–64 supported characters" }
+        require(points.size in 1..128 && points.none { it<32 && it!=10 || it==127 || it in 0xD800..0xDFFF }) { "Expected 1–128 supported characters" }
         require(data.get("final") is Boolean);val final=data.getBoolean("final")
         val o=BatchOptions.parse(data.getJSONObject("options"))
         require(index==cursor && (job==null || job?.state=="done")) { "Invalid cursor or unfinished batch; do not replay" }

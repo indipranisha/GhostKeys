@@ -92,7 +92,7 @@ internal class ReceiverStatusControl(c: Context, private val title: String, reso
         val color = if (!available) ReceiverDesign.gray else if (active) ReceiverDesign.green else ReceiverDesign.red
         val fill = Color.parseColor(if (!available) "#E9EEF1" else if (active) "#E4F4E9" else "#FDECEF")
         caption.text = "$title: $state"; caption.setTextColor(color)
-        val resource = when (title) { "Network", "SSH" -> if (active) R.drawable.ic_plug else R.drawable.ic_unplug; else -> if (active) R.drawable.ic_shield_check else R.drawable.ic_shield_x }
+        val resource = when (title) { "Network", "SSH" -> if (active) R.drawable.network_connected else R.drawable.ic_unplug; else -> if (active) R.drawable.ic_shield_check else R.drawable.ic_shield_x }
         icon.setImageDrawable(ReceiverDesign.icon(context, resource, color, 18))
         background = RippleDrawable(ColorStateList.valueOf(Color.parseColor("#18087E74")), ReceiverDesign.shape(context, fill, 24), null)
         contentDescription = "$title: $state"; stateDescription = state
