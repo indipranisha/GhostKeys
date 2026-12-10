@@ -78,11 +78,24 @@ def install_snapshot(source,app,report):
     report('Validating downloaded files…')
     names=git(source,'ls-files').splitlines()
     runtime=[name for name in names if '/' not in name and (name.endswith('.md') or name in ('RELEASE_2.4.0.md','RELEASE_2.3.1.md','RELEASE_2.3.0.md','BATCH_PROTOCOL.md','BATCH_BUILD_REPORT.md','IOS_HARDWARE_TESTING.md','README.md','CHANGELOG.md','VERSION','THIRD_PARTY_NOTICES.md','ICON_SOURCES.json','app-icon.png','app-icon.ico','app-icon.icns','ghostkeys-logo.png','ghostkeys-logo.svg','BRAND.md','TEST_REPORT.md','INSTALLATION.md') or name.startswith('requirements-') or (name.endswith('.py') and not name.startswith(('test_','setup'))))]
+    # Only tracked Markdown guides below this fixed subtree are update payloads.
+    # Never copy arbitrary nested files or follow a source/destination symlink.
+    runtime += [name for name in names if name.startswith('docs/knowledgebase/') and name.endswith('.md')]
+    if 'analytics-stream.json' in names: runtime.append('analytics-stream.json')
     required=['VERSION','updater.py','desktop.py','requirements-app.txt',('mac_sender.py' if BRANCH=='sender-macos' else 'linux_sender.py') if BRANCH.startswith('sender') else 'receiver.py']
+    entry=required[-1]
+    if (source/entry).is_file() and 'from app_support import' in (source/entry).read_text():
+        required += ['app_support.py','usage_metrics.py','analytics-stream.json']
     if any(name not in runtime for name in required): raise UpdateError('Downloaded branch is missing required application files. Installation unchanged.')
     for name in runtime:
         path=source/name
-        if path.is_symlink() or not path.is_file(): raise UpdateError('Unsupported update file: '+name)
+        relative=Path(name)
+        if relative.is_absolute() or '..' in relative.parts: raise UpdateError('Unsupported update path.')
+        if any((source/Path(*relative.parts[:n])).is_symlink() for n in range(1,len(relative.parts)+1)) or not path.is_file():
+            raise UpdateError('Unsupported update file: '+name)
+        destination=app/name
+        if any((app/Path(*relative.parts[:n])).is_symlink() for n in range(1,len(relative.parts)+1)):
+            raise UpdateError('Unsupported installed update path: '+name)
         if name.endswith('.py'):
             try: compile(path.read_text(),name,'exec')
             except (SyntaxError,UnicodeError) as error: raise UpdateError('Downloaded code is invalid. Installation unchanged.') from error
@@ -100,10 +113,13 @@ def install_snapshot(source,app,report):
         backup=Path(backup_dir)
         existed=[]
         for name in runtime:
-            if (app/name).exists(): shutil.copy2(app/name,backup/name);existed.append(name)
+            if (app/name).exists():
+                (backup/name).parent.mkdir(parents=True,exist_ok=True)
+                shutil.copy2(app/name,backup/name);existed.append(name)
         try:
             for name in runtime:
-                staged=app/(name+'.update');shutil.copy2(source/name,staged);os.replace(staged,app/name)
+                staged=app/(name+'.update');staged.parent.mkdir(parents=True,exist_ok=True)
+                shutil.copy2(source/name,staged);os.replace(staged,app/name)
             result=run_process([sys.executable,str(app/'desktop.py'),str(app),('mac_sender.py' if BRANCH=='sender-macos' else 'linux_sender.py') if BRANCH.startswith('sender') else 'receiver.py','sender' if BRANCH.startswith('sender') else 'receiver'],capture_output=True,text=True,timeout=60)
             if result.returncode: raise UpdateError('Desktop launcher refresh failed; application files restored. Rerun the installer.')
         except Exception:

@@ -33,7 +33,7 @@ if (Test-Path $existingRuntime) {
     if ($LASTEXITCODE -ne 0) { throw 'Existing app virtual environment requires Python 3.11+. Quit GhostKeys, back up and rename only .venv, then rerun this installer; keep app settings and credential storage.' }
 }
 
-foreach ($file in @('common.py', 'receiver.py', 'batch_playback.py', 'receiver_settings.py', 'backend.py', 'tray.py', 'desktop.py', 'ui.py','launch.py','update_check.py', 'native_tooltip.py', 'brand.py', 'app_instance.py', 'ghostkeys-logo.png', 'ghostkeys-logo.svg', 'network.py', 'updater.py', 'button_icons.py', 'lucide_icons.py', 'app-icon.ico', 'LICENSE', 'NOTICE', 'THIRD_PARTY_NOTICES.md', 'ICON_SOURCES.json', 'requirements-app.txt', 'requirements-constraints.txt', 'README.md', 'RELEASE_2.4.0.md','RELEASE_2.3.1.md','RELEASE_2.3.0.md','BATCH_PROTOCOL.md', 'BATCH_BUILD_REPORT.md', 'IOS_HARDWARE_TESTING.md', 'HUMANISED_BATCH.md', 'INSTALLATION.md', 'TEST_REPORT.md', 'CHANGELOG.md', 'VERSION')) {
+foreach ($file in @('app_support.py', 'usage_metrics.py', 'analytics-stream.json', 'common.py', 'receiver.py', 'batch_playback.py', 'receiver_settings.py', 'backend.py', 'tray.py', 'desktop.py', 'ui.py','launch.py','update_check.py', 'native_tooltip.py', 'brand.py', 'app_instance.py', 'ghostkeys-logo.png', 'ghostkeys-logo.svg', 'network.py', 'updater.py', 'button_icons.py', 'lucide_icons.py', 'app-icon.ico', 'LICENSE', 'NOTICE', 'THIRD_PARTY_NOTICES.md', 'ICON_SOURCES.json', 'requirements-app.txt', 'requirements-constraints.txt', 'README.md', 'RELEASE_2.4.0.md','RELEASE_2.3.1.md','RELEASE_2.3.0.md','BATCH_PROTOCOL.md', 'BATCH_BUILD_REPORT.md', 'IOS_HARDWARE_TESTING.md', 'HUMANISED_BATCH.md', 'INSTALLATION.md', 'TEST_REPORT.md', 'CHANGELOG.md', 'VERSION')) {
     Copy-Item -Force (Join-Path $sourceDir $file) (Join-Path $appDir $file)
 }
 Get-ChildItem -Path $sourceDir -Filter '*.md' -File | Copy-Item -Destination $appDir -Force
@@ -56,3 +56,13 @@ if ($LASTEXITCODE -ne 0) { throw 'Desktop shortcut installation failed.' }
 
 & $venvPython (Join-Path $appDir 'updater.py') --register $sourceDir
 if ($LASTEXITCODE -ne 0) { throw 'Could not register update source.' }
+
+# Bundle the new offline help with the installed application.
+if ((Resolve-Path $SourceDir).Path -ne (Resolve-Path $AppDir).Path) {
+    $helpSource = Join-Path $SourceDir 'docs\knowledgebase'
+    if (Test-Path $helpSource) {
+        $helpTarget = Join-Path $AppDir 'docs'
+        New-Item -ItemType Directory -Force -Path $helpTarget | Out-Null
+        Copy-Item -Path $helpSource -Destination $helpTarget -Recurse -Force
+    }
+}

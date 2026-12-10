@@ -6,3 +6,13 @@ six==1.17.0
 setuptools==84.2.1
 certifi==2026.11.20
 pip==26.3
+backports.tarfile==1.2.0
+importlib_metadata==10.2.0
+jaraco.classes==3.4.0
+jaraco.context==6.1.2
+jaraco.functools==4.6.0
+keyring==25.7.0
+more-itertools==11.2.1
+pywin32-ctypes==0.2.3
+typing_extensions==4.16.0
+zipp==4.1.2

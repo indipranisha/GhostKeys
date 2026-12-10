@@ -2,7 +2,7 @@
 
 For the current role-specific walkthrough, use [the complete instructions](INSTRUCTIONS.md), including [troubleshooting](INSTRUCTIONS.md#connection-checks-and-troubleshooting), [platform limits](INSTRUCTIONS.md#limits-and-safe-use) and [unpublished candidate differences](INSTRUCTIONS.md#unpublished-candidate-differences).
 
-Version **2.4.0** · branch `receiver-windows` · [release downloads](https://github.com/indipranisha/GhostKeys/releases/tag/v2.4.0)
+Version **2.5.0** · branch `receiver-windows` · [release downloads](https://github.com/indipranisha/GhostKeys/releases/tag/v2.5.0)
 
 ## Requirements
 
@@ -10,7 +10,7 @@ Windows 10/11 with a graphical session, Git, Python 3.11+ with Tcl/Tk/venv and I
 
 ## Click installation
 
-Download `GhostKeys-2.4.0-receiver-windows-setup.zip` from the [release](https://github.com/indipranisha/GhostKeys/releases/tag/v2.4.0), verify SHA256SUMS.txt, extract it and double-click **Install GhostKeys Receiver.cmd**. The bootstrap clones a fresh source cache, preserves older edited checkouts and requests elevation for setup. It creates Desktop/Start Menu shortcuts. It is a script/source installer, not a signed EXE/MSI or offline bundle.
+Download `GhostKeys-2.5.0-receiver-windows-setup.zip` from the [release](https://github.com/indipranisha/GhostKeys/releases/tag/v2.5.0), verify SHA256SUMS.txt, extract it and double-click **Install GhostKeys Receiver.cmd**. The bootstrap clones a fresh source cache, preserves older edited checkouts and requests elevation for setup. It creates Desktop/Start Menu shortcuts. It is a script/source installer, not a signed EXE/MSI or offline bundle.
 
 ## PowerShell installation
 
@@ -29,3 +29,13 @@ Install/enable Windows OpenSSH Server, start sshd and allow its SSH port only on
 ## Upgrade and recovery
 
 Back up settings and verify checksums before installing. In-place official updates preserve application identity and credentials. Do not uninstall to fix ordinary network errors. Public GitHub downloads require no token. Keep SSH/private signing keys outside the repository. If an old desktop updater refuses local edits, run the fresh role click installer once; it uses a new source cache and preserves your edited checkout. See [known issues](KNOWN_ISSUES.md).
+
+## Candidate controls, profiles and offline help
+
+[Candidate controls and connection profiles](CONTROLS_AND_PROFILES.md) · [Help knowledgebase](docs/knowledgebase/README.md) · [Error codes](ERROR_CODES.md) · [Keyboard shortcuts](SHORTCUTS.md) · [Metrics and privacy](googleanaytics.md).
+
+This candidate remains unpublished pending cross-platform validation. Existing installation instructions continue to describe the published release.
+
+## Unpublished cross-platform candidate
+
+The local 10 December 2026 candidate includes the parity fixes documented in [PARITY_FIXES_AND_TESTING.md](PARITY_FIXES_AND_TESTING.md). Its version metadata remains 2.5.0; it is not the published 2.5.0 build. See [validation and remaining release gates](CROSS_PLATFORM_VALIDATION.md). No stable release is published until cross-platform acceptance is complete.
