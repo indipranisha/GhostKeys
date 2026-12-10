@@ -117,15 +117,18 @@ class Tray:
         image.setSize_(AppKit.NSMakeSize(20,20));image.setTemplate_(False)
         button=self._status_item.button();button.setImage_(image);button.setToolTip_('GhostKeys '+self.role.title())
         self._menu=AppKit.NSMenu.alloc().initWithTitle_('GhostKeys');self._menu.setAutoenablesItems_(False)
-        items=[('Show GhostKeys '+self.role.title(),'showWindow:'),('Minimize to tray','minimizeWindow:')]
+        items=[('Show Window — GhostKeys '+self.role.title(),'showWindow:'),('Minimize to tray','minimizeWindow:')]
         if self.role=='receiver':items.append(('Disarm receiver','disarm:'))
         items.append(('Quit '+self.role,'quit:'))
         for title,action in items:
             item=AppKit.NSMenuItem.alloc().initWithTitle_action_keyEquivalent_(title,action,'')
             item.setTarget_(self._target);item.setEnabled_(True);self._menu.addItem_(item)
         self._status_item.setMenu_(self._menu)
+        self._status_item.setVisible_(True)
         self.available=True;self.can_restore=True;self.ready.set()
     def usable(self):
+        if sys.platform=='darwin' and self._status_item is not None:
+            if not self._status_item.isVisible() or self._status_item.menu() is None:return False
         return self.available and self.can_restore and self.ready.is_set() and (self.icon is None or desktop_supports_tray(self.icon))
     def minimize(self,root):
         if self.usable():root.withdraw();return True

@@ -42,6 +42,15 @@ class SenderControlTests(unittest.TestCase):
   deadline=time.monotonic()+2
   while not predicate() and time.monotonic()<deadline:self.root.update();time.sleep(.01)
   self.assertTrue(predicate())
+ def test_editor_toolbar_fits_at_minimum_width(self):
+  self.root.geometry('936x680');self.root.deiconify();self.root.update_idletasks()
+  clear=self.app.edit_buttons['clear'];tools=clear.master
+  self.assertLessEqual(clear.winfo_x()+clear.winfo_reqwidth(),tools.winfo_width())
+ def test_numbered_tabs_are_keyboard_shortcuts(self):
+  self.root.deiconify();self.root.update();self.app.text.focus_force();self.root.update()
+  for key,index in [('2',1),('3',2),('1',0)]:
+   self.app.text.event_generate('<Command-KeyPress-'+key+'>');self.root.update()
+   self.assertEqual(self.app.preference_tabs.index(self.app.preference_tabs.select()),index)
  def test_remote_arm_disarm_and_stale_heartbeat(self):
   self.app.remote_control('arm');self.pump(lambda:self.app.receiver_armed is True)
   self.assertEqual(self.client.calls[0],'arm')
@@ -128,28 +137,29 @@ class SenderControlTests(unittest.TestCase):
 
  def test_live_counts_cover_edits_paste_undo_clear_and_unicode(self):
   from ui import clipboard
-  def editor_events():
-   # Modified virtual events are window events. Do not drain unrelated native
-   # idle/redraw work with unbounded update() on a withdrawn macOS window.
+  def editor_events(predicate):
+   # macOS can keep receiving unrelated window events; await the visible
+   # counter result rather than requiring the whole native queue to be idle.
    import _tkinter
-   for _ in range(100):
-    if not self.root.tk.dooneevent(_tkinter.WINDOW_EVENTS | _tkinter.DONT_WAIT):return
-   self.fail('Editor event queue did not settle')
+   deadline=time.monotonic()+1
+   while not predicate() and time.monotonic()<deadline:
+    self.root.tk.dooneevent(_tkinter.WINDOW_EVENTS | _tkinter.DONT_WAIT)
+   self.assertTrue(predicate(),'Editor count did not update')
   self.assertEqual(self.app.text_count.get(),'Words: 0  ·  Characters: 0  ·  Spaces: 0  ·  Sentences: 0')
   text=' a🙂  b\n\nc '
-  self.app.text.insert('1.0',text);editor_events()
+  self.app.text.insert('1.0',text);editor_events(lambda:self.app.text_count.get()==f'Words: 3  ·  Characters: {len(text)}  ·  Spaces: 4  ·  Sentences: 0')
   self.assertEqual(self.app.text_count.get(),f'Words: 3  ·  Characters: {len(text)}  ·  Spaces: 4  ·  Sentences: 0')
-  self.app.text.edit_separator();self.app.text.insert('end','tail');editor_events()
+  self.app.text.edit_separator();self.app.text.insert('end','tail');editor_events(lambda:f'Characters: {len(text)+4}' in self.app.text_count.get())
   self.assertIn(f'Characters: {len(text)+4}',self.app.text_count.get())
-  clipboard(self.app.text,'undo');editor_events()
+  clipboard(self.app.text,'undo');editor_events(lambda:self.app.text_count.get()==f'Words: 3  ·  Characters: {len(text)}  ·  Spaces: 4  ·  Sentences: 0')
   self.assertEqual(self.app.text_count.get(),f'Words: 3  ·  Characters: {len(text)}  ·  Spaces: 4  ·  Sentences: 0')
   try:previous=self.root.clipboard_get()
   except tk.TclError:previous=None
   try:
    self.root.clipboard_clear();self.root.clipboard_append('one  two\nthree')
-   clipboard(self.app.text,'select_all');clipboard(self.app.text,'paste');editor_events()
+   clipboard(self.app.text,'select_all');clipboard(self.app.text,'paste');editor_events(lambda:self.app.text_count.get()=='Words: 3  ·  Characters: 14  ·  Spaces: 2  ·  Sentences: 0')
    self.assertEqual(self.app.text_count.get(),'Words: 3  ·  Characters: 14  ·  Spaces: 2  ·  Sentences: 0')
-   clipboard(self.app.text,'clear');editor_events()
+   clipboard(self.app.text,'clear');editor_events(lambda:self.app.text_count.get()=='Words: 0  ·  Characters: 0  ·  Spaces: 0  ·  Sentences: 0')
    self.assertEqual(self.app.text_count.get(),'Words: 0  ·  Characters: 0  ·  Spaces: 0  ·  Sentences: 0')
   finally:
    self.root.clipboard_clear()
@@ -160,7 +170,7 @@ class SenderControlTests(unittest.TestCase):
   self.app.values['frequency'].set('3');self.app.values['pause_min'].set('1000');self.app.values['pause_max'].set('2000')
   config=self.app.timing()
   self.assertTrue(config['random_pauses']);self.assertTrue(config['mistakes'])
-  self.assertIn('1–3 characters',self.app.pause_summary.get())
+  self.assertIn('1–3 chars',self.app.pause_summary.get())
   self.app.values['frequency'].set('0');self.assertIn('Pauses off',self.app.pause_summary.get())
 
  def test_humanise_tab_groups_random_pauses_and_mistakes(self):
@@ -185,9 +195,10 @@ class SenderControlTests(unittest.TestCase):
    dialog=self.app.settings_dialog();self.root.update()
    self.assertIs(self.app.settings_dialog(),dialog)
    widgets=dialog.field_widgets
-   self.assertEqual(widgets['host'].grid_info()['row'],widgets['ssh_port'].grid_info()['row'])
-   self.assertEqual(widgets['local_port'].grid_info()['row'],widgets['receiver_port'].grid_info()['row'])
-   self.assertLess(widgets['token'].grid_info()['row'],widgets['local_port'].grid_info()['row'])
+   cells=[widgets[key].master.master for key in ('host','ssh_port','local_port','receiver_port')]
+   self.assertEqual(len({cell.grid_info()['row'] for cell in cells}),1)
+   self.assertEqual([cell.grid_info()['column'] for cell in cells],[0,1,2,3])
+   self.assertEqual(widgets['username'].master.master.grid_info()['row'],widgets['password'].master.master.grid_info()['row'])
    def descendants(widget):
     return [child for node in widget.winfo_children() for child in [node,*descendants(node)]]
    labels=[widget.cget('text') for widget in descendants(dialog) if isinstance(widget,ttk.Label)]
@@ -197,9 +208,88 @@ class SenderControlTests(unittest.TestCase):
    dialog.fields['host'].set('192.0.2.5');dialog.fields['password'].set('unsaved')
    def buttons(widget):
     return [child for node in widget.winfo_children() for child in ([node] if isinstance(node,ttk.Button) else buttons(node))]
-   next(w for w in buttons(dialog) if w.cget('text')=='Cancel').invoke()
+   next(w for w in buttons(dialog) if getattr(w,'tooltip',None) and w.tooltip.text=='Cancel settings').invoke()
    save.assert_not_called()
   self.assertEqual(self.app.config,before);self.assertEqual(self.app.password,password);self.assertEqual(self.app.token,token)
+
+ def test_sender_sizing_and_dialog_icon_refinements(self):
+  from tkinter import ttk
+  self.app.client=None
+  self.root.deiconify();self.root.geometry('300x640');self.root.update()
+  self.assertEqual(self.root.minsize()[0],936)
+  self.assertGreaterEqual(self.root.winfo_width(),936)
+  self.assertEqual(self.root._brand_logo.width(),65)
+  for button in self.app.edit_buttons.values():
+   self.assertTrue(button.cget('text'))
+   self.assertLessEqual(button.winfo_x()+button.winfo_width(),button.master.winfo_width())
+  dialog=self.app.settings_dialog();self.root.update()
+  def descendants(widget):
+   return [child for node in widget.winfo_children() for child in [node,*descendants(node)]]
+  buttons=[w for w in descendants(dialog) if isinstance(w,ttk.Button)]
+  expected={'Cancel settings':14,'Paste receiver token':17,'Clear receiver token':17,'Save':17}
+  for label,size in expected.items():
+   button=next(w for w in buttons if w.tooltip.text==label)
+   self.assertEqual(int(self.root.tk.call('image','width',button.cget('image')[0])),size)
+   self.assertGreaterEqual(button.winfo_height(),20)
+  dialog.destroy()
+  from ui import about
+  window=about(self.root)
+  close=next(w for w in descendants(window) if isinstance(w,ttk.Button) and w.tooltip.text=='Close About')
+  self.assertEqual(int(self.root.tk.call('image','width',close.cget('image')[0])),14)
+  window.destroy()
+
+ def test_escape_cancels_settings_and_about_without_saving(self):
+  self.app.client=None;self.root.deiconify();self.root.update()
+  original=self.app.config.copy()
+  with patch('mac_sender.save_config') as save:
+   dialog=self.app.settings_dialog();self.root.update()
+   dialog.fields['host'].set('192.0.2.123')
+   dialog.focus_force();dialog.event_generate('<Escape>');self.root.update()
+   self.assertFalse(dialog.winfo_exists());save.assert_not_called()
+  self.assertEqual(self.app.config,original)
+  from ui import about
+  window=about(self.root);self.root.update()
+  window.focus_force();window.event_generate('<Escape>');self.root.update()
+  self.assertFalse(window.winfo_exists())
+
+ def test_manual_disconnect_clears_connected_status_message(self):
+  self.app.status.set('Connected. Arm receiver, focus destination, then Start.')
+  self.app.disconnect()
+  self.assertIsNone(self.app.client)
+  self.assertEqual(self.app.status.get(),'Disconnected.')
+  self.assertEqual(self.app.network_toggle.cget('text'),'Network: Disconnected')
+
+ def test_idle_poll_does_not_reapply_unchanged_button_states(self):
+  from contextlib import ExitStack
+  with ExitStack() as stack:
+   buttons=list(self.app.edit_buttons.values())+[self.app.start_button,self.app.pause_button,self.app.stop_button]
+   calls=[stack.enter_context(patch.object(button,'state',wraps=button.state)) for button in buttons]
+   self.app.poll();counts=[call.call_count for call in calls]
+   self.app.poll();self.assertEqual([call.call_count for call in calls],counts)
+
+ def test_mac_dialog_native_controls_hidden_and_cross_cancels(self):
+  if __import__('sys').platform!='darwin':self.skipTest('macOS native controls')
+  from AppKit import NSApplication,NSWindowCloseButton,NSWindowMiniaturizeButton,NSWindowZoomButton
+  from tkinter import ttk
+  from ui import about
+  self.app.client=None;self.root.deiconify();self.root.update()
+  def descendants(widget):
+   return [child for node in widget.winfo_children() for child in [node,*descendants(node)]]
+  def check(window):
+   self.root.update()
+   native=next(w for w in NSApplication.sharedApplication().windows() if str(w.title())==window.title())
+   for kind in (NSWindowCloseButton,NSWindowMiniaturizeButton,NSWindowZoomButton):
+    button=native.standardWindowButton_(kind)
+    if button is not None:self.assertTrue(button.isHidden())
+  before=self.app.config.copy()
+  with patch('mac_sender.save_config') as save:
+   settings=self.app.settings_dialog();check(settings)
+   settings.fields['host'].set('192.0.2.123')
+   next(w for w in descendants(settings) if isinstance(w,ttk.Button) and w.tooltip.text=='Cancel settings').invoke()
+   save.assert_not_called();self.assertEqual(self.app.config,before)
+  window=about(self.root);check(window)
+  next(w for w in descendants(window) if isinstance(w,ttk.Button) and w.tooltip.text=='Close About').invoke()
+  self.assertFalse(window.winfo_exists())
 
  def test_humanise_controls_fit_at_minimum_window_size(self):
   from tkinter import ttk

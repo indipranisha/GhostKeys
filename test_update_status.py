@@ -47,3 +47,24 @@ class UpdateStatusTests(unittest.TestCase):
             now[0]=watcher.next_check;watcher.tick();complete()
             self.assertIsNone(root._available_update);self.assertEqual(button.text,'About')
         finally:watcher.destroy(SimpleNamespace(widget=root))
+
+    def test_icon_only_about_uses_visible_badge_instead_of_hidden_text(self):
+        class Root:
+            _available_update=None
+            _update_status=SimpleNamespace(set=lambda value:None)
+            def bind(self,*args,**kwargs):pass
+            def after(self,*args):return 'pending'
+            def after_cancel(self,*args):pass
+        class IconButton:
+            icon_only=True
+            def set_update_available(self,value):self.badge=value
+            def configure(self,**kwargs):raise AssertionError('Icon-only update state must not rely on hidden button text')
+        root,button=Root(),IconButton()
+        watcher=update_check.Watcher(root,button,checker=lambda path:'9.0.0',clock=lambda:0)
+        deadline=time.monotonic()+2
+        while watcher.running and time.monotonic()<deadline:
+            watcher.tick();time.sleep(.005)
+        self.assertFalse(watcher.running);self.assertTrue(button.badge)
+        watcher.events.put((None,'Offline'));watcher.tick();self.assertTrue(button.badge)
+        watcher.events.put((None,None));watcher.tick();self.assertFalse(button.badge)
+        watcher.destroy(SimpleNamespace(widget=root))
