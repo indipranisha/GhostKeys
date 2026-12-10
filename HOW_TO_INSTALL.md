@@ -29,16 +29,16 @@ For Network, configure the receiver’s SSH account/password and token and verif
 
 Use About → Update or download the matching official signed APK. Android requires normal install-source and installer confirmation; a different signature cannot update the app. Preview and production packages/settings are separate. Stop and disconnect before upgrading. Do not uninstall just to resolve networking or a signing mismatch. Uninstalling can remove app data/Keystore material; Receiver users should stop its service and switch keyboards before removal.
 
-## Candidate controls, profiles and offline help
+## Controls, profiles and offline help
 
 [Candidate controls and connection profiles](CONTROLS_AND_PROFILES.md) · [Help knowledgebase](docs/knowledgebase/README.md) · [Error codes](ERROR_CODES.md) · [Keyboard shortcuts](SHORTCUTS.md) · [Metrics and privacy](googleanaytics.md).
 
-This candidate remains unpublished pending cross-platform validation. Existing installation instructions continue to describe the published release.
+These controls are included in 2.5.0. Use this role’s download and installation instructions; review platform-specific permissions and verification limits before typing.
 
-## Unpublished cross-platform candidate
+## Version 2.5.0 changes
 
-The local 10 December 2026 candidate includes the parity fixes documented in [PARITY_FIXES_AND_TESTING.md](PARITY_FIXES_AND_TESTING.md). Its version metadata remains 2.5.0; it is not the published 2.5.0 build. See [validation and remaining release gates](CROSS_PLATFORM_VALIDATION.md). No stable release is published until cross-platform acceptance is complete.
+Version 2.5.0 includes the fixes documented in [PARITY_FIXES_AND_TESTING.md](PARITY_FIXES_AND_TESTING.md). [Historical candidate evidence](CROSS_PLATFORM_VALIDATION.md) retains its original dates and scope; consult the 2.5.0 release records for final CI, signing and package verification. Physical-platform limits are explicit in the release notes.
 
-### Installing this local candidate
+### Installing version 2.5.0
 
-Use the separate preview/debug-signed APK for local testing alongside the stable app. An unsigned release APK cannot update the stable application; final signing must use the existing production key. Do not uninstall the stable app to work around signature validation. Read [the candidate report](PARITY_FIXES_AND_TESTING.md) before installation. The application remains an unpublished candidate, and its public updater will not offer these local changes.
+Download the role-specific setup from [Downloads](DOWNLOADS.md), verify SHA256SUMS.txt, then use the click installer or documented terminal installation above. Desktop packages install their online dependencies; macOS setup PKGs are unsigned online bootstrap packages. Preserve the extracted source folder when required for future updates. `prepare_candidate.py` remains an optional developer snapshot tool, not the stable installer.
