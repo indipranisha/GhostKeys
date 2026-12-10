@@ -116,7 +116,12 @@ class SignedUpgradeTest {
         launch();click("Connect");connected() // No new trust prompt or credential entry is allowed here.
         capture("upgrade-after")
         click("Disconnect");waitNode { text(it) in listOf("SSH: Disconnected","Network: Disconnected") }
-        click("About");waitNode { it.text?.toString()=="Version "+args.getString("version") };capture("upgrade-about")
+        click("About")
+        val expectedVersion=args.getString("version")!!
+        // Package version was verified above; inspect the exact current About label
+        // while retaining the old layout for a supported previous UI generation.
+        waitNode { it.text?.toString() in setOf("Version $expectedVersion","Sender | v$expectedVersion") }
+        capture("upgrade-about")
         click("Close");click("Quit")
     }
 }
