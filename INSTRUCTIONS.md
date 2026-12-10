@@ -1,0 +1,149 @@
+# GhostKeys Sender on Linux — complete instructions
+
+Branch: `sender-linux` · Published application: **2.4.0** · Guide updated **10 December 2026**.
+
+[All ten builds](BUILD_GUIDE.md) · [Published downloads](https://github.com/indipranisha/GhostKeys/releases/tag/v2.4.0) · [Website](https://ghostkeys.prateekdubey.in) · [Wiki](https://github.com/indipranisha/GhostKeys/wiki)
+
+This guide describes the published build first. Candidate-only differences are clearly separated at the end. No GitHub installation token is required. Never share SSH passwords, Receiver tokens, QR images or private signing keys in an issue.
+
+## Contents
+
+- [Requirements](#requirements)
+- [Install and launch](#install-and-launch)
+- [Permissions and first run](#permissions-and-first-run)
+- [Connection settings](#connection-settings)
+- [Operate](#send-text-step-by-step)
+- [Update and recovery](#update-restore-and-uninstall)
+- [Troubleshooting](#connection-checks-and-troubleshooting)
+- [Limits](#limits-and-safe-use)
+- [Acceptance checklist](#first-run-acceptance-checklist)
+- [Unpublished candidates](#unpublished-candidate-differences)
+
+## Requirements
+
+A supported Debian/Ubuntu desktop, working network access, Git, Python 3.11+ with Tk/venv and permission to install system packages. Receiver requires the supported X11 session/backend; Wayland is not a certified Receiver backend. Sender requires a working graphical Tk session. Other distributions need their own equivalent dependencies and are not covered by the apt installer.
+
+## Install and launch
+
+Use the [published 2.4.0 release](https://github.com/indipranisha/GhostKeys/releases/tag/v2.4.0), not an installer for another role. The matching asset is `GhostKeys-2.4.0-sender-linux-setup.zip`. Download `SHA256SUMS.txt` from the same release and compare the exact filename's SHA-256. On Mac/Linux use `shasum -a 256 FILE` or `sha256sum FILE`; on Windows use `Get-FileHash .\FILE -Algorithm SHA256`. A source ZIP, simulator ZIP, unsigned APK and signed device package are different things.
+
+### Click installation
+
+Extract the setup ZIP before opening **Install GhostKeys Sender.sh**. Use Run in Terminal/Run as program where the file manager supports it; otherwise use the terminal method. The installer may request sudo for packages. The installer creates the **GhostKeys Sender** application/menu/Desktop launcher. Initial setup needs internet access for dependencies.
+
+### Terminal installation
+
+```sh
+sudo apt update
+sudo apt install -y git
+git clone --branch sender-linux --single-branch --depth 1 https://github.com/indipranisha/GhostKeys.git ghostkeys-sender-linux
+cd ghostkeys-sender-linux
+bash ./install.sh
+```
+
+Keep the source/cache path for in-app updates and keep the installed runtime path stable. If dependencies fail, fix the named prerequisite before launching; do not run the GUI as root or install Python packages into the system Python to bypass its package-management safeguards.
+
+## Permissions and first run
+
+Use the logged-in graphical desktop. If the installer requests sudo, approve only the system-package step and return to your ordinary account for the GUI. An unlocked Secret Service/gnome-keyring session is needed for remembered secrets; otherwise use the supported memory-only option. Sender does not need keyboard-injection permissions.
+
+## Connection settings
+
+Use the Receiver's **reachable IPv4 address**. `192.168.1.50` below is an example, not a discovery result. Find the current address on the destination; VPN, guest Wi-Fi and mobile-hotspot isolation can prevent device-to-device access even on the same SSID.
+
+| Setting | What it means |
+|---|---|
+| Receiver IP | SSH host: destination machine/Android phone, or the relay host for iOS |
+| SSH Port | SSH listener: usually 22 on desktop, normally 8022 for Android built-in SSH; use its actual configured value |
+| SSH Username/password | Account for that SSH service; independent of the Receiver token |
+| Local Port | Sender-side loopback port, normally 8765 where shown; must be unused on the Sender |
+| Receiver Port | Receiver HTTP endpoint on the SSH host's loopback interface, normally 8765; for iOS use the relay's sender port |
+| Receiver token | Private application token; for iOS Sender connections use the relay's **sender token** |
+
+The Sender normally manages its own SSH forward; do not start an extra manual `ssh -L` tunnel on the same Local Port. Use `127.0.0.1` as the Receiver IP only when deliberately connecting through a separately configured local forward (such as an ADB diagnostic), not as a substitute for the phone's Wi-Fi address.
+
+Never open the loopback Receiver Port to the internet or enable unrestricted SSH forwarding as a workaround. SSH access must permit forwarding to that exact loopback destination. Desktop Receiver Settings describe the OS SSH port/account; they do not create OS accounts or change sshd's listening port.
+
+Network QR v1 contains IPv4, SSH username and Receiver token. It contains **no password, private key or ports**. Enter the password privately and inspect both ports after scanning. Scanning fills a draft; Save applies it. Enter everything manually if scanning is unavailable. Desktop Senders use manual entry; mobile camera/scanner support is platform-dependent. Keep the QR private because it includes the token.
+
+For iOS Receiver, the phone's HTTPS relay settings are a separate import, not this Network-sender QR format.
+
+## Send text step by step
+
+1. Complete the destination Receiver's own guide and keep both applications running. For iOS Receiver, start its trusted relay and selected keyboard first.
+2. Open Sender Settings, enter the real connection values, then **Save**. Cancel retains the active settings. Choose Network mode; its underlying transport is SSH.
+3. Connect with the Network oval/control. Verify the host fingerprint/key through the Receiver or trusted host terminal. Confirm Receiver availability, then use the Receiver oval to arm it.
+4. Paste a short disposable sample containing repeated spaces and a newline. Cut, Copy, Paste, Select all, Undo, Redo and Clear operate on the editor; controls may be text buttons on desktop or accessible icons on mobile.
+5. In **Timing**, set 1–800 WPM and the start countdown in milliseconds. In **Humanise**, set fixed/random character intervals, min/max pauses in milliseconds and corrected mistakes. Interval **0 disables pauses**. A zero countdown starts without a focus-switch delay.
+6. In **Batch**, select Character or Batch. Published 2.4.0 accepts **2–64 characters**, default **16**. Humanise timing is applied at the receiver during Network batching, avoiding a round trip for every character. Humanise values are retained while its controls are read-only in Batch mode; switch to Character to edit them. Candidate maximum 128 is not yet published.
+7. Focus the destination, then **Start/Resume**. Acknowledged highlighting follows completed input operations. **Pause** retains the current session position; **Start/Resume** continues it. **Stop** ends the send; compare the destination before starting again after an error.
+8. Compare the exact destination sample, including spaces, Return and Unicode. Review acknowledged transfer statistics separately from editor word/character/space/sentence counts. When finished, Stop, Disarm and Disconnect.
+
+Only confirmed operations should produce connected/armed status. Grey/unavailable cannot be armed from the Sender. Keep the receiver focused; editor changes are blocked while playback owns a snapshot. Do not continue sending into an unexpected target.
+
+## Update, restore and uninstall
+
+Save editor text, Stop, Disarm/Disconnect, then use About → Update/check for updates as provided. Keep the correct role source/cache. If an older updater rejects local modifications or another role, use this role's fresh installer rather than resetting/deleting your edited checkout. Candidate updater fixes remain unpublished. Reopen the application after a successful update. The app version—not a new Markdown commit—determines whether an application update is available.
+
+Use the tray/menu-bar Show Window action or relaunch the app shortcut to restore a minimized window. If the desktop has no tray host, use the taskbar/Dock; do not leave a window hidden without a restore path. Quit before removing an application. Remove only the role you intend; deleting app settings or the OS credential store is a separate destructive action and is not required for a routine upgrade.
+
+## Connection checks and troubleshooting
+
+Check in this order: address → TCP/SSH port → host key → SSH login → loopback forward → Receiver token → arming → target input permission/focus. A successful SSH login alone does not prove Receiver availability.
+
+From a desktop/SSH-capable terminal, substitute your real destination and account:
+
+```sh
+ssh -v -o ConnectTimeout=5 -p 22 your_user@192.168.1.50
+```
+
+For Android built-in SSH, substitute its app-created username and actual SSH port (normally 8022). For iOS Receiver, test the **relay host**, not the phone. Verify the destination host key through a separate trusted channel before accepting it; never disable host-key verification.
+
+| Symptom | Check / recovery |
+|---|---|
+| No route / TCP timeout | Verify current IPv4, Wi-Fi segment, Local Network permission, VPN LAN rules and router/client isolation. Ping may work while application TCP is blocked, or be blocked while SSH works. |
+| Connection refused | Start the intended SSH service and verify SSH Port; another port may be listening. |
+| Banner exchange timeout | TCP opened but the SSH handshake did not finish. Confirm that port belongs to sshd and inspect its service/logs; changing the password is not the first fix. |
+| Authentication failed | Verify the SSH account/password or supported key. Android app SSH is not Termux; Windows Hello PIN is not the SSH password. |
+| Forwarding administratively prohibited | Permit only the required loopback destination; match Receiver Port and the server's forwarding policy. |
+| Forwarding connect failed | Start the Receiver/listener on that loopback Receiver Port; on Android select GhostKeys Keyboard as well. |
+| Address already in use / error 48 or 98 | Another process owns Sender Local Port. Close duplicate senders or choose another unused Local Port. Do not change the remote port just to free a local one. |
+| Token rejected | Privately copy the current token, Save and reconnect. Token rotation invalidates the old token. |
+| Connected but Receiver unavailable | Check Receiver process/keyboard selection, focus/input permission and, on iOS, the selected extension's HTTPS connection. |
+| Text stopped / acknowledgement uncertain | Stop, compare the actual destination against acknowledged text, and explicitly start only from a verified position. Never blindly replay. |
+| Wrong IP in QR / “Expected 4 octets” | Use a real IPv4 address; do not enter `-` or an IPv6 address into an IPv4 pairing field. Use the Receiver's pairing-IP override where provided. |
+| Update checkout wrong role / local changes | Keep edits and editor text. Use this role's installer/source, not another role's checkout. Do not force-reset a checkout to make an updater run. |
+
+Detailed candidate error codes are not guaranteed in published 2.4.0; match the plain message above when no code is displayed. When reporting, include OS, role, version, mode, redacted message/code and steps. Exclude passwords, tokens, QR images, private keys and text you were sending.
+
+## Limits and safe use
+
+- Network mode injects OS input operations or uses the selected mobile input method. It is not a physical USB keyboard and cannot operate firmware/UEFI or all secure login/UAC/password surfaces. Your normal keyboard remains usable.
+- Keep the intended field focused. Target autocorrection, smart punctuation, shortcuts or formatting can change received input. An acknowledgement confirms the input operation, not that the target app saved an identical document.
+- Start with a disposable multiline sample containing repeated spaces; compare it exactly before sending important text. Do not use Return-delimited content in a shell/command prompt unless you intend those commands to execute.
+- WPM uses five characters per word. Pauses, corrections, receiver work and network conditions add overhead. Displayed acknowledged-text rates are not SSH network-byte throughput or a guaranteed benchmark.
+- Stop/Disarm cooperate with in-flight work. After a disconnect or uncertain acknowledgement, inspect the destination rather than resending automatically. Keep applications open and mobile devices foreground/unlocked as their platform requires.
+- Optional candidate app metrics are off by default and are separate from website analytics. Metrics/Help/profile candidate controls may not exist in the published application. No GitHub installation token is required.
+
+## First-run acceptance checklist
+
+- [ ] Correct role/OS package and valid checksum/signature; app launches from its icon/shortcut.
+- [ ] Required permissions and SSH/relay service are ready; host key was verified.
+- [ ] Connection indicators reflect actual connection and Receiver availability.
+- [ ] Exact disposable text—including repeated spaces, Return and supported Unicode—matches.
+- [ ] Pause/Resume retains position; Stop/Disarm interrupts; reconnect does not replay uncertain text.
+- [ ] Credentials/preferences persist only as chosen; Cancel leaves the active settings unchanged.
+- [ ] Minimize/restore or mobile background/foreground behavior is understood for this platform.
+- [ ] Update/signing limitations and a safe recovery path are understood before real use.
+
+This is a user checklist, not a claim that every OS/device has passed final candidate acceptance. Native Windows/Linux and full physical-device candidate tests remain open; see the publication boundary below.
+
+## Unpublished candidate differences
+
+The coordinated candidate release remains pending native/physical cross-platform acceptance. Where supplied privately for testing, its batch range is **2–128, default 16**; older humanised receivers negotiate the older 64-character cap. Named connection profiles, expanded Help/shortcuts/diagnostics, labeled preference switches, optional metrics and additional UI/installer fixes belong to that candidate. Do not expect an About update check to install unpublished changes with unchanged version metadata.
+
+Candidate preview Android apps are separately signed/package-named test apps. Unsigned release APKs are not installable until properly signed. Renewed iOS test IPAs have their own verified expiry; publishing this guide does not upload them or extend the already-published IPA. No new stable application version, tag or release is published by this instruction update.
+
+## Advanced network route
+
+For an already configured Cloudflare SSH route, use [the tunnel guide](CLOUDFLARE_TUNNEL_GUIDE.md). This instruction update does not create or alter any Cloudflare configuration; test direct connectivity separately and keep its authentication/host-key safeguards.

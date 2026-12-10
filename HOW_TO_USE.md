@@ -1,11 +1,25 @@
-# How to use GhostKeys Sender
+# How to use GhostKeys Sender on Linux
 
-1. Start a compatible Receiver in a supported focused text field. In Network mode its SSH host must be reachable and allow the loopback Receiver Port forward. Android Receiver supplies its own SSH account; iOS Receiver uses the Mac/Linux relay host account.
-2. Open Settings, enter the receiver address, SSH username/password or supported key, receiver token and the actual ports, then Save. Confirm the host fingerprint/key through a trusted channel. Mobile QR import fills username/IP/token only; inspect ports and enter the SSH password separately. Cancel leaves the active settings intact.
-3. Tap/click the **Network** oval to connect, then **Receiver** to arm. Green is shown only after success; grey unavailable disables arming. A connected SSH daemon alone does not prove Receiver availability.
-4. Paste the exact text. Use Cut, Copy, Paste, Select all, Undo, Redo or Clear; counts update while editing. Do not send sensitive text to an unverified destination.
-5. **Timing:** choose 1–800 WPM (standard five-character words) and a millisecond countdown. **Humanise:** configure fixed/random N-character intervals, millisecond pause bounds and corrected mistakes. **Batch:** choose Character or Batch and size 2–64. Batch retains saved Humanise values but editing them requires Character mode.
-6. Focus the intended receiver editor and Start/Resume. Live highlight follows acknowledged text. Pause/Resume retains position; Stop ends this send. Review the target after any uncertain acknowledgement; the app never automatically replays it.
-7. Check compact connection/acknowledged text statistics. Disarm/disconnect when finished. Desktop tray/menu-bar restoration uses the installed launcher or tray menu. iOS uses End session and the app switcher.
+[Complete instructions](INSTRUCTIONS.md) · [Install and grant permissions](HOW_TO_INSTALL.md) · [All ten builds](BUILD_GUIDE.md)
 
-Bluetooth sending is currently Android-only. Configure it in Settings, select/pair a compatible host, and use its Bluetooth status oval. HID depends on the phone/profile/host and keyboard layout; it does not need a network Receiver app. [Platform matrix](FEATURE_MATRIX.md) · [troubleshooting](KNOWN_ISSUES.md).
+## Send text step by step
+
+1. Complete the destination Receiver's own guide and keep both applications running. For iOS Receiver, start its trusted relay and selected keyboard first.
+2. Open Sender Settings, enter the real connection values, then **Save**. Cancel retains the active settings. Choose Network mode; its underlying transport is SSH.
+3. Connect with the Network oval/control. Verify the host fingerprint/key through the Receiver or trusted host terminal. Confirm Receiver availability, then use the Receiver oval to arm it.
+4. Paste a short disposable sample containing repeated spaces and a newline. Cut, Copy, Paste, Select all, Undo, Redo and Clear operate on the editor; controls may be text buttons on desktop or accessible icons on mobile.
+5. In **Timing**, set 1–800 WPM and the start countdown in milliseconds. In **Humanise**, set fixed/random character intervals, min/max pauses in milliseconds and corrected mistakes. Interval **0 disables pauses**. A zero countdown starts without a focus-switch delay.
+6. In **Batch**, select Character or Batch. Published 2.4.0 accepts **2–64 characters**, default **16**. Humanise timing is applied at the receiver during Network batching, avoiding a round trip for every character. Humanise values are retained while its controls are read-only in Batch mode; switch to Character to edit them. Candidate maximum 128 is not yet published.
+7. Focus the destination, then **Start/Resume**. Acknowledged highlighting follows completed input operations. **Pause** retains the current session position; **Start/Resume** continues it. **Stop** ends the send; compare the destination before starting again after an error.
+8. Compare the exact destination sample, including spaces, Return and Unicode. Review acknowledged transfer statistics separately from editor word/character/space/sentence counts. When finished, Stop, Disarm and Disconnect.
+
+Only confirmed operations should produce connected/armed status. Grey/unavailable cannot be armed from the Sender. Keep the receiver focused; editor changes are blocked while playback owns a snapshot. Do not continue sending into an unexpected target.
+
+## Limits and safe use
+
+- Network mode injects OS input operations or uses the selected mobile input method. It is not a physical USB keyboard and cannot operate firmware/UEFI or all secure login/UAC/password surfaces. Your normal keyboard remains usable.
+- Keep the intended field focused. Target autocorrection, smart punctuation, shortcuts or formatting can change received input. An acknowledgement confirms the input operation, not that the target app saved an identical document.
+- Start with a disposable multiline sample containing repeated spaces; compare it exactly before sending important text. Do not use Return-delimited content in a shell/command prompt unless you intend those commands to execute.
+- WPM uses five characters per word. Pauses, corrections, receiver work and network conditions add overhead. Displayed acknowledged-text rates are not SSH network-byte throughput or a guaranteed benchmark.
+- Stop/Disarm cooperate with in-flight work. After a disconnect or uncertain acknowledgement, inspect the destination rather than resending automatically. Keep applications open and mobile devices foreground/unlocked as their platform requires.
+- Optional candidate app metrics are off by default and are separate from website analytics. Metrics/Help/profile candidate controls may not exist in the published application. No GitHub installation token is required.
