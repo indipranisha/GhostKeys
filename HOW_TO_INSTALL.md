@@ -1,5 +1,7 @@
 # Install GhostKeys Receiver on iOS
 
+**Complete guide:** [installation, permissions, connection, usage and troubleshooting](INSTRUCTIONS.md) · [all ten builds](BUILD_GUIDE.md).
+
 Version **2.4.0** · branch `receiver-ios` · [release downloads](https://github.com/indipranisha/GhostKeys/releases/tag/v2.4.0)
 
 ## Installation choices
@@ -36,4 +38,4 @@ Follow [complete transport setup](TRANSPORT_SETUP.md) to provision HTTPS trust a
 
 ## Upgrade and recovery
 
-Back up settings and verify checksums before installing. In-place official updates preserve application identity and credentials. Do not uninstall to fix ordinary network errors. Public GitHub downloads require no token. Keep SSH/private signing keys outside the repository. If an old desktop updater refuses local edits, run the fresh role click installer once; it uses a new source cache and preserves your edited checkout. See [known issues](KNOWN_ISSUES.md).
+About checks/opens the GitHub release; iOS still requires a valid Apple-signed installation. Update the existing bundle in place through supported Xcode/device installation. Renew before the actual embedded profile expiry. Do not delete the app to renew signing; deleting it may reset preferences while some Keychain items survive. Use the app switcher to close the app; an iOS app cannot silently replace itself from GitHub or force-quit its process. Receiver users should switch keyboards/end remote input before removing it.
