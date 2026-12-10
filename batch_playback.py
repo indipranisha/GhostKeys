@@ -55,8 +55,8 @@ class BatchPlayer:
         # Caller holds gate.lock and has authenticated/touched the sender.
         options = validate_options(options)
         if (type(index) is not int or index < 0 or not isinstance(text, str)
-                or not 1 <= len(text) <= 64 or normalize(text) != text or type(final) is not bool):
-            raise ValueError('Expected 1–64 supported characters and a valid cursor')
+                or not 1 <= len(text) <= 128 or normalize(text) != text or type(final) is not bool):
+            raise ValueError('Expected 1–128 supported characters and a valid cursor')
         g = self.gate
         if not g.armed or not g.session or session != g.session or index != g.batch_cursor:
             raise ValueError('Invalid batch cursor or session; do not replay')

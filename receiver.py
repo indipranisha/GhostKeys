@@ -16,7 +16,9 @@ import ipaddress
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from tkinter import ttk
-from ui import theme, header, card, about, bind_clipboard, Button, StatusToggle, show_window
+from usage_metrics import UsageMetrics,privacy_dialog
+from app_support import help_dialog,bind_shortcuts,profile_dialog,diagnostic
+from ui import SelectableDetails, theme, header, card, about, bind_clipboard, Button, StatusToggle, show_window
 from button_icons import image as button_image
 from network import machine_info, details, transfer_details, pairing_ipv4
 from receiver_settings import Listener, load as load_preferences, validate as validate_preferences, config_path as preferences_path
@@ -201,12 +203,12 @@ def handler(gate,token):
                             elif self.path=='/disconnect': gate.disconnect()
                             else: raise ValueError('Unknown operation')
                         if self.path in ('/connect','/heartbeat'):
-                            reply={**self.server.info,'port':self.server.server_port,'bytes':gate.bytes,'armed':gate.armed,'online':gate.online,'state_revision':gate.state_revision,'version':APP_VERSION,'features':['persistent_arming_v2','corrected_key','remote_arm','transfer_stats_v1','paced_batch_v1',BATCH_FEATURE]}
+                            reply={**self.server.info,'port':self.server.server_port,'bytes':gate.bytes,'armed':gate.armed,'online':gate.online,'state_revision':gate.state_revision,'version':APP_VERSION,'features':['persistent_arming_v2','corrected_key','remote_arm','transfer_stats_v1','paced_batch_v1',BATCH_FEATURE,'batch_128_v1']}
                             reply['ip']=gate.peer.get('receiver_host') or self.server.info.get('ip','—')
                         reply['transfer']=gate.transfer.snapshot()
             except Exception as error:
                 self.close_connection=True
-                status,reply=400,{'error':str(error)}
+                status,reply=400,{'error':diagnostic(error),'code':diagnostic(error).split(' ·')[0]}
             body=json.dumps(reply).encode()
             self.send_response(status);self.send_header('Content-Type','application/json');self.send_header('Content-Length',str(len(body)))
             if self.close_connection:self.send_header('Connection','close')
@@ -309,9 +311,10 @@ def run_receiver(commands,instance):
         except (ValueError,ImportError) as error:messagebox.showerror('Pairing QR',str(error),parent=root)
     Button(token_row,text='',icon='qr',tooltip='Show pairing QR code',style='Icon.TButton',command=show_qr).pack(side='left',padx=(6,0))
     network=ttk.Frame(root,style='Card.TFrame',padding=(10,6));network.pack(fill='x',padx=16,pady=(0,8))
-    ttk.Label(network,textvariable=connection,style='Details.TLabel',wraplength=650,justify='left').pack(anchor='w')
+    Button(network,text='',icon='copy',tooltip='Copy complete connection details or status',command=lambda:(root.clipboard_clear(),root.clipboard_append(connection.get()))).pack(side='right',anchor='n')
+    SelectableDetails(network,connection).pack(fill='x',expand=True)
     sender_summary=tk.StringVar(value='Sender: none connected')
-    ttk.Label(network,textvariable=sender_summary,style='Details.TLabel',wraplength=650,justify='left').pack(anchor='w')
+    SelectableDetails(network,sender_summary,height=1).pack(fill='x')
 
     footer=ttk.Frame(root,padding=(16,0,16,12));footer.pack(side='bottom',fill='x')
     tray=Tray(commands,role='receiver')
@@ -344,9 +347,14 @@ def run_receiver(commands,instance):
         gate.shutdown();tray.close();listener.close();root.destroy()
     def settings_dialog():
         from tkinter import messagebox
-        dialog=tk.Toplevel(root);dialog.title('Receiver settings');dialog.transient(root);dialog.resizable(False,False)
+        existing=getattr(root,'_receiver_settings_dialog',None)
+        if existing is not None and existing.winfo_exists():show_window(existing);return existing
+        from ui import hide_native_dialog_controls
+        dialog=tk.Toplevel(root);dialog.withdraw();dialog.title('Receiver settings');dialog.transient(root);dialog.resizable(False,False)
+        root._receiver_settings_dialog=dialog
         panel=ttk.Frame(dialog,style='Card.TFrame',padding=16);panel.pack(fill='both',expand=True)
-        ttk.Label(panel,text='Receiver ports',style='Heading.TLabel').grid(row=0,columnspan=2,sticky='w',pady=(0,10))
+        ttk.Label(panel,text='Receiver settings',style='Heading.TLabel').grid(row=0,column=0,sticky='w',pady=(0,10))
+        Button(panel,text='',icon='cancel',icon_size=14,padding=(8,4),tooltip='Cancel settings',command=dialog.destroy).grid(row=0,column=1,sticky='e',pady=(0,10))
         fields={}
         for row,(key,label) in enumerate([('receiver_port','Receiver Port'),('ssh_port','SSH Port'),('auto_disarm_minutes','Auto-disarm idle (min; 0 = off)')],1):
             ttk.Label(panel,text=label).grid(row=row,column=0,sticky='w',padx=(0,14),pady=6)
@@ -368,24 +376,42 @@ def run_receiver(commands,instance):
                 messagebox.showinfo('Receiver settings','Disconnect and manually disarm before changing ports.',parent=dialog);return
             try:
                 values=validate_preferences({key:value.get() for key,value in fields.items()})
-                listener.apply(values)
+                new_token=fields['token'].get()
+                if not re.fullmatch(r'[A-Za-z0-9_-]{32,256}',new_token):raise ValueError('Invalid receiver token')
+                old_token=token_value.get()
+                if new_token!=old_token:save_token(new_token)
+                try:listener.apply(values)
+                except Exception:
+                    if new_token!=old_token:save_token(old_token)
+                    raise
+                if new_token!=old_token:
+                    with gate.lock:gate.token=new_token
+                    token_value.set(new_token)
                 preferences.update(values)
                 gate.auto_disarm_seconds=values['auto_disarm_minutes']*60
                 connection.set(details(None,listener.server.info.get('ip'),'—',listener.port,preferences['ssh_port'])+'\n'+transfer_details(gate.transfer.snapshot()))
                 dialog.destroy()
-            except (OSError,ValueError) as error:messagebox.showerror('Receiver settings',str(error),parent=dialog)
+            except (OSError,ValueError) as error:messagebox.showerror('Receiver settings',diagnostic(error),parent=dialog)
             finally:gate.maintenance=False
-        buttons=ttk.Frame(panel,style='Card.TFrame');buttons.grid(row=7,columnspan=2,sticky='e')
-        Button(buttons,text='Cancel',command=dialog.destroy).pack(side='left',padx=6)
+        Button(panel,text='Privacy and metrics',command=lambda:privacy_dialog(dialog,metrics)).grid(row=8,columnspan=2,sticky='w',pady=8)
+        fields['token']=tk.StringVar(value=token_value.get())
+        Button(panel,text='Profiles',command=lambda:profile_dialog(dialog,'receiver',fields,('token',))).grid(row=7,column=0,sticky='w')
+        buttons=ttk.Frame(panel,style='Card.TFrame');buttons.grid(row=7,column=1,sticky='e')
         Button(buttons,text='Save',style='Primary.TButton',command=apply).pack(side='left')
-        dialog.grab_set()
+        dialog.bind('<Escape>',lambda e:(dialog.destroy(),'break')[1])
+        hide_native_dialog_controls(dialog);show_window(dialog);dialog.grab_set()
+        return dialog
+    bind_shortcuts(root,{'Settings':settings_dialog,'About':lambda:about(root,update),
+        'Help':lambda:help_dialog(root),'Quit':close,'Disconnect':gate.disconnect,'Arm':gate.arm,'Disarm':gate.disarm})
+    metrics=UsageMetrics('receiver-macos');metrics.event('app_open')
     first=root.winfo_children()[0]
-    header(root,f'Receiver | v{version}',[('Settings',settings_dialog),('About',lambda:about(root,update)),('Quit',close)])
+    header(root,f'Receiver | v{version}',[('Help',lambda:help_dialog(root)),('Settings',settings_dialog),('About',lambda:about(root,update)),('Quit',close)],logo_size=65)
     root.winfo_children()[-1].pack_configure(before=first)
     root.update_idletasks()
     compact_height=max(350,root.winfo_reqheight())
     root.minsize(780,compact_height);root.geometry(f'800x{compact_height}')
     last_bytes=0;last_time=time.monotonic();sampler=TransferRates()
+    reported_state=[False,False]
     def poll():
         nonlocal last_bytes,last_time,updating,poll_after
         import queue
@@ -398,6 +424,7 @@ def run_receiver(commands,instance):
                     elif kind in ('update_done','update_error'):
                         from tkinter import messagebox
                         updating=False;gate.maintenance=False
+                        if kind=='update_error':value=diagnostic(value,'GK-UPDATE-1008')
                         (messagebox.showinfo if kind=='update_done' else messagebox.showerror)('Update',value)
                     continue
                 if command=='show': show_window(root)
@@ -411,6 +438,10 @@ def run_receiver(commands,instance):
         with gate.lock:
             gate.expire()
 
+            for index,current in enumerate((bool(gate.owner),gate.armed)):
+                if current!=reported_state[index]:
+                    metrics.event(('connected' if current else 'disconnected') if index==0 else ('armed' if current else 'disarmed'))
+                    reported_state[index]=current
             network_toggle.set(bool(gate.owner),enabled=bool(gate.owner) and not updating)
             receiver_toggle.set(gate.armed,enabled=not updating)
             refresh_button.state(['disabled'] if updating else ['!disabled'])

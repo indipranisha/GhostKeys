@@ -9,14 +9,14 @@ Shared behavior uses the same protocol where supported; operating-system restric
 | Receiver text input | Desktop session | Accessibility-approved desktop | X11 desktop | Selected GhostKeys input method | Selected GhostKeys custom keyboard + HTTPS relay |
 | SSH service for receiving | Windows OpenSSH | macOS Remote Login | OpenSSH server | Built in; no Termux | Runs on trusted Mac/Linux relay host |
 | Bluetooth HID sender | — | — | — | Device/profile dependent | — |
-| Character / Batch, 2–64 characters | Yes | Yes | Yes | Yes in Network mode | Yes in Network mode |
+| Character / Batch, 2–128 characters (default 16; legacy receivers negotiate 64) | Yes | Yes | Yes | Yes in Network mode | Yes in Network mode |
 | 1–800 WPM, ms countdown/pauses, mistakes/correction | Yes | Yes | Yes | Yes | Yes |
 | Start/Resume, Pause, Stop | Yes | Yes | Yes | Yes | Yes |
 | Cut, Copy, Paste, Select all, Undo, Redo, Clear | Yes | Yes | Yes | Yes | Yes |
 | Words / code points / literal spaces / sentence endings | Yes | Yes | Yes | Yes | Yes |
 | Receiver token view/copy/rotation/QR | Yes | Yes | Yes | Yes | Relay-managed tokens; separate keyboard import |
 | Sender QR camera import | Manual settings | Manual settings | Manual settings | Native Google scanner | Native iOS scanner when supported |
-| Secret storage | Windows Credential Manager | Keychain | Secret Service | Android Keystore | Keychain; Receiver relay token is memory-only |
+| Secret storage | Windows Credential Manager | Keychain | Secret Service | Android Keystore | Keychain; Receiver active relay token is memory-only; explicitly saved named profiles use device-only Keychain |
 | Tray restore / Quit | Tray + Quit | Menu bar + Quit | Tray when supported + Quit | System lifecycle / app controls | App switcher / End session; no forced process exit |
 | Public update check / About dot | Yes | Yes | Yes | Yes | Yes; signed installation remains required |
 | Distribution | Online/source installer | Online PKG/source installer | Online/source installer | Signed APK | Registered-device development IPA + simulator/source |

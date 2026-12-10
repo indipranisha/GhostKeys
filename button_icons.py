@@ -5,7 +5,22 @@ ICONS = {'start': 'iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAABM0lEQVR4nNWVM
 
 ICONS['redo']='iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAABfklEQVR4nN2UO1ICQRCG/15cSFzLVEjWEwihZQl4AuEGXoHQUp6WZWh5AvUE4AlELMtQOIEEgim6JiyPtsaFslh39iGb6B/sY3q6v+6ZngH+ukhmeDzT9dHILAPIAbw+m95ghRqZ4961fX6rFq8zQc8U+ylPwP1JvMzMFZfEmpoWy6cK3cE3YIPFO116XYip2D3vqvHKPDgzVVU1timcIhFFZFZg0BuA7PuHeft0rs8qk4t+Lsvw2bJQPl3sN+wOIqhhmE2At5iovbYa3ROV+KpgNDa/MidSLpyCC4lgmhbNAtQh5qRXJYtLxNi3PsgxuBsEEtn2wOqW3eJLU+Ygg0CiFafBh9NEcueo17aPi1YEODf/N4whvGSrgG7EczKZZoOeG0vUgZtDq5Y4AKaXAA1UNZraPux2saQWKkiXelfiKIi9MMdm3U+fBwIIaVos57cFfwUI2ueBAWFDFJkhLIjiZgwD4goIA+IJWBbiC+AEMYxhHWECYIN4Xxv/RZ8tJOLBkdMKDQAAAABJRU5ErkJggg=='
 
-def image(master,name):
+def connected_socket_png():
+    """Closed circuit: two terminals joined, distinct from the open-circuit icon."""
+    import base64
+    from io import BytesIO
+    from PIL import Image,ImageDraw
+    size=4;im=Image.new('RGBA',(24*size,24*size));draw=ImageDraw.Draw(im);color='#16724e'
+    def line(points):draw.line([(x*size,y*size) for x,y in points],fill=color,width=2*size)
+    line([(2,12),(7,12)]);line([(17,12),(22,12)]);line([(8,12),(16,12)])
+    for x in (8,16):draw.ellipse(((x-2)*size,10*size,(x+2)*size,14*size),fill=color)
+    line([(5,7),(5,5),(19,5),(19,7)]);line([(5,17),(5,19),(19,19),(19,17)])
+    data=BytesIO();im.resize((24,24),Image.Resampling.LANCZOS).save(data,format='PNG')
+    return base64.b64encode(data.getvalue())
+
+ICONS['network_connected']=connected_socket_png()
+
+def image(master,name,size=None):
     root=master.winfo_toplevel()
     cache=getattr(root,"_button_images",None)
     if cache is None:
@@ -19,6 +34,15 @@ def image(master,name):
                     photo.name=None
             cache.clear()
         root.bind('<Destroy>',dispose,add='+')
-    if name not in cache:
-        cache[name]=tk.PhotoImage(master=root,data=LUCIDE_ICONS.get(name) or ICONS[name])
-    return cache[name]
+    key=name if size is None else (name,size)
+    if key not in cache:
+        data=LUCIDE_ICONS.get(name) or ICONS[name]
+        if size is not None:
+            import base64
+            from io import BytesIO
+            from PIL import Image
+            source=Image.open(BytesIO(base64.b64decode(data))).convert('RGBA')
+            source.thumbnail((size,size),Image.Resampling.LANCZOS)
+            output=BytesIO();source.save(output,format='PNG');data=base64.b64encode(output.getvalue())
+        cache[key]=tk.PhotoImage(master=root,data=data)
+    return cache[key]

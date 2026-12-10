@@ -57,9 +57,9 @@ class ReceiverControlTests(unittest.TestCase):
     request('corrected_key',token,{'session':session,'char':'a','wrong':'x'})
     for char in '  b\n':request('key',token,{'session':session,'char':char})
     labels=[w for w in widgets if isinstance(w,ttk.Label)]
-    detail=next(w for w in labels if w.cget('textvariable') and 'Sender IP:' in str(root.getvar(w.cget('textvariable'))))
-    pump(lambda:'5 characters' in root.getvar(detail.cget('textvariable')))
-    text=root.getvar(detail.cget('textvariable'));self.assertIn('2 words',text);self.assertNotIn('Connected',text);self.assertNotIn('Disconnected',text)
+    detail=next(w for w in widgets if isinstance(w,tk.Text) and 'Sender IP:' in w.get('1.0','end-1c'))
+    pump(lambda:'5 characters' in detail.variable.get())
+    text=detail.variable.get();self.assertIn('2 words',text);self.assertNotIn('Connected',text);self.assertNotIn('Disconnected',text)
     self.assertLessEqual(detail.master.winfo_height(),110)
     self.assertGreater(buttons['Minimize to tray'].winfo_rootx(),root.winfo_rootx()+root.winfo_width()/2)
     for button in buttons.values():

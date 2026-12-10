@@ -98,4 +98,34 @@ class UpdaterTests(unittest.TestCase):
     def test_missing_metadata(self):
         (self.app/'update-source.json').unlink()
         with self.assertRaisesRegex(updater.UpdateError,'source is missing'):self.run_update()
+
+    def add_guides(self):
+        guide=self.source/'docs/knowledgebase/start.md';guide.parent.mkdir(parents=True);guide.write_text('Candidate help')
+        (self.source/'analytics-stream.json').write_text('{"branch":"fixture"}')
+        (self.source/'docs/private.txt').write_text('Do not copy')
+        self.git('add','.');self.git('commit','-m','guides');self.git('push','origin',updater.BRANCH)
+    def test_update_installs_nested_guides_and_metadata_only(self):
+        self.add_guides();self.run_update()
+        self.assertEqual((self.app/'docs/knowledgebase/start.md').read_text(),'Candidate help')
+        self.assertTrue((self.app/'analytics-stream.json').exists())
+        self.assertFalse((self.app/'docs/private.txt').exists())
+    def test_nested_guides_are_restored_after_failed_launcher(self):
+        self.add_guides();target=self.app/'docs/knowledgebase/start.md';target.parent.mkdir(parents=True);target.write_text('Old help')
+        with self.assertRaises(updater.UpdateError):self.run_update(desktop_result=1)
+        self.assertEqual(target.read_text(),'Old help')
+        self.assertFalse((self.app/'analytics-stream.json').exists())
+    def test_installed_help_symlink_is_rejected_without_writing_outside_app(self):
+        self.add_guides();outside=Path(self.temp.name)/'outside';outside.mkdir()
+        (self.app/'docs').symlink_to(outside,target_is_directory=True)
+        with self.assertRaisesRegex(updater.UpdateError,'Unsupported installed'):self.run_update()
+        self.assertEqual(list(outside.iterdir()),[])
+        self.assertEqual((self.app/'VERSION').read_text(),'0.0.0\n')
+
+    def test_new_entry_cannot_install_without_its_support_modules(self):
+        entry=('mac_sender.py' if updater.BRANCH=='sender-macos' else 'linux_sender.py') if updater.BRANCH.startswith('sender') else 'receiver.py'
+        (self.source/entry).write_text('from app_support import diagnostic\n')
+        self.git('add','.');self.git('commit','-m','missing support');self.git('push','origin',updater.BRANCH)
+        with self.assertRaisesRegex(updater.UpdateError,'missing required'):self.run_update()
+        self.assertEqual((self.app/'VERSION').read_text(),'0.0.0\n')
+
 if __name__=='__main__':unittest.main()
