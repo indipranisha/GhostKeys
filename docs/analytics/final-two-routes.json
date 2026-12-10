@@ -1,0 +1,14 @@
+[
+  {
+    "branch": "receiver-windows",
+    "status": 204,
+    "seconds": 0.506,
+    "independent_fixture": true
+  },
+  {
+    "branch": "sender-macos",
+    "status": 204,
+    "seconds": 0.512,
+    "independent_fixture": true
+  }
+]

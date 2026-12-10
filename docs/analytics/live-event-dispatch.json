@@ -1,0 +1,72 @@
+[
+  {
+    "branch": "receiver-android",
+    "event": "app_open",
+    "status": 204,
+    "empty_response": true,
+    "seconds": 0.744
+  },
+  {
+    "branch": "receiver-ios",
+    "event": "app_open",
+    "status": 204,
+    "empty_response": true,
+    "seconds": 0.65
+  },
+  {
+    "branch": "receiver-linux",
+    "event": "app_open",
+    "status": 204,
+    "empty_response": true,
+    "seconds": 0.606
+  },
+  {
+    "branch": "receiver-macos",
+    "event": "app_open",
+    "status": 204,
+    "empty_response": true,
+    "seconds": 0.778
+  },
+  {
+    "branch": "receiver-windows",
+    "event": "app_open",
+    "status": 204,
+    "empty_response": true,
+    "seconds": 1.139
+  },
+  {
+    "branch": "sender-android",
+    "event": "app_open",
+    "status": 204,
+    "empty_response": true,
+    "seconds": 0.835
+  },
+  {
+    "branch": "sender-ios",
+    "event": "app_open",
+    "status": 204,
+    "empty_response": true,
+    "seconds": 0.542
+  },
+  {
+    "branch": "sender-linux",
+    "event": "app_open",
+    "status": 204,
+    "empty_response": true,
+    "seconds": 0.83
+  },
+  {
+    "branch": "sender-macos",
+    "event": "app_open",
+    "status": 204,
+    "empty_response": true,
+    "seconds": 0.501
+  },
+  {
+    "branch": "sender-windows",
+    "event": "app_open",
+    "status": 204,
+    "empty_response": true,
+    "seconds": 0.708
+  }
+]

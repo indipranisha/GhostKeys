@@ -1,0 +1,47 @@
+[
+  {
+    "page": "/",
+    "status": 200,
+    "source_matches": true,
+    "google_tag_scripts": 1
+  },
+  {
+    "page": "/privacy-apps.html",
+    "status": 200,
+    "source_matches": true,
+    "google_tag_scripts": 1
+  },
+  {
+    "page": "/knowledgebase/",
+    "status": 200,
+    "source_matches": true,
+    "google_tag_scripts": 1
+  },
+  {
+    "removed_or_private_path": "/ghostkeys-analytics-public-notice-final.zip",
+    "status": 403,
+    "pass": true,
+    "removed_from_website_confirmed_in_file_manager": true
+  },
+  {
+    "removed_or_private_path": "/ghostkeys-analytics-delivery-bound.zip",
+    "status": 403,
+    "pass": true,
+    "removed_from_website_confirmed_in_file_manager": true
+  },
+  {
+    "removed_or_private_path": "/telemetry/verify-015781eb0b40f575.php",
+    "status": 404,
+    "pass": true
+  },
+  {
+    "removed_or_private_path": "/telemetry/verify-accb2485bcfee020.php",
+    "status": 404,
+    "pass": true
+  },
+  {
+    "removed_or_private_path": "/ghostkeys-metrics-private/streams.json",
+    "status": 404,
+    "pass": true
+  }
+]

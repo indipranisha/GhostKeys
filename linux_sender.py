@@ -10,10 +10,12 @@ import time
 import tkinter as tk
 from pathlib import Path
 from tkinter import ttk, messagebox
-from ui import theme, header, card, about, clipboard, bind_clipboard, StatusToggle, Button, show_window, RoundedNotebook
+from ui import ToggleSwitch, RoundedChoice, SelectableDetails, StatusMessage, theme, header, card, about, clipboard, bind_clipboard, StatusToggle, Button, show_window, RoundedNotebook
 from common import text_counts, TransferRates
 from network import resolve_address, details, local_address, transfer_details
 from common import settings, normalize, PeerHealth, HEARTBEAT_SECONDS, STATUS_TIMEOUT_SECONDS, TransferStats, valid_transfer
+from usage_metrics import UsageMetrics,privacy_dialog
+from app_support import help_dialog,bind_shortcuts,profile_dialog,diagnostic
 from batch_sender import batch_settings, transmit_batches
 from connection import (Tunnel, ReceiverClient, load_config, save_config, save_preferences, secrets_for, machine_info, CONFIG_DIR)
 
@@ -77,6 +79,8 @@ def transmit(client, text, config, playback, report, on_key=None, *, pause_rng=N
 
 class Sender:
     def __init__(self, root, *, events=None, instance=None, tray_enabled=False):
+        self.metrics=UsageMetrics('sender-linux')
+        self.metrics.event('app_open')
         self.root, self.events = root, events if events is not None else queue.Queue()
         self.instance=instance;self.tray=None
         if tray_enabled:
@@ -87,7 +91,7 @@ class Sender:
         self.password = self.token = ''
         self.credential_error = ''
         try: self.password, self.token = secrets_for(self.config)
-        except Exception as error: self.credential_error = str(error)
+        except Exception as error: self.credential_error = diagnostic(error)
         self.tunnel = self.client = None
         self.health=PeerHealth();self.last_tray_check=0
         self.transferred=TransferStats().snapshot();self.transfer_speed=0;self.transfer_rates=None;self.receiver_version=None
@@ -104,7 +108,7 @@ class Sender:
         version = Path(__file__).with_name('VERSION').read_text().strip()
         root.title(f'GhostKeys {version} — Sender')
         theme(root);root.minsize(900,640);root.geometry('940x680')
-        header(root,f'Sender | v{version}', [('Settings',self.settings_dialog),('About',lambda:about(root,self.update)),('Quit',self.close)])
+        header(root,f'Sender | v{version}', [('Help',lambda:help_dialog(root)),('Settings',self.settings_dialog),('About',lambda:about(root,self.update)),('Quit',self.close)],logo_size=65)
         network=card(root,'Connection');network.pack(fill='x',padx=16,pady=(0,8))
         indicators=ttk.Frame(network,style='Card.TFrame');indicators.pack(fill='x')
         self.network_toggle=StatusToggle(indicators,'Network',lambda:self.disconnect() if self.client else self.connect())
@@ -118,7 +122,7 @@ class Sender:
         tools=ttk.Frame(editor,style='Card.TFrame');tools.pack(fill='x',pady=(0,10))
         self.edit_buttons={}
         for label,action in [('Cut','cut'),('Copy','copy'),('Paste','paste'),('Select all','select_all'),('Undo','undo'),('Redo','redo'),('Clear','clear')]:
-            button=Button(tools,text='',icon=action,tooltip=label,command=lambda action=action:clipboard(self.text,action));button.pack(side='left',padx=(0,4));self.edit_buttons[action]=button
+            button=Button(tools,text=label,icon=action,tooltip=label,style='Compact.TButton',padding=(5,3),command=lambda action=action:clipboard(self.text,action));button.pack(side='left',padx=(0,4));self.edit_buttons[action]=button
         text_area=ttk.Frame(editor,style='Card.TFrame');text_area.pack(fill='both',expand=True)
         self.text=tk.Text(text_area,width=50,height=9,wrap='word',undo=True,relief='flat',borderwidth=0,background='#f7f9fc',foreground='#18283f',insertbackground='#12a79b',selectbackground='#cdebe7',padx=10,pady=8,highlightthickness=1,highlightbackground='#dce3ee',highlightcolor='#12a79b')
         scroll=ttk.Scrollbar(text_area,command=self.text.yview);self.text.configure(yscrollcommand=scroll.set)
@@ -131,7 +135,7 @@ class Sender:
         self.text.tag_configure('sent',background='#dff4ec',foreground='#1c3260')
         self.text.tag_configure('current',background='#ffe4a3',foreground='#1c3260')
         self.text.tag_raise('current')
-        ttk.Label(editor,text='Highlight follows live typing; green text is acknowledged. Editing locks during playback.',style='Muted.TLabel',wraplength=500).pack(anchor='w',pady=(6,0))
+        ttk.Label(editor,text='Highlight follows live typing. Green text is acknowledged. Editing blocked during playback.',style='Muted.TLabel',font=('TkDefaultFont',9)).pack(anchor='w',pady=(6,0))
         timing=card(body,'Typing preferences');timing.grid(row=0,column=1,sticky='ns')
         tabs=RoundedNotebook(timing);tabs.pack(fill='both',expand=True)
         timing_page=ttk.Frame(tabs,style='Card.TFrame',padding=8)
@@ -150,16 +154,16 @@ class Sender:
                 field=ttk.Frame(row,style='Card.TFrame');field.pack(side='left',fill='x',expand=True,padx=(0,5))
                 ttk.Label(field,text=labels[key],style='Muted.TLabel').pack(anchor='w',pady=(0,3))
                 self.values[key]=tk.StringVar(value=str(int(float(self.config[key]))) if key in ('pause_min','pause_max','countdown') else str(self.config[key]))
-                entry=ttk.Entry(field,textvariable=self.values[key],width=12);entry.pack(fill='x');bind_clipboard(entry)
+                entry=ttk.Spinbox(field,textvariable=self.values[key],width=12,from_=1 if key=='wpm' else 0,to=800 if key=='wpm' else 100000 if key=='frequency' else 60000 if key=='countdown' else 30000,increment=1);entry.pack(fill='x');bind_clipboard(entry)
         self.random_pauses=tk.BooleanVar(value=self.config['random_pauses'])
-        ttk.Checkbutton(mistake_page,text='Random pause interval (1–N chars)',variable=self.random_pauses).pack(anchor='w',pady=(6,0))
+        ToggleSwitch(mistake_page,text='Random pause interval (1–N chars)',variable=self.random_pauses).pack(anchor='w',pady=(6,0))
         self.pause_summary=tk.StringVar()
-        ttk.Label(mistake_page,textvariable=self.pause_summary,style='Muted.TLabel',wraplength=220).pack(anchor='w',pady=(4,0))
+        ttk.Label(mistake_page,textvariable=self.pause_summary,style='Muted.TLabel',font=('TkDefaultFont',9)).pack(anchor='w',pady=(4,0))
         for variable in [self.random_pauses,self.values['frequency'],self.values['pause_min'],self.values['pause_max']]:
             variable.trace_add('write',self.update_pause_summary)
         self.update_pause_summary()
         self.mistakes=tk.BooleanVar(value=self.config.get('mistakes',False))
-        ttk.Checkbutton(mistake_page,text='Introduce typing mistakes',variable=self.mistakes).pack(anchor='w',pady=(6,0))
+        ToggleSwitch(mistake_page,text='Introduce typing mistakes',variable=self.mistakes).pack(anchor='w',pady=(6,0))
         mistake_row=ttk.Frame(mistake_page,style='Card.TFrame');mistake_row.pack(fill='x')
         ttk.Label(mistake_row,text='Rate · % of letters',style='Muted.TLabel').pack(side='left')
         self.mistake_rate=tk.StringVar(value=str(self.config.get('mistake_rate',2)))
@@ -171,9 +175,9 @@ class Sender:
         style.configure('BatchMode.Toolbutton',padding=(8,6),foreground='#1c3260',background='#e8f1f1')
         style.map('BatchMode.Toolbutton',foreground=[('selected','white')],background=[('selected','#087e74')])
         for label,value in (('Character','char'),('Batch','batch')):
-            ttk.Radiobutton(mode_row,text=label,value=value,variable=self.typing_mode,style='BatchMode.Toolbutton').pack(side='left',fill='x',expand=True)
-        ttk.Label(batch_page,text='Characters per batch · 2–64',style='Muted.TLabel').pack(anchor='w',pady=(0,3))
-        self.batch_size_entry=ttk.Spinbox(batch_page,from_=2,to=64,textvariable=self.batch_size,width=8)
+            RoundedChoice(mode_row,text=label,value=value,variable=self.typing_mode).pack(side='left',fill='x',expand=True)
+        ttk.Label(batch_page,text='Characters per batch · 2–128',style='Muted.TLabel').pack(anchor='w',pady=(0,3))
+        self.batch_size_entry=ttk.Spinbox(batch_page,from_=2,to=128,textvariable=self.batch_size,width=8)
         self.batch_size_entry.pack(fill='x');bind_clipboard(self.batch_size_entry)
         ttk.Label(batch_page,text='The receiver applies speed, pauses and corrected mistakes. Saved Humanise values remain active; switch to Character to edit them.',style='Muted.TLabel',wraplength=230).pack(anchor='w',pady=(10,0))
         self.typing_mode.trace_add('write',self.update_batch_mode)
@@ -183,12 +187,19 @@ class Sender:
         self.pause_button=Button(playback,text='Pause',command=self.pause);self.pause_button.pack(side='left',padx=(0,8))
         self.stop_button=Button(playback,text='Stop',style='Danger.TButton',command=self.stop);self.stop_button.pack(side='left')
         self.status=tk.StringVar(value='Ready. Connect to a receiver to begin.')
-        ttk.Label(playback,textvariable=self.status,style='Subtitle.TLabel',wraplength=500).pack(side='left',padx=12)
+        StatusMessage(playback,self.status).pack(side='left',fill='x',expand=True,padx=12)
         footer=ttk.Frame(root,style='Card.TFrame',padding=(10,8));footer.pack(side='bottom',fill='x',padx=16,pady=(0,12),before=playback)
         self.connection=tk.StringVar();self.render_connection()
         Button(footer,text='Minimize to tray',command=self.hide).pack(side='right',padx=(10,0))
-        ttk.Label(footer,textvariable=self.connection,style='Details.TLabel',wraplength=680).pack(side='left',fill='x',expand=True)
+        SelectableDetails(footer,self.connection).pack(side='left',fill='x',expand=True)
         root.bind('<Escape>',lambda e:self.stop())
+        bind_shortcuts(root,{'Settings':self.settings_dialog,'About':lambda:about(root,self.update),
+            'Help':lambda:help_dialog(root),'Quit':self.close,'Connect':self.connect,'Disconnect':self.disconnect,
+            'Arm':lambda:self.remote_control('arm'),'Disarm':lambda:self.remote_control('disarm'),
+            **{label:(lambda action=action:clipboard(self.text,action)) for label,action in
+                [('Cut','cut'),('Copy','copy'),('Paste','paste'),('Select all','select_all'),('Undo','undo'),('Redo','redo'),('Clear','clear')]},
+            'Timing':lambda:self.preference_tabs.select(0),'Humanise':lambda:self.preference_tabs.select(1),
+            'Batch':lambda:self.preference_tabs.select(2),'Start / Resume':self.start,'Pause':self.pause,'Stop':self.stop})
         root.protocol('WM_DELETE_WINDOW',self.close)
         self.poll_after=root.after(50,self.poll)
         self.monitor_thread=threading.Thread(target=self.monitor,daemon=True)
@@ -226,7 +237,7 @@ class Sender:
             elif not 0<=low<=high<=30000:self.pause_summary.set('Set valid whole-millisecond pause bounds.')
             else:
                 interval=f'1–{frequency}' if self.random_pauses.get() else str(frequency)
-                self.pause_summary.set(f'Pause every {interval} characters\nDuration: {low}–{high} ms')
+                self.pause_summary.set(f'Every {interval} chars · {low}–{high} ms')
         except ValueError:self.pause_summary.set('Enter whole numbers for pause settings.')
 
     def prepare_progress(self,text):
@@ -282,32 +293,44 @@ class Sender:
         self._settings_dialog=dialog
         dialog.configure(background='#f0f5f5');dialog.resizable(False,False)
         outer=ttk.Frame(dialog,padding=16);outer.pack(fill='both',expand=True)
-        ttk.Label(outer,text='Connection settings',style='Title.TLabel').pack(anchor='w',pady=(0,10))
-        box=ttk.Frame(outer,style='Card.TFrame',padding=14);box.pack(fill='both',expand=True)
-        box.columnconfigure(1,weight=1);box.columnconfigure(3,weight=1)
+        heading=ttk.Frame(outer);heading.pack(fill='x',pady=(0,8))
+        ttk.Label(heading,text='Settings',style='Title.TLabel').pack(side='left')
+        Button(heading,text='',icon='cancel',icon_size=14,padding=(8,4),tooltip='Cancel settings',style='Danger.TButton',command=dialog.destroy).pack(side='right')
+        box=ttk.Frame(outer,style='Card.TFrame',padding=12);box.pack(fill='both',expand=True)
+        for column in range(4):box.columnconfigure(column,weight=1)
         fields={};widgets={}
-        def field(key,label,value,row,column=0,span=1,secret=False,width=25):
-            ttk.Label(box,text=label,style='Muted.TLabel').grid(row=row,column=column,sticky='w',padx=(0,8),pady=7)
+        def field(key,label,value,row,column=0,span=1,secret=False,width=12):
+            cell=ttk.Frame(box,style='Card.TFrame');cell.grid(row=row,column=column,columnspan=span,sticky='ew',padx=(0,8 if column+span<4 else 0),pady=(0,8))
+            ttk.Label(cell,text=label,style='Muted.TLabel').pack(anchor='w',pady=(0,3))
             fields[key]=tk.StringVar(value=str(value))
-            entry=ttk.Entry(box,textvariable=fields[key],width=width,show='*' if secret else '')
-            entry.grid(row=row,column=column+1,columnspan=span,sticky='ew',padx=(0,12 if column==0 and span==1 else 0),pady=7)
+            line=ttk.Frame(cell,style='Card.TFrame');line.pack(fill='x')
+            entry=ttk.Entry(line,textvariable=fields[key],width=width,show='*' if secret else '')
+            entry.pack(side='left',fill='x',expand=True)
             bind_clipboard(entry);widgets[key]=entry
-        field('host','Receiver IP',self.config['host'],0)
-        field('ssh_port','SSH Port',self.config['ssh_port'],0,2,width=7)
-        field('username','SSH username',self.config['username'],1,span=3)
-        field('password','Password / passphrase',self.password,2,span=3,secret=True)
-        field('key_file','Private key (optional)',self.config['key_file'],3,span=3)
-        field('token','Receiver token',self.token,4,span=3,secret=True)
-        field('local_port','Local Port',self.config['local_port'],5,width=7)
-        field('receiver_port','Receiver Port',self.config['receiver_port'],5,2,width=7)
+            if key=='token':
+                def paste_token():
+                    try:fields['token'].set(dialog.clipboard_get().strip())
+                    except tk.TclError:dialog.bell()
+                Button(line,text='',icon='paste',icon_size=17,padding=(8,4),tooltip='Paste receiver token',command=paste_token).pack(side='left',padx=(5,0))
+                Button(line,text='',icon='clear',icon_size=17,padding=(8,4),tooltip='Clear receiver token',command=lambda:fields['token'].set('')).pack(side='left',padx=(5,0))
+        field('host','Receiver IP',self.config['host'],0,width=18)
+        field('ssh_port','SSH Port',self.config['ssh_port'],0,1,width=7)
+        field('local_port','Local Port',self.config['local_port'],0,2,width=7)
+        field('receiver_port','Receiver Port',self.config['receiver_port'],0,3,width=7)
+        field('username','SSH Username',self.config['username'],1,span=2,width=22)
+        field('password','SSH Password / passphrase',self.password,1,2,span=2,secret=True,width=22)
+        field('token','Receiver Token',self.token,2,span=4,secret=True)
+        field('key_file','Private key (optional)',self.config['key_file'],3,span=4)
         def dispose(event):
             if event.widget is dialog and self._settings_dialog is dialog:self._settings_dialog=None
         dialog.bind('<Destroy>',dispose,add='+')
         remember=tk.BooleanVar(value=True)
-        ttk.Checkbutton(box,text='Remember password and token in OS credential store',variable=remember).grid(row=6,columnspan=4,sticky='w',pady=(10,0))
+        ToggleSwitch(box,text='Remember password and token in OS credential store',variable=remember).grid(row=4,columnspan=3,sticky='w',padx=(0,8))
         ttk.Label(outer,text=f'Config: {CONFIG_DIR / "sender.json"}',style='Subtitle.TLabel',wraplength=620).pack(anchor='w',pady=(10,0))
-        actions=ttk.Frame(outer);actions.pack(fill='x',pady=(12,0))
+        actions=ttk.Frame(box,style='Card.TFrame');actions.grid(row=4,column=3,sticky='e')
+        Button(outer,text='Privacy and metrics',command=lambda:privacy_dialog(dialog,self.metrics)).pack(anchor='w',pady=(8,0))
         dialog.fields=fields;dialog.field_widgets=widgets
+        Button(outer,text='Profiles',command=lambda:profile_dialog(dialog,'sender',fields)).pack(anchor='w',pady=(8,0))
         def save():
             try:
                 config=self.timing()
@@ -322,9 +345,8 @@ class Sender:
                 save_config(config,fields['password'].get(),fields['token'].get(),remember.get())
                 self.config=config;self.password=fields['password'].get();self.token=fields['token'].get();self.render_connection()
                 dialog.destroy()
-            except Exception as error: messagebox.showerror('Settings',str(error),parent=dialog)
+            except Exception as error: messagebox.showerror('Settings',diagnostic(error),parent=dialog)
         Button(actions,text='Save',style='Primary.TButton',command=save).pack(side='right')
-        Button(actions,text='Cancel',command=dialog.destroy).pack(side='right',padx=(0,8))
         dialog.bind('<Escape>',lambda event:dialog.destroy())
         dialog.grab_set()
         widgets['host'].focus_set()
@@ -373,7 +395,7 @@ class Sender:
                     try: client.request('disconnect')
                     except Exception: pass
                 if client and hasattr(client,'close'):client.close()
-                tunnel.close();self.events.put(('connect_error',str(error)))
+                tunnel.close();self.events.put(('connect_error',diagnostic(error)))
         threading.Thread(target=worker,daemon=True).start()
 
     def remote_control(self,action):
@@ -384,7 +406,7 @@ class Sender:
             try:
                 info=client.request(action)
                 self.events.put(('control_done',(client,info['armed'],None,info.get('state_revision',0))))
-            except Exception as error:self.events.put(('control_done',(client,None,str(error),-1)))
+            except Exception as error:self.events.put(('control_done',(client,None,diagnostic(error),-1)))
         threading.Thread(target=worker,daemon=True).start()
 
     def disconnect(self):
@@ -414,11 +436,11 @@ class Sender:
         try:
             config=self.timing();text=normalize(self.text.get('1.0','end-1c'))
             if not 1 <= len(text) <= 100000: raise ValueError('Enter 1–100000 characters')
-        except ValueError as error: messagebox.showerror('Input',str(error));return
+        except ValueError as error: messagebox.showerror('Input',diagnostic(error));return
         if text!=self.text.get('1.0','end-1c'):
             self.text.delete('1.0','end');self.text.insert('1.0',text)
         try:save_preferences(config)
-        except OSError as error:messagebox.showerror('Preferences',str(error));return
+        except OSError as error:messagebox.showerror('Preferences',diagnostic(error));return
         self.config=config
         self.prepare_progress(text)
         self.playback=Playback();self.running=True;self.text.configure(state='disabled')
@@ -428,7 +450,7 @@ class Sender:
             try:
                 transmit(client,text,config,playback,lambda text:self.events.put(('status',text)),lambda kind,start,end:self.events.put(('progress',(kind,start,end))),on_transfer=lambda stats:self.events.put(('transfer',(client,stats))))
                 result='Stopped' if playback.stopped.is_set() else 'Completed'
-            except Exception as error: result=f'Stopped: {error}. Inspect destination before restarting; no automatic retry.'
+            except Exception as error: result=diagnostic(error)
             self.events.put(('done',result))
         threading.Thread(target=worker,daemon=True).start()
 
@@ -462,9 +484,10 @@ class Sender:
                 config=self.active_config
                 if config:
                     self.events.put(('heartbeat',(client,now,{**info,'rate':speed,'rates':sampler.sample(info.get('transfer',{}),now)})))
-            except Exception as error: self.events.put(('lost',(client,str(error))))
+            except Exception as error: self.events.put(('lost',(client,diagnostic(error))))
 
     def poll(self):
+        previous_arm=self.receiver_armed
         if self.closing:return
         for action,button in self.edit_buttons.items():button.state(['disabled'] if self.running and action not in ('copy','select_all') else ['!disabled'])
         if self.poll_after:self.root.after_cancel(self.poll_after);self.poll_after=None
@@ -481,7 +504,7 @@ class Sender:
                 elif kind=='progress':self.highlight(*value)
                 elif kind=='update_progress': self.status.set(value)
                 elif kind in ('update_done','update_error'):
-                    self.updating=False;self.status.set(value)
+                    self.updating=False;value=diagnostic(value,'GK-UPDATE-1008') if kind=='update_error' else value;self.status.set(value)
                     (messagebox.showinfo if kind=='update_done' else messagebox.showerror)('Update',value)
                 elif kind=='confirm':
                     host,fingerprint,done,answer=value
@@ -492,13 +515,13 @@ class Sender:
                     if self.connect_cancel.is_set(): self.disconnect();continue
                     self.health.seen(time.monotonic())
                     self.transferred=TransferStats().snapshot();self.transfer_speed=0;self.transfer_rates=None;self.receiver_version=None;self.render_connection()
-                    self.status.set('Connected. Arm receiver, focus destination, then Start.')
-                elif kind=='connect_error': self.connecting=False;self.status.set(value)
+                    self.status.set('Connected. Arm receiver, focus destination, then Start.');self.metrics.event('connected')
+                elif kind=='connect_error': self.connecting=False;self.status.set(diagnostic(value))
                 elif kind=='disconnected':self.disconnecting=False
                 elif kind=='control_done':
                     if value[0] is self.client:
                         self.control_busy=False
-                        if value[2]:self.status.set('Receiver control failed: '+value[2])
+                        if value[2]:self.status.set(diagnostic(value[2]))
                         elif value[3]>=self.state_revision:self.state_revision=value[3];self.receiver_armed=value[1];self.status.set('Receiver armed' if value[1] else 'Receiver manually disarmed')
                 elif kind=='receiver_state':
                     if value[0] is self.client and value[2]>=self.state_revision:
@@ -512,7 +535,7 @@ class Sender:
                     client,received,info=value
                     if client is not None and client is self.client:
                         if time.monotonic()-received>=STATUS_TIMEOUT_SECONDS:
-                            self.disconnect();self.status.set('Disconnected: receiver heartbeat expired')
+                            self.disconnect();self.status.set(diagnostic('Connection timed out'))
                         else:
                             self.health.seen(received);self.update_transfer(info.get('transfer'))
                             self.transfer_speed=info.get('rate',0);self.transfer_rates=info.get('rates');self.receiver_version=info.get('version','?');self.render_connection(info.get('port'))
@@ -520,19 +543,22 @@ class Sender:
                             if revision>=self.state_revision:
                                 self.state_revision=revision;self.receiver_armed=info['armed']
                 elif kind=='lost':
-                    if value[0] is self.client: self.disconnect();self.status.set('Disconnected: '+value[1])
-                elif kind=='done': self.running=False;self.text.configure(state='normal');self.status.set(value)
+                    if value[0] is self.client: self.disconnect();self.status.set(diagnostic(value[1]))
+                elif kind=='done':
+                    self.running=False;self.text.configure(state='normal');self.status.set(value if value in ('Completed','Stopped') else diagnostic(value))
+                    if value=='Completed':self.metrics.event('typing_complete')
                 elif kind=='status' and not self.playback.paused.is_set(): self.status.set(value)
         except queue.Empty: pass
         now=time.monotonic()
         if self.client and self.health.last_seen is not None and not self.health.fresh(now):
-            self.disconnect();self.status.set('Disconnected: no receiver heartbeat for 4 seconds')
+            self.disconnect();self.status.set(diagnostic('Connection timed out'))
         if self.tray and now-self.last_tray_check>=HEARTBEAT_SECONDS:
             self.last_tray_check=now;self.tray.check(self.root)
         self.network_toggle.set(bool(self.client),enabled=not (self.connecting or self.disconnecting or self.updating))
         self.receiver_toggle.set(self.receiver_armed if self.client else None,enabled=bool(self.client) and self.receiver_armed is not None and not self.control_busy and not self.running and not self.updating)
         for button,enabled in [(self.start_button,bool(self.client) and not self.updating and (not self.running or not self.playback.stopped.is_set())),(self.pause_button,self.running and not self.playback.paused.is_set()),(self.stop_button,self.running)]:
             button.state(['!disabled'] if enabled else ['disabled'])
+        if self.receiver_armed is not None and self.receiver_armed!=previous_arm:self.metrics.event('armed' if self.receiver_armed else 'disarmed')
         if not self.quit.is_set(): self.poll_after=self.root.after(50,self.poll)
 
     def close(self):

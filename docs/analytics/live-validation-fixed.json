@@ -1,0 +1,49 @@
+{
+  "php_supported": true,
+  "curl_available": true,
+  "private_directory_mode": "0700",
+  "private_file_mode": "0600",
+  "configured_routes": 10,
+  "routes": {
+    "receiver-ios": {
+      "http_status": 200,
+      "validation_messages": []
+    },
+    "sender-linux": {
+      "http_status": 200,
+      "validation_messages": []
+    },
+    "receiver-linux": {
+      "http_status": 200,
+      "validation_messages": []
+    },
+    "sender-macos": {
+      "http_status": 200,
+      "validation_messages": []
+    },
+    "receiver-macos": {
+      "http_status": 200,
+      "validation_messages": []
+    },
+    "sender-windows": {
+      "http_status": 200,
+      "validation_messages": []
+    },
+    "receiver-windows": {
+      "http_status": 200,
+      "validation_messages": []
+    },
+    "sender-android": {
+      "http_status": 200,
+      "validation_messages": []
+    },
+    "receiver-android": {
+      "http_status": 200,
+      "validation_messages": []
+    },
+    "sender-ios": {
+      "http_status": 200,
+      "validation_messages": []
+    }
+  }
+}

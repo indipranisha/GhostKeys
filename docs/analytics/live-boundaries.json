@@ -1,0 +1,26 @@
+[
+  {
+    "test": "get",
+    "status": 400,
+    "expected": 400,
+    "pass": true
+  },
+  {
+    "test": "body-bound",
+    "status": 413,
+    "expected": 413,
+    "pass": true
+  },
+  {
+    "test": "private-config",
+    "status": 404,
+    "expected": 404,
+    "pass": true
+  },
+  {
+    "test": "private-quota",
+    "status": 404,
+    "expected": 404,
+    "pass": true
+  }
+]

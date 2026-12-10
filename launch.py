@@ -71,7 +71,64 @@ def supported(root):
         shape=XShape();shape.close();return True
     except (OSError,AttributeError,TypeError):return False
 
+class MacSplash:
+    """A native clear, borderless panel avoids Tk/Aqua's opaque image backing."""
+    def __init__(self,root):
+        import AppKit
+        from Foundation import NSData
+        import base64
+        from io import BytesIO
+        from PIL import Image
+        from brand import LOGO_LARGE
+        self.root=root;self.closed=False;self.callback=None
+        image=Image.open(BytesIO(base64.b64decode(LOGO_LARGE))).convert('RGBA')
+        image=image.crop(image.getchannel('A').getbbox())
+        png=BytesIO();image.save(png,format='PNG');data=png.getvalue()
+        self.logo=AppKit.NSImage.alloc().initWithData_(NSData.dataWithBytes_length_(data,len(data)))
+        if self.logo is None:raise ValueError('Splash logo could not be loaded')
+        width=LOGO_HEIGHT*image.width/image.height
+        self.size=(round(width*1.3),round(LOGO_HEIGHT*1.3));self.logo_size=(width,LOGO_HEIGHT)
+        frame=AppKit.NSScreen.mainScreen().visibleFrame()
+        x=frame.origin.x+(frame.size.width-self.size[0])/2
+        y=frame.origin.y+(frame.size.height-self.size[1])/2
+        self.window=AppKit.NSPanel.alloc().initWithContentRect_styleMask_backing_defer_(AppKit.NSMakeRect(x,y,*self.size),AppKit.NSWindowStyleMaskBorderless,AppKit.NSBackingStoreBuffered,False)
+        self.window.setReleasedWhenClosed_(False);self.window.setTitle_('GhostKeys launch')
+        self.window.setOpaque_(False);self.window.setBackgroundColor_(AppKit.NSColor.clearColor());self.window.setHasShadow_(False)
+        self.window.setLevel_(AppKit.NSFloatingWindowLevel);self.window.setIgnoresMouseEvents_(True)
+        self.view=AppKit.NSImageView.alloc().initWithFrame_(AppKit.NSMakeRect(0,0,*self.size))
+        self.view.setImage_(self.logo);self.view.setImageScaling_(AppKit.NSImageScaleProportionallyUpOrDown)
+        self.window.setContentView_(self.view)
+        self.started=time.monotonic();root.withdraw();self.window.orderFrontRegardless()
+        root.bind('<Destroy>',lambda event:self.finish(False) if event.widget is root else None,add='+')
+        self.frame()
+    def frame(self):
+        if self.closed:return
+        from AppKit import NSMakeRect
+        elapsed=time.monotonic()-self.started
+        if elapsed>=DURATION:self.finish();return
+        progress=max(0,min(1,(elapsed-(DURATION-.5))/.5));ease=progress*progress*(3-2*progress)
+        width,height=(self.logo_size[0]*(1+.25*ease),self.logo_size[1]*(1+.25*ease))
+        self.view.setFrame_(NSMakeRect((self.size[0]-width)/2,(self.size[1]-height)/2,width,height))
+        self.window.setAlphaValue_(1-ease)
+        self.callback=self.root.after(16,self.frame)
+    def finish(self,reveal=True):
+        if self.closed:return
+        self.closed=True
+        if self.callback:
+            try:self.root.after_cancel(self.callback)
+            except tk.TclError:pass
+            self.callback=None
+        self.window.orderOut_(None);self.window.close()
+        if reveal:
+            try:self.root.deiconify()
+            except tk.TclError:pass
+
+
 def show(root):
+    if sys.platform=='darwin':
+        try:return MacSplash(root)
+        except (ImportError,OSError,ValueError,AttributeError,TypeError):
+            root.deiconify();return None
     if not supported(root):
         root.deiconify();return None
     from PIL import Image,ImageTk
@@ -97,8 +154,8 @@ def show(root):
         size=(round(width*1.3),round(LOGO_HEIGHT*1.3))
         x=(root.winfo_screenwidth()-size[0])//2;y=(root.winfo_screenheight()-size[1])//2
         splash.geometry(f'{size[0]}x{size[1]}+{x}+{y}')
-        canvas=tk.Canvas(splash,width=size[0],height=size[1],highlightthickness=0,borderwidth=0,background=background)
-        canvas.pack();item=canvas.create_image(size[0]//2,size[1]//2)
+        canvas=tk.Label(splash,highlightthickness=0,borderwidth=0,background=background,padx=0,pady=0)
+        canvas.place(x=0,y=0,relwidth=1,relheight=1)
         start=time.monotonic();callback=None;ended=False
         def finish():
             nonlocal ended
@@ -124,17 +181,26 @@ def show(root):
                 if sys.platform=='win32':
                     # Colorkey corners must be opaque before Windows applies window transparency.
                     base=Image.new('RGBA',image.size,(255,0,255,255));base.alpha_composite(image);image=base.convert('RGB')
-                splash._logo=ImageTk.PhotoImage(image,master=splash);canvas.itemconfigure(item,image=splash._logo)
+                splash._logo=ImageTk.PhotoImage(image,master=splash);canvas.configure(image=splash._logo)
                 splash.attributes('-alpha',1-ease)
                 callback=root.after(16,frame)
             except (tk.TclError,OSError):finish()
         root.bind('<Destroy>',lambda event:finish() if event.widget is root else None,add='+')
         # Realize/flush the Tk native window before the separate XShape connection uses its XID.
         splash.winfo_id();splash.update_idletasks();splash.update()
+        if sys.platform=='darwin':
+            # Explicitly clear the native window's rectangular backing and shadow.
+            from AppKit import NSApplication,NSColor
+            splash.title('GhostKeys launch')
+            splash.update_idletasks()
+            for window in NSApplication.sharedApplication().windows():
+                if str(window.title())=='GhostKeys launch':
+                    window.setOpaque_(False);window.setBackgroundColor_(NSColor.clearColor());window.setHasShadow_(False)
+                    break
         if shape:splash.winfo_pointerxy()
         splash.deiconify();frame()
         return splash
-    except (tk.TclError,OSError,AttributeError,TypeError):
+    except (tk.TclError,OSError,AttributeError,TypeError,ImportError):
         if shape:shape.close()
         if splash:
             try:splash.destroy()

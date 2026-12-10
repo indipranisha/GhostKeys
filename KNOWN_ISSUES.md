@@ -27,7 +27,7 @@ For the current role-specific walkthrough, use [the complete instructions](INSTR
 
 Host keyboard layout, autocorrect, smart punctuation and application formatting can transform text. Test repeated spaces/newlines in a plain editor. Secure desktops/login fields, firmware/UEFI and applications forbidding synthetic/custom keyboard input are outside the supported target surface. No USB HID mode is provided.
 
-The previous 2.3.1 CI/build evidence remains historical. The 2.4.0 validation report identifies freshly executed checks and reusable transport evidence. New UI and local controls do not imply fresh physical acceptance on every OS/device. [Test evidence](TEST_REPORT.md) · [feature matrix](FEATURE_MATRIX.md).
+The previous 2.3.1 CI/build evidence remains historical. The 2.5.0 validation report identifies freshly executed checks and reusable transport evidence. New UI and local controls do not imply fresh physical acceptance on every OS/device. [Test evidence](TEST_REPORT.md) · [feature matrix](FEATURE_MATRIX.md).
 
 ## Linux Sender
 

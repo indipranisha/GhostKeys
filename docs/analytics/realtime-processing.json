@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-10",
+  "property": "567801350",
+  "event": "app_open",
+  "parameter": "branch",
+  "observed": {
+    "receiver-android": 1,
+    "receiver-ios": 1,
+    "receiver-linux": 1,
+    "receiver-macos": 1,
+    "receiver-windows": 1,
+    "sender-android": 1,
+    "sender-ios": 1,
+    "sender-linux": 1,
+    "sender-macos": 1,
+    "sender-windows": 1
+  },
+  "all_ten_observed": true,
+  "method": "Google Analytics Realtime UI, two parameter-value pages",
+  "release_published": false
+}

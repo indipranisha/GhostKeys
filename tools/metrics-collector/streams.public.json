@@ -1,0 +1,32 @@
+{
+  "sender-linux": {
+    "measurement_id": "G-NEKW78DW62"
+  },
+  "receiver-linux": {
+    "measurement_id": "G-M3D0Q3SVJW"
+  },
+  "sender-macos": {
+    "measurement_id": "G-5CHLP9EFQB"
+  },
+  "receiver-macos": {
+    "measurement_id": "G-6XM3TSVWKN"
+  },
+  "sender-windows": {
+    "measurement_id": "G-JBFEG6JEL7"
+  },
+  "receiver-windows": {
+    "measurement_id": "G-0NY6DTRKMT"
+  },
+  "sender-android": {
+    "measurement_id": "G-D8EC6PBDQJ"
+  },
+  "receiver-android": {
+    "measurement_id": "G-BNH8YHM55R"
+  },
+  "sender-ios": {
+    "measurement_id": "G-8G5BXXKPGR"
+  },
+  "receiver-ios": {
+    "measurement_id": "G-FN0PNLECNZ"
+  }
+}

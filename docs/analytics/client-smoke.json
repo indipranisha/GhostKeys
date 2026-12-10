@@ -1,0 +1,16 @@
+{
+  "live": {
+    "default_off": true,
+    "dispatch_call_ms": 0.366,
+    "worker_finished": true,
+    "optout_erased_identity": true,
+    "no_exception": true
+  },
+  "offline": {
+    "default_off": true,
+    "dispatch_call_ms": 0.227,
+    "worker_finished": true,
+    "optout_erased_identity": true,
+    "no_exception": true
+  }
+}
