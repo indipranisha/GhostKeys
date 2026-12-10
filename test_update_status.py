@@ -7,6 +7,27 @@ import update_check
 
 
 class UpdateStatusTests(unittest.TestCase):
+    def setUp(self):
+        # Collect destroyed GUI fixtures on the GUI thread before workers allocate.
+        import gc
+        gc.collect()
+    def test_destroy_releases_gui_while_checker_is_still_running(self):
+        import weakref,gc
+        started=threading.Event();release=threading.Event()
+        class Root:
+            def bind(self,*a,**k):pass
+            def after(self,*a):return 'scheduled'
+            def after_cancel(self,*a):pass
+        def checker(path):started.set();release.wait(3);return None
+        root=Root();ref=weakref.ref(root)
+        watcher=update_check.Watcher(root,object(),checker=checker)
+        try:
+            self.assertTrue(started.wait(1))
+            watcher.destroy(SimpleNamespace(widget=root));del root;gc.collect()
+            self.assertIsNone(ref(),'Background update must not retain a destroyed GUI')
+            self.assertIsNone(watcher.root);self.assertIsNone(watcher.button)
+        finally:release.set()
+
     def test_offline_retry_keeps_badge_then_success_can_clear_it(self):
         owner=threading.get_ident()
         class Value:

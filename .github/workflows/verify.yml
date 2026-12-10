@@ -46,7 +46,7 @@ jobs:
           test "$(git branch --show-current)" = sender-linux || git switch -c sender-linux
           ./install.sh
           test -x "$HOME/.local/bin/ssh-hid-keyboard"
-          test "$(cat "$HOME/.local/share/ssh-hid-keyboard/VERSION")" = 2.4.0
+          test "$(cat "$HOME/.local/share/ssh-hid-keyboard/VERSION")" = "$(cat VERSION)"
       - uses: actions/checkout@v7
         with:
           ref: receiver-linux
