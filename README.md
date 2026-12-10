@@ -497,16 +497,16 @@ GhostKeys began as an independently built project and is now open for the global
 [Star](https://github.com/indipranisha/GhostKeys) · [Fork](https://github.com/indipranisha/GhostKeys/fork) · [Build](#for-developers) · [Contribute](#contributing)
 
 
-## UI/UX update candidate
+## UI/UX and controls
 
 See the [UI/UX update candidate](UI_UX_UPDATE.md) for the revised controls, platform validation evidence and remaining release gates.
 
-## Candidate help and controls
+## Help and controls
 
 [Help and knowledgebase](docs/knowledgebase/README.md) · [Error codes](ERROR_CODES.md) · [Shortcuts](SHORTCUTS.md) · [Usage metrics](googleanaytics.md)
 
-Unpublished changes: labeled sliders, batch size 2–128 (default 16), named connection profiles and offline help. Older receivers retain the 64-character negotiated cap. Cross-platform validation and the coordinated GitHub release are pending.
+Version 2.5.0 includes labeled sliders, batch size 2–128 (default 16), named connection profiles and offline help. Older receivers retain the 64-character negotiated cap. See the release verification records for current coverage and platform limits.
 
-## Unpublished cross-platform candidate
+## Version 2.5.0 changes
 
-The local 10 December 2026 candidate includes the parity fixes documented in [PARITY_FIXES_AND_TESTING.md](PARITY_FIXES_AND_TESTING.md). Its version metadata remains 2.5.0; it is not the published 2.5.0 build. See [validation and remaining release gates](CROSS_PLATFORM_VALIDATION.md). No stable release is published until cross-platform acceptance is complete.
+Version 2.5.0 includes the fixes documented in [PARITY_FIXES_AND_TESTING.md](PARITY_FIXES_AND_TESTING.md). [Historical candidate evidence](CROSS_PLATFORM_VALIDATION.md) retains its original dates and scope; consult the 2.5.0 release records for final CI, signing and package verification. Physical-platform limits are explicit in the release notes.
