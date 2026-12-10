@@ -7,3 +7,5 @@ qrcode>=8.2,<9
 setuptools==84.2.1
 certifi==2026.11.20
 pip==26.3
+
+keyring>=25.6,<26

@@ -1,5 +1,6 @@
 """Native splash lifetime: borderless animation must release the usable main window."""
 import time
+import sys
 import tkinter as tk
 import unittest
 import launch
@@ -9,13 +10,24 @@ class LaunchTests(unittest.TestCase):
         try:
             root.geometry('640x420');root.withdraw();root.update()
             splash=launch.show(root)
+            if sys.platform=='darwin':self.assertIsNotNone(splash,'Supported Mac splash must not silently fall back')
             if splash is None:
                 root.update()
                 self.assertTrue(root.winfo_viewable());return
-            self.assertTrue(splash.overrideredirect())
-            deadline=time.monotonic()+3
-            while splash.winfo_exists() and time.monotonic()<deadline:root.update();time.sleep(.01)
-            self.assertFalse(splash.winfo_exists());self.assertTrue(root.winfo_viewable())
+            if sys.platform=='darwin':
+                self.assertIsInstance(splash,launch.MacSplash)
+                self.assertFalse(splash.window.isOpaque());self.assertFalse(splash.window.hasShadow());self.assertFalse(splash.view.isOpaque())
+                self.assertEqual(splash.window.styleMask(),0)
+                self.assertEqual(splash.window.backgroundColor().alphaComponent(),0)
+                deadline=time.monotonic()+3
+                while not splash.closed and time.monotonic()<deadline:root.update();time.sleep(.01)
+                self.assertTrue(splash.closed)
+            else:
+                self.assertTrue(splash.overrideredirect())
+                deadline=time.monotonic()+3
+                while splash.winfo_exists() and time.monotonic()<deadline:root.update();time.sleep(.01)
+                self.assertFalse(splash.winfo_exists())
+            self.assertTrue(root.winfo_viewable())
         finally:root.destroy()
 
     @unittest.skipUnless(__import__('sys').platform.startswith('linux'),'X11-only transparency check')

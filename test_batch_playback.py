@@ -33,16 +33,16 @@ class JobTests(unittest.TestCase):
             time.sleep(.005)
         self.fail('Batch did not finish')
     def tearDown(self):self.gate.disarm()
-    def test_64_chars_exact_with_progress_and_no_duplicate(self):
-        text='a  b\n'+('x'*59);job=self.submit(text)
+    def test_128_chars_exact_with_progress_and_no_duplicate(self):
+        text='a  b\n'+('x'*123);job=self.submit(text)
         self.assertEqual(job['applied'],0)
         with self.assertRaises(ValueError):self.submit(text)
         result=self.finish(job)
-        self.assertEqual(result['state'],'done');self.assertEqual(result['applied'],64)
+        self.assertEqual(result['state'],'done');self.assertEqual(result['applied'],128)
         self.assertEqual(self.backend.output,text)
         with self.assertRaises(ValueError):self.submit(text)
     def test_invalid_job_is_rejected_before_typing(self):
-        for text,options in [('x'*65,{}),('a',{'pause_min':True}),('a',{'wpm':float('nan')}),('a',{'mistake_rate':101}),('a',{'frequency':10001}),('a',{'pause_max':30001})]:
+        for text,options in [('x'*129,{}),('a',{'pause_min':True}),('a',{'wpm':float('nan')}),('a',{'mistake_rate':101}),('a',{'frequency':10001}),('a',{'pause_max':30001})]:
             with self.assertRaises(ValueError):self.submit(text,**options)
         self.assertEqual(self.backend.output,'')
     def test_fixed_pause_crosses_batch_boundary(self):

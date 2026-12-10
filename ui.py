@@ -19,14 +19,26 @@ _Button=ttk.Button
 _ICON_NAMES={'Start / Resume':'start','Pause':'pause','Stop':'stop','Connect':'connect','Disconnect':'disconnect','Arm':'arm','Arm receiver':'arm','Disarm':'disarm','Quit':'quit','Quit sender':'quit','Quit receiver':'quit','Settings':'settings','About':'about','Copy':'copy','Copy Token':'copy','Cut':'cut','Paste':'paste','Select all':'select_all','Undo':'undo','Redo':'redo','Clear':'clear','Minimize to tray':'minimize','Check for updates':'update','Save':'save','Cancel':'cancel','Close':'cancel','Open repository':'repository'}
 
 class Button(_Button):
+    def set_update_available(self, available):
+        if not hasattr(self,'_update_dot'):
+            self._update_dot=tk.Label(self,text='●',foreground='#13864e',background='#e8f1f1',font=('TkDefaultFont',9),borderwidth=0)
+            self._update_dot.bind('<Button-1>',lambda event:self.invoke())
+        if available:self._update_dot.place(relx=1,x=-2,y=0,anchor='ne')
+        else:self._update_dot.place_forget()
+
     def __init__(self,master=None,**kwargs):
         tooltip=kwargs.pop('tooltip',None) or kwargs.get('text','')
         icon=kwargs.pop('icon',None)
+        icon_size=kwargs.pop('icon_size',None)
+        if icon_size is not None:
+            inset=max(0,(24-icon_size+1)//2)
+            kwargs.setdefault('padding',(10+inset,5+inset))
         corner_radius=kwargs.pop('corner_radius',BUTTON_CORNER_RADIUS)
-        if icon:kwargs['image']=button_image(master,icon)
+        if icon:
+            kwargs['image']=button_image(master,icon,icon_size);kwargs.setdefault('compound','left')
         name=_ICON_NAMES.get(kwargs.get('text'))
         if name and 'image' not in kwargs:
-            kwargs['image']=button_image(master,name);kwargs['compound']='left'
+            kwargs['image']=button_image(master,name,icon_size);kwargs['compound']='left'
         super().__init__(master,**kwargs)
         self.configure(style=rounded_button_style(self.master,str(self.cget('style') or 'TButton'),corner_radius))
         self.tooltip=ToolTip(self,tooltip)
@@ -61,13 +73,13 @@ def rounded_button_style(parent,base_style,radius=BUTTON_CORNER_RADIUS):
     # Keep the oval's 20 px endcaps intact; only its centre may stretch.
     width,height,border=(64,44,20) if radius>=12 else (32,28,8)
     scale=4
-    for state in ((),('active',),('pressed',),('disabled',)):
+    for state in ((),('active',),('pressed',),('disabled',),('selected',)):
         image=Image.new('RGBA',(width*scale,height*scale),rgba(backdrop));draw=ImageDraw.Draw(image)
         draw.rounded_rectangle((0,0,width*scale-1,height*scale-1),radius=radius*scale,
                                fill=rgba(style.lookup(base_style,'background',state)))
         data=BytesIO();image.resize((width,height),Image.Resampling.LANCZOS).save(data,format='PNG')
         photos.append(tk.PhotoImage(master=owner,data=base64.b64encode(data.getvalue())))
-    style.element_create(element,'image',photos[0],('disabled',photos[3]),('pressed',photos[2]),('active',photos[1]),border=border,padding=0,width=0,height=0,sticky='nswe')
+    style.element_create(element,'image',photos[0],('disabled',photos[3]),('pressed',photos[2]),('selected',photos[4]),('active',photos[1]),border=border,padding=0,width=0,height=0,sticky='nswe')
     style.layout(name,[(element,{'sticky':'nswe','children':[
         ('Button.focus',{'sticky':'nswe','children':[
             ('Button.padding',{'sticky':'nswe','children':[
@@ -155,7 +167,9 @@ def logo_photo(master,size):
     from io import BytesIO
     from PIL import Image, ImageFilter
     image=Image.open(BytesIO(base64.b64decode(LOGO_SMALL))).convert('RGBA')
-    image=image.resize((size,size),Image.Resampling.LANCZOS)
+    mark=max(1,round(size*.84))
+    image=image.resize((mark,mark),Image.Resampling.LANCZOS)
+    padded=Image.new('RGBA',(size,size));padded.alpha_composite(image,((size-mark)//2,(size-mark)//2));image=padded
     alpha=image.getchannel('A').filter(ImageFilter.GaussianBlur(max(1,size*.035)))
     alpha=alpha.point(lambda value:round(value*.10))
     shadow=Image.new('RGBA',image.size,(15,23,42,0));shadow.putalpha(alpha)
@@ -205,6 +219,8 @@ def theme(root):
     root.configure(background='#f0f5f5')
     root._window_icon=tk.PhotoImage(master=root,data=LOGO_SMALL)
     root.iconphoto(True,root._window_icon)
+    if sys.platform=='darwin' and isinstance(root,tk.Tk):
+        root.tk.createcommand('::tk::mac::ReopenApplication',lambda:show_window(root))
     def dispose_brand(event):
         if event.widget is not root:return
         for name in ('_window_icon','_brand_logo'):
@@ -253,10 +269,10 @@ def theme(root):
     style.map('TNotebook.Tab',background=[('selected','#12a79b')],foreground=[('selected','white')])
     root.minsize(620,400)
 
-def header(root,role,actions):
+def header(root,role,actions,logo_size=40):
     root._ghostkeys_role=role.split('|')[0].strip().lower()
     bar=ttk.Frame(root,padding=(16,12,16,8));bar.pack(fill='x')
-    logo=logo_photo(root,40)
+    logo=logo_photo(root,logo_size)
     root._brand_logo=logo
     ttk.Label(bar,image=logo,style='Subtitle.TLabel').pack(side='left',padx=(0,10))
     title=ttk.Frame(bar);title.pack(side='left')
@@ -264,6 +280,7 @@ def header(root,role,actions):
     ttk.Label(title,text=role,style='Subtitle.TLabel').pack(anchor='w',pady=(4,0))
     for label,command in reversed(actions):
         button=Button(bar,text='',icon=_ICON_NAMES.get(label,'about'),tooltip=label,command=command);button.icon_only=True;button.pack(side='right',padx=(8,0))
+        if label=='Help':button.configure(text='?',image='');button.tooltip.text='Help'
         if label=='About':
             from update_check import attach
             attach(root,button)
@@ -273,22 +290,38 @@ def card(parent,title):
     ttk.Label(box,text=title,style='Heading.TLabel').pack(anchor='w',pady=(0,6))
     return box
 
+def hide_native_dialog_controls(dialog):
+    """Keep the movable Mac title bar, with app-owned cancel/close actions only."""
+    if sys.platform!='darwin':return
+    from AppKit import NSApplication,NSWindowCloseButton,NSWindowMiniaturizeButton,NSWindowZoomButton
+    def hide(event=None):
+        if event is not None and event.widget is not dialog:return
+        dialog.winfo_id()
+        window=next((w for w in NSApplication.sharedApplication().windows() if str(w.title())==dialog.title()),None)
+        if window is not None:
+            for kind in (NSWindowCloseButton,NSWindowMiniaturizeButton,NSWindowZoomButton):
+                button=window.standardWindowButton_(kind)
+                if button is not None:button.setHidden_(True)
+    dialog.bind('<Map>',hide,add='+')
+    hide()
+
+
 def about(root,on_update=None):
     existing=getattr(root,'_about_dialog',None)
     if existing is not None and existing.winfo_exists():
         show_window(existing)
         return existing
-    dialog=tk.Toplevel(root);dialog.title('About GhostKeys');dialog.transient(root);dialog.resizable(False,False)
+    dialog=tk.Toplevel(root);dialog.withdraw();dialog.title('About GhostKeys');dialog.transient(root);dialog.resizable(False,False)
     root._about_dialog=dialog
     box=ttk.Frame(dialog,padding=18,style='Card.TFrame');box.pack(fill='both',expand=True)
     version=Path(__file__).with_name('VERSION').read_text().strip()
     identity=ttk.Frame(box,style='Card.TFrame');identity.pack(fill='x')
     dialog._about_logo=logo_photo(dialog,64)
     ttk.Label(identity,image=dialog._about_logo).pack(side='left',padx=(0,12))
-    Button(identity,text='',icon='cancel',tooltip='Close About',command=dialog.destroy).pack(side='right',anchor='n')
+    Button(identity,text='',icon='cancel',icon_size=14,padding=(8,4),tooltip='Close About',command=dialog.destroy).pack(side='right',anchor='n')
     copy=ttk.Frame(identity,style='Card.TFrame');copy.pack(side='left')
     ttk.Label(copy,text='GhostKeys',style='Heading.TLabel').pack(anchor='w')
-    ttk.Label(copy,text=f'Version {version}',style='Muted.TLabel').pack(anchor='w',pady=(4,0))
+    ttk.Label(copy,text=f'{getattr(root,"_ghostkeys_role","application").title()} | v{version}',style='Muted.TLabel').pack(anchor='w',pady=(4,0))
     def dispose(event):
         if event.widget is not dialog:return
         if getattr(root,'_about_dialog',None) is dialog:root._about_dialog=None
@@ -312,6 +345,10 @@ def about(root,on_update=None):
         def update():
             dialog.destroy();on_update()
         Button(actions,text='Check for updates',image='',style='Compact.TButton',command=update).pack(side='left')
+    dialog.bind('<Escape>',lambda event:(dialog.destroy(),'break')[1])
+    dialog.update_idletasks()
+    hide_native_dialog_controls(dialog)
+    show_window(dialog)
     return dialog
 
 def clipboard(widget,action):
@@ -401,7 +438,7 @@ class StatusToggle(Button):
         if getattr(self,'_last_state',None)==(active,enabled):return
         self._last_state=(active,enabled)
         state=('Connected' if active else 'Disconnected') if self.kind=='Network' else ('Unavailable' if active is None else 'Armed' if active else 'Disarmed')
-        icon=('connect' if active else 'disconnect') if self.kind=='Network' else ('unavailable' if active is None else 'arm' if active else 'disarm')
+        icon=('network_connected' if active else 'disconnect') if self.kind=='Network' else ('unavailable' if active is None else 'arm' if active else 'disarm')
         color='Grey' if active is None else 'Green' if active else 'Red'
         self.configure(text=f'{self.kind}: {state}',image=button_image(self,icon),compound='left',
                        style=rounded_button_style(self.master,f'Status.{color}.TButton',20))
@@ -415,3 +452,70 @@ def show_window(root):
             NSRunningApplication.currentApplication().activateWithOptions_(NSApplicationActivateIgnoringOtherApps)
         except ImportError:pass
     root.focus_force()
+
+
+class ToggleSwitch(ttk.Checkbutton):
+    """A rounded switch retaining ttk variable, disabled and keyboard semantics."""
+    def __init__(self,parent,**kwargs):
+        from PIL import Image,ImageDraw,ImageFont,ImageTk
+        style=ttk.Style(parent);name='Switch'+str(next(_tab_ids))+'.TCheckbutton'
+        self._switch_images=[]
+        for on,disabled in ((False,False),(True,False),(False,True),(True,True)):
+            image=Image.new('RGBA',(240,104));draw=ImageDraw.Draw(image)
+            color=('#9bbcb5' if on else '#d9dfe2') if disabled else ('#087e74' if on else '#75838d')
+            draw.rounded_rectangle((0,8,239,95),radius=44,fill=color)
+            x=152 if on else 12;draw.ellipse((x,20,x+71,91),fill='#ffffff')
+            draw.text((28 if on else 102,28),'ON' if on else 'OFF',font=ImageFont.load_default(size=36),fill='#ffffff')
+            self._switch_images.append(ImageTk.PhotoImage(image.resize((60,26),Image.Resampling.LANCZOS),master=parent))
+        element=name+'.track'
+        style.element_create(element,'image',self._switch_images[0],('disabled','selected',self._switch_images[3]),('disabled',self._switch_images[2]),('selected',self._switch_images[1]),sticky='w')
+        style.layout(name,[( 'Checkbutton.padding',{'sticky':'nswe','children':[(element,{'side':'left','sticky':'w'}),('Checkbutton.focus',{'side':'left','sticky':'w','children':[('Checkbutton.label',{'sticky':'w'})]})]})])
+        style.configure(name,background='white',padding=(0,2),foreground='#1c3260')
+        style.map(name,foreground=[('disabled','#697d8a')])
+        super().__init__(parent,style=name,**kwargs)
+        self.tooltip=ToolTip(self,kwargs.get('text',''))
+
+class RoundedChoice(ttk.Radiobutton):
+    def __init__(self,parent,**kwargs):
+        super().__init__(parent,style=rounded_button_style(parent,'BatchMode.Toolbutton',6),**kwargs)
+        self.tooltip=ToolTip(self,kwargs.get('text',''))
+
+class SelectableDetails(tk.Text):
+    """Read-only details with native selection, Copy and Select All."""
+    def __init__(self,parent,variable,**kwargs):
+        super().__init__(parent,height=kwargs.pop('height',4),width=1,wrap='word',borderwidth=0,highlightthickness=0,
+                         background='white',foreground='#697d8a',font=('TkDefaultFont',9),padx=0,pady=0,**kwargs)
+        self.variable=variable;self._resize_after=None;self._trace=variable.trace_add('write',self.refresh)
+        self.bind('<Configure>',self.queue_resize,add='+')
+        bind_clipboard(self);self.refresh()
+        self.bind('<Destroy>',self.dispose,add='+')
+    def refresh(self,*args):
+        value=self.variable.get()
+        if self.get('1.0','end-1c')==value:return
+        self.configure(state='normal');self.delete('1.0','end');self.insert('1.0',value);self.configure(state='disabled');self.queue_resize()
+    def queue_resize(self,event=None):
+        if self._resize_after is None:self._resize_after=self.after_idle(self.fit_lines)
+    def fit_lines(self):
+        self._resize_after=None
+        if not self.winfo_ismapped():return
+        lines=self.count('1.0','end','displaylines')
+        height=min(12,max(1,lines[0] if lines else 1))
+        if int(self.cget('height'))!=height:self.configure(height=height)
+    def dispose(self,event):
+        if event.widget is self:
+            self.variable.trace_remove('write',self._trace)
+            if self._resize_after:self.after_cancel(self._resize_after);self._resize_after=None
+
+class StatusMessage(ttk.Frame):
+    def __init__(self,parent,variable):
+        super().__init__(parent)
+        Button(self,text='',icon='copy',icon_size=14,padding=(10,5),tooltip='Copy complete status or error',command=lambda:copy_value(self,variable.get())).pack(side='right',padx=(6,0))
+        label=ttk.Label(self,textvariable=variable,style='Subtitle.TLabel',wraplength=350,justify='left')
+        label.pack(side='left',fill='x',expand=True)
+        def wrap(event):
+            width=max(80,event.width)
+            if int(label.cget('wraplength'))!=width:label.configure(wraplength=width)
+        label.bind('<Configure>',wrap)
+
+def copy_value(widget,value):
+    widget.clipboard_clear();widget.clipboard_append(value)
