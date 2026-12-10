@@ -129,7 +129,7 @@ Detailed candidate error codes are not guaranteed in published 2.5.0; match the 
 - Start with a disposable multiline sample containing repeated spaces; compare it exactly before sending important text. Do not use Return-delimited content in a shell/command prompt unless you intend those commands to execute.
 - WPM uses five characters per word. Pauses, corrections, receiver work and network conditions add overhead. Displayed acknowledged-text rates are not SSH network-byte throughput or a guaranteed benchmark.
 - Stop/Disarm cooperate with in-flight work. After a disconnect or uncertain acknowledgement, inspect the destination rather than resending automatically. Keep applications open and mobile devices foreground/unlocked as their platform requires.
-- Optional candidate app metrics are off by default and are separate from website analytics. Metrics/Help/profile candidate controls may not exist in the published application. No GitHub installation token is required.
+- Optional app metrics are off by default and are separate from website analytics. Metrics, Help and named profile controls are included in 2.5.0, with event coverage documented per platform. No GitHub installation token is required.
 
 ## First-run acceptance checklist
 
@@ -142,7 +142,7 @@ Detailed candidate error codes are not guaranteed in published 2.5.0; match the 
 - [ ] Minimize/restore or mobile background/foreground behavior is understood for this platform.
 - [ ] Update/signing limitations and a safe recovery path are understood before real use.
 
-This is a user checklist, not a claim that every OS/device has passed final candidate acceptance. Native Windows/Linux and full physical-device candidate tests remain open; see the publication boundary below.
+This is a user checklist, not a claim that every physical OS/device combination has been certified. Consult the release verification records for executed native CI, physical checks, skips and distribution limits.
 
 ## Version 2.5.0 changes and verification limits
 
