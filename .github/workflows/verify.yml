@@ -48,7 +48,7 @@ jobs:
           test "$(git branch --show-current)" = receiver-linux || git switch -c receiver-linux
           ./install.sh
           test -x "$HOME/.local/bin/ssh-hid-receiver"
-          test "$(cat "$HOME/.local/share/ssh-hid-keyboard-receiver/VERSION")" = 2.4.0
+          test "$(cat "$HOME/.local/share/ssh-hid-keyboard-receiver/VERSION")" = "$(cat VERSION)"
       - uses: actions/upload-artifact@v7
         if: always()
         with:
