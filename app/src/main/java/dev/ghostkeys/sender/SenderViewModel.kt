@@ -49,9 +49,9 @@ class SenderViewModel(application: Application): AndroidViewModel(application) {
     @Volatile private var approved = false
     init {
         try { mutable.update { it.copy(config=storage.config(),rememberSecrets=storage.remembersSecrets(),mode=storage.mode()) } }
-        catch(e:Exception) { mutable.update { it.copy(status="Saved settings unavailable. Open Settings and enter them again.") } }
+        catch(e:Exception) { mutable.update { it.copy(status=DiagnosticCodes.describe("Saved settings storage unavailable")) } }
         try { mutable.update { it.copy(secrets=storage.secrets()) } }
-        catch(e:Exception) { mutable.update { it.copy(status="Saved credentials unavailable. Open Settings and enter them again.") } }
+        catch(e:Exception) { mutable.update { it.copy(status=DiagnosticCodes.describe("Saved credentials storage unavailable")) } }
         viewModelScope.launch { while(isActive) { checkUpdate();delay(60000) } }
     }
     fun text(value:String) { if(!state.value.sending) mutable.update { it.copy(text=value,sentEnd=0,currentEnd=0) } }
@@ -84,7 +84,12 @@ class SenderViewModel(application: Application): AndroidViewModel(application) {
             storage.save(c,s,remember);mutable.update { it.copy(config=c,secrets=s,rememberSecrets=remember,status="Settings saved") };nextCheck=0;checkUpdate();true
         } catch(e:Exception) { message(e.message ?: "Could not save Settings");false }
     }
-    fun message(value:String) { mutable.update { it.copy(status=value) } }
+    fun message(value:String) {
+        val error=Regex("failed|failure|error|invalid|could not|unavailable|connection lost|sending stopped|test stopped",RegexOption.IGNORE_CASE).containsMatchIn(value)
+        val display=if(error)DiagnosticCodes.describe(value) else value
+        mutable.update { it.copy(status=display) }
+        if(error)UsageMetrics(getApplication()).event("coded_failure",display.substringBefore(" ·"))
+    }
     fun hostAnswer(answer:Boolean) { approved=answer;approval?.countDown();mutable.update { it.copy(hostPrompt=null) } }
     fun connect() {
         if(state.value.connected || state.value.busy || state.value.downloading) return
@@ -103,7 +108,7 @@ class SenderViewModel(application: Application): AndroidViewModel(application) {
                 };candidate=c;receiver=c
                 val reply=withContext(Dispatchers.IO) { c.connect() }
                 ensureActive();revision=-1
-                mutable.update { it.copy(connected=true,busy=false,senderIp=c.senderIp,totals=Totals(),status="Connected") }
+                mutable.update { it.copy(connected=true,busy=false,senderIp=c.senderIp,totals=Totals(),status="Connected") };UsageMetrics(getApplication()).event("connected")
                 accept(reply)
                 heartbeat=viewModelScope.launch {
                     var previous=Totals();var last=System.nanoTime()
@@ -126,11 +131,12 @@ class SenderViewModel(application: Application): AndroidViewModel(application) {
             } catch(e:Exception) {
                 withContext(NonCancellable+Dispatchers.IO) { candidate?.close() }
                 if(receiver===candidate)receiver=null
-                mutable.update { it.copy(busy=disconnecting,connected=false,armed=null,hostPrompt=null,status=if(e is CancellationException) "Disconnected" else "Connection failed: ${e.message}") }
+                mutable.update { it.copy(busy=disconnecting,connected=false,armed=null,hostPrompt=null,status=if(e is CancellationException) "Disconnected" else DiagnosticCodes.describe("Connection failed: ${e.message}")) }
             }
         }
     }
     private fun accept(j:JSONObject) {
+        val previousArm=state.value.armed
         lastSeen=android.os.SystemClock.elapsedRealtime()
         val rev=j.optLong("state_revision",-1)
         mutable.update { old ->
@@ -141,6 +147,8 @@ class SenderViewModel(application: Application): AndroidViewModel(application) {
                 if(totals.words>=0 && totals.words<=totals.characters && totals.characters<=totals.bytes && totals.characters>=old.totals.characters) n=n.copy(totals=totals) }
             n
         }
+        val currentArm=state.value.armed
+        if(currentArm!=null && currentArm!=previousArm)UsageMetrics(getApplication()).event(if(currentArm) "armed" else "disarmed")
     }
     fun control(action:String) {
         val c=receiver ?: return;if(state.value.busy)return
@@ -181,6 +189,7 @@ class SenderViewModel(application: Application): AndroidViewModel(application) {
                     if(receiver===c)accept(reply)
                 },progress={ start,end,sent -> mutable.update { it.copy(currentStart=start,currentEnd=end,currentAcknowledged=sent,sentEnd=if(sent)end else it.sentEnd) } },
                     report={ message(it) },begin={ withContext(NonCancellable+Dispatchers.IO) { session=c.request("begin").getString("session") } })
+                UsageMetrics(getApplication()).event("typing_complete")
             } catch(e:CancellationException) { message("Stopped at the last acknowledged character") }
             catch(e:Exception) { message("Sending stopped: ${e.message}. Review the position before restarting.") }
             finally {
@@ -243,6 +252,7 @@ class SenderViewModel(application: Application): AndroidViewModel(application) {
         if(done!=null)afterDisconnect=done
         if(disconnecting)return
         disconnecting=true
+        if(state.value.connected)UsageMetrics(getApplication()).event("disconnected")
         hostAnswer(false);connectJob?.cancel();heartbeat?.cancel();typing?.cancel();testJob?.cancel()
         val c=receiver;receiver=null
         mutable.update { it.copy(connected=false,armed=null,busy=true,speed=0,characterSpeed=0.0,wordSpeed=0.0,status=reason) }
@@ -270,7 +280,7 @@ class SenderViewModel(application: Application): AndroidViewModel(application) {
                 val available=withContext(Dispatchers.IO) { updates.check() }
                 mutable.update { it.copy(update=available,updateStatus=if(available!=null) "Version ${available.version} is available" else "Up to date") }
                 nextCheck=System.currentTimeMillis()+6*60*60*1000
-            } catch(e:Exception) { mutable.update { it.copy(updateStatus=e.message ?: "Update check unavailable") } }
+            } catch(e:Exception) { mutable.update { it.copy(updateStatus=DiagnosticCodes.describe("Update check unavailable")) } }
             finally { checking=false }
         }
     }

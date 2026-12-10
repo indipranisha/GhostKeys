@@ -15,7 +15,7 @@ data class Config(
     fun validate(connection: Boolean = false) {
         require(wpm in 1..800 && countdown in 0..60000) { "WPM: 1–800; countdown: 0–60000 ms" }
         require(frequency in 0..10000 && pauseMin in 0..pauseMax && pauseMax <= 30000) { "Invalid pause settings" }
-        require(batchSize in 2..64) { "Batch size: 2–64 characters" }
+        require(batchSize in 2..128) { "Batch size: 2–128 characters" }
         require(mistakeRate in 0..100) { "Mistake rate: 0–100%" }
         require(listOf(sshPort, localPort, receiverPort).all { it in 1..65535 }) { "Ports: 1–65535" }
         if (connection) {
@@ -81,7 +81,7 @@ class Playback(
             }
             val reply=if(job==null) {
                 if(paused) { pauseConfirmed(remotePaused);request("heartbeat",org.json.JSONObject());sleep(100);continue }
-                chunkStart=cursor;chunkCount=minOf(config.batchSize,text.codePointCount(cursor,text.length));chunkEnd=text.offsetByCodePoints(cursor,chunkCount)
+                chunkStart=cursor;chunkCount=minOf(minOf(config.batchSize,if("batch_128_v1" in features)128 else 64),text.codePointCount(cursor,text.length));chunkEnd=text.offsetByCodePoints(cursor,chunkCount)
                 progress(chunkStart,chunkEnd,false)
                 request("batch_submit",org.json.JSONObject().put("session",session).put("index",sourceIndex).put("text",text.substring(chunkStart,chunkEnd))
                     .put("options",options).put("final",chunkEnd==text.length)).also { job=it.getString("id");acknowledged=0 }

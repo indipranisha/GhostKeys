@@ -10,8 +10,8 @@ android {
         applicationId = "dev.ghostkeys.sender"
         minSdk = 31
         targetSdk = 36
-        versionCode = 2004000
-        versionName = "2.4.0"
+        versionCode = 2005000
+        versionName = "2.5.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildFeatures { compose = true; buildConfig = true }

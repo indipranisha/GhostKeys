@@ -23,19 +23,23 @@ python3 - <<'PY'
 from pathlib import Path
 import re,xml.etree.ElementTree as ET
 text=Path('app/build/outputs/device-tests/instrumentation.txt').read_text()
-assert re.search(r'OK \(14 tests\)',text),text
+assert re.search(r'OK \(18 tests\)',text),text
 assert 'FAILURES!!!' not in text and 'INSTRUMENTATION_FAILED' not in text,text
-suite=ET.Element('testsuite',name='GhostKeys native device acceptance',tests='14',failures='0',errors='0',skipped='0')
+suite=ET.Element('testsuite',name='GhostKeys native device acceptance',tests='18',failures='0',errors='0',skipped='0')
 for cls,name in [('CredentialSettingsTest','identicalReenteredPasswordCanBeSavedForHidButDoesNotFollowAnotherHost'),('DeviceTest','launchSettingsAboutAndKeystore'),('SshInteropTest','packagedSshCryptoProtocolAndTrust'),
     ('PreferenceTest','typingPreferencesDoNotPersistMemoryOnlySecrets'),('PreferenceTest','legacyRememberChoiceMigratesWithoutOptingIn'),
     ('PreferenceTest','unreadableCredentialsRetainOrdinaryConnectionSettings'),
     ('UpdateTest','discoversOnlyCompatibleStableApksWithoutGitHubAuth'),('UpdateTest','rejectsCorruptTruncatedWrongVersionPackageAndSigningIdentity'),
     ('UpdateTest','verifiedApkRequiresNativeInstallerConfirmation'),
     ('SenderUiTest','connectionOvalsFollowConfirmedStateAndInvokeHandlers'),
+    ('SenderUiTest','narrowHeaderKeepsBrandReadableAndControlsAccessibleAtDoubleFontScale'),
     ('SenderUiTest','equalConnectionTargetsRemainUsableAtDoubleFontScale'),
     ('SenderUiTest','preferenceSegmentsExposeSelectionAndKeepConfiguredValues'),
     ('DeveloperProfileTest','opensOwnerSuppliedHttpsProfileAndHandlesMissingOrBlockedBrowser'),
-    ('NetworkUiTest','connectsArmsPausesResumesAndReconnectsWithoutLosingTrust')]:
+    ('NetworkUiTest','connectsArmsPausesResumesAndReconnectsWithoutLosingTrust'),
+    ('ProfileMetricsTest','encryptedProfileRoundTripAliasUpdateAndDelete'),
+    ('ProfileMetricsTest','tamperedCiphertextFailsClosedWithoutPlaintextFallback'),
+    ('ProfileMetricsTest','metricsDefaultOffOptOutErasesIdentityAndOptInRotatesIt')]:
     assert name in text,name
     ET.SubElement(suite,'testcase',classname='dev.ghostkeys.sender.'+cls,name=name)
 ET.ElementTree(suite).write('app/build/outputs/device-tests/results.xml',encoding='utf-8',xml_declaration=True)

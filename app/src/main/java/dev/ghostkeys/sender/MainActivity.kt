@@ -25,6 +25,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.alpha
@@ -74,7 +75,7 @@ class MainActivity:ComponentActivity() {
     private lateinit var connectivity:ConnectivityManager
     private val callback=object:ConnectivityManager.NetworkCallback() { override fun onAvailable(network:Network) { runOnUiThread { vm.checkUpdate() } } }
     override fun onCreate(savedInstanceState:Bundle?) {
-        installSplashScreen();super.onCreate(savedInstanceState)
+        installSplashScreen();super.onCreate(savedInstanceState);UsageMetrics(this).event("app_open")
         WindowCompat.getInsetsController(window,window.decorView).isAppearanceLightNavigationBars=true
         WindowCompat.getInsetsController(window,window.decorView).isAppearanceLightStatusBars=true
         connectivity=getSystemService(ConnectivityManager::class.java)
@@ -214,16 +215,8 @@ class MainActivity:ComponentActivity() {
     }
     Box(Modifier.fillMaxSize().background(SenderDesign.Page).safeDrawingPadding().imePadding()) {
       Column(Modifier.align(Alignment.TopCenter).widthIn(max=840.dp).fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
-        Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
-            Image(painterResource(R.drawable.ghostkeys_logo),"GhostKeys logo",Modifier.size(40.dp))
-            Column(Modifier.weight(1f).padding(start=8.dp)) { Text("GhostKeys",style=MaterialTheme.typography.titleLarge);Text("Sender${if(BuildConfig.IS_PREVIEW) " Preview" else ""} | v${BuildConfig.VERSION_NAME}",fontSize=11.sp,color=SenderDesign.Secondary) }
-            IconButton(onClick={focusManager.clearFocus();settings=true},enabled=!s.downloading) { Icon(painterResource(R.drawable.icon_settings_vector),"Settings",Modifier.size(28.dp),tint=Color(0xff88949a)) }
-            Box {
-                IconButton(onClick={focusManager.clearFocus();about=true}) { Icon(painterResource(R.drawable.icon_about_vector),"About",Modifier.size(28.dp),tint=Color(0xff7952b3)) }
-                if(s.update!=null)Box(Modifier.align(Alignment.TopEnd).padding(3.dp).size(8.dp).background(SenderDesign.Primary,RoundedCornerShape(50)))
-            }
-            IconButton(onClick=onQuit,enabled=!s.downloading) { Icon(painterResource(R.drawable.icon_power_vector),"Quit",Modifier.size(28.dp),tint=Color(0xffc0392b)) }
-        }
+        SenderHeader(updateAvailable=s.update!=null,downloading=s.downloading,
+            onSettings={focusManager.clearFocus();settings=true},onAbout={focusManager.clearFocus();about=true},onQuit=onQuit)
         Panel("Connection") {
             if(s.mode=="SSH") {
                 SenderConnectionCard(s,vm::connect,{vm.control("arm")},{vm.control("disarm")},{vm.disconnect()})
@@ -303,9 +296,9 @@ class MainActivity:ComponentActivity() {
                 }
             } else if(preferencePage==2) {
                 Row(verticalAlignment=Alignment.CenterVertically) {
-                    Text("Character",Modifier.weight(1f));Switch(checked=c.batchMode,onCheckedChange={vm.config(c.copy(batchMode=it))},enabled=!s.sending && s.mode=="SSH");Text("Batch",Modifier.padding(start=8.dp))
+                    Text("Character",Modifier.weight(1f));LabeledSlider(checked=c.batchMode,onCheckedChange={vm.config(c.copy(batchMode=it))},enabled=!s.sending && s.mode=="SSH");Text("Batch",Modifier.padding(start=8.dp))
                 }
-                NumberField("Batch size · 2–64 chars",c.batchSize,!s.sending && c.batchMode && s.mode=="SSH") {vm.config(c.copy(batchSize=it))}
+                NumberField("Batch size · 2–128 chars",c.batchSize,!s.sending && c.batchMode && s.mode=="SSH") {vm.config(c.copy(batchSize=it))}
                 Text(if(s.mode=="Bluetooth")"Bluetooth is paced locally; batching applies to Network." else "The receiver applies saved Humanise values. Switch to Character to edit them.",fontSize=11.sp,color=SenderDesign.Secondary)
             } else {
                 val editable=!s.sending && (!c.batchMode || s.mode=="Bluetooth")
@@ -330,17 +323,20 @@ class MainActivity:ComponentActivity() {
             GButton("Pause",vm::pause,s.sending&&!s.paused)
             GButton("Stop",vm::stop,s.sending,danger=true)
         }
-        Text(if(transientErrorStatus(s.status))connectionSummary(s) else s.status,color=SenderDesign.Secondary,fontSize=12.sp)
-        if(s.mode=="SSH")Panel {
+        Row(verticalAlignment=Alignment.CenterVertically) {
+            Box(Modifier.weight(1f)) { SelectionContainer { Text(if(transientErrorStatus(s.status))connectionSummary(s) else s.status,color=SenderDesign.Secondary,fontSize=12.sp) } }
+            CopyStatusIcon(s.status)
+        }
+        if(s.mode=="SSH")Panel { SelectionContainer { Column {
             Text("Sender IP: ${s.senderIp}  ·  Receiver IP: ${s.config.host.ifBlank { "—" }}\nLocal Port: ${s.config.localPort}  ·  Receiver Port: ${s.config.receiverPort}  ·  SSH Port: ${s.config.sshPort}",fontSize=12.sp,color=SenderDesign.Secondary)
             Text("Transferred: ${s.totals.words} words · ${s.totals.characters} characters · ${s.totals.bytes} bytes | ${s.speed} B/s · ${"%.1f".format(s.characterSpeed)} chars/s · ${"%.1f".format(s.wordSpeed)} words/s · ${"%.0f".format(s.characterSpeed*60)} char/min · ${"%.0f".format(s.wordSpeed*60)} words/min",fontSize=12.sp,color=SenderDesign.Secondary)
-        }
+        } } }
         else Panel { Text("Bluetooth keys submitted: ${s.bluetoothKeysSubmitted}. Key events have no receiver text acknowledgement. Verify the target text before restarting after an interruption.",fontSize=12.sp,color=SenderDesign.Secondary) }
       }
       transientError?.let { message ->
           Surface(Modifier.align(Alignment.TopCenter).padding(12.dp).semantics { contentDescription="Error: $message" },
               shape=RoundedCornerShape(24.dp),color=Color(0xffffe8e6),shadowElevation=4.dp) {
-              Text(message,Modifier.padding(horizontal=16.dp,vertical=10.dp),color=Red,fontSize=12.sp)
+              Row(verticalAlignment=Alignment.CenterVertically) { Text(message,Modifier.weight(1f).padding(start=16.dp,top=10.dp,bottom=10.dp),color=Red,fontSize=12.sp); CopyStatusIcon(message) }
           }
       }
     }
@@ -372,7 +368,7 @@ class MainActivity:ComponentActivity() {
     SenderNumericField(label,value,enabled,"preference-$label",onChange)
 }
 @Composable private fun Toggle(label:String,value:Boolean,enabled:Boolean=true,textSize:androidx.compose.ui.unit.TextUnit=13.sp,onChange:(Boolean)->Unit) {
-    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) { Checkbox(value,onChange,enabled=enabled);Text(label,Modifier.offset(x=(-6).dp),fontSize=textSize) }
+    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) { LabeledSlider(checked=value,onCheckedChange=onChange,enabled=enabled);Text(label,Modifier.offset(x=(-6).dp),fontSize=textSize) }
 }
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable private fun SettingsDialog(s:ScreenState,vm:SenderViewModel,onClose:()->Unit,onModeChange:(String)->Unit) {
@@ -400,7 +396,7 @@ class MainActivity:ComponentActivity() {
     val scanQr={
         com.google.mlkit.vision.codescanner.GmsBarcodeScanning.getClient(context).startScan()
             .addOnSuccessListener { result -> result.rawValue?.let(::importPairing) }
-            .addOnFailureListener { error="Scanner unavailable: ${it.message ?: "check Google Play services"}. Enter SSH details manually." }
+            .addOnFailureListener { error=DiagnosticCodes.describe("Scanner unavailable") }
         Unit
     }
     val importKey=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if(uri!=null)try {
@@ -431,6 +427,10 @@ class MainActivity:ComponentActivity() {
                     }
                     IconButton(onClick=onClose) { Icon(painterResource(R.drawable.action_close),"Close settings",Modifier.size(28.dp),tint=Red) }
                 }
+                Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                    GButton("Help",{ApplicationHelp.show(context)},reduced=true)
+                    GButton("Privacy",{UsageMetrics(context).show(context)},reduced=true)
+                }
                 if(s.connected || s.sending)Text("Disconnect and stop typing before saving connection changes.",fontSize=12.sp,color=Muted)
                 if(tab=="Bluetooth") {
                     Text("Pair the Mac in Android Bluetooth settings, then choose it below. GhostKeys must remain open while sending. Network settings are retained.",fontSize=12.sp,color=Muted)
@@ -443,6 +443,12 @@ class MainActivity:ComponentActivity() {
                 Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                     Field("Receiver IP",host,{host=it},Modifier.weight(2f));Field("SSH Port",ssh,{ssh=it},Modifier.weight(1f),numeric=true)
                 }
+                GButton("Connection profiles",{
+                    ConnectionProfiles(context).show({ org.json.JSONObject().put("host",host).put("username",username).put("sshPort",ssh).put("localPort",local).put("receiverPort",port).put("password",password).put("token",token).put("privateKey",key) },{v ->
+                        host=v.optString("host");username=v.optString("username");ssh=v.optString("sshPort","22");local=v.optString("localPort","8765");port=v.optString("receiverPort","8765")
+                        password=v.optString("password");token=v.optString("token");key=v.optString("privateKey");credentialDestination=currentCredentialDestination();error=""
+                    })
+                },enabled=!s.connected&&!s.sending&&!s.busy,reduced=true)
                 Field("SSH username",username,{username=it})
                 val savedProfile=remember(host,username) { vm.savedCredentials(host.trim(),username.trim()) }
                 if(savedProfile!=null)GButton("Use saved credentials for this destination",{password=savedProfile.password;key=savedProfile.privateKey;credentialDestination=currentCredentialDestination();error=""},reduced=true)
@@ -487,7 +493,7 @@ class MainActivity:ComponentActivity() {
 @Composable private fun AboutDialog(s:ScreenState,vm:SenderViewModel,onClose:()->Unit) {
     val context=androidx.compose.ui.platform.LocalContext.current
     AlertDialog(onDismissRequest=onClose,title={LightNavigationBar();Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
-        Image(painterResource(R.drawable.ghostkeys_logo),"GhostKeys logo",Modifier.size(56.dp));Column(Modifier.weight(1f).padding(start=10.dp)) {Text("GhostKeys");Text("Version ${BuildConfig.VERSION_NAME}",fontSize=13.sp)}
+        Image(painterResource(R.drawable.ghostkeys_logo),"GhostKeys logo",Modifier.size(56.dp).shadow(3.dp,RoundedCornerShape(12.dp)).background(Color.White,RoundedCornerShape(12.dp)).padding(5.dp));Column(Modifier.weight(1f).padding(start=10.dp)) {Text("GhostKeys");Text("Sender | v${BuildConfig.VERSION_NAME}",fontSize=13.sp)}
         IconButton(onClick=onClose) { Icon(painterResource(R.drawable.action_close),"Close About",Modifier.size(28.dp),tint=Red) }
     }},text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)) {
         Text("Sent text remotely. Effortlessly!")
@@ -502,4 +508,11 @@ class MainActivity:ComponentActivity() {
             if(!BuildConfig.IS_PREVIEW) GButton(if(s.update!=null)"Update" else "Check updates",{if(s.update!=null)vm.installUpdate() else vm.checkUpdate(true)},!s.downloading)
         }
     }},confirmButton={})
+}
+
+@Composable private fun CopyStatusIcon(value:String) {
+    val clipboard=androidx.compose.ui.platform.LocalClipboardManager.current
+    IconButton(onClick={clipboard.setText(androidx.compose.ui.text.AnnotatedString(value))}) {
+        Icon(painterResource(R.drawable.sender_copy),"Copy complete status or error",Modifier.size(20.dp),tint=Muted)
+    }
 }

@@ -48,7 +48,8 @@ class PreferenceTest {
                 val vm=ViewModelProvider(store,ViewModelProvider.AndroidViewModelFactory(app))[SenderViewModel::class.java]
                 Assert.assertEquals(config,vm.state.value.config)
                 Assert.assertEquals(Secrets(),vm.state.value.secrets)
-                Assert.assertTrue(vm.state.value.status.contains("credentials unavailable"))
+                Assert.assertTrue(vm.state.value.status.startsWith("GK-STORE-1009"))
+                Assert.assertFalse(vm.state.value.status.contains("encrypted-fixture"))
             }
         } finally { instrumentation.runOnMainSync { store.clear() } }
     }

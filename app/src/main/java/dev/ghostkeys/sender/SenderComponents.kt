@@ -12,6 +12,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
@@ -40,7 +41,7 @@ internal object SenderDesign {
 
 private val transientErrorWords=Regex("\\b(failed|failure|error|unavailable|rejected|denied|invalid|missing|cannot|could not|unsupported|required)\\b",RegexOption.IGNORE_CASE)
 internal fun transientErrorStatus(status:String):Boolean =
-    transientErrorWords.containsMatchIn(status) ||
+    status.startsWith("GK-") || transientErrorWords.containsMatchIn(status) ||
     status.startsWith("Connection lost",true) ||
     status.startsWith("Sending stopped:",true) ||
     status.startsWith("Test stopped:",true) ||
@@ -56,7 +57,7 @@ internal fun connectionSummary(state:ScreenState):String =
     val connecting=state.busy&&!state.connected&&state.status.startsWith("Connecting")
     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
         SenderStatusChip("Network",if(state.connected)"Connected" else if(connecting)"Connecting" else "Disconnected",
-            if(state.connected)R.drawable.sender_plug_connected else R.drawable.sender_plug_x,
+            if(state.connected)R.drawable.network_connected else R.drawable.sender_plug_x,
             if(state.connected)true else if(connecting)null else false,Modifier.weight(1f).fillMaxHeight(),"ssh",!state.busy&&!state.downloading) {
                 if(state.connected)onDisconnect() else onConnect()
             }
@@ -143,7 +144,13 @@ internal fun connectionSummary(state:ScreenState):String =
                 .border(if(focused)1.dp else .5.dp,if(focused)SenderDesign.Primary else SenderDesign.FieldBorder,RoundedCornerShape(8.dp))
                 .padding(horizontal=10.dp,vertical=2.dp),verticalArrangement=Arrangement.spacedBy(2.dp)) {
                 Text(label,fontSize=11.sp,lineHeight=15.sp,color=SenderDesign.Secondary)
-                inner()
+                Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
+                    Box(Modifier.weight(1f)) { inner() }
+                    Column {
+                        Text("▴",Modifier.width(28.dp).height(10.dp).clickable(enabled=enabled) { onChange(steppedValue(label,value,1)) }.semantics { contentDescription="Increase $label" },fontSize=12.sp,lineHeight=10.sp)
+                        Text("▾",Modifier.width(28.dp).height(10.dp).clickable(enabled=enabled) { onChange(steppedValue(label,value,-1)) }.semantics { contentDescription="Decrease $label" },fontSize=12.sp,lineHeight=10.sp)
+                    }
+                }
             }
         }})
 }
@@ -170,6 +177,59 @@ internal fun connectionSummary(state:ScreenState):String =
         } else Column(Modifier.fillMaxWidth()) {
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.Center) { cut();copy();paste() }
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.Center) { selectAll();undo();redo();EditorSeparator();clear() }
+        }
+    }
+}
+
+internal fun numericLimit(label:String):Int=when {
+    label.startsWith("Words")->800
+    label.startsWith("Batch")->128
+    label.startsWith("Rate")->100
+    label.startsWith("N chars")->10000
+    else->30000
+}
+
+/** A labeled slider with the native Switch's semantics and 48dp touch target. */
+@Composable internal fun LabeledSlider(checked:Boolean,onCheckedChange:(Boolean)->Unit,enabled:Boolean=true) {
+    Box(Modifier.width(68.dp).height(48.dp).semantics { contentDescription=if(checked)"On" else "Off" },contentAlignment=Alignment.Center) {
+        Switch(checked=checked,onCheckedChange=onCheckedChange,enabled=enabled,
+            thumbContent={ Text(if(checked)"ON" else "OFF",fontSize=7.sp,fontWeight=FontWeight.Bold) },
+            colors=SwitchDefaults.colors(checkedTrackColor=SenderDesign.AccessiblePrimary,uncheckedTrackColor=Color(0xff75838d),uncheckedBorderColor=Color.Transparent))
+    }
+}
+
+internal fun steppedValue(label:String,value:Int,direction:Int):Int {
+    val low=if(label.startsWith("Words"))1 else if(label.startsWith("Batch"))2 else 0
+    val high=numericLimit(label)
+    return (value.coerceIn(low,high)+direction.coerceIn(-1,1)).coerceIn(low,high)
+}
+
+/** Keep the brand on one line without shrinking touch targets on narrow/scaled displays. */
+@Composable internal fun SenderHeader(updateAvailable:Boolean,downloading:Boolean,onSettings:()->Unit,onAbout:()->Unit,onQuit:()->Unit) {
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val stacked=maxWidth<350.dp || androidx.compose.ui.platform.LocalDensity.current.fontScale>1.3f
+        @Composable fun identity(modifier:Modifier=Modifier) {
+            Row(modifier,verticalAlignment=Alignment.CenterVertically) {
+                Image(painterResource(R.drawable.ghostkeys_logo),"GhostKeys logo",Modifier.size(40.dp).shadow(3.dp,RoundedCornerShape(10.dp)).background(Color.White,RoundedCornerShape(10.dp)).padding(3.dp))
+                Column(Modifier.weight(1f).padding(start=8.dp)) {
+                    Text("GhostKeys",style=MaterialTheme.typography.titleLarge,maxLines=1,softWrap=false,modifier=Modifier.fillMaxWidth().testTag("brand-name"))
+                    Text("Sender${if(BuildConfig.IS_PREVIEW) " Preview" else ""} | v${BuildConfig.VERSION_NAME}",fontSize=11.sp,color=SenderDesign.Secondary)
+                }
+            }
+        }
+        @Composable fun actions() {
+            IconButton(onClick=onSettings,enabled=!downloading) {Icon(painterResource(R.drawable.icon_settings_vector),"Settings",Modifier.size(28.dp),tint=Color(0xff88949a))}
+            Box {
+                IconButton(onClick=onAbout) {Icon(painterResource(R.drawable.icon_about_vector),"About",Modifier.size(28.dp),tint=Color(0xff7952b3))}
+                if(updateAvailable)Box(Modifier.align(Alignment.TopEnd).padding(3.dp).size(8.dp).background(SenderDesign.Primary,RoundedCornerShape(50)))
+            }
+            IconButton(onClick=onQuit,enabled=!downloading) {Icon(painterResource(R.drawable.icon_power_vector),"Quit",Modifier.size(28.dp),tint=Color(0xffc0392b))}
+        }
+        if(stacked)Column {
+            identity(Modifier.fillMaxWidth())
+            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.End,verticalAlignment=Alignment.CenterVertically) {actions()}
+        } else Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
+            identity(Modifier.weight(1f));actions()
         }
     }
 }

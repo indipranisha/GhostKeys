@@ -68,7 +68,7 @@ class DeviceTest {
         compose.onNodeWithTag("preference-Start countdown (ms)").assertTextContains("1000")
         compose.onNodeWithContentDescription("About").performScrollTo().assertIsDisplayed()
         compose.onNodeWithContentDescription("About").performClick()
-        compose.onNodeWithText("Version ${BuildConfig.VERSION_NAME}").assertExists()
+        compose.onNode(hasText("Sender | v${BuildConfig.VERSION_NAME}") and hasAnyAncestor(isDialog())).assertExists()
         compose.onNodeWithText("Developer on LinkedIn").assertHasClickAction()
         capture("about")
         compose.onNodeWithContentDescription("Close About").performClick()

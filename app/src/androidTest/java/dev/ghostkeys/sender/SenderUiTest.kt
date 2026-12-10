@@ -18,6 +18,23 @@ import org.junit.Test
 class SenderUiTest {
     @get:Rule val compose=createComposeRule()
 
+    @Test fun narrowHeaderKeepsBrandReadableAndControlsAccessibleAtDoubleFontScale() {
+        val actions=mutableListOf<String>()
+        compose.setContent {
+            val base=LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(base.density,2f)) {
+                MaterialTheme { Box(Modifier.width(320.dp).padding(12.dp)) {
+                    SenderHeader(false,false,{actions.add("settings")},{actions.add("about")},{actions.add("quit")})
+                } }
+            }
+        }
+        val layouts=mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+        compose.onNodeWithTag("brand-name").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult) {it(layouts)}
+        compose.runOnIdle {assertEquals(1,layouts.single().lineCount);assertFalse("Brand width overflow: ${layouts.single().size} / ${layouts.single().multiParagraph.width}",layouts.single().didOverflowWidth);assertFalse("Brand height overflow: ${layouts.single().size} / ${layouts.single().multiParagraph.height}",layouts.single().didOverflowHeight)}
+        for(label in listOf("Settings","About","Quit"))compose.onNodeWithContentDescription(label).assertIsDisplayed().assertIsEnabled().performClick()
+        compose.runOnIdle {assertEquals(listOf("settings","about","quit"),actions)}
+    }
+
     @Test fun connectionOvalsFollowConfirmedStateAndInvokeHandlers() {
         val actions=mutableListOf<String>()
         var state by mutableStateOf(ScreenState())
