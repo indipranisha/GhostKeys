@@ -2,7 +2,7 @@
 
 Documentation updated 10 December 2026. Choose one Sender and the Receiver for the destination OS. The repository is public and Apache-2.0 licensed; public installation does not require a GitHub token. Download roles separately; do not combine their application directories.
 
-[Published 2.4.0 downloads](https://github.com/indipranisha/GhostKeys/releases/tag/v2.4.0) · [Project website](https://ghostkeys.prateekdubey.in) · [GitHub Wiki](https://github.com/indipranisha/GhostKeys/wiki)
+[Published 2.5.0 downloads](https://github.com/indipranisha/GhostKeys/releases/tag/v2.5.0) · [Project website](https://ghostkeys.prateekdubey.in) · [GitHub Wiki](https://github.com/indipranisha/GhostKeys/wiki)
 
 | OS | Sender instructions | Receiver instructions |
 |---|---|---|
@@ -26,6 +26,6 @@ Android Sender can additionally use supported Bluetooth HID hardware. The destin
 
 ## Publication boundary
 
-This is a documentation-only branch update. Published app version remains 2.4.0. The published batch range is 2–64, default 16. Candidate changes—including the 128-character maximum, named connection profiles, expanded Help/shortcuts, labeled preference switches, optional app metrics and further UI/installer fixes—remain unpublished pending cross-platform acceptance. A guide describing those candidates does not make them downloadable from the stable release. Locally renewed development IPAs are separate test artifacts; downloading a published IPA does not renew its Apple profile.
+This is a documentation-only branch update. Published app version remains 2.5.0. The published batch range is 2–64, default 16. Candidate changes—including the 128-character maximum, named connection profiles, expanded Help/shortcuts, labeled preference switches, optional app metrics and further UI/installer fixes—remain unpublished pending cross-platform acceptance. A guide describing those candidates does not make them downloadable from the stable release. Locally renewed development IPAs are separate test artifacts; downloading a published IPA does not renew its Apple profile.
 
 Every role's INSTRUCTIONS.md covers installation, permissions, first connection, operation, updates, troubleshooting, limitations and an acceptance checklist. Publishing these instructions does not publish an application release or establish uncompleted native/physical tests.

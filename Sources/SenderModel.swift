@@ -50,9 +50,9 @@ final class SenderModel: ObservableObject {
     @Published var introduceMistakes = false
     @Published var mistakeRate = 3
     @Published var batchMode=false { didSet { UserDefaults.standard.set(batchMode,forKey:"batchMode") } }
-    @Published var batchSize=16 { didSet { if (2...64).contains(batchSize) { UserDefaults.standard.set(batchSize,forKey:"batchSize") } } }
-    @Published var connected = false
-    @Published var armed = false
+    @Published var batchSize=16 { didSet { if (2...128).contains(batchSize) { UserDefaults.standard.set(batchSize,forKey:"batchSize") } } }
+    @Published var connected = false { didSet { if oldValue != connected { UsageMetrics.event(connected ? "connected" : "disconnected",branch:"sender-ios") } } }
+    @Published var armed = false { didSet { if oldValue != armed && connected { UsageMetrics.event(armed ? "armed" : "disarmed",branch:"sender-ios") } } }
     @Published var sending = false
     @Published var paused = false
     @Published var sentCharacters = 0
@@ -95,7 +95,7 @@ final class SenderModel: ObservableObject {
         guard (1...65535).contains(profile.sshPort), (1...65535).contains(profile.receiverPort),
               (1...800).contains(wpm), (0...30_000).contains(countdownMs),
               (0...10_000).contains(pauseEvery), (0...30_000).contains(minPauseMs),
-              (minPauseMs...30_000).contains(maxPauseMs), (0...100).contains(mistakeRate), (2...64).contains(batchSize) else {
+              (minPauseMs...30_000).contains(maxPauseMs), (0...100).contains(mistakeRate), (2...128).contains(batchSize) else {
             status = "Check ports and timing values in Settings"
             return false
         }
@@ -106,7 +106,7 @@ final class SenderModel: ObservableObject {
         } catch {
             try? SecretStore.write("ssh-password", value: oldPassword)
             try? SecretStore.write("receiver-token", value: oldToken)
-            status = error.localizedDescription
+            status = GKDiagnostic.describe(error.localizedDescription)
             return false
         }
         UserDefaults.standard.set(try? JSONEncoder().encode(profile), forKey: "connection")
@@ -140,7 +140,7 @@ final class SenderModel: ObservableObject {
                 }
             } catch {
                 self.transport?.close(); self.transport = nil
-                DispatchQueue.main.async { self.connected = false; self.armed = false; self.status = error.localizedDescription }
+                DispatchQueue.main.async { self.connected = false; self.armed = false; self.status = GKDiagnostic.describe(error.localizedDescription) }
             }
         }
     }
@@ -159,7 +159,7 @@ final class SenderModel: ObservableObject {
             do {
                 let reply = try transport.request(value ? "arm" : "disarm")
                 DispatchQueue.main.async { self.armed = reply["armed"] as? Bool ?? false }
-            } catch { DispatchQueue.main.async { self.status = error.localizedDescription } }
+            } catch { DispatchQueue.main.async { self.status = GKDiagnostic.describe(error.localizedDescription) } }
         }
     }
     private func checkStatus() {
@@ -171,7 +171,7 @@ final class SenderModel: ObservableObject {
                 DispatchQueue.main.async { self.armed = info["armed"] as? Bool ?? false; self.connected = true }
             } catch {
                 self.transport?.close(); self.transport = nil
-                DispatchQueue.main.async { self.connected = false; self.armed = false; self.status = "Connection lost: \(error.localizedDescription)" }
+                DispatchQueue.main.async { self.connected = false; self.armed = false; self.status = GKDiagnostic.describe("Connection lost: \(error.localizedDescription)") }
             }
         }
     }
@@ -214,7 +214,7 @@ final class SenderModel: ObservableObject {
         let wpm = wpm, countdown = countdownMs, every = pauseEvery, low = minPauseMs, high = maxPauseMs
         let random = randomPauses, errors = introduceMistakes, errorRate = mistakeRate
         let batching=batchMode,size=batchSize
-        guard (2...64).contains(size) else { status="Batch size must be 2–64";return }
+        guard (2...128).contains(size) else { status="Batch size must be 2–128";return }
         control.lock(); stopped = false; isPaused = false; control.unlock()
         sentCharacters = 0; sending = true; status = "Starting…"
         queue.async { [weak self] in
@@ -255,10 +255,10 @@ final class SenderModel: ObservableObject {
                 }
                 }
                 _ = try? transport.request("stop", data: ["session": session])
-                DispatchQueue.main.async { self.sending = false; self.paused = false; self.status = self.shouldStop() ? "Stopped" : "Completed" }
+                DispatchQueue.main.async { self.sending = false; self.paused = false; self.status = self.shouldStop() ? "Stopped" : "Completed"; if self.status == "Completed" { UsageMetrics.event("typing_complete",branch:"sender-ios") } }
             } catch {
                 if let session { _ = try? transport.request("stop", data: ["session": session]) }
-                DispatchQueue.main.async { self.sending = false; self.paused = false; self.status = "Stopped: \(error.localizedDescription)" }
+                DispatchQueue.main.async { self.sending = false; self.paused = false; self.status = GKDiagnostic.describe("Stopped: \(error.localizedDescription)") }
             }
         }
     }

@@ -105,12 +105,30 @@ final class SSHTransport {
     private let receiverPort: Int
     private let identity = UUID().uuidString + UUID().uuidString
 
-    init(profile: ConnectionProfile, password: String, token: String) throws {
-        guard !profile.host.isEmpty, !profile.username.isEmpty,
-              (1...65535).contains(profile.sshPort), (1...65535).contains(profile.receiverPort),
-              !password.isEmpty, token.count >= 32, !profile.trustedHostKey.isEmpty else {
-            throw GhostKeysError.invalid("Enter the receiver address, SSH credentials, token, port and trusted host key.")
+    /// Validate before opening a socket; each failure identifies only its own field.
+    static func validateSettings(profile:ConnectionProfile,password:String,token:String) throws {
+        guard !profile.host.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty else {
+            throw GhostKeysError.invalid("Receiver address is required.")
         }
+        guard (1...65535).contains(profile.sshPort), (1...65535).contains(profile.receiverPort) else {
+            throw GhostKeysError.invalid("SSH and receiver ports must be between 1 and 65535.")
+        }
+        guard !profile.username.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty else {
+            throw GhostKeysError.invalid("SSH username is required.")
+        }
+        guard !password.isEmpty else { throw GhostKeysError.invalid("SSH password is required.") }
+        guard !profile.trustedHostKey.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty else {
+            throw GhostKeysError.invalid("Trusted SSH host public key is required.")
+        }
+        do { _ = try NIOSSHPublicKey(openSSHPublicKey:profile.trustedHostKey) }
+        catch { throw GhostKeysError.invalid("Trusted SSH host public key is invalid.") }
+        guard (32...256).contains(token.utf8.count), token.utf8.allSatisfy({
+            (48...57).contains($0) || (65...90).contains($0) || (97...122).contains($0) || $0 == 45 || $0 == 95
+        }) else { throw GhostKeysError.invalid("Receiver token format is invalid.") }
+    }
+
+    init(profile: ConnectionProfile, password: String, token: String) throws {
+        try Self.validateSettings(profile:profile,password:password,token:token)
         self.token = token
         self.receiverPort = profile.receiverPort
         let pinned = try PinnedHostKey(profile.trustedHostKey)
@@ -126,7 +144,7 @@ final class SSHTransport {
                 .connectTimeout(.seconds(5))
                 .connect(host: profile.host, port: profile.sshPort).wait()
             ssh = try parent.pipeline.handler(type: NIOSSHHandler.self).wait()
-            let info = try request("connect", data: ["peer": ["sender_os": "iOS", "sender_version": "2.3.1", "sender_device": "iPhone or iPad"]])
+            let info = try request("connect", data: ["peer": ["sender_os": "iOS", "sender_version": "2.5.0", "sender_device": "iPhone or iPad"]])
             features = Set(info["features"] as? [String] ?? [])
             guard features.isSuperset(of: ["persistent_arming_v2", "remote_arm", "transfer_stats_v1", "corrected_key"]) else {
                 throw GhostKeysError.invalid("Update the receiver before connecting.")

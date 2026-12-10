@@ -1,0 +1,22 @@
+name: GhostKeysSenderSettingsRegression
+options:
+  deploymentTarget:
+    iOS: '16.0'
+targets:
+  GhostKeysSettingsRegression:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: UITests
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.ghostkeys.hardwarevalidation
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_VERSION: 5.0
+schemes:
+  GhostKeysSettingsRegression:
+    build:
+      targets:
+        GhostKeysSettingsRegression: [test]
+    test:
+      targets: [GhostKeysSettingsRegression]

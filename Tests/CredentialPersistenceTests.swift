@@ -137,3 +137,112 @@ final class ReleaseDiscoveryTests: XCTestCase {
         XCTAssertNil(GhostKeysUpdateState.newerRelease(release("v2.4.0-beta"), current:"2.3.1"))
     }
 }
+
+final class BatchNegotiationTests:XCTestCase {
+    func testStepperClampsExtremeDraftValuesWithoutOverflow() {
+        XCTAssertEqual(steppedValue("Words per minute",Int.max,1),800)
+        XCTAssertEqual(steppedValue("Words per minute",Int.min,-1),1)
+        XCTAssertEqual(steppedValue("Batch size",128,1),128)
+        XCTAssertEqual(steppedValue("Batch size",2,-1),2)
+    }
+    func testNewAndLegacyReceiverBoundaries() throws {
+        XCTAssertEqual(try BatchPlayback.negotiatedSize(128,features:["humanised_batch_v2","batch_128_v1"]),128)
+        XCTAssertEqual(try BatchPlayback.negotiatedSize(128,features:["humanised_batch_v2"]),64)
+        XCTAssertEqual(try BatchPlayback.negotiatedSize(16,features:["humanised_batch_v2"]),16)
+        XCTAssertThrowsError(try BatchPlayback.negotiatedSize(129,features:["humanised_batch_v2","batch_128_v1"]))
+        XCTAssertThrowsError(try BatchPlayback.negotiatedSize(1,features:["humanised_batch_v2"]))
+        XCTAssertThrowsError(try BatchPlayback.negotiatedSize(16,features:[]))
+    }
+    func testDiagnosticDoesNotEchoPrivateError() {
+        let value=GKDiagnostic.describe("token TOP-SECRET user:pass@192.0.2.1")
+        XCTAssertTrue(value.hasPrefix("GK-TOKEN-1005"));XCTAssertFalse(value.contains("TOP-SECRET"));XCTAssertFalse(value.contains("192.0.2.1"))
+    }
+}
+
+final class NamedConnectionProfileTests:XCTestCase {
+    func testKeychainRoundTripAndDeleteRestoresPreviousProfiles() throws {
+        #if targetEnvironment(simulator)
+        let old=try NamedProfileVault.load()
+        defer { try? NamedProfileVault.write(old) }
+        let fixture=NamedProfile(alias:"Disposable fixture",values:["host":"192.0.2.5","username":"fixture","token":"private-fixture-token"])
+        try NamedProfileVault.write([fixture])
+        let read=try NamedProfileVault.load()
+        XCTAssertEqual(read.count,1);XCTAssertEqual(read[0].id,fixture.id);XCTAssertEqual(read[0].values["token"],"private-fixture-token")
+        try NamedProfileVault.write([]);XCTAssertTrue(try NamedProfileVault.load().isEmpty)
+        #else
+        throw XCTSkip("Disposable profile fixture restricted to simulator")
+        #endif
+    }
+    func testAliasesAndIdentifiersAreValidated() throws {
+        let fixture=NamedProfile(alias:"Office",values:[:])
+        XCTAssertNoThrow(try NamedProfileVault.validate([fixture]))
+        XCTAssertThrowsError(try NamedProfileVault.validate([fixture,NamedProfile(alias:"office",values:[:])]))
+        XCTAssertThrowsError(try NamedProfileVault.validate([NamedProfile(id:"../file",alias:"invalid",values:[:])]))
+        XCTAssertThrowsError(try NamedProfileVault.validate([NamedProfile(alias:"",values:[:])]))
+    }
+}
+
+final class ConnectionValidationTests:XCTestCase {
+    private func validProfile()->ConnectionProfile {
+        var p=ConnectionProfile();p.host="192.0.2.10";p.username="fixture"
+        // Syntactically valid disposable Ed25519 public-key fixture; never trusted remotely.
+        p.trustedHostKey="ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        return p
+    }
+    private let fixtureToken=String(repeating:"q",count:43)
+    func testCompleteSettingsPassLocalValidation() throws {
+        XCTAssertNoThrow(try SSHTransport.validateSettings(profile:validProfile(),password:"fixture",token:fixtureToken))
+    }
+    func testMissingHostKeyIsNotReportedAsBadToken() {
+        var p=validProfile();p.trustedHostKey=""
+        XCTAssertThrowsError(try SSHTransport.validateSettings(profile:p,password:"fixture",token:fixtureToken)) { error in
+            XCTAssertTrue(GKDiagnostic.describe(error.localizedDescription).hasPrefix("GK-HOSTKEY-1014"))
+        }
+        p.trustedHostKey="SHA256:wrong-kind-of-value"
+        XCTAssertThrowsError(try SSHTransport.validateSettings(profile:p,password:"fixture",token:fixtureToken)) { error in
+            XCTAssertTrue(GKDiagnostic.describe(error.localizedDescription).hasPrefix("GK-HOSTKEY-1014"))
+        }
+    }
+    func testEachMissingFieldHasAnAccurateSafeDiagnostic() {
+        var p=validProfile();p.username=""
+        XCTAssertThrowsError(try SSHTransport.validateSettings(profile:p,password:"fixture",token:fixtureToken)) { error in
+            XCTAssertEqual(GKDiagnostic.describe(error.localizedDescription),"GK-INPUT-1010 · Enter the SSH username in Settings.")
+        }
+        XCTAssertThrowsError(try SSHTransport.validateSettings(profile:validProfile(),password:"",token:fixtureToken)) { error in
+            XCTAssertEqual(GKDiagnostic.describe(error.localizedDescription),"GK-INPUT-1010 · Enter the SSH password privately in Settings.")
+        }
+        for token in ["short",fixtureToken+"\r\nInjected: yes",String(repeating:"q",count:257)] {
+            XCTAssertThrowsError(try SSHTransport.validateSettings(profile:validProfile(),password:"fixture",token:token)) { error in
+                XCTAssertTrue(GKDiagnostic.describe(error.localizedDescription).hasPrefix("GK-TOKEN-1005"))
+            }
+        }
+        XCTAssertTrue(GKDiagnostic.describe("GK-AUTH-1002 · PRIVATE token").hasPrefix("GK-AUTH-1002"))
+        XCTAssertFalse(GKDiagnostic.describe("GK-AUTH-1002 · PRIVATE token").contains("PRIVATE"))
+        XCTAssertTrue(GKDiagnostic.describe("SSH host key differs from the trusted key.").hasPrefix("GK-HOSTKEY-1014"))
+    }
+    func testQRImportRetainsPortsAndTrustAndSavesExactToken() throws {
+        #if targetEnvironment(simulator)
+        let model=SenderModel();let oldProfile=model.profile,oldPassword=model.password,oldToken=model.token
+        defer {XCTAssertTrue(model.applySettings(profile:oldProfile,password:oldPassword,token:oldToken))}
+        var previous=validProfile();previous.sshPort=8023;previous.receiverPort=9001
+        let qr=ReceiverPairing(type:"ghostkeys-ssh",version:1,ip:"192.0.2.20",username:"qr-fixture",token:fixtureToken)
+        let imported=qr.applying(to:previous)
+        XCTAssertEqual(imported.host,qr.ip);XCTAssertEqual(imported.username,qr.username)
+        XCTAssertEqual(imported.sshPort,8023);XCTAssertEqual(imported.receiverPort,9001)
+        XCTAssertEqual(imported.trustedHostKey,previous.trustedHostKey)
+        XCTAssertTrue(model.applySettings(profile:imported,password:"preserved-fixture-password",token:qr.token))
+        let reloaded=SenderModel()
+        XCTAssertTrue(reloaded.token==fixtureToken,"QR token did not persist exactly")
+        XCTAssertTrue(reloaded.password=="preserved-fixture-password","Password changed during QR save")
+        XCTAssertEqual(reloaded.profile.trustedHostKey,previous.trustedHostKey)
+        #else
+        throw XCTSkip("Disposable persistence fixture runs only in the simulator")
+        #endif
+    }
+    func testBrandedImageAndHomeScreenIconArePackaged() throws {
+        XCTAssertNotNil(UIImage(named:"GhostKeysLogo"))
+        let icons=Bundle.main.object(forInfoDictionaryKey:"CFBundleIcons") as? [String:Any]
+        let primary=icons?["CFBundlePrimaryIcon"] as? [String:Any]
+        XCTAssertEqual(primary?["CFBundleIconName"] as? String,"AppIcon")
+    }
+}
