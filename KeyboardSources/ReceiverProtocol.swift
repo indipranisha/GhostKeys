@@ -48,7 +48,7 @@ final class ReceiverProtocol {
     }
     private func submit(_ data: [String:Any]) throws -> [String:Any] {
         guard armed, available(), let session, data["session"] as? String == session,
-              let text=data["text"] as? String, (1...64).contains(text.unicodeScalars.count),
+              let text=data["text"] as? String, (1...128).contains(text.unicodeScalars.count),
               !text.unicodeScalars.contains(where: { ($0.value<32 && $0.value != 10) || $0.value == 127 }),
               let final=data["final"] as? NSNumber, CFGetTypeID(final) == CFBooleanGetTypeID(),
               let raw=data["options"] as? [String:Any] else { throw batchError("Invalid batch or session") }
@@ -115,7 +115,7 @@ final class ReceiverProtocol {
         var reply: [String: Any] = [:]
         switch path {
         case "/connect", "/heartbeat":
-            reply = ["armed":armed,"online":available(),"state_revision":revision,"version":"2.4.0","port":8765,"ip":"127.0.0.1","bytes":bytes,"features":["persistent_arming_v2","remote_arm","corrected_key","transfer_stats_v1","humanised_batch_v2"]]
+            reply = ["armed":armed,"online":available(),"state_revision":revision,"version":"2.5.0","port":8765,"ip":"127.0.0.1","bytes":bytes,"features":["persistent_arming_v2","remote_arm","corrected_key","transfer_stats_v1","humanised_batch_v2","batch_128_v1"]]
         case "/arm": setArmed(true); reply = ["armed":armed,"state_revision":revision]
         case "/disarm": setArmed(false); reply = ["armed":armed,"state_revision":revision]
         case "/begin":

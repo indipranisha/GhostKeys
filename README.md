@@ -4,7 +4,7 @@
 
 [Complete instruction set](INSTRUCTIONS.md) · [All ten OS/role guides](BUILD_GUIDE.md) · [Installation](HOW_TO_INSTALL.md) · [Usage](HOW_TO_USE.md) · [Known issues](KNOWN_ISSUES.md).
 
-The instruction update is documentation only. Published application version remains 2.4.0; candidate application changes and the coordinated release remain pending cross-platform testing.
+Release build **2.5.0**. See [release changes and distribution limits](RELEASE_2.5.0.md) and the verification records attached to the release.
 
 ![GhostKeys — Input without boundaries. A sender and receiver exchange keyboard input over SSH.](ghostkeys-banner.png)
 
@@ -495,3 +495,22 @@ GhostKeys began as an independently built project and is now open for the global
 **Built by one. Open to everyone.**
 
 [Star](https://github.com/indipranisha/GhostKeys) · [Fork](https://github.com/indipranisha/GhostKeys/fork) · [Build](#for-developers) · [Contribute](#contributing)
+
+
+## UI/UX update candidate
+
+See the [UI/UX update candidate](UI_UX_UPDATE.md) for the revised controls, platform validation evidence and remaining release gates.
+
+## Candidate help and controls
+
+[Help and knowledgebase](docs/knowledgebase/README.md) · [Error codes](ERROR_CODES.md) · [Shortcuts](SHORTCUTS.md) · [Usage metrics](googleanaytics.md)
+
+Unpublished changes: labeled sliders, batch size 2–128 (default 16), named connection profiles and offline help. Older receivers retain the 64-character negotiated cap. Cross-platform validation and the coordinated GitHub release are pending.
+
+## Unpublished cross-platform candidate
+
+The local 10 December 2026 candidate includes the parity fixes documented in [PARITY_FIXES_AND_TESTING.md](PARITY_FIXES_AND_TESTING.md). Its version metadata remains 2.5.0; it is not the published 2.5.0 build. See [validation and remaining release gates](CROSS_PLATFORM_VALIDATION.md). No stable release is published until cross-platform acceptance is complete.
+
+### iOS signing renewal — 10 December 2026
+
+The renewed development profiles expire on 17 December 2026. See [exact signing limits and dates](DEVELOPMENT_SIGNING.md) and [signed installation](SIGNED_INSTALL.md). These local builds are unpublished and do not advance the application version.

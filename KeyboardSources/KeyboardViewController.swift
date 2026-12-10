@@ -39,10 +39,24 @@ final class KeyboardViewController: UIInputViewController {
         networkButton?.setTitle(remoteEnabled ? (ready ? "Network: Connected" : "Connecting…") : "Network: Disconnected", for: .normal)
         networkButton?.backgroundColor = ready ? UIColor.systemGreen.withAlphaComponent(0.12) : UIColor.systemRed.withAlphaComponent(0.08)
         networkButton?.setTitleColor(ready ? .systemGreen : .systemRed, for: .normal)
+        networkButton?.setImage(circuitImage(connected: ready), for: .normal)
+        networkButton?.tintColor = ready ? .systemGreen : .systemRed
         armButton?.setTitle(ready ? (receiver.armed ? "Receiver: Armed" : "Receiver: Disarmed") : "Receiver: Unavailable", for: .normal)
         armButton?.setTitleColor(ready ? (receiver.armed ? .systemGreen : .systemRed) : .secondaryLabel, for: .normal)
         armButton?.backgroundColor = ready ? (receiver.armed ? UIColor.systemGreen : UIColor.systemRed).withAlphaComponent(0.08) : UIColor.secondarySystemFill
         armButton?.isEnabled = ready
+    }
+    private func circuitImage(connected: Bool) -> UIImage {
+        UIGraphicsImageRenderer(size: CGSize(width: 24, height: 24)).image { renderer in
+            let context = renderer.cgContext
+            context.setStrokeColor(UIColor.label.cgColor); context.setLineWidth(1.7); context.setLineCap(.round)
+            context.move(to: CGPoint(x: 2,y: 12)); context.addLine(to: CGPoint(x: 6,y: 12))
+            context.move(to: CGPoint(x: 18,y: 12)); context.addLine(to: CGPoint(x: 22,y: 12))
+            context.move(to: CGPoint(x: 8,y: 12)); context.addLine(to: CGPoint(x: 16,y: connected ? 12 : 7))
+            context.strokePath()
+            context.strokeEllipse(in: CGRect(x: 6,y: 10,width: 4,height: 4))
+            context.strokeEllipse(in: CGRect(x: 14,y: 10,width: 4,height: 4))
+        }.withRenderingMode(.alwaysTemplate)
     }
     @objc private func toggleArmed() {
         guard remoteEnabled && relayConnected else { return }

@@ -27,6 +27,24 @@ import Foundation
     localState.session = "fixture"
     localState.setArmed(false)
     precondition(!localState.armed && localState.session == nil && localState.revision == 2)
-    print("PASS: receiver protocol spaces/newlines/correction/counters/arming/owner/lease/session rejection")
+    _ = try call("/connect");_ = try call("/arm")
+    let features=try call("/heartbeat")["features"] as! [String]
+    precondition(features.contains("batch_128_v1"))
+    let batchSession=try call("/begin")["session"] as! String
+    let options:[String:Any]=["wpm":800,"frequency":0,"pause_min":0,"pause_max":0,"random_pauses":false,"mistakes":false,"mistake_rate":0]
+    let source="a  b\n"+String(repeating:"x",count:122)+"😀"
+    precondition(source.unicodeScalars.count==128)
+    rejects { _ = try call("/batch_submit",["session":batchSession,"index":0,"text":source+"x","options":options,"final":true]) }
+    let before=output
+    let batch=try call("/batch_submit",["session":batchSession,"index":0,"text":source,"options":options,"final":true])
+    let end=Date().addingTimeInterval(4)
+    var state="running"
+    while state=="running" && Date()<end {
+        RunLoop.main.run(until:Date().addingTimeInterval(0.01))
+        state=try call("/batch_status",["session":batchSession,"id":batch["id"]!])["state"] as! String
+    }
+    precondition(state=="done" && output==before+source)
+    rejects { _ = try call("/batch_submit",["session":batchSession,"index":0,"text":source,"options":options,"final":true]) }
+    print("PASS: receiver protocol spaces/newlines/correction/counters/arming/owner/lease/session rejection/128 batch boundary/unicode order/no replay")
  }
 }

@@ -2,11 +2,11 @@
 
 **Complete guide:** [installation, permissions, connection, usage and troubleshooting](INSTRUCTIONS.md) · [all ten builds](BUILD_GUIDE.md).
 
-Version **2.4.0** · branch `receiver-ios` · [release downloads](https://github.com/indipranisha/GhostKeys/releases/tag/v2.4.0)
+Version **2.5.0** · branch `receiver-ios` · [release downloads](https://github.com/indipranisha/GhostKeys/releases/tag/v2.5.0)
 
 ## Installation choices
 
-Requires iOS 16+ and an Apple-signed build. The [release](https://github.com/indipranisha/GhostKeys/releases/tag/v2.4.0) provides `GhostKeys-2.4.0-receiver-ios-development-signed.ipa` for the registered test iPhone, source, and an Apple Silicon simulator ZIP. A simulator app cannot be installed on an iPhone. The development IPA is not general-public App Store/TestFlight distribution.
+Requires iOS 16+ and an Apple-signed build. The [release](https://github.com/indipranisha/GhostKeys/releases/tag/v2.5.0) provides `GhostKeys-2.5.0-receiver-ios-development-signed.ipa` for the registered test iPhone, source, and an Apple Silicon simulator ZIP. A simulator app cannot be installed on an iPhone. The development IPA is not general-public App Store/TestFlight distribution.
 
 The published Personal Team profile expires according to the embedded signing profile; see [signed package details](SIGNED_INSTALL.md). Free Personal Team profiles normally last seven days. Paid development profiles also expire; App Store distribution avoids this development-profile refresh but requires Apple review. GitHub hosting does not extend Apple signing validity.
 
@@ -39,3 +39,21 @@ Follow [complete transport setup](TRANSPORT_SETUP.md) to provision HTTPS trust a
 ## Upgrade and recovery
 
 About checks/opens the GitHub release; iOS still requires a valid Apple-signed installation. Update the existing bundle in place through supported Xcode/device installation. Renew before the actual embedded profile expiry. Do not delete the app to renew signing; deleting it may reset preferences while some Keychain items survive. Use the app switcher to close the app; an iOS app cannot silently replace itself from GitHub or force-quit its process. Receiver users should switch keyboards/end remote input before removing it.
+
+## Candidate controls, profiles and offline help
+
+[Candidate controls and connection profiles](CONTROLS_AND_PROFILES.md) · [Help knowledgebase](docs/knowledgebase/README.md) · [Error codes](ERROR_CODES.md) · [Keyboard shortcuts](SHORTCUTS.md) · [Metrics and privacy](googleanaytics.md).
+
+This candidate remains unpublished pending cross-platform validation. Existing installation instructions continue to describe the published release.
+
+## Unpublished cross-platform candidate
+
+The local 10 December 2026 candidate includes the parity fixes documented in [PARITY_FIXES_AND_TESTING.md](PARITY_FIXES_AND_TESTING.md). Its version metadata remains 2.5.0; it is not the published 2.5.0 build. See [validation and remaining release gates](CROSS_PLATFORM_VALIDATION.md). No stable release is published until cross-platform acceptance is complete.
+
+### Installing this local candidate
+
+Use the development-signed candidate IPA only on its registered iPhone before its embedded provisioning profile expires. Simulator ZIPs require Xcode and do not install on a phone. Installation commands and signing restrictions are described in SIGNED_INSTALL.md; inspect the candidate BUILD_MANIFEST.json for actual expiry. Read [the candidate report](PARITY_FIXES_AND_TESTING.md) before installation. The application remains an unpublished candidate, and its public updater will not offer these local changes.
+
+### iOS signing renewal — 10 December 2026
+
+The renewed development profiles expire on 17 December 2026. See [exact signing limits and dates](DEVELOPMENT_SIGNING.md) and [signed installation](SIGNED_INSTALL.md). These local builds are unpublished and do not advance the application version.
