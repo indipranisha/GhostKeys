@@ -1,5 +1,7 @@
 # Install GhostKeys Receiver on macOS
 
+For the current role-specific walkthrough, use [the complete instructions](INSTRUCTIONS.md), including [troubleshooting](INSTRUCTIONS.md#connection-checks-and-troubleshooting), [platform limits](INSTRUCTIONS.md#limits-and-safe-use) and [unpublished candidate differences](INSTRUCTIONS.md#unpublished-candidate-differences).
+
 Version **2.4.0** · branch `receiver-macos` · [release downloads](https://github.com/indipranisha/GhostKeys/releases/tag/v2.4.0)
 
 ## Requirements
