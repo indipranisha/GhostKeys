@@ -64,7 +64,7 @@ From sender-linux `tools/metrics-collector`, run `python3 -m unittest -v`. In `p
 
 To rotate a Google key, update the private hosting mapping only; never put it in client code. Preserve consent defaults and test routing and opt-out again. To suspend new collection, remove the endpoint from future candidates or disable forwarding on the server without disrupting typing. Keep keys private and do not enable verbose upstream URL logging.
 
-## Version 2.5.0 lifecycle event coverage
+## Version 2.5.1 lifecycle event coverage
 
 All ten app roles expose opt-in app_open. Desktop and Network-mode Android/iOS Senders report acknowledged connection changes and arming changes where observable; successful Network sends can report typing_complete. Desktop/Android Receivers observe connection and arming transitions, without inferring completion from a Stop request. iOS Receiver companion reports app_open only: relay setup verification does not establish the keyboard extension's connection state. Error events are emitted only from instrumented coded diagnostic paths; not every failure produces a reporting event.
 

@@ -2,11 +2,11 @@
 
 **Complete guide:** [installation, permissions, connection, usage and troubleshooting](INSTRUCTIONS.md) · [all ten builds](BUILD_GUIDE.md).
 
-Version **2.5.0** · branch `receiver-android` · [release downloads](https://github.com/indipranisha/GhostKeys/releases/tag/v2.5.0)
+Version **2.5.1** · branch `receiver-android` · [release downloads](https://github.com/indipranisha/GhostKeys/releases/tag/v2.5.1)
 
 ## Install or update the signed APK
 
-1. Requires Android 12+ (API 31 or newer). Download `GhostKeys-2.5.0-android-receiver.apk` from the [2.5.0 release](https://github.com/indipranisha/GhostKeys/releases/tag/v2.5.0).
+1. Requires Android 12+ (API 31 or newer). Download `GhostKeys-2.5.1-android-receiver.apk` from the [2.5.1 release](https://github.com/indipranisha/GhostKeys/releases/tag/v2.5.1).
 2. Verify its SHA-256 against SHA256SUMS.txt. Open the APK with your browser/file manager, allow that app to install unknown apps when prompted, and approve Install/Update.
 3. Use an in-place update of the official package to retain settings and Keystore data. Old Preview packages are separate apps; stop them before reusing their SSH ports and remove them only after the regular app works. A different signing certificate cannot update the official package.
 4. Open **GhostKeys Receiver**. Its runtime and SSH dependencies are packaged; Python, Termux and a separate runtime download are not required.
@@ -33,12 +33,12 @@ Use About → Update or download the matching official signed APK. Android requi
 
 [Candidate controls and connection profiles](CONTROLS_AND_PROFILES.md) · [Help knowledgebase](docs/knowledgebase/README.md) · [Error codes](ERROR_CODES.md) · [Keyboard shortcuts](SHORTCUTS.md) · [Metrics and privacy](googleanaytics.md).
 
-These controls are included in 2.5.0. Use this role’s download and installation instructions; review platform-specific permissions and verification limits before typing.
+These controls are included in 2.5.1. Use this role’s download and installation instructions; review platform-specific permissions and verification limits before typing.
 
-## Version 2.5.0 changes
+## Version 2.5.1 changes
 
-Version 2.5.0 includes the fixes documented in [PARITY_FIXES_AND_TESTING.md](PARITY_FIXES_AND_TESTING.md). [Historical candidate evidence](CROSS_PLATFORM_VALIDATION.md) retains its original dates and scope; consult the 2.5.0 release records for final CI, signing and package verification. Physical-platform limits are explicit in the release notes.
+Version 2.5.1 includes the fixes documented in [PARITY_FIXES_AND_TESTING.md](PARITY_FIXES_AND_TESTING.md). [Historical candidate evidence](CROSS_PLATFORM_VALIDATION.md) retains its original dates and scope; consult the 2.5.1 release records for final CI, signing and package verification. Physical-platform limits are explicit in the release notes.
 
-### Installing version 2.5.0
+### Installing version 2.5.1
 
 Download the role-specific setup from [Downloads](DOWNLOADS.md), verify SHA256SUMS.txt, then use the click installer or documented terminal installation above. Desktop packages install their online dependencies; macOS setup PKGs are unsigned online bootstrap packages. Preserve the extracted source folder when required for future updates. `prepare_candidate.py` remains an optional developer snapshot tool, not the stable installer.

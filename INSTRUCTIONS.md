@@ -1,8 +1,8 @@
 # GhostKeys Receiver on Android — complete instructions
 
-Branch: `receiver-android` · Published application: **2.5.0** · Guide updated **10 December 2026**.
+Branch: `receiver-android` · Published application: **2.5.1** · Guide updated **10 December 2026**.
 
-[All ten builds](BUILD_GUIDE.md) · [Published downloads](https://github.com/indipranisha/GhostKeys/releases/tag/v2.5.0) · [Website](https://ghostkeys.prateekdubey.in) · [Wiki](https://github.com/indipranisha/GhostKeys/wiki)
+[All ten builds](BUILD_GUIDE.md) · [Published downloads](https://github.com/indipranisha/GhostKeys/releases/tag/v2.5.1) · [Website](https://ghostkeys.prateekdubey.in) · [Wiki](https://github.com/indipranisha/GhostKeys/wiki)
 
 This guide describes the published build first. Candidate-only differences are clearly separated at the end. No GitHub installation token is required. Never share SSH passwords, Receiver tokens, QR images or private signing keys in an issue.
 
@@ -25,7 +25,7 @@ Android 12+ (API 31 or newer). The APK contains its application runtime and SSH 
 
 ## Install and launch
 
-Use the [published 2.5.0 release](https://github.com/indipranisha/GhostKeys/releases/tag/v2.5.0), not an installer for another role. The matching asset is `GhostKeys-2.5.0-android-receiver.apk`. Download `SHA256SUMS.txt` from the same release and compare the exact filename's SHA-256. On Mac/Linux use `shasum -a 256 FILE` or `sha256sum FILE`; on Windows use `Get-FileHash .\FILE -Algorithm SHA256`. A source ZIP, simulator ZIP, unsigned APK and signed device package are different things.
+Use the [published 2.5.1 release](https://github.com/indipranisha/GhostKeys/releases/tag/v2.5.1), not an installer for another role. The matching asset is `GhostKeys-2.5.1-android-receiver.apk`. Download `SHA256SUMS.txt` from the same release and compare the exact filename's SHA-256. On Mac/Linux use `shasum -a 256 FILE` or `sha256sum FILE`; on Windows use `Get-FileHash .\FILE -Algorithm SHA256`. A source ZIP, simulator ZIP, unsigned APK and signed device package are different things.
 
 1. Open the matching signed APK with your browser/file manager. Allow **that installer source** to install apps if prompted, then approve Install/Update.
 2. Open **GhostKeys Receiver**. Installing over the same official package/signature normally retains app settings. A Preview is a separate app; do not assume its credentials move into the regular package.
@@ -114,7 +114,7 @@ For Android built-in SSH, substitute its app-created username and actual SSH por
 | Wrong IP in QR / “Expected 4 octets” | Use a real IPv4 address; do not enter `-` or an IPv6 address into an IPv4 pairing field. Use the Receiver's pairing-IP override where provided. |
 | Update checkout wrong role / local changes | Keep edits and editor text. Use this role's installer/source, not another role's checkout. Do not force-reset a checkout to make an updater run. |
 
-Detailed candidate error codes are not guaranteed in published 2.5.0; match the plain message above when no code is displayed. When reporting, include OS, role, version, mode, redacted message/code and steps. Exclude passwords, tokens, QR images, private keys and text you were sending.
+Detailed candidate error codes are not guaranteed in published 2.5.1; match the plain message above when no code is displayed. When reporting, include OS, role, version, mode, redacted message/code and steps. Exclude passwords, tokens, QR images, private keys and text you were sending.
 
 ## Limits and safe use
 
@@ -123,7 +123,7 @@ Detailed candidate error codes are not guaranteed in published 2.5.0; match the 
 - Start with a disposable multiline sample containing repeated spaces; compare it exactly before sending important text. Do not use Return-delimited content in a shell/command prompt unless you intend those commands to execute.
 - WPM uses five characters per word. Pauses, corrections, receiver work and network conditions add overhead. Displayed acknowledged-text rates are not SSH network-byte throughput or a guaranteed benchmark.
 - Stop/Disarm cooperate with in-flight work. After a disconnect or uncertain acknowledgement, inspect the destination rather than resending automatically. Keep applications open and mobile devices foreground/unlocked as their platform requires.
-- Optional app metrics are off by default and are separate from website analytics. Metrics, Help and named profile controls are included in 2.5.0, with event coverage documented per platform. No GitHub installation token is required.
+- Optional app metrics are off by default and are separate from website analytics. Metrics, Help and named profile controls are included in 2.5.1, with event coverage documented per platform. No GitHub installation token is required.
 
 ## First-run acceptance checklist
 
@@ -138,8 +138,8 @@ Detailed candidate error codes are not guaranteed in published 2.5.0; match the 
 
 This is a user checklist, not a claim that every physical OS/device combination has been certified. Consult the release verification records for executed native CI, physical checks, skips and distribution limits.
 
-## Version 2.5.0 changes and verification limits
+## Version 2.5.1 changes and verification limits
 
-Version 2.5.0 includes the coordinated candidate changes. Its batch range is **2–128, default 16**; older humanised receivers negotiate the older 64-character cap. Named connection profiles, expanded Help/shortcuts/diagnostics, labeled preference switches, optional metrics and additional UI/installer fixes are included in 2.5.0. Do not expect an About update check to install unpublished changes with unchanged version metadata.
+Version 2.5.1 includes the coordinated candidate changes. Its batch range is **2–128, default 16**; older humanised receivers negotiate the older 64-character cap. Named connection profiles, expanded Help/shortcuts/diagnostics, labeled preference switches, optional metrics and additional UI/installer fixes are included in 2.5.1. Do not expect an About update check to install unpublished changes with unchanged version metadata.
 
-Preview/debug Android apps are separate test packages. The official 2.5.0 APKs use the original production certificate; locally built unsigned APKs must be signed before installation. iOS development IPAs have their own verified expiry; publishing does not extend their validity. The 2.5.0 release records specify executed checks, package signatures and remaining physical-platform limits.
+Preview/debug Android apps are separate test packages. The official 2.5.1 APKs use the original production certificate; locally built unsigned APKs must be signed before installation. iOS development IPAs have their own verified expiry; publishing does not extend their validity. The 2.5.1 release records specify executed checks, package signatures and remaining physical-platform limits.
