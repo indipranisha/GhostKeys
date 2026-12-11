@@ -2,7 +2,7 @@
 
 **Complete guide:** [installation, permissions, connection, usage and troubleshooting](INSTRUCTIONS.md) · [all ten builds](BUILD_GUIDE.md).
 
-Version **2.5.0** · branch `receiver-linux` · [release downloads](https://github.com/indipranisha/GhostKeys/releases/tag/v2.5.0)
+Version **2.5.1** · branch `receiver-linux` · [release downloads](https://github.com/indipranisha/GhostKeys/releases/tag/v2.5.1)
 
 ## Requirements
 
@@ -10,7 +10,7 @@ Debian/Ubuntu with a graphical desktop, Internet access, Git, Python 3.11+ with 
 
 ## Click installation
 
-Download the matching `receiver-linux` setup ZIP from the [2.5.0 release](https://github.com/indipranisha/GhostKeys/releases/tag/v2.5.0), verify SHA256SUMS.txt, extract it and run **Install GhostKeys Receiver.sh**. Permit “Run as program”/Allow Launching if your file manager asks. It creates a fresh public Git source cache and installs dependencies; package installation may request sudo.
+Download the matching `receiver-linux` setup ZIP from the [2.5.1 release](https://github.com/indipranisha/GhostKeys/releases/tag/v2.5.1), verify SHA256SUMS.txt, extract it and run **Install GhostKeys Receiver.sh**. Permit “Run as program”/Allow Launching if your file manager asks. It creates a fresh public Git source cache and installs dependencies; package installation may request sudo.
 
 ## Terminal installation
 
@@ -36,12 +36,12 @@ Back up settings and verify checksums before installing. In-place official updat
 
 [Candidate controls and connection profiles](CONTROLS_AND_PROFILES.md) · [Help knowledgebase](docs/knowledgebase/README.md) · [Error codes](ERROR_CODES.md) · [Keyboard shortcuts](SHORTCUTS.md) · [Metrics and privacy](googleanaytics.md).
 
-These controls are included in 2.5.0. Use this role’s download and installation instructions; review platform-specific permissions and verification limits before typing.
+These controls are included in 2.5.1. Use this role’s download and installation instructions; review platform-specific permissions and verification limits before typing.
 
-## Version 2.5.0 changes
+## Version 2.5.1 changes
 
-Version 2.5.0 includes the fixes documented in [PARITY_FIXES_AND_TESTING.md](PARITY_FIXES_AND_TESTING.md). [Historical candidate evidence](CROSS_PLATFORM_VALIDATION.md) retains its original dates and scope; consult the 2.5.0 release records for final CI, signing and package verification. Physical-platform limits are explicit in the release notes.
+Version 2.5.1 includes the fixes documented in [PARITY_FIXES_AND_TESTING.md](PARITY_FIXES_AND_TESTING.md). [Historical candidate evidence](CROSS_PLATFORM_VALIDATION.md) retains its original dates and scope; consult the 2.5.1 release records for final CI, signing and package verification. Physical-platform limits are explicit in the release notes.
 
-### Installing version 2.5.0
+### Installing version 2.5.1
 
 Download the role-specific setup from [Downloads](DOWNLOADS.md), verify SHA256SUMS.txt, then use the click installer or documented terminal installation above. Desktop packages install their online dependencies; macOS setup PKGs are unsigned online bootstrap packages. Preserve the extracted source folder when required for future updates. `prepare_candidate.py` remains an optional developer snapshot tool, not the stable installer.

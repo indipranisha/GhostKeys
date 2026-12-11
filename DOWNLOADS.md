@@ -1,8 +1,8 @@
 # Download GhostKeys Linux Receiver
 
-Version **2.5.0** · [release and checksums](https://github.com/indipranisha/GhostKeys/releases/tag/v2.5.0)
+Version **2.5.1** · [release and checksums](https://github.com/indipranisha/GhostKeys/releases/tag/v2.5.1)
 
-- [GhostKeys-2.5.0-receiver-linux-setup.zip](https://github.com/indipranisha/GhostKeys/releases/download/v2.5.0/GhostKeys-2.5.0-receiver-linux-setup.zip)
+- [GhostKeys-2.5.1-receiver-linux-setup.zip](https://github.com/indipranisha/GhostKeys/releases/download/v2.5.1/GhostKeys-2.5.1-receiver-linux-setup.zip)
 
 Choose **this role** for this machine and the opposite role on your other machine. Desktop installers are online/source packages; Android APKs are signed updates; iOS IPAs are registered-device development builds with expiry, not general-public App Store packages. Verify `SHA256SUMS.txt` before installation.
 
