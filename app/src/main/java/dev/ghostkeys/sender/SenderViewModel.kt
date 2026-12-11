@@ -102,9 +102,10 @@ class SenderViewModel(application: Application): AndroidViewModel(application) {
             try {
                 val c=SshReceiver(getApplication<Application>().filesDir,snapshot.config,snapshot.secrets) { prompt ->
                     val latch=CountDownLatch(1);approval=latch;approved=false
-                    mutable.update { it.copy(hostPrompt=prompt) }
+                    // SSH invokes this callback on IO. Dialog lifecycle changes must stay on Main.
+                    viewModelScope.launch(Dispatchers.Main.immediate) { mutable.update { it.copy(hostPrompt=prompt) } }
                     val accepted=latch.await(60,TimeUnit.SECONDS) && approved
-                    mutable.update { it.copy(hostPrompt=null) };accepted
+                    viewModelScope.launch(Dispatchers.Main.immediate) { mutable.update { it.copy(hostPrompt=null) } };accepted
                 };candidate=c;receiver=c
                 val reply=withContext(Dispatchers.IO) { c.connect() }
                 ensureActive();revision=-1
