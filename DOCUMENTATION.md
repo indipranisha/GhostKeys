@@ -1,5 +1,7 @@
 # GhostKeys documentation index — Android Receiver
 
+**Current 2.5.1 status (11 December 2026): iOS Sender and Receiver are hardware-tested for the documented exact-text workflows.** See [the physical-device report](IOS_HARDWARE_VALIDATION_2.5.1.md) for test boundaries, evidence and remaining gaps.
+
 ## Start here — Android Receiver
 
 [Complete instruction set](INSTRUCTIONS.md) · [All ten OS/role guides](BUILD_GUIDE.md) · [Installation](HOW_TO_INSTALL.md) · [Usage](HOW_TO_USE.md) · [Known issues](KNOWN_ISSUES.md).
