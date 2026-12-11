@@ -4,7 +4,8 @@
     "duration_seconds": 14,
     "gif_duration_ms": 14000,
     "gif_exact_pixel_comparison": "passed",
-    "video_reused_from_previously_verified_demo": true
+    "video_reused_from_previously_verified_demo": false,
+    "shared_logo_regenerated": true
   },
   "guides": {
     "01-network-connection": {
@@ -29,8 +30,8 @@
       "gif_compression": {
         "exact_decoded_pixel_comparison": "passed",
         "frame_timing_preserved": true,
-        "bytes_before": 12731758,
-        "bytes_after": 834287
+        "bytes_before": 843919,
+        "bytes_after": 841231
       }
     },
     "02-qr-pairing": {
@@ -55,8 +56,8 @@
       "gif_compression": {
         "exact_decoded_pixel_comparison": "passed",
         "frame_timing_preserved": true,
-        "bytes_before": 12695666,
-        "bytes_after": 792526
+        "bytes_before": 796033,
+        "bytes_after": 793345
       }
     },
     "03-macos-receiver": {
@@ -81,8 +82,8 @@
       "gif_compression": {
         "exact_decoded_pixel_comparison": "passed",
         "frame_timing_preserved": true,
-        "bytes_before": 12008220,
-        "bytes_after": 677913
+        "bytes_before": 749673,
+        "bytes_after": 673257
       }
     },
     "04-android-receiver": {
@@ -107,8 +108,8 @@
       "gif_compression": {
         "exact_decoded_pixel_comparison": "passed",
         "frame_timing_preserved": true,
-        "bytes_before": 12403427,
-        "bytes_after": 752991
+        "bytes_before": 761373,
+        "bytes_after": 758685
       }
     },
     "05-timing-humanise-batch": {
@@ -133,8 +134,8 @@
       "gif_compression": {
         "exact_decoded_pixel_comparison": "passed",
         "frame_timing_preserved": true,
-        "bytes_before": 12673634,
-        "bytes_after": 741168
+        "bytes_before": 746334,
+        "bytes_after": 742878
       }
     },
     "06-pause-resume-stop": {
@@ -159,8 +160,8 @@
       "gif_compression": {
         "exact_decoded_pixel_comparison": "passed",
         "frame_timing_preserved": true,
-        "bytes_before": 13072087,
-        "bytes_after": 689576
+        "bytes_before": 748007,
+        "bytes_after": 698471
       }
     },
     "07-network-errors": {
@@ -185,8 +186,8 @@
       "gif_compression": {
         "exact_decoded_pixel_comparison": "passed",
         "frame_timing_preserved": true,
-        "bytes_before": 13037061,
-        "bytes_after": 718864
+        "bytes_before": 740060,
+        "bytes_after": 736988
       }
     },
     "08-dos-and-donts": {
@@ -211,8 +212,8 @@
       "gif_compression": {
         "exact_decoded_pixel_comparison": "passed",
         "frame_timing_preserved": true,
-        "bytes_before": 14007326,
-        "bytes_after": 704402
+        "bytes_before": 705634,
+        "bytes_after": 703330
       }
     }
   }
