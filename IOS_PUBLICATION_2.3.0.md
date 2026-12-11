@@ -1,5 +1,8 @@
 # iOS publication — 7 December 2026
 
+> Historical report. **Current 2.5.1 status (11 December 2026): iOS Sender and Receiver are hardware-tested for the documented exact-text workflows.** See [the physical-device report](IOS_HARDWARE_VALIDATION_2.5.1.md) for test boundaries, evidence and remaining gaps.
+
+
 Application version: 2.3.0. Publication is a prerelease test build, not stable acceptance. Both branches retain the hardware-untested release classification until remaining acceptance gates close.
 
 ## Verified evidence

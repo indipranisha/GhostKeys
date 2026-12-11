@@ -1,5 +1,8 @@
 # Install GhostKeys Sender on iOS
 
+**Current 2.5.1 status (11 December 2026): iOS Sender and Receiver are hardware-tested for the documented exact-text workflows.** See [the physical-device report](IOS_HARDWARE_VALIDATION_2.5.1.md) for test boundaries, evidence and remaining gaps.
+
+
 **Complete guide:** [installation, permissions, connection, usage and troubleshooting](INSTRUCTIONS.md) · [all ten builds](BUILD_GUIDE.md).
 
 Version **2.5.1** · branch `sender-ios` · [release downloads](https://github.com/indipranisha/GhostKeys/releases/tag/v2.5.1)

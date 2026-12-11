@@ -1,3 +1,13 @@
+# iOS Sender test report
+
+**Current 2.5.1 status (11 December 2026): iOS Sender and Receiver are hardware-tested for the documented exact-text workflows.** See [the physical-device report](IOS_HARDWARE_VALIDATION_2.5.1.md) for test boundaries, evidence and remaining gaps.
+
+## Current physical-device result
+
+Both installed 2.5.1 roles passed their scoped exact-destination checks on the iPhone 16 Pro. The Receiver run also verified Batch pause/resume and disarmed rejection. [Read the full report and limitations](IOS_HARDWARE_VALIDATION_2.5.1.md).
+
+## Historical reports (original dates and scope)
+
 # iOS sender 2.1.0 candidate validation
 
 Date: 2026-12-05. This report covers the isolated `work/sender-ios-2.1.0` development branch, not a stable release.

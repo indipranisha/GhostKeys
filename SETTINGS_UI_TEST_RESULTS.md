@@ -1,5 +1,8 @@
 # iOS Settings fix verification — 10 December 2026
 
+> Historical report. **Current 2.5.1 status (11 December 2026): iOS Sender and Receiver are hardware-tested for the documented exact-text workflows.** See [the physical-device report](IOS_HARDWARE_VALIDATION_2.5.1.md) for test boundaries, evidence and remaining gaps.
+
+
 Unpublished GhostKeys 2.4.0 candidate; no version advancement, application push, tag or GitHub release.
 
 ## Issue and fix

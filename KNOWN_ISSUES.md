@@ -33,4 +33,4 @@ The previous 2.3.1 CI/build evidence remains historical. The 2.5.1 validation re
 
 Allow Local Network for LAN receivers, Camera for QR scanning if supported, and iOS paste access only when deliberately pasting. Enter and verify the complete receiver SSH host public key through a trusted channel. Secrets use This Device Only Keychain; keep the app foreground for sending.
 
-iOS development profiles expire. Both iOS core transport paths passed physical 2.3.0 testing; the new 2.5.1 UI/local controls still require fresh physical coverage. Do not describe the new UI as fully hardware-certified.
+iOS development profiles still expire. Sender and Receiver 2.5.1 are now hardware-tested for the [documented exact-text workflows](IOS_HARDWARE_VALIDATION_2.5.1.md). This closes the blanket hardware-untested status, but does not certify all UI controls, QR-camera behavior, third-party targets, background/reconnection paths or iOS devices. The temporary test relay and trust were removed; configure a trusted HTTPS relay for normal Receiver use.
