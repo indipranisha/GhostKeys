@@ -1,5 +1,10 @@
 # 2.1.2
 
+## 2.5.1 — 2026-12-11
+
+Approved 4 px blue/red role icons and native derivatives; approved grey shared project mark and documentation/website media derivatives. Corrected stale publication guidance and synchronized release metadata/installers. Existing transport/security behavior unchanged. See [release notes](RELEASE_2.5.1.md).
+
+
 ## 2.5.0 — 2026-12-10
 
 Coordinated profiles, labeled controls, Help/diagnostics, optional metrics, batch 2–128/default 16, receiver-paced humanisation, desktop UI/tray/update fixes, iOS QR/draft/host-key fixes, and approved role app icons. Shared project branding remains unchanged. See [release notes](RELEASE_2.5.0.md) and attached validation records for measured coverage and distribution limits.
