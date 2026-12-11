@@ -17,7 +17,7 @@ This guide describes the published build first. Candidate-only differences are c
 - [Troubleshooting](#connection-checks-and-troubleshooting)
 - [Limits](#limits-and-safe-use)
 - [Acceptance checklist](#first-run-acceptance-checklist)
-- [Unpublished candidates](#unpublished-candidate-differences)
+- [Release changes and limits](#version-251-changes-and-verification-limits)
 
 ## Requirements
 
@@ -120,7 +120,7 @@ For Android built-in SSH, substitute its app-created username and actual SSH por
 | Wrong IP in QR / “Expected 4 octets” | Use a real IPv4 address; do not enter `-` or an IPv6 address into an IPv4 pairing field. Use the Receiver's pairing-IP override where provided. |
 | Update checkout wrong role / local changes | Keep edits and editor text. Use this role's installer/source, not another role's checkout. Do not force-reset a checkout to make an updater run. |
 
-Detailed candidate error codes are not guaranteed in published 2.5.1; match the plain message above when no code is displayed. When reporting, include OS, role, version, mode, redacted message/code and steps. Exclude passwords, tokens, QR images, private keys and text you were sending.
+Use the detailed error codes and plain messages in the Help/error guide; older peers may only provide a plain message. When reporting, include OS, role, version, mode, redacted message/code and steps. Exclude passwords, tokens, QR images, private keys and text you were sending.
 
 ## Limits and safe use
 
