@@ -160,3 +160,16 @@ The unpublished test build fixes Help and Privacy closing immediately. Open Sett
 ## Candidate icon and QR connection fix
 
 This unpublished iOS candidate includes compiled Home Screen icons and a high-resolution in-app logo. Sender QR import preserves its unsaved draft and existing password, ports and trusted host key. The scanned token is persisted exactly on Save. First-time SSH setup still requires the verified host public key; see [GK-HOSTKEY-1014](ERROR_CODES.md#gk-hostkey-1014--ios-ssh-trust). Missing login fields and malformed tokens now have separate diagnostics. These changes are included in 2.5.1.
+
+## iOS hardware-validation coverage
+
+Both installed iOS 2.5.1 apps are **hardware-tested within the following scope** on one iPhone 16 Pro reporting iOS 27.2.1:
+
+| Role | Exact received text | Tested path |
+| --- | --- | --- |
+| iOS Sender | Character: 116 characters; Batch size 128: 153 characters | Installed Sender GUI → pinned Mac SSH over the USB developer IP network → installed Mac Receiver → native macOS text field |
+| iOS Receiver | Character: 51 characters; Batch size 8: 27 additional / 78 cumulative | Installed Mac Sender engine → temporary restricted SSH fixture and relay → Wi-Fi HTTPS → actual iPhone keyboard preview |
+
+Receiver Batch pause/resume, mistake correction, random pauses and disarmed rejection passed. Expected/received text, byte counts and hashes are in [the validation report](IOS_HARDWARE_VALIDATION_2.5.1.md). Temporary certificate trust, credentials, services and test helpers were removed, and the original Sender preferences restored.
+
+This is not certification of all controls, third-party target apps, iPhone/iPad models or iOS versions. Physical QR-camera capture, accessibility/font scaling, long background/reconnect/soak testing, resource/battery profiling and update/rollback acceptance were not covered. Active Stop and stale-session replay rejection were not newly exercised in this run; the Mac Sender GUI Start button was not used for the Receiver direction. There was no new Cloudflare benchmark. Development IPAs remain registered-device, expiring builds; the Receiver still requires a trusted HTTPS relay, its selected custom keyboard and Full Access. The USB developer IP path was network transport, not USB HID. Other platforms' test status is unchanged.
