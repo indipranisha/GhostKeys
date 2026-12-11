@@ -37,11 +37,16 @@ import Foundation
     rejects { _ = try call("/batch_submit",["session":batchSession,"index":0,"text":source+"x","options":options,"final":true]) }
     let before=output
     let batch=try call("/batch_submit",["session":batchSession,"index":0,"text":source,"options":options,"final":true])
-    let end=Date().addingTimeInterval(4)
+    // This is an exact-output/state test, not a four-second performance benchmark.
+    // Shared Intel CI scheduling may delay the main dispatch queue; keep a bounded monotonic wait.
+    let end=ProcessInfo.processInfo.systemUptime+15
     var state="running"
-    while state=="running" && Date()<end {
+    while state=="running" && ProcessInfo.processInfo.systemUptime<end {
         RunLoop.main.run(until:Date().addingTimeInterval(0.01))
         state=try call("/batch_status",["session":batchSession,"id":batch["id"]!])["state"] as! String
+    }
+    if state != "done" || output != before+source {
+        print("Batch validation failed: state=\(state), expectedScalars=\((before+source).unicodeScalars.count), actualScalars=\(output.unicodeScalars.count)")
     }
     precondition(state=="done" && output==before+source)
     rejects { _ = try call("/batch_submit",["session":batchSession,"index":0,"text":source,"options":options,"final":true]) }
