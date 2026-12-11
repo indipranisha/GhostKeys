@@ -1,5 +1,7 @@
 # Android sender 2.1.2 completion
 
+**Current 2.5.1 status (11 December 2026): iOS Sender and Receiver are hardware-tested for the documented exact-text workflows.** See [the physical-device report](IOS_HARDWARE_VALIDATION_2.5.1.md) for test boundaries, evidence and remaining gaps.
+
 Official production signing is restored. The documented owner key was present locally and its certificate matches the published 2.0.1 APK. The earlier statement that this key was unavailable was incorrect. No private key or signing password is uploaded or embedded in source/APK.
 
 The official package retains `dev.ghostkeys.sender` and the existing certificate. Install 2.1.2 over 2.0.1 without uninstalling. Preview packages remain separate, with separate settings.
