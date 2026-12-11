@@ -1,4 +1,0 @@
--c requirements-constraints.txt
-pyobjc-framework-Quartz>=10
-pyobjc-framework-Cocoa>=10
-pyobjc-framework-ApplicationServices>=10

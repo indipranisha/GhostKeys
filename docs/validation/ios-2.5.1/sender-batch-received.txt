@@ -1,5 +1,0 @@
-GhostKeys batch typing test.
-Keep  double and   triple spaces.
-The quick brown fox jumps over the lazy dog.
-0123456789 !? ().
-Second paragraph ends here.

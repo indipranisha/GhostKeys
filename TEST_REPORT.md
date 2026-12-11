@@ -1,23 +1,45 @@
-# GhostKeys 2.1.0 — receiver-macos validation
+# CLI validation report
 
-**Current 2.5.1 status (11 December 2026): iOS Sender and Receiver are hardware-tested for the documented exact-text workflows.** See [the physical-device report](IOS_HARDWARE_VALIDATION_2.5.1.md) for test boundaries, evidence and remaining gaps.
+Candidate: **2.5.1+cli.1**. Date: 11 December 2026. These new CLI branches are development builds, not a new stable release. Existing GUI release assets and ten GUI branches are unchanged.
 
-Release candidate checks on 5 December 2026 used macOS runner, Python 3.11 and 3.13. The native role suite passed 73 tests, 5 skips; see [GitHub Actions run](https://github.com/indipranisha/GhostKeys/actions/runs/47515902156) for both matrix jobs, exact skips and artifacts. Syntax, dependency and installer script checks passed. Local Python 3.13 suite also passed. The installed 2.1.0 receiver opened on the Mac; its token was masked and status controls rendered. Physical keystroke injection and tray restoration were not exercised in this run.
+## Executed locally on macOS / Python 3.13.18
 
-Pinned Python application dependencies were scanned with pip-audit, with no known vulnerabilities reported at the time of the scan. A redacted gitleaks scan found no secrets in the candidate role tree. These scans cannot prove the absence of vulnerabilities or secrets.
+| Check | Result and boundary |
+| --- | --- |
+| Sender unit/regression suite | 32 tests passed |
+| Receiver unit/regression suite | 43 discovered: 41 passed, 2 skipped because they require Windows/Linux |
+| Real SSH pair with recording backend | Exact 35-character Character send; exact 174-character Batch/Humanise send at size 128; pause/resume, Stop, refusal of wrong host identity before password auth, and restricted forwarding failure passed |
+| Native macOS typing | Actual Quartz events into a disposable native NSTextView: Character 42 characters exact; Batch 68 cumulative exact, including Unicode, repeated spaces and Return. Real restricted loopback SSH and token authentication; guarded to the target PID |
+| Interactive terminal smoke | Sender load/count/select/clear/undo/redo/settings cancel/profiles/quit and Receiver Arm/Disarm/status/token rotation/quit passed in real PTYs; Receiver smoke used explicit dry run |
+| Packaging | Both roles installed together in a fresh environment; pip check passed; universal wheel builds and a clean wheel-only import/offline-help smoke passed. OS/native dependencies are selected by package markers, not bundled as standalone executables |
+| Installer | Both installers' dry-run plans passed; Python syntax checked. No user-wide CLI install or SSH-service/permission change was performed |
+| Security regressions | Authenticated protocol owner/session enforcement, focus and disarm guards, no uncertain replay, token revocation/rotation atomicity, protected/nonsecret profile separation, endpoint-bound secrets, write-failure rollback, backend-error redaction, dirty-update refusal and safe offline checks passed |
 
-Automated checks cover protocol handling, settings, update safeguards, GUI state and launcher behavior relevant to this role. They do not certify every display, peripheral, operating system revision or physical input surface. Network mode requires SSH and a running user-session receiver; it is not a USB or Bluetooth HID device. Linux receiver input requires X11. The macOS applications are source-installed launchers and are not signed or notarized.
+See [local checks](validation/local.json), [real SSH recording results](validation/pair.json) and [native Mac text hashes](validation/native-macos.json). The native Mac result remains applicable after subsequent CLI metadata/help/error-redaction refinements: input emission, focus binding and pacing logic were unchanged. No battery, CPU/RAM/long-soak or production network throughput claim follows from these short tests.
 
-The stable release's verification manifest records the exact published commits, checksums and any final limits.
+## Reproduce
 
-## 2.3.1 targeted validation
+```sh
+python -m pip install -e .
+python -m unittest discover -s tests -v
+python install.py --dry-run
+python -m pip wheel --no-deps --wheel-dir dist .
+```
 
-Desktop role snapshot/updater and IP tests passed locally. Receiver roles additionally passed protocol, pairing and preference regressions (35 cases per receiver role); sender desktop roles passed 13 targeted updater/IP cases. Linux/macOS bootstrap tests use a fake public clone to verify pre-existing edited checkouts remain untouched. Native Windows and Linux GUI/installer checks are delegated to branch CI and are not claimed as local physical-device tests.
+From a Sender checkout with a Receiver checkout/dependencies also available:
 
-## 2.4.0 standardization validation
+```sh
+python tools/validate_pair.py --receiver-source ../GhostKeys-CLI-receiver --report pair-results.json
+```
 
-Full native Mac suite: 102 tests, 5 platform skips; compact receiver geometry and all new metrics/clipboard tests passed.
+The default pair test uses real local SSH but a **recording input backend**, never real OS keystrokes. Optional `tools/validate_macos.py --receiver-source ... --report native-results.json` requires macOS, Xcode command-line tools and Accessibility permission. It creates its own disposable native target and refuses input outside its PID; it is not a test to run against a private document. Receiver's optional `tools/validate_x11.py` is restricted to explicitly opted-in Xvfb and checks native key event order, not physical hardware or saved document text.
 
-Current README/installation/index links, role manifests, version metadata and shell/Python syntax were checked. Source-only secret scanning passed. Final CI, source commits and package digests are attached to the 2.4.0 release. No general public iOS installation or signed/notarized offline desktop package is claimed. Full battery/performance/accessibility and fresh all-platform hardware matrices were not run for this UI/documentation pass.
+## Cross-platform CI
 
-Native Windows 3.11 exposed an intermittent 12ms minimum-gap assertion on 800-WPM legacy batches. Batch-local deadlines and worker elapsed timing now use perf_counter, as do emission measurements; heartbeat/lease clocks remain unchanged. The original pacing thresholds remain enforced.
+The CLI workflow covers Windows, Ubuntu Linux and macOS on Python 3.11 and 3.13, with wheel artifacts. Sender adds the real-SSH/recording pair test against `cli-receiver`. Receiver adds an isolated native X11/Xvfb input-event check. At this initial documentation snapshot these jobs are configured but not yet executed; verified run links/results will be appended after publishing the branches. Do not infer a pass from workflow configuration.
+
+## Remaining limits
+
+Native Windows target-text typing, physical Linux desktop/application behavior, additional OS/architecture/desktop combinations, actual QR-camera capture (not implemented), live OS clipboard behavior on each platform, OS keyring unlock/denial paths, external-network interruption/long soak and resource/performance acceptance are not certified. Windows ABI and Linux session-guard checks are native CI checks, not full hardware validation. Linux Receiver supports **X11 only**, not Wayland or a displayless system; macOS Accessibility and Windows privilege/security restrictions remain. See [KNOWN_ISSUES.md](KNOWN_ISSUES.md) and [installation permissions](HOW_TO_INSTALL.md).
+
+Temporary test SSH servers, receiver instances and disposable native target were closed; their credentials are ephemeral. Normal Receivers never record target text. The native test used per-app volatile punctuation settings and did not change global macOS typing preferences. No user credentials, receiver tokens, QR secrets, private keys or real target text are published in these reports.

@@ -1,34 +1,15 @@
-# Known issues and troubleshooting
+# Known issues and supported limits
 
-For the current role-specific walkthrough, use [the complete instructions](INSTRUCTIONS.md), including [troubleshooting](INSTRUCTIONS.md#connection-checks-and-troubleshooting), [platform limits](INSTRUCTIONS.md#limits-and-safe-use) and [unpublished candidate differences](INSTRUCTIONS.md#unpublished-candidate-differences).
-
-## Connection and authentication
-
-- A reachable IP is required. Use the same trusted LAN; hotspots/guest Wi-Fi/VPN local-network blocking or AP isolation can block peers. A successful ping does not prove the SSH port is open.
-- Set the SSH port to the actual server: desktop commonly 22, built-in Android commonly 8022. Receiver Port is a different loopback service, usually 8765. Keep the receiver running and verify local TCP forwarding is permitted.
-- “Connection refused” means check the server/listener and port; a timeout/no-route error means check reachability and firewall. “Administratively prohibited” means inspect SSH forwarding policy and destination restrictions. Do not enable unrestricted forwarding to fix it.
-- Verify SSH host keys through a trusted channel. Never disable host-key verification to bypass a changed-key warning. A receiver token is independent of an SSH password. Never publish either.
-- After ambiguous acknowledgement, inspect the target before reconnecting. Stop and reconnect do not automatically replay uncertain text.
-
-## QR and credentials
-
-- QR v1 is IPv4-only. Desktop Receivers refresh discovery and allow an optional QR pairing IPv4 override; choose the reachable LAN IPv4 rather than `—`, loopback or an IPv6 address.
-- QR holds username/IP/token only. Enter SSH password and the correct ports yourself. Manual settings entry is always supported.
-- Android Sender: when host/port/username changes, explicitly re-enter the password or select/import credentials for that exact destination. Retyping the same password is accepted. Save applies the draft; Cancel preserves active settings.
-
-## Desktop updates and installation
-
-- Current updates preserve edited files, untracked files and local commits by installing an isolated official snapshot. An older installed updater may need the fresh role installer once before it can update itself. Keep source folders and private credential storage.
-- Linux/macOS click installers create a fresh source cache. Windows click installers also avoid modifying an old cache. Do not run desktop GUIs as root/administrator to solve ordinary input permissions.
-- Desktop setup archives and bootstrap scripts download dependencies. macOS PKGs are unsigned online setup packages. No notarized macOS application, signed Windows EXE/MSI or offline desktop bundle is claimed.
-- If tray support is unavailable, minimize falls back to the window/taskbar; use the installed launcher to restore the single app instance. A Linux tray needs a compatible desktop/AppIndicator provider.
-
-## Input behavior and validation limits
-
-Host keyboard layout, autocorrect, smart punctuation and application formatting can transform text. Test repeated spaces/newlines in a plain editor. Secure desktops/login fields, firmware/UEFI and applications forbidding synthetic/custom keyboard input are outside the supported target surface. No USB HID mode is provided.
-
-The previous 2.3.1 CI/build evidence remains historical. The 2.5.1 validation report identifies freshly executed checks and reusable transport evidence. New UI and local controls do not imply fresh physical acceptance on every OS/device. [Test evidence](TEST_REPORT.md) · [feature matrix](FEATURE_MATRIX.md).
-
-## macOS Receiver
-
-Enable System Settings → General → Sharing → Remote Login for the intended account. Grant Accessibility to the receiver’s actual Python/GUI runtime under Privacy & Security → Accessibility, then restart Receiver. Keep that runtime path stable. Allow local network access if prompted; do not expose its loopback Receiver Port publicly.
+- **No universal "flawless" guarantee:** Windows, macOS and Linux have different input/security rules. Current measured coverage is in [TEST_REPORT.md](TEST_REPORT.md). CI recording/protocol tests are not native target-text or hardware certification.
+- macOS Receiver needs Accessibility permission for the launching terminal/runtime and an unlocked editable target. Windows Receiver needs the interactive desktop; input into elevated/UIPI-protected applications, UAC/secure login screens is restricted. Linux Receiver currently supports **X11 only**, not Wayland or a displayless SSH session. Sender has no input-injection requirement.
+- Input depends on target application behavior and keyboard/layout support. Autocorrect, smart punctuation, hotkeys and physical keys held down can transform output. Test a disposable plain text field first. Focus is checked per session/key; changing the target ends the session. Do not switch windows or type physically during playback.
+- Text files are UTF-8. CRLF/CR line endings normalize to Return/newline; literal spaces and blank/trailing lines are preserved. Tabs, ASCII controls and DEL are rejected rather than silently replaced. Humanise corrected mistakes apply to ASCII letters only. Editor limit is 4 MiB; undo history is bounded.
+- WPM uses the conventional **five characters per word**, not natural-language word tokenization. 800 WPM is a configurable ceiling, not a throughput guarantee. Pauses, corrections, network/backend latency and target apps can slow typing.
+- Batch size 2–128 defaults to 16. Older compatible peers without the extended capability negotiate 64. Receivers without humanised batch support require Character mode or an update. Character mode acknowledges each operation; Batch mode applies timing on the Receiver. No automatic retries/replay occur after an uncertain acknowledgement.
+- Pause/resume is within the current live session only. Stop/disconnect/quit ends it. After lost acknowledgement or focus change inspect the destination; explicit `send --restart` restarts the entire editor, not an automatically inferred suffix. Edits are blocked during playback. Stop/Disarm are cooperative; a key/correction/native call already in progress can complete before cancellation is observed.
+- Receiver starts disarmed; authenticated remote arming is supported. Once armed it stays armed until manual Disarm, Escape, receiver quit or a backend-safety failure. Sender disconnect/lease expiry stops the session but retains arming. Heartbeats run every second; a lost owner expires after five seconds. No zero-latency status guarantee is made.
+- Use distinct Sender Local Port and Receiver Port concepts. Sender Local Port defaults to 0 (an available port is selected); Receiver Port normally 8765. Do not run GUI and CLI Receivers on the same port. One Receiver per CLI config directory is enforced. Two peers cannot own the same receiver simultaneously.
+- Clipboard operations need OS clipboard access/helpers. SSH credentials use the destination OS account; the CLI Receiver does not bundle/manage an SSH server or expose/recover OS passwords. Sender named secrets are bound to alias + host/port/user so changing destination does not silently reuse them. Receiver tokens are private files for headless use; protect the config directory/Windows ACL.
+- Pairing v1 carries IPv4 + SSH username + token only, no password or ports. Match the real SSH/Receiver ports manually. SSH itself may use a resolvable hostname/IPv6; QR v1 remains IPv4-only. Image import is optional and requires zbar; camera scanning is not implemented. Keep terminal QR output unwrapped (widen the terminal) or export PNG.
+- CLI update discovery follows its **CLI branch commit**, not the latest GUI release tag. `update` only fast-forwards a clean official source checkout on the correct CLI branch, then asks you to reinstall/restart. It preserves local changes and refuses divergent sources. Wheel/non-checkout installs need an explicit pip upgrade from the chosen branch. No signed auto-install or rollback catalogue is claimed for these new CLI builds.
+- No Bluetooth HID, USB HID, firmware/UEFI typing, tray/window UI, system-account provisioning, analytics collection or OS-wide security bypass is included. The existing ten GUI branches and released packages are unchanged.

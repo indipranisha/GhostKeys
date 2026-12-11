@@ -1,0 +1,27 @@
+{
+  "base_branch": "receiver-macos",
+  "base_commit": "96fa28a771c254e3b26573bc4922831940163e69",
+  "cli_status": "development",
+  "runtime_version": "2.5.1+cli.1",
+  "reused": [
+    "common.py",
+    "network.py",
+    "app_support.py diagnostics",
+    "receiver.py: Gate, handler",
+    "batch_playback.py",
+    "receiver-{macos,windows,linux}: backend.py"
+  ],
+  "adaptations": [
+    "role-specific Python packages and relative imports",
+    "GUI-free terminal entry points and bundled help",
+    "isolated private CLI settings/profiles; optional approved OS keyring secrets",
+    "native backend selection by OS; explicit dry-run fixture",
+    "redacted batch errors and CLI diagnostics; automatic local tunnel port",
+    "CLI-only packaging, installer and validation workflow"
+  ],
+  "native_backend_source_commits": {
+    "macos": "96fa28a771c254e3b26573bc4922831940163e69",
+    "windows": "f29672fa8c952304decabaa8330f38333d3ad98a",
+    "linux": "53b580dceb469d588d5c7ae19af46cfc7ce1dd95"
+  }
+}
