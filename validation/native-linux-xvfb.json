@@ -1,0 +1,14 @@
+{
+  "platform": "Linux",
+  "display": "isolated Xvfb",
+  "backend": "native xdotool/python-xlib",
+  "native_keydown_up_order_exact": true,
+  "keys": [
+    "a",
+    "Space",
+    "Return",
+    "Backspace"
+  ],
+  "user_desktop_touched": false,
+  "physical_hardware_or_application_text_certified": false
+}

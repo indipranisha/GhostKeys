@@ -1,0 +1,22 @@
+[
+  {
+    "role": "sender",
+    "filename": "ghostkeys_cli_sender-2.5.1+cli.1-py3-none-any.whl",
+    "bytes": 39479,
+    "sha256": "38e791e9c2f8f8662078f9578480a21fe79c4ebfc276e81c8d413d5d2dfe1d7e",
+    "source_commit": "b91fc453d3287c3c4f8bbe45776eb4d96e7546a3",
+    "artifact_run": "https://github.com/indipranisha/GhostKeys/actions/runs/48851449780",
+    "artifact_name": "cli-sender-windows-latest-3.13",
+    "packaging": "platform-independent Python wheel; native/runtime dependencies installed separately; not standalone executable"
+  },
+  {
+    "role": "receiver",
+    "filename": "ghostkeys_cli_receiver-2.5.1+cli.1-py3-none-any.whl",
+    "bytes": 41495,
+    "sha256": "a8bad41feb920f44e674566e7fedda3bb8aee2f89b0cd9910824bb12ea906258",
+    "source_commit": "04fae260ad3fa6a0a5c50c908c3b9f2fc0618f7b",
+    "artifact_run": "https://github.com/indipranisha/GhostKeys/actions/runs/48847719170",
+    "artifact_name": "cli-receiver-windows-latest-3.13",
+    "packaging": "platform-independent Python wheel; native/runtime dependencies installed separately; not standalone executable"
+  }
+]
