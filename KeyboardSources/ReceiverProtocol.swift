@@ -115,7 +115,7 @@ final class ReceiverProtocol {
         var reply: [String: Any] = [:]
         switch path {
         case "/connect", "/heartbeat":
-            reply = ["armed":armed,"online":available(),"state_revision":revision,"version":"2.5.0","port":8765,"ip":"127.0.0.1","bytes":bytes,"features":["persistent_arming_v2","remote_arm","corrected_key","transfer_stats_v1","humanised_batch_v2","batch_128_v1"]]
+            reply = ["armed":armed,"online":available(),"state_revision":revision,"version":"2.5.1","port":8765,"ip":"127.0.0.1","bytes":bytes,"features":["persistent_arming_v2","remote_arm","corrected_key","transfer_stats_v1","humanised_batch_v2","batch_128_v1"]]
         case "/arm": setArmed(true); reply = ["armed":armed,"state_revision":revision]
         case "/disarm": setArmed(false); reply = ["armed":armed,"state_revision":revision]
         case "/begin":
