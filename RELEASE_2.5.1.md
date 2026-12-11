@@ -9,6 +9,10 @@ Coordinated maintenance release for all ten Sender/Receiver branches on Windows,
 - Corrected current installation/build guides that incorrectly described shipped 2.5.0 controls as unpublished. Version metadata and current download links are synchronized to 2.5.1.
 - No intended changes to authentication, host trust, text delivery, pacing, profiles or security controls. Batch remains 2–128 characters, default 16; old peers negotiate their supported cap.
 
+## Stabilization during validation
+
+Android device tests exposed a host-trust dialog lifecycle exception when SSH callbacks updated dialog state from a worker thread. Those dialog updates now run on Android’s main thread; explicit fingerprint approval remains required. Native macOS profile-selection tests now map their parent window before sending UI events, and the iOS exact-text protocol test uses a bounded monotonic wait suitable for shared CI scheduling. Exact-output/security assertions remain enforced.
+
 ## Install and upgrade
 
 Select your role and OS from [BUILD_GUIDE.md](https://github.com/indipranisha/GhostKeys/blob/sender-linux/BUILD_GUIDE.md). Public downloads need no GitHub token. Save editor text, stop playback, disconnect and quit before installing. Preserve private settings and keys. Use SHA256SUMS.txt to verify downloads.
