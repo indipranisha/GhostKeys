@@ -17,7 +17,7 @@ This guide describes the published build first. Candidate-only differences are c
 - [Troubleshooting](#connection-checks-and-troubleshooting)
 - [Limits](#limits-and-safe-use)
 - [Acceptance checklist](#first-run-acceptance-checklist)
-- [Unpublished candidates](#unpublished-candidate-differences)
+- [Release changes and limits](#version-251-changes-and-verification-limits)
 
 ## Requirements
 
@@ -75,7 +75,7 @@ For iOS Receiver, the phone's HTTPS relay settings are a separate import, not th
 3. Connect with the Network oval/control. Verify the host fingerprint/key through the Receiver or trusted host terminal. Confirm Receiver availability, then use the Receiver oval to arm it.
 4. Paste a short disposable sample containing repeated spaces and a newline. Cut, Copy, Paste, Select all, Undo, Redo and Clear operate on the editor; controls may be text buttons on desktop or accessible icons on mobile.
 5. In **Timing**, set 1–800 WPM and the start countdown in milliseconds. In **Humanise**, set fixed/random character intervals, min/max pauses in milliseconds and corrected mistakes. Interval **0 disables pauses**. A zero countdown starts without a focus-switch delay.
-6. In **Batch**, select Character or Batch. Published 2.5.1 accepts **2–64 characters**, default **16**. Humanise timing is applied at the receiver during Network batching, avoiding a round trip for every character. Humanise values are retained while its controls are read-only in Batch mode; switch to Character to edit them. Candidate maximum 128 is not yet published.
+6. In **Batch**, select Character or Batch. Published 2.5.1 accepts **2–128 characters**, default **16**. Humanise timing is applied at the receiver during Network batching, avoiding a round trip for every character. Humanise values are retained while its controls are read-only in Batch mode; switch to Character to edit them. Older receivers may negotiate a 64-character cap.
 7. Focus the destination, then **Start/Resume**. Acknowledged highlighting follows completed input operations. **Pause** retains the current session position; **Start/Resume** continues it. **Stop** ends the send; compare the destination before starting again after an error.
 8. Compare the exact destination sample, including spaces, Return and Unicode. Review acknowledged transfer statistics separately from editor word/character/space/sentence counts. When finished, Stop, Disarm and Disconnect.
 
@@ -114,7 +114,7 @@ For Android built-in SSH, substitute its app-created username and actual SSH por
 | Wrong IP in QR / “Expected 4 octets” | Use a real IPv4 address; do not enter `-` or an IPv6 address into an IPv4 pairing field. Use the Receiver's pairing-IP override where provided. |
 | Update checkout wrong role / local changes | Keep edits and editor text. Use this role's installer/source, not another role's checkout. Do not force-reset a checkout to make an updater run. |
 
-Detailed candidate error codes are not guaranteed in published 2.5.1; match the plain message above when no code is displayed. When reporting, include OS, role, version, mode, redacted message/code and steps. Exclude passwords, tokens, QR images, private keys and text you were sending.
+Use the detailed error codes and plain messages in the Help/error guide; older peers may only provide a plain message. When reporting, include OS, role, version, mode, redacted message/code and steps. Exclude passwords, tokens, QR images, private keys and text you were sending.
 
 ## Limits and safe use
 
