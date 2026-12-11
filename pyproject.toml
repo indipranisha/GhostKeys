@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ghostkeys-cli-sender"
+version = "2.5.1+cli.1"
+description = "GhostKeys cross-platform command-line sender"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+dependencies = ["prompt-toolkit>=3.0.50,<4", "pyperclip>=1.9,<2", "paramiko>=3.5,<6", "keyring>=25,<26"]
+
+[project.optional-dependencies]
+qr-image = ["pyzbar>=0.1.9,<0.2", "Pillow>=11,<14"]
+
+[project.scripts]
+ghostkeys-sender = "ghostkeys_cli_sender.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["ghostkeys_cli_sender*"]
+
+[tool.setuptools.package-data]
+"ghostkeys_cli_sender" = ["help.md"]

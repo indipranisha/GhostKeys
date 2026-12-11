@@ -1,0 +1,21 @@
+{
+  "platform": "macOS",
+  "input_backend": "actual Quartz keyboard events into disposable native NSTextView",
+  "transport": "real restricted loopback SSH",
+  "results": {
+    "character": {
+      "cumulative_characters": 42,
+      "exact_match": true,
+      "expected_sha256": "6f19d6192e6fe52fbc62ea15b4ace4c7a362308ab070496fdb839029db9fbf02",
+      "received_sha256": "6f19d6192e6fe52fbc62ea15b4ace4c7a362308ab070496fdb839029db9fbf02"
+    },
+    "batch": {
+      "cumulative_characters": 68,
+      "exact_match": true,
+      "expected_sha256": "67ffbeeed309cbf64775659e98cd33a54a8b0bf04f7ca7b990f811521e0017bf",
+      "received_sha256": "67ffbeeed309cbf64775659e98cd33a54a8b0bf04f7ca7b990f811521e0017bf"
+    }
+  },
+  "global_typing_preferences_changed": false,
+  "cleanup_complete": true
+}

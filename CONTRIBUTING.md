@@ -1,17 +1,5 @@
-# Contributing to GhostKeys
+# Contributing to GhostKeys CLI
 
-GhostKeys welcomes code, documentation, accessibility feedback, translations and platform testing. Read the [code of conduct](CODE_OF_CONDUCT.md) before participating. Report suspected vulnerabilities through the [private reporting process](SECURITY.md).
+Use Python 3.11+ and a private virtual environment. Install this role with `python -m pip install -e .`, then run `python -m unittest discover -s tests -v`. Sender pair testing also requires a CLI Receiver checkout and its dependencies; see TEST_REPORT.md. Never use an ordinary application or private document as an input target. Use the recording backend unless a disposable native target is explicitly focused. Keep credentials, tokens, pairing QR files, user settings and real typed text out of commits.
 
-## Find work
-
-- Browse the [public roadmap](ROADMAP.md), [good first issues](https://github.com/indipranisha/GhostKeys/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22) and [help wanted issues](https://github.com/indipranisha/GhostKeys/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22help%20wanted%22).
-- Use `good first issue` for bounded work with a clear starting point and acceptance criteria. Use `help wanted` for scoped work where external testing or expertise would help.
-- Comment on the issue with your intended role and platform. Open a feature request before starting a cross-platform or protocol change.
-
-## Work on the correct branch
-
-1. Fork the repository and branch from the affected platform and role, such as `receiver-macos`. Use the [installation matrix](GETTING_STARTED.md) to find the matching source and setup instructions.
-2. Keep the change focused. Read the role branch’s `.github/workflows/verify.yml` for its CI commands and run the relevant checks. For changes to typing, pairing, or transport, include results from the relevant platform or state which behavior is still untested.
-3. Update affected guides and open a pull request against the affected role branch. For changes shared by multiple roles, link the companion pull requests. Describe the change, how it was checked, and any known gaps.
-
-Use sample text when testing. Keep pairing tokens, passwords, private keys, signing material, and real clipboard contents out of commits, issues and pull requests. Contributions to GhostKeys are under the [Apache License 2.0](LICENSE).
+The CLI roles share the existing GhostKeys protocol. Preserve authentication, focus guards, ordered acknowledgements, cooperative cancellation and no replay after an ambiguous acknowledgement. Changes to common helpers should be ported to both CLI branches. Keep validation claims tied to the actual OS/test backend. Report security issues privately as described in SECURITY.md.

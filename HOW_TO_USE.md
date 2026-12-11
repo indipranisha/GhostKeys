@@ -1,25 +1,37 @@
-# How to use GhostKeys Sender on macOS
+# How to use GhostKeys CLI
 
-[Complete instructions](INSTRUCTIONS.md) · [Install and grant permissions](HOW_TO_INSTALL.md) · [All ten builds](BUILD_GUIDE.md)
+## Sender quick start
 
-## Send text step by step
+```sh
+ghostkeys-sender configure host=YOUR_RECEIVER_IP username=YOUR_OS_SSH_USER receiver_port=8765
+ghostkeys-sender
+```
 
-1. Complete the destination Receiver's own guide and keep both applications running. For iOS Receiver, start its trusted relay and selected keyboard first.
-2. Open Sender Settings, enter the real connection values, then **Save**. Cancel retains the active settings. Choose Network mode; its underlying transport is SSH.
-3. Connect with the Network oval/control. Verify the host fingerprint/key through the Receiver or trusted host terminal. Confirm Receiver availability, then use the Receiver oval to arm it.
-4. Paste a short disposable sample containing repeated spaces and a newline. Cut, Copy, Paste, Select all, Undo, Redo and Clear operate on the editor; controls may be text buttons on desktop or accessible icons on mobile.
-5. In **Timing**, set 1–800 WPM and the start countdown in milliseconds. In **Humanise**, set fixed/random character intervals, min/max pauses in milliseconds and corrected mistakes. Interval **0 disables pauses**. A zero countdown starts without a focus-switch delay.
-6. In **Batch**, select Character or Batch. Published 2.5.1 accepts **2–128 characters**, default **16**. Humanise timing is applied at the receiver during Network batching, avoiding a round trip for every character. Humanise values are retained while its controls are read-only in Batch mode; switch to Character to edit them. Older receivers may negotiate a 64-character cap.
-7. Focus the destination, then **Start/Resume**. Acknowledged highlighting follows completed input operations. **Pause** retains the current session position; **Start/Resume** continues it. **Stop** ends the send; compare the destination before starting again after an error.
-8. Compare the exact destination sample, including spaces, Return and Unicode. Review acknowledged transfer statistics separately from editor word/character/space/sentence counts. When finished, Stop, Disarm and Disconnect.
+Inside its console:
 
-Only confirmed operations should produce connected/armed status. Grey/unavailable cannot be armed from the Sender. Keep the receiver focused; editor changes are blocked while playback owns a snapshot. Do not continue sending into an unexpected target.
+```text
+connect
+arm
+load text.txt
+stats
+set wpm=100 countdown=3000 typing_mode=batch batch_size=16
+send
+pause
+resume
+stop
+status
+quit
+```
 
-## Limits and safe use
+The first connection asks for a private Receiver token, optional SSH password, and verified host fingerprint. Keys/SSH agent are supported. Defaults do not remember secrets; `configure --remember` opts into supported OS secure storage. For automation supply secrets privately and run `ghostkeys-sender --host-fingerprint SHA256:VERIFIED_VALUE send --file text.txt --arm`. Add `--mode char`, `--batch-size 128`, `--wpm 800` or `--countdown 5000` to override this send. The normal default is Batch 16, 100 WPM, countdown 3000 ms and pauses off.
 
-- Network mode injects OS input operations or uses the selected mobile input method. It is not a physical USB keyboard and cannot operate firmware/UEFI or all secure login/UAC/password surfaces. Your normal keyboard remains usable.
-- Keep the intended field focused. Target autocorrection, smart punctuation, shortcuts or formatting can change received input. An acknowledgement confirms the input operation, not that the target app saved an identical document.
-- Start with a disposable multiline sample containing repeated spaces; compare it exactly before sending important text. Do not use Return-delimited content in a shell/command prompt unless you intend those commands to execute.
-- WPM uses five characters per word. Pauses, corrections, receiver work and network conditions add overhead. Displayed acknowledged-text rates are not SSH network-byte throughput or a guaranteed benchmark.
-- Stop/Disarm cooperate with in-flight work. After a disconnect or uncertain acknowledgement, inspect the destination rather than resending automatically. Keep applications open and mobile devices foreground/unlocked as their platform requires.
-- Optional app metrics are off by default and are separate from website analytics. Metrics, Help and named profile controls are included in 2.5.1, with event coverage documented per platform. No GitHub installation token is required.
+## Pairing and safe first send
+
+1. Start the Receiver in its logged-in desktop session and keep its token private. Start/verify that machine's OS SSH server separately.
+2. Configure the Sender with the Receiver machine's reachable address, SSH port/account and loopback Receiver Port. Sender Local Port can stay 0. Verify the SSH host key independently.
+3. Use prompts/secure storage/private environment for the token and SSH secret, or import a compatible private pairing JSON/QR image. QR v1 does not include a password or ports.
+4. Focus a blank disposable field on the Receiver, Arm, and send a short test with a countdown. Verify exact spaces, newlines and Unicode before sending valuable text.
+5. Pause/Resume only the current live session. Stop/Disarm on uncertainty. Inspect the target before an explicit restart; never replay a lost acknowledgement automatically.
+6. Quit both CLI processes when done. Arming stops on Receiver exit. Protect/delete private pairing and dry-run record files as appropriate.
+
+For all commands, profile management, one-shot stdin operation, rates, QR export and update behavior, see [COMMANDS.md](COMMANDS.md). For permission or reachability failures, use `doctor`, `help CODE` and [KNOWN_ISSUES.md](KNOWN_ISSUES.md).

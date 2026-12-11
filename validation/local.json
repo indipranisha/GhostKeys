@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-11",
+  "version": "2.5.1+cli.1",
+  "local_os": "macOS",
+  "python": "3.13.18",
+  "sender_unit_tests": {
+    "discovered": 32,
+    "passed": 32,
+    "skipped": 0
+  },
+  "receiver_unit_tests": {
+    "discovered": 43,
+    "passed": 41,
+    "skipped": 2,
+    "skip_reason": "Windows ABI and Linux Wayland guard require those OSes"
+  },
+  "fresh_virtual_environment_install": true,
+  "pip_check_passed": true,
+  "wheel_import_and_bundled_help_smoke": true,
+  "interactive_pty_editor_and_receiver_controls": true,
+  "installer_dry_run": true,
+  "windows_linux_native_hardware": "not yet tested",
+  "cross_platform_ci": "configured; awaiting first branch push"
+}

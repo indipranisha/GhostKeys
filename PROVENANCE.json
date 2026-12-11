@@ -1,0 +1,22 @@
+{
+  "base_branch": "sender-macos",
+  "base_commit": "330077478bf255536ef8899e1076d0f346755494",
+  "cli_status": "development",
+  "runtime_version": "2.5.1+cli.1",
+  "reused": [
+    "common.py",
+    "network.py",
+    "app_support.py diagnostics",
+    "connection.py",
+    "batch_sender.py",
+    "mac_sender.py: Playback, transmit"
+  ],
+  "adaptations": [
+    "role-specific Python packages and relative imports",
+    "GUI-free terminal entry points and bundled help",
+    "isolated private CLI settings/profiles; optional approved OS keyring secrets",
+    "native backend selection by OS; explicit dry-run fixture",
+    "redacted batch errors and CLI diagnostics; automatic local tunnel port",
+    "CLI-only packaging, installer and validation workflow"
+  ]
+}

@@ -1,47 +1,71 @@
-# Install GhostKeys Sender on macOS
+# Installation and permissions
 
-**Current 2.5.1 status (11 December 2026): iOS Sender and Receiver are hardware-tested for the documented exact-text workflows.** See [the physical-device report](IOS_HARDWARE_VALIDATION_2.5.1.md) for test boundaries, evidence and remaining gaps.
+Python **3.11+** and Git are prerequisites. Python 3.11/3.13 are the CI targets. Use a virtual environment or the included installer; do not install into an OS-managed Python with sudo pip. These are CLI development branches, not signed native applications or a new stable release.
 
-**Complete guide:** [installation, permissions, connection, usage and troubleshooting](INSTRUCTIONS.md) · [all ten builds](BUILD_GUIDE.md).
+## One-command package installation
 
-Version **2.5.1** · branch `sender-macos` · [release downloads](https://github.com/indipranisha/GhostKeys/releases/tag/v2.5.1)
-
-## Requirements
-
-macOS with Git and Python 3.11+ including Tk/venv. The installer can use an existing Homebrew Python/Tk; install Homebrew or a Python/Tk distribution if missing. Internet access is required for desktop dependencies. Run as your ordinary desktop user.
-
-## Click installation
-
-Download `GhostKeys-2.5.1-sender-macos-online-setup.pkg` from the [release](https://github.com/indipranisha/GhostKeys/releases/tag/v2.5.1), verify its checksum and open it. Open **GhostKeys Sender Setup** in Applications to run the online installer. Alternatively extract the `sender-macos` setup ZIP and open **Install GhostKeys Sender.command**. These online setup packages are unsigned; review macOS’s approval prompt for this known download. Do not disable Gatekeeper globally.
-
-## Terminal installation
+Once Python and Git are available, install the chosen role:
 
 ```sh
-git clone --branch sender-macos --single-branch --depth 1 https://github.com/indipranisha/GhostKeys.git ghostkeys-sender-macos
-cd ghostkeys-sender-macos
-./install.sh
+python -m pip install "git+https://github.com/indipranisha/GhostKeys.git@cli-sender"
 ```
 
-Open **GhostKeys Sender** in Applications or its Desktop alias. If `/Applications` is not writable, the installer uses your Applications folder. Keep the installed Python/source paths stable for updates and permission identity.
+Use `python3.13` on systems where `python` is not Python 3.11+, or `py -3.13` on Windows. On externally managed Linux Python, use the source installer below instead. `pipx install "git+https://github.com/indipranisha/GhostKeys.git@cli-sender"` is another option if pipx is already installed. OS input/clipboard prerequisites still apply.
 
-## Permissions and first run
+## Source installation with a private environment and launcher
 
-Allow ordinary network access. Sender does not need Accessibility input permission. Verify the remote SSH host key before entering/using destination credentials; remembered secrets use Keychain.
+```sh
+git clone --depth 1 --branch cli-sender --single-branch https://github.com/indipranisha/GhostKeys.git GhostKeys-CLI-sender
+cd GhostKeys-CLI-sender
+python3.13 install.py
+```
 
-## Upgrade and recovery
+Windows: run `py -3.13 install.py`. The installer creates a per-role virtual environment, installs dependencies and prints the launcher path. macOS/Linux launchers go in `~/.local/bin`; Windows launchers go in `%LOCALAPPDATA%\GhostKeys\bin`. Add that directory to PATH or use the printed full path. Keep the checkout for source updates. `install.py --dry-run` shows the plan without installing anything. `--prefix` selects a dedicated environment directory and `--launcher-dir` selects a launcher directory; unrelated existing directories/launchers are preserved.
 
-Back up settings and verify checksums before installing. In-place official updates preserve application identity and credentials. Do not uninstall to fix ordinary network errors. Public GitHub downloads require no token. Keep SSH/private signing keys outside the repository. If an old desktop updater refuses local edits, run the fresh role click installer once; it uses a new source cache and preserves your edited checkout. See [known issues](KNOWN_ISSUES.md).
+## macOS
 
-## Controls, profiles and offline help
+Install Python 3.11+ and Git using your trusted package source. Conditional dependencies include PyObjC Cocoa, Quartz and ApplicationServices only for the Receiver. The Sender does not need Accessibility permission.
 
-[Candidate controls and connection profiles](CONTROLS_AND_PROFILES.md) · [Help knowledgebase](docs/knowledgebase/README.md) · [Error codes](ERROR_CODES.md) · [Keyboard shortcuts](SHORTCUTS.md) · [Metrics and privacy](googleanaytics.md).
+For a Receiver, System Settings → Privacy & Security → Accessibility: allow the terminal/runtime that actually launches this Python receiver, then quit and reopen it. Run `ghostkeys-receiver doctor` from that same environment. A receiver needs an unlocked interactive desktop and a normal editable destination; it cannot bypass secure login surfaces. The CLI does not require Screen Recording.
 
-These controls are included in 2.5.1. Use this role’s download and installation instructions; review platform-specific permissions and verification limits before typing.
+To accept Network senders, enable **Remote Login** under System Settings → General → Sharing, restricted to your intended OS account. The SSH username/password or key belongs to that Mac account. Use `whoami` for the username. No GhostKeys command creates or recovers your OS password.
 
-## Version 2.5.1 changes
+## Windows
 
-Version 2.5.1 includes the fixes documented in [PARITY_FIXES_AND_TESTING.md](PARITY_FIXES_AND_TESTING.md). [Historical candidate evidence](CROSS_PLATFORM_VALIDATION.md) retains its original dates and scope; consult the 2.5.1 release records for final CI, signing and package verification. Physical-platform limits are explicit in the release notes.
+Install Python 3.11+ with its launcher and Git. Use PowerShell/CMD as your regular user to install and run GhostKeys. The Receiver uses native `SendInput`; no pyautogui/Tk dependency is required. It needs the interactive desktop session, and Windows UIPI prevents input into higher-integrity/elevated apps and secure desktops. Do not run everything as Administrator to bypass this. See [Microsoft SendInput/UIPI requirements](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-sendinput).
 
-### Installing version 2.5.1
+For an SSH destination, an administrator can install/start Microsoft's OpenSSH Server optional feature:
 
-Download the role-specific setup from [Downloads](DOWNLOADS.md), verify SHA256SUMS.txt, then use the click installer or documented terminal installation above. Desktop packages install their online dependencies; macOS setup PKGs are unsigned online bootstrap packages. Preserve the extracted source folder when required for future updates. `prepare_candidate.py` remains an optional developer snapshot tool, not the stable installer.
+```powershell
+Add-WindowsCapability -Online -Name OpenSSH.Server~~~~0.0.1.0
+Start-Service sshd
+Set-Service -Name sshd -StartupType Automatic
+```
+
+Verify the actual SSH port and allow it only on the intended trusted network. Use the Windows account SSH login and a properly secured key/password. This is separate from the Receiver token. Configuration is under the user's `%APPDATA%\ghostkeys-cli`; verify the directory ACL restricts access to the intended user, Administrators and SYSTEM. Receiver tokens must never be put in shared folders. Existing OS-account credentials are managed by Windows, not GhostKeys.
+
+## Linux (including Debian)
+
+The Sender works in a terminal without X11; clipboard commands need a desktop clipboard helper. The Receiver currently requires **X11**, the same user's desktop session, a valid DISPLAY/XAUTHORITY and `xdotool`. Wayland and an SSH-only machine without a display are not supported Receiver targets. `run --headless` means no command prompt; it does not remove desktop/input requirements.
+
+Debian/Ubuntu example prerequisites:
+
+```sh
+sudo apt update
+sudo apt install python3-venv python3-pip git openssh-server xdotool xclip
+```
+
+Use a Python version >=3.11 for `install.py`. Other distributions use their package manager equivalents. A Sender on Wayland can use `wl-clipboard` where pyperclip supports it. Run the Receiver from the target user's **X11 desktop terminal**, not as root or an SSH daemon/system service. `doctor` reports session/backend readiness. Never add blanket root input privileges to force Wayland support.
+
+## SSH and firewall setup
+
+The Receiver HTTP listener binds **127.0.0.1 only**. Do not expose its port to the LAN or internet. Remote senders reach it through the OS SSH service. Restrict SSH forwarding to the required account and `127.0.0.1:RECEIVER_PORT` using your OpenSSH policy (`AllowTcpForwarding local`, `PermitOpen 127.0.0.1:8765`, `GatewayPorts no` where appropriate). Inspect existing policy before editing it; do not enable unrestricted forwarding to troubleshoot. Firewall access is needed for SSH, not for the loopback Receiver HTTP port.
+
+Verify a new host key through a trusted channel. On Unix receivers, `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub -E sha256` prints one server fingerprint; use the fingerprint of the actual negotiated host key. The Sender either recognizes a pinned key or asks you to type the full SHA256 fingerprint. For automation supply the independently verified value with `--host-fingerprint`; there is no accept-any-host switch. Changed known keys fail closed.
+
+## Optional clipboard, protected secrets and QR images
+
+- Secrets are prompted with hidden input, supplied through a protected token file/environment, or saved with `configure --remember` using an approved OS keyring backend (Keychain, Windows vault, Secret Service/KWallet/libsecret). A locked/missing headless keyring fails explicitly; there is no plaintext fallback. Endpoints/aliases and timing are JSON metadata; they never contain passwords/tokens.
+- Token display, clipboard copy and pairing QR exports are deliberate secret disclosures. Share privately. A clipboard helper may require X11/Wayland access, and clipboard managers may retain copies.
+- QR export (terminal or PNG) is included. JSON pairing import is included. Optional PNG/image decoding needs `python -m pip install ".[qr-image]"` from a source checkout plus zbar where required (`brew install zbar` / Debian `libzbar0`; Windows wheel support varies). There is no CLI camera scanner. Manual configuration always works.
+- No GitHub token or user analytics enrollment is required. Interactive sessions make one best-effort background commit-update check. Set `GHOSTKEYS_NO_UPDATE_CHECK=1` to disable it. Offline/rate-limited checks do not interrupt typing. No text, credentials or usage telemetry is sent to Analytics.
