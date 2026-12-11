@@ -20,7 +20,7 @@
   "gif_compression": {
     "exact_decoded_pixel_comparison": "passed",
     "frame_timing_preserved": true,
-    "bytes_before": 12731758,
-    "bytes_after": 834287
+    "bytes_before": 843919,
+    "bytes_after": 841231
   }
 }
