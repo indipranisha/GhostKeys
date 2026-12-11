@@ -49,3 +49,11 @@ class InterruptedConnectTests(unittest.TestCase):
             with patch('ghostkeys_cli_sender.cli.Tunnel',return_value=tunnel),patch.object(session,'credentials',return_value=('', 't'*43)):
                 with self.assertRaises(KeyboardInterrupt):session.connect()
             tunnel.close.assert_called_once();self.assertIsNone(session.client)
+
+class AcknowledgedEditorTests(unittest.TestCase):
+    def test_editing_never_marks_changed_editor_text_as_already_sent(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            session=Session(Store('sender',tmp),quiet=True);session.editor.put('old');session.acknowledged=3
+            execute(session,parser().parse_args(['clear']),True);self.assertEqual(session.acknowledged,0)
+            session.acknowledged=3;execute(session,parser().parse_args(['undo']),True)
+            self.assertEqual(session.editor.text,'old');self.assertEqual(session.acknowledged,0)

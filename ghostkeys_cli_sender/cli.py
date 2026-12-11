@@ -250,6 +250,7 @@ def execute(s,args,interactive=False):
         else:
             if not 0<=args.start<=args.end<=len(s.editor.text):raise ValueError('Invalid selection offsets')
             s.editor.selection=(args.start,args.end)
+        if command not in ('select','select-all'):s.acknowledged=0
         print_json(text_counts(s.editor.text))
     elif command=='copy':clipboard_set(s.editor.selected());print('Copied selected text (or the whole editor).')
     elif command=='show':
