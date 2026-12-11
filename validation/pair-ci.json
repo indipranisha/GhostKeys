@@ -1,0 +1,22 @@
+{
+  "transport": "real loopback SSH with restricted forwarding",
+  "input_backend": "recording; no OS keystrokes",
+  "results": {
+    "wrong_host_key_rejected_before_password_auth": true,
+    "character_exact": {
+      "characters": 35,
+      "sha256": "2f64445a826ae96da50d86500be3a125c9a7ccbabe53ba88af6f07dc77e1f1b1",
+      "exact_match": true,
+      "local_port_automatic": true
+    },
+    "batch_humanise_pause_resume_exact": {
+      "characters": 174,
+      "sha256": "fe7bf5f6101c9f8b81f784430d59252b4571f6628550430d9a12be71947a9540",
+      "exact_match": true,
+      "batch_size": 128
+    },
+    "stop_cancels_without_replay": true,
+    "refused_forwarding_fails_closed": true
+  },
+  "cleanup_complete": true
+}

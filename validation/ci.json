@@ -1,0 +1,112 @@
+{
+  "checked_at": "2026-12-12T00:31:16.500694+05:30",
+  "runs": [
+    {
+      "role": "sender",
+      "run_id": 48851449780,
+      "source_commit": "b91fc453d3287c3c4f8bbe45776eb4d96e7546a3",
+      "url": "https://github.com/indipranisha/GhostKeys/actions/runs/48851449780",
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "name": "pair",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/indipranisha/GhostKeys/actions/runs/48851449780/job/150217690062"
+        },
+        {
+          "name": "test (macos-15-intel, 3.11)",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/indipranisha/GhostKeys/actions/runs/48851449780/job/150217690280"
+        },
+        {
+          "name": "test (windows-latest, 3.11)",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/indipranisha/GhostKeys/actions/runs/48851449780/job/150217690316"
+        },
+        {
+          "name": "test (windows-latest, 3.13)",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/indipranisha/GhostKeys/actions/runs/48851449780/job/150217690440"
+        },
+        {
+          "name": "test (macos-15-intel, 3.13)",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/indipranisha/GhostKeys/actions/runs/48851449780/job/150217690579"
+        },
+        {
+          "name": "test (ubuntu-latest, 3.11)",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/indipranisha/GhostKeys/actions/runs/48851449780/job/150217690619"
+        },
+        {
+          "name": "test (ubuntu-latest, 3.13)",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/indipranisha/GhostKeys/actions/runs/48851449780/job/150217690677"
+        }
+      ]
+    },
+    {
+      "role": "receiver",
+      "run_id": 48847719170,
+      "source_commit": "04fae260ad3fa6a0a5c50c908c3b9f2fc0618f7b",
+      "url": "https://github.com/indipranisha/GhostKeys/actions/runs/48847719170",
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "name": "x11",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/indipranisha/GhostKeys/actions/runs/48847719170/job/150204589895"
+        },
+        {
+          "name": "test (ubuntu-latest, 3.11)",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/indipranisha/GhostKeys/actions/runs/48847719170/job/150204590083"
+        },
+        {
+          "name": "test (macos-latest, 3.13)",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/indipranisha/GhostKeys/actions/runs/48847719170/job/150204590105"
+        },
+        {
+          "name": "test (windows-latest, 3.11)",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/indipranisha/GhostKeys/actions/runs/48847719170/job/150204590116"
+        },
+        {
+          "name": "test (macos-latest, 3.11)",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/indipranisha/GhostKeys/actions/runs/48847719170/job/150204590146"
+        },
+        {
+          "name": "test (windows-latest, 3.13)",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/indipranisha/GhostKeys/actions/runs/48847719170/job/150204590183"
+        },
+        {
+          "name": "test (ubuntu-latest, 3.13)",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/indipranisha/GhostKeys/actions/runs/48847719170/job/150204590381"
+        }
+      ]
+    }
+  ],
+  "scope": "Hosted runner unit/regression, package/dependency, installer dry-run, recording SSH pair and isolated Xvfb event checks. Not native Windows target text or physical Linux desktop certification.",
+  "infrastructure_note": "Initial Sender macOS ARM 3.11 job acquired no runner due to capacity; superseded run cancelled; final Sender Intel matrix passed without removing tests.",
+  "non_failing_warning": "Actions v4/v5 report Node 20 deprecation and run under hosted Node 24; all steps passed."
+}

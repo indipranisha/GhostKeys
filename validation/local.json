@@ -4,8 +4,8 @@
   "local_os": "macOS",
   "python": "3.13.18",
   "sender_unit_tests": {
-    "discovered": 32,
-    "passed": 32,
+    "discovered": 33,
+    "passed": 33,
     "skipped": 0
   },
   "receiver_unit_tests": {
@@ -20,5 +20,5 @@
   "interactive_pty_editor_and_receiver_controls": true,
   "installer_dry_run": true,
   "windows_linux_native_hardware": "not yet tested",
-  "cross_platform_ci": "configured; awaiting first branch push"
+  "cross_platform_ci": "See ci.json for separately measured hosted-runner results"
 }

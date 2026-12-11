@@ -1,12 +1,12 @@
 # CLI validation report
 
-Candidate: **2.5.1+cli.1**. Date: 11 December 2026. These new CLI branches are development builds, not a new stable release. Existing GUI release assets and ten GUI branches are unchanged.
+Candidate: **2.5.1+cli.1**. Local validation: 11 December 2026; CI/report update: 12 December 2026. These new CLI branches are development builds, not a new stable release. Existing GUI release assets and ten GUI branches are unchanged.
 
 ## Executed locally on macOS / Python 3.13.18
 
 | Check | Result and boundary |
 | --- | --- |
-| Sender unit/regression suite | 32 tests passed |
+| Sender unit/regression suite | 33 tests passed |
 | Receiver unit/regression suite | 43 discovered: 41 passed, 2 skipped because they require Windows/Linux |
 | Real SSH pair with recording backend | Exact 35-character Character send; exact 174-character Batch/Humanise send at size 128; pause/resume, Stop, refusal of wrong host identity before password auth, and restricted forwarding failure passed |
 | Native macOS typing | Actual Quartz events into a disposable native NSTextView: Character 42 characters exact; Batch 68 cumulative exact, including Unicode, repeated spaces and Return. Real restricted loopback SSH and token authentication; guarded to the target PID |
@@ -14,6 +14,8 @@ Candidate: **2.5.1+cli.1**. Date: 11 December 2026. These new CLI branches are d
 | Packaging | Both roles installed together in a fresh environment; pip check passed; universal wheel builds and a clean wheel-only import/offline-help smoke passed. OS/native dependencies are selected by package markers, not bundled as standalone executables |
 | Installer | Both installers' dry-run plans passed; Python syntax checked. No user-wide CLI install or SSH-service/permission change was performed |
 | Security regressions | Authenticated protocol owner/session enforcement, focus and disarm guards, no uncertain replay, token revocation/rotation atomicity, protected/nonsecret profile separation, endpoint-bound secrets, write-failure rollback, backend-error redaction, dirty-update refusal and safe offline checks passed |
+
+The Sender editor acknowledgement highlight was also fixed to reset after an edit, with a dedicated regression test.
 
 See [local checks](validation/local.json), [real SSH recording results](validation/pair.json) and [native Mac text hashes](validation/native-macos.json). The native Mac result remains applicable after subsequent CLI metadata/help/error-redaction refinements: input emission, focus binding and pacing logic were unchanged. No battery, CPU/RAM/long-soak or production network throughput claim follows from these short tests.
 
@@ -36,7 +38,18 @@ The default pair test uses real local SSH but a **recording input backend**, nev
 
 ## Cross-platform CI
 
-The CLI workflow covers Windows, Ubuntu Linux and macOS on Python 3.11 and 3.13, with wheel artifacts. Sender adds the real-SSH/recording pair test against `cli-receiver`. Receiver adds an isolated native X11/Xvfb input-event check. At this initial documentation snapshot these jobs are configured but not yet executed; verified run links/results will be appended after publishing the branches. Do not infer a pass from workflow configuration.
+The complete hosted matrices passed on 12 December 2026 (Asia/Kolkata):
+
+| Role | Tested source commit | Verified run | Result |
+| --- | --- | --- | --- |
+| Sender | `b91fc453d3287c3c4f8bbe45776eb4d96e7546a3` | [48851449780](https://github.com/indipranisha/GhostKeys/actions/runs/48851449780) | All 7 jobs passed: Windows, Ubuntu and Intel macOS × Python 3.11/3.13; real-SSH recording pair |
+| Receiver | `04fae260ad3fa6a0a5c50c908c3b9f2fc0618f7b` | [48847719170](https://github.com/indipranisha/GhostKeys/actions/runs/48847719170) | All 7 jobs passed: Windows, Ubuntu and ARM macOS × Python 3.11/3.13; native X11/Xvfb |
+
+Each matrix checks dependency installation/`pip check`, unit/regression tests, CLI launch, installer dry-run and wheel build. Platform-specific tests skip only on other operating systems. Receiver Windows ABI checks and Linux Wayland rejection passed on their respective native CI runners. The isolated Linux native input test received exact key-down/up events for `a`, Space, Return and Backspace; this is not a physical desktop/application-text certification.
+
+The first Sender Mac ARM 3.11 attempt could not acquire a runner; GitHub explicitly reported hosted ARM capacity constraints, with no code steps executed. A superseded queued run was cancelled, and the final matrix used the [supported Intel runner](https://docs.github.com/en/actions/reference/runners/github-hosted-runners); all tests were retained and passed. Non-failing Actions Node-runtime deprecation warnings remain; GitHub ran those actions under Node 24 successfully.
+
+See [CI job evidence](validation/ci.json), [CI recording pair](validation/pair-ci.json), [native Xvfb evidence](validation/native-linux-xvfb.json) and [verified wheel hashes](validation/packages.json). Both public Git branch packages installed successfully; the latest CI wheels also passed a clean import/version/bundled-help smoke. Wheels require their normal OS-selected dependencies and are not standalone executables. Final evidence/documentation commits change no tested runtime code, dependency configuration or workflow.
 
 ## Remaining limits
 
