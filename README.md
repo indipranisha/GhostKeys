@@ -4,7 +4,7 @@
 
 [Complete instruction set](INSTRUCTIONS.md) · [All ten OS/role guides](BUILD_GUIDE.md) · [Installation](HOW_TO_INSTALL.md) · [Usage](HOW_TO_USE.md) · [Known issues](KNOWN_ISSUES.md).
 
-Release build **2.5.0**. See [release changes and distribution limits](RELEASE_2.5.0.md) and the verification records attached to the release.
+Release build **2.5.1**. See [release changes and distribution limits](RELEASE_2.5.1.md) and the verification records attached to the release.
 
 ![GhostKeys — Input without boundaries. A sender and receiver exchange keyboard input over SSH.](ghostkeys-banner.png)
 
@@ -505,12 +505,12 @@ See the [UI/UX update candidate](UI_UX_UPDATE.md) for the revised controls, plat
 
 [Help and knowledgebase](docs/knowledgebase/README.md) · [Error codes](ERROR_CODES.md) · [Shortcuts](SHORTCUTS.md) · [Usage metrics](googleanaytics.md)
 
-Version 2.5.0 includes labeled sliders, batch size 2–128 (default 16), named connection profiles and offline help. Older receivers retain the 64-character negotiated cap. See the release verification records for current coverage and platform limits.
+Version 2.5.1 includes labeled sliders, batch size 2–128 (default 16), named connection profiles and offline help. Older receivers retain the 64-character negotiated cap. See the release verification records for current coverage and platform limits.
 
-## Version 2.5.0 changes
+## Version 2.5.1 changes
 
-Version 2.5.0 includes the fixes documented in [PARITY_FIXES_AND_TESTING.md](PARITY_FIXES_AND_TESTING.md). [Historical candidate evidence](CROSS_PLATFORM_VALIDATION.md) retains its original dates and scope; consult the 2.5.0 release records for final CI, signing and package verification. Physical-platform limits are explicit in the release notes.
+Version 2.5.1 includes the fixes documented in [PARITY_FIXES_AND_TESTING.md](PARITY_FIXES_AND_TESTING.md). [Historical candidate evidence](CROSS_PLATFORM_VALIDATION.md) retains its original dates and scope; consult the 2.5.1 release records for final CI, signing and package verification. Physical-platform limits are explicit in the release notes.
 
 ### iOS signing renewal — 10 December 2026
 
-The renewed development profiles expire on 17 December 2026. See [exact signing limits and dates](DEVELOPMENT_SIGNING.md) and [signed installation](SIGNED_INSTALL.md). The 2.5.0 development-signed IPAs retain these finite profile expiries; publishing does not extend their validity.
+The renewed development profiles expire on 17 December 2026. See [exact signing limits and dates](DEVELOPMENT_SIGNING.md) and [signed installation](SIGNED_INSTALL.md). The 2.5.1 development-signed IPAs retain these finite profile expiries; publishing does not extend their validity.

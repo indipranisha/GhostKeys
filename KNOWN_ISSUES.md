@@ -27,10 +27,10 @@ For the current role-specific walkthrough, use [the complete instructions](INSTR
 
 Host keyboard layout, autocorrect, smart punctuation and application formatting can transform text. Test repeated spaces/newlines in a plain editor. Secure desktops/login fields, firmware/UEFI and applications forbidding synthetic/custom keyboard input are outside the supported target surface. No USB HID mode is provided.
 
-The previous 2.3.1 CI/build evidence remains historical. The 2.5.0 validation report identifies freshly executed checks and reusable transport evidence. New UI and local controls do not imply fresh physical acceptance on every OS/device. [Test evidence](TEST_REPORT.md) · [feature matrix](FEATURE_MATRIX.md).
+The previous 2.3.1 CI/build evidence remains historical. The 2.5.1 validation report identifies freshly executed checks and reusable transport evidence. New UI and local controls do not imply fresh physical acceptance on every OS/device. [Test evidence](TEST_REPORT.md) · [feature matrix](FEATURE_MATRIX.md).
 
 ## iOS Sender
 
 Allow Local Network for LAN receivers, Camera for QR scanning if supported, and iOS paste access only when deliberately pasting. Enter and verify the complete receiver SSH host public key through a trusted channel. Secrets use This Device Only Keychain; keep the app foreground for sending.
 
-iOS development profiles expire. Both iOS core transport paths passed physical 2.3.0 testing; the new 2.5.0 UI/local controls still require fresh physical coverage. Do not describe the new UI as fully hardware-certified.
+iOS development profiles expire. Both iOS core transport paths passed physical 2.3.0 testing; the new 2.5.1 UI/local controls still require fresh physical coverage. Do not describe the new UI as fully hardware-certified.
