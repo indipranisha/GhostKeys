@@ -1,3 +1,13 @@
+# iOS Receiver test report
+
+**Current 2.5.1 status (11 December 2026): iOS Sender and Receiver are hardware-tested for the documented exact-text workflows.** See [the physical-device report](IOS_HARDWARE_VALIDATION_2.5.1.md) for test boundaries, evidence and remaining gaps.
+
+## Current physical-device result
+
+Both installed 2.5.1 roles passed their scoped exact-destination checks on the iPhone 16 Pro. The Receiver run also verified Batch pause/resume and disarmed rejection. [Read the full report and limitations](IOS_HARDWARE_VALIDATION_2.5.1.md).
+
+## Historical reports (original dates and scope)
+
 # iOS receiver transport test report
 
 Local Xcode 26.6 / iOS 26.5 SDK: Debug and Release simulator builds passed. Unsigned Release generic iOS device compilation also passed. The Release simulator app installed and launched on iPhone 17 Pro / iOS 26.5. No Apple code-signing identity or physical phone is available, so no installable physical-iPhone IPA was produced.

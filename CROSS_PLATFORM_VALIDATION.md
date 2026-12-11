@@ -1,5 +1,8 @@
 # Historical candidate validation preceding 2.5.0
 
+> Historical report. **Current 2.5.1 status (11 December 2026): iOS Sender and Receiver are hardware-tested for the documented exact-text workflows.** See [the physical-device report](IOS_HARDWARE_VALIDATION_2.5.1.md) for test boundaries, evidence and remaining gaps.
+
+
 This is the dated pre-release evidence snapshot, retained without relabeling its tests. The 2.5.0 release notes and attached CI/local/package verification supersede its publication HOLD status. Physical-device limitations remain explicit.
 
 # Cross-platform validation — unpublished candidate

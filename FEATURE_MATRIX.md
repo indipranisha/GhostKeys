@@ -1,5 +1,8 @@
 # Feature and platform matrix
 
+**Current 2.5.1 status (11 December 2026): iOS Sender and Receiver are hardware-tested for the documented exact-text workflows.** See [the physical-device report](IOS_HARDWARE_VALIDATION_2.5.1.md) for test boundaries, evidence and remaining gaps.
+
+
 Shared behavior uses the same protocol where supported; operating-system restrictions are explicit.
 
 | Capability | Windows | macOS | Linux | Android | iOS |

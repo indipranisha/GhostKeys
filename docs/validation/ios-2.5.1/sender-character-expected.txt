@@ -1,0 +1,4 @@
+GhostKeys iOS sender test.
+Two  spaces stay; three   spaces too.
+Numbers 0123456789, punctuation: !? ().
+Final line.
