@@ -2,7 +2,7 @@
 
 For the current role-specific walkthrough, use [the complete instructions](INSTRUCTIONS.md), including [troubleshooting](INSTRUCTIONS.md#connection-checks-and-troubleshooting), [platform limits](INSTRUCTIONS.md#limits-and-safe-use) and [unpublished candidate differences](INSTRUCTIONS.md#unpublished-candidate-differences).
 
-Version **2.5.0** · branch `sender-macos` · [release downloads](https://github.com/indipranisha/GhostKeys/releases/tag/v2.5.0)
+Version **2.5.1** · branch `sender-macos` · [release downloads](https://github.com/indipranisha/GhostKeys/releases/tag/v2.5.1)
 
 ## Requirements
 
@@ -10,7 +10,7 @@ macOS with Git and Python 3.11+ including Tk/venv. The installer can use an exis
 
 ## Click installation
 
-Download `GhostKeys-2.5.0-sender-macos-online-setup.pkg` from the [release](https://github.com/indipranisha/GhostKeys/releases/tag/v2.5.0), verify its checksum and open it. Open **GhostKeys Sender Setup** in Applications to run the online installer. Alternatively extract the `sender-macos` setup ZIP and open **Install GhostKeys Sender.command**. These online setup packages are unsigned; review macOS’s approval prompt for this known download. Do not disable Gatekeeper globally.
+Download `GhostKeys-2.5.1-sender-macos-online-setup.pkg` from the [release](https://github.com/indipranisha/GhostKeys/releases/tag/v2.5.1), verify its checksum and open it. Open **GhostKeys Sender Setup** in Applications to run the online installer. Alternatively extract the `sender-macos` setup ZIP and open **Install GhostKeys Sender.command**. These online setup packages are unsigned; review macOS’s approval prompt for this known download. Do not disable Gatekeeper globally.
 
 ## Terminal installation
 
@@ -38,4 +38,4 @@ This candidate remains unpublished pending cross-platform validation. Existing i
 
 ## Unpublished cross-platform candidate
 
-The local 10 December 2026 candidate includes the parity fixes documented in [PARITY_FIXES_AND_TESTING.md](PARITY_FIXES_AND_TESTING.md). Its version metadata remains 2.5.0; it is not the published 2.5.0 build. See [validation and remaining release gates](CROSS_PLATFORM_VALIDATION.md). No stable release is published until cross-platform acceptance is complete.
+The local 10 December 2026 candidate includes the parity fixes documented in [PARITY_FIXES_AND_TESTING.md](PARITY_FIXES_AND_TESTING.md). Its version metadata remains 2.5.1; it is not the published 2.5.1 build. See [validation and remaining release gates](CROSS_PLATFORM_VALIDATION.md). No stable release is published until cross-platform acceptance is complete.

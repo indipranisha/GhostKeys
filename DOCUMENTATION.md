@@ -4,9 +4,9 @@
 
 [Complete instruction set](INSTRUCTIONS.md) · [All ten OS/role guides](BUILD_GUIDE.md) · [Installation](HOW_TO_INSTALL.md) · [Usage](HOW_TO_USE.md) · [Known issues](KNOWN_ISSUES.md).
 
-Release build **2.5.0**. See [release changes and distribution limits](RELEASE_2.5.0.md) and the verification records attached to the release.
+Release build **2.5.1**. See [release changes and distribution limits](RELEASE_2.5.1.md) and the verification records attached to the release.
 
-The current installation and behavior contract is version **2.5.0**. Earlier release/test documents are historical evidence and do not override current instructions.
+The current installation and behavior contract is version **2.5.1**. Earlier release/test documents are historical evidence and do not override current instructions.
 
 ## Start here
 
@@ -18,7 +18,7 @@ The current installation and behavior contract is version **2.5.0**. Earlier rel
 - [FEATURE_MATRIX.md](FEATURE_MATRIX.md)
 - [UI_DESIGN_STANDARD.md](UI_DESIGN_STANDARD.md)
 - [TEST_REPORT.md](TEST_REPORT.md)
-- [RELEASE_2.5.0.md](RELEASE_2.5.0.md)
+- [RELEASE_2.5.1.md](RELEASE_2.5.1.md)
 - [LICENSE](LICENSE)
 - [NOTICE](NOTICE)
 - [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
@@ -50,8 +50,8 @@ The current installation and behavior contract is version **2.5.0**. Earlier rel
 
 [Candidate controls and connection profiles](CONTROLS_AND_PROFILES.md) · [Help knowledgebase](docs/knowledgebase/README.md) · [Error codes](ERROR_CODES.md) · [Keyboard shortcuts](SHORTCUTS.md) · [Metrics and privacy](googleanaytics.md).
 
-These controls are included in 2.5.0. Use this role’s download and installation instructions; review platform-specific permissions and verification limits before typing.
+These controls are included in 2.5.1. Use this role’s download and installation instructions; review platform-specific permissions and verification limits before typing.
 
-## Version 2.5.0 changes
+## Version 2.5.1 changes
 
-Version 2.5.0 includes the fixes documented in [PARITY_FIXES_AND_TESTING.md](PARITY_FIXES_AND_TESTING.md). [Historical candidate evidence](CROSS_PLATFORM_VALIDATION.md) retains its original dates and scope; consult the 2.5.0 release records for final CI, signing and package verification. Physical-platform limits are explicit in the release notes.
+Version 2.5.1 includes the fixes documented in [PARITY_FIXES_AND_TESTING.md](PARITY_FIXES_AND_TESTING.md). [Historical candidate evidence](CROSS_PLATFORM_VALIDATION.md) retains its original dates and scope; consult the 2.5.1 release records for final CI, signing and package verification. Physical-platform limits are explicit in the release notes.

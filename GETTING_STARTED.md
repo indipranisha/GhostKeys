@@ -7,4 +7,4 @@
 5. Run the [disposable-text acceptance checklist](INSTRUCTIONS.md#first-run-acceptance-checklist).
 6. Use [message-based troubleshooting](INSTRUCTIONS.md#connection-checks-and-troubleshooting) if anything fails.
 
-[Choose another build](BUILD_GUIDE.md). Published app version remains 2.5.0; candidate changes and the coordinated release remain pending cross-platform validation.
+[Choose another build](BUILD_GUIDE.md). Published app version remains 2.5.1; candidate changes and the coordinated release remain pending cross-platform validation.
