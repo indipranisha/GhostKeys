@@ -1,5 +1,5 @@
 """Profile drafts and command routing without active connections or real secrets."""
-import tempfile,tkinter as tk,unittest
+import tempfile,time,tkinter as tk,unittest
 from tkinter import ttk
 from unittest.mock import patch
 from app_support import bind_shortcuts,profile_dialog,ProfileStore
@@ -16,7 +16,13 @@ class ProfileDraftTests(unittest.TestCase):
   fields={k:tk.StringVar(value=v) for k,v in {'host':'192.0.2.3','username':'original','token':'old','password':'old'}.items()}
   active={k:v.get() for k,v in fields.items()}
   win=profile_dialog(self.root,'sender',fields,store=store);self.root.update()
-  combo=next(w for w in self.children(win) if isinstance(w,ttk.Combobox));combo.current(0);combo.event_generate('<<ComboboxSelected>>');self.root.update()
+  combo=next(w for w in self.children(win) if isinstance(w,ttk.Combobox))
+  # Native macOS mapping is asynchronous on shared CI desktops. Send a user event only after mapping.
+  deadline=time.monotonic()+10
+  while not combo.winfo_viewable() and time.monotonic()<deadline:
+   self.root.update();time.sleep(.01)
+  self.assertTrue(combo.winfo_viewable(),'Profile picker was not mapped')
+  combo.current(0);combo.event_generate('<<ComboboxSelected>>',when='tail');self.root.update()
   self.assertEqual(fields['username'].get(),'draft-user');self.assertEqual(fields['token'].get(),'fixture-token')
   self.assertEqual(active['username'],'original')
   win.event_generate('<Escape>');self.root.update()
