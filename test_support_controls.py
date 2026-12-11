@@ -12,6 +12,8 @@ class ProfileDraftTests(unittest.TestCase):
  def children(self,w):
   for c in w.winfo_children():yield c;yield from self.children(c)
  def test_choosing_profile_changes_draft_only_and_delete_uses_vault(self):
+  # A transient picker cannot map while its parent is withdrawn on native Tk.
+  self.root.deiconify();self.root.update()
   store=ProfileStore('sender',self.temp.name,Vault());key=store.save('Test',{'host':'192.0.2.4','username':'draft-user'},{'token':'fixture-token','password':'fixture-pass'})
   fields={k:tk.StringVar(value=v) for k,v in {'host':'192.0.2.3','username':'original','token':'old','password':'old'}.items()}
   active={k:v.get() for k,v in fields.items()}
