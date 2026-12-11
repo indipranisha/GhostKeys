@@ -2,7 +2,7 @@
 
 **Complete guide:** [installation, permissions, connection, usage and troubleshooting](INSTRUCTIONS.md) · [all ten builds](BUILD_GUIDE.md).
 
-Version **2.5.0** · branch `sender-windows` · [release downloads](https://github.com/indipranisha/GhostKeys/releases/tag/v2.5.0)
+Version **2.5.1** · branch `sender-windows` · [release downloads](https://github.com/indipranisha/GhostKeys/releases/tag/v2.5.1)
 
 ## Requirements
 
@@ -10,7 +10,7 @@ Windows 10/11 with a graphical session, Git, Python 3.11+ with Tcl/Tk/venv and I
 
 ## Click installation
 
-Download `GhostKeys-2.5.0-sender-windows-setup.zip` from the [release](https://github.com/indipranisha/GhostKeys/releases/tag/v2.5.0), verify SHA256SUMS.txt, extract it and double-click **Install GhostKeys Sender.cmd**. The bootstrap clones a fresh source cache, preserves older edited checkouts and requests elevation for setup. It creates Desktop/Start Menu shortcuts. It is a script/source installer, not a signed EXE/MSI or offline bundle.
+Download `GhostKeys-2.5.1-sender-windows-setup.zip` from the [release](https://github.com/indipranisha/GhostKeys/releases/tag/v2.5.1), verify SHA256SUMS.txt, extract it and double-click **Install GhostKeys Sender.cmd**. The bootstrap clones a fresh source cache, preserves older edited checkouts and requests elevation for setup. It creates Desktop/Start Menu shortcuts. It is a script/source installer, not a signed EXE/MSI or offline bundle.
 
 ## PowerShell installation
 
@@ -34,12 +34,12 @@ Back up settings and verify checksums before installing. In-place official updat
 
 [Candidate controls and connection profiles](CONTROLS_AND_PROFILES.md) · [Help knowledgebase](docs/knowledgebase/README.md) · [Error codes](ERROR_CODES.md) · [Keyboard shortcuts](SHORTCUTS.md) · [Metrics and privacy](googleanaytics.md).
 
-These controls are included in 2.5.0. Use this role’s download and installation instructions; review platform-specific permissions and verification limits before typing.
+These controls are included in 2.5.1. Use this role’s download and installation instructions; review platform-specific permissions and verification limits before typing.
 
-## Version 2.5.0 changes
+## Version 2.5.1 changes
 
-Version 2.5.0 includes the fixes documented in [PARITY_FIXES_AND_TESTING.md](PARITY_FIXES_AND_TESTING.md). [Historical candidate evidence](CROSS_PLATFORM_VALIDATION.md) retains its original dates and scope; consult the 2.5.0 release records for final CI, signing and package verification. Physical-platform limits are explicit in the release notes.
+Version 2.5.1 includes the fixes documented in [PARITY_FIXES_AND_TESTING.md](PARITY_FIXES_AND_TESTING.md). [Historical candidate evidence](CROSS_PLATFORM_VALIDATION.md) retains its original dates and scope; consult the 2.5.1 release records for final CI, signing and package verification. Physical-platform limits are explicit in the release notes.
 
-### Installing version 2.5.0
+### Installing version 2.5.1
 
 Download the role-specific setup from [Downloads](DOWNLOADS.md), verify SHA256SUMS.txt, then use the click installer or documented terminal installation above. Desktop packages install their online dependencies; macOS setup PKGs are unsigned online bootstrap packages. Preserve the extracted source folder when required for future updates. `prepare_candidate.py` remains an optional developer snapshot tool, not the stable installer.
