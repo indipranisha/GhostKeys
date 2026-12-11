@@ -1,0 +1,3 @@
+GhostKeys receiver check.
+Two  spaces stay.
+Café ✓.

@@ -1,5 +1,7 @@
 # GhostKeys 2.1.0 — receiver-linux validation
 
+**Current 2.5.1 status (11 December 2026): iOS Sender and Receiver are hardware-tested for the documented exact-text workflows.** See [the physical-device report](IOS_HARDWARE_VALIDATION_2.5.1.md) for test boundaries, evidence and remaining gaps.
+
 Release candidate checks on 5 December 2026 used Ubuntu X11 test environment, Python 3.11 and 3.13. The native role suite passed 72 tests, 6 skips; see [GitHub Actions run](https://github.com/indipranisha/GhostKeys/actions/runs/47516243681) for both matrix jobs, exact skips and artifacts. Syntax, dependency and installer script checks passed. The 3.13 job installed the receiver and verified its launcher. Physical typing into a separate Linux desktop was not exercised.
 
 Pinned Python application dependencies were scanned with pip-audit, with no known vulnerabilities reported at the time of the scan. A redacted gitleaks scan found no secrets in the candidate role tree. These scans cannot prove the absence of vulnerabilities or secrets.

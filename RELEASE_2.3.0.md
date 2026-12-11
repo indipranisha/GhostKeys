@@ -1,5 +1,7 @@
 # GhostKeys 2.3.0 — receiver-linux
 
+> Historical report. **Current 2.5.1 status (11 December 2026): iOS Sender and Receiver are hardware-tested for the documented exact-text workflows.** See [the physical-device report](IOS_HARDWARE_VALIDATION_2.5.1.md) for test boundaries, evidence and remaining gaps.
+
 ## Changes
 
 This release synchronizes all ten OS/role branches to 2.3.0. Humanised batch protocol v2 supports Character/Batch selection, 2–64 source-character batches, receiver-paced 1–800 WPM, retained Humanise settings, random pauses, corrected mistakes and acknowledged progress. Update both endpoints for v2; legacy Character operation remains available. See [BATCH_PROTOCOL.md](BATCH_PROTOCOL.md).
