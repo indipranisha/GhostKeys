@@ -1,5 +1,7 @@
 # GhostKeys 2.1.0 — receiver-windows validation
 
+**Current 2.5.1 status (11 December 2026): iOS Sender and Receiver are hardware-tested for the documented exact-text workflows.** See [the physical-device report](IOS_HARDWARE_VALIDATION_2.5.1.md) for test boundaries, evidence and remaining gaps.
+
 Native GitHub Windows runner checks on Python 3.11 and 3.13 passed. The final candidate [Actions run](https://github.com/indipranisha/GhostKeys/actions/runs/47540634032) passed the role suite (71 tests, 4 platform skips on Python 3.13), PowerShell script parsing, Python syntax, dependency consistency, and a click-wrapper role installation with a verified 2.1.0 launcher. The receiver suite also passed an isolated native Windows keyboard-input test covering repeated spaces, Return, Backspace and focused-window checks.
 
 Pinned application requirements were scanned with pip-audit, which reported no known vulnerabilities at the time of the scan. A redacted gitleaks scan found no secrets in the candidate tree. These scans do not prove zero risk.
