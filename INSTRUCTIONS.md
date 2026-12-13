@@ -1,8 +1,8 @@
 # GhostKeys Receiver on Windows — complete instructions
 
-Branch: `receiver-windows` · Published application: **2.5.1** · Guide updated **10 December 2026**.
+Branch: `receiver-windows` · Published application: **2.6.0** · Guide updated **10 December 2026**.
 
-[All ten builds](BUILD_GUIDE.md) · [Published downloads](https://github.com/indipranisha/GhostKeys/releases/tag/v2.5.1) · [Website](https://ghostkeys.prateekdubey.in) · [Wiki](https://github.com/indipranisha/GhostKeys/wiki)
+[All ten builds](BUILD_GUIDE.md) · [Published downloads](https://github.com/indipranisha/GhostKeys/releases/tag/v2.6.0) · [Website](https://ghostkeys.prateekdubey.in) · [Wiki](https://github.com/indipranisha/GhostKeys/wiki)
 
 This guide describes the published build first. Candidate-only differences are clearly separated at the end. No GitHub installation token is required. Never share SSH passwords, Receiver tokens, QR images or private signing keys in an issue.
 
@@ -25,7 +25,7 @@ Windows 10/11 desktop, Git and Python 3.11+ with Tcl/Tk/venv. Use `py -3 --versi
 
 ## Install and launch
 
-Use the [published 2.5.1 release](https://github.com/indipranisha/GhostKeys/releases/tag/v2.5.1), not an installer for another role. The matching asset is `GhostKeys-2.5.1-receiver-windows-setup.zip`. Download `SHA256SUMS.txt` from the same release and compare the exact filename's SHA-256. On Mac/Linux use `shasum -a 256 FILE` or `sha256sum FILE`; on Windows use `Get-FileHash .\FILE -Algorithm SHA256`. A source ZIP, simulator ZIP, unsigned APK and signed device package are different things.
+Use the [published 2.6.0 release](https://github.com/indipranisha/GhostKeys/releases/tag/v2.6.0), not an installer for another role. The matching asset is `GhostKeys-2.6.0-receiver-windows-setup.zip`. Download `SHA256SUMS.txt` from the same release and compare the exact filename's SHA-256. On Mac/Linux use `shasum -a 256 FILE` or `sha256sum FILE`; on Windows use `Get-FileHash .\FILE -Algorithm SHA256`. A source ZIP, simulator ZIP, unsigned APK and signed device package are different things.
 
 ### Click installation
 
@@ -131,7 +131,7 @@ Use the detailed error codes and plain messages in the Help/error guide; older p
 - Start with a disposable multiline sample containing repeated spaces; compare it exactly before sending important text. Do not use Return-delimited content in a shell/command prompt unless you intend those commands to execute.
 - WPM uses five characters per word. Pauses, corrections, receiver work and network conditions add overhead. Displayed acknowledged-text rates are not SSH network-byte throughput or a guaranteed benchmark.
 - Stop/Disarm cooperate with in-flight work. After a disconnect or uncertain acknowledgement, inspect the destination rather than resending automatically. Keep applications open and mobile devices foreground/unlocked as their platform requires.
-- Optional app metrics are off by default and are separate from website analytics. Metrics, Help and named profile controls are included in 2.5.1, with event coverage documented per platform. No GitHub installation token is required.
+- Optional app metrics are off by default and are separate from website analytics. Metrics, Help and named profile controls are included in 2.6.0, with event coverage documented per platform. No GitHub installation token is required.
 
 ## First-run acceptance checklist
 
@@ -146,21 +146,21 @@ Use the detailed error codes and plain messages in the Help/error guide; older p
 
 This is a user checklist, not a claim that every physical OS/device combination has been certified. Consult the release verification records for executed native CI, physical checks, skips and distribution limits.
 
-## Version 2.5.1 changes and verification limits
+## Version 2.6.0 changes and verification limits
 
-Version 2.5.1 includes the coordinated candidate changes. Its batch range is **2–128, default 16**; older humanised receivers negotiate the older 64-character cap. Named connection profiles, expanded Help/shortcuts/diagnostics, labeled preference switches, optional metrics and additional UI/installer fixes are included in 2.5.1. Do not expect an About update check to install unpublished changes with unchanged version metadata.
+Version 2.6.0 includes the coordinated candidate changes. Its batch range is **2–128, default 16**; older humanised receivers negotiate the older 64-character cap. Named connection profiles, expanded Help/shortcuts/diagnostics, labeled preference switches, optional metrics and additional UI/installer fixes are included in 2.6.0. Do not expect an About update check to install unpublished changes with unchanged version metadata.
 
-Preview/debug Android apps are separate test packages. The official 2.5.1 APKs use the original production certificate; locally built unsigned APKs must be signed before installation. iOS development IPAs have their own verified expiry; publishing does not extend their validity. The 2.5.1 release records specify executed checks, package signatures and remaining physical-platform limits.
+Preview/debug Android apps are separate test packages. The official 2.6.0 APKs use the original production certificate; locally built unsigned APKs must be signed before installation. iOS development IPAs have their own verified expiry; publishing does not extend their validity. The 2.6.0 release records specify executed checks, package signatures and remaining physical-platform limits.
 
 ## iOS hardware-validation coverage
 
-Both installed iOS 2.5.1 apps are **hardware-tested within the following scope** on one iPhone 16 Pro reporting iOS 27.2.1:
+Both installed iOS 2.6.0 apps are **hardware-tested within the following scope** on one iPhone 16 Pro reporting iOS 27.2.1:
 
 | Role | Exact received text | Tested path |
 | --- | --- | --- |
 | iOS Sender | Character: 116 characters; Batch size 128: 153 characters | Installed Sender GUI → pinned Mac SSH over the USB developer IP network → installed Mac Receiver → native macOS text field |
 | iOS Receiver | Character: 51 characters; Batch size 8: 27 additional / 78 cumulative | Installed Mac Sender engine → temporary restricted SSH fixture and relay → Wi-Fi HTTPS → actual iPhone keyboard preview |
 
-Receiver Batch pause/resume, mistake correction, random pauses and disarmed rejection passed. Expected/received text, byte counts and hashes are in [the validation report](IOS_HARDWARE_VALIDATION_2.5.1.md). Temporary certificate trust, credentials, services and test helpers were removed, and the original Sender preferences restored.
+Receiver Batch pause/resume, mistake correction, random pauses and disarmed rejection passed. Expected/received text, byte counts and hashes are in [the validation report](IOS_HARDWARE_VALIDATION_2.6.0.md). Temporary certificate trust, credentials, services and test helpers were removed, and the original Sender preferences restored.
 
 This is not certification of all controls, third-party target apps, iPhone/iPad models or iOS versions. Physical QR-camera capture, accessibility/font scaling, long background/reconnect/soak testing, resource/battery profiling and update/rollback acceptance were not covered. Active Stop and stale-session replay rejection were not newly exercised in this run; the Mac Sender GUI Start button was not used for the Receiver direction. There was no new Cloudflare benchmark. Development IPAs remain registered-device, expiring builds; the Receiver still requires a trusted HTTPS relay, its selected custom keyboard and Full Access. The USB developer IP path was network transport, not USB HID. Other platforms' test status is unchanged.
