@@ -2,7 +2,7 @@
   "base_branch": "receiver-macos",
   "base_commit": "96fa28a771c254e3b26573bc4922831940163e69",
   "cli_status": "development",
-  "runtime_version": "2.5.1+cli.1",
+  "runtime_version": "2.6.0",
   "reused": [
     "common.py",
     "network.py",

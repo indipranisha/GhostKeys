@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ghostkeys-cli-receiver"
-version = "2.5.1+cli.1"
+version = "2.6.0"
 description = "GhostKeys cross-platform command-line receiver"
 readme = "README.md"
 requires-python = ">=3.11"

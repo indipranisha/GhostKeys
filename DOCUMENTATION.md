@@ -11,3 +11,5 @@
 - [Security policy](SECURITY.md)
 - [Contributing](CONTRIBUTING.md)
 - [Apache 2.0 license](LICENSE)
+
+[2.6.0 release notes](RELEASE_2.6.0.md) · [Coordinated build directory](https://github.com/indipranisha/GhostKeys/blob/sender-linux/BUILD_GUIDE.md)
