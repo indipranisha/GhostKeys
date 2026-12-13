@@ -56,3 +56,5 @@ A Sender works in a terminal on all three OSes. A Receiver needs an interactive 
 [Tested results](TEST_REPORT.md) distinguish local native Mac typing, real SSH with a recording backend, cross-platform CI and remaining native/hardware gaps. [Known issues](KNOWN_ISSUES.md) retain these restrictions explicitly. The GUI applications retain their existing functionality. Website deployment and local application installation are separate operations.
 
 Created with ❤️ by [Prateek Dubey](http://prateekdubey.in). Apache-2.0; see LICENSE and NOTICE.
+
+[2.6.0 downloads and checksums](https://github.com/indipranisha/GhostKeys/releases/tag/v2.6.0) · [2.6.0 changes](RELEASE_2.6.0.md)
