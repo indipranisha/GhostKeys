@@ -1,0 +1,39 @@
+{
+  "version": "2.6.0",
+  "date": "2026-12-13",
+  "local_tests_and_builds": {
+    "cli-sender-tests": {
+      "returncode": 0,
+      "seconds": 41.244
+    },
+    "cli-sender-wheel": {
+      "returncode": 0,
+      "seconds": 0.999
+    },
+    "cli-sender-installer": {
+      "returncode": 0,
+      "seconds": 0.032
+    },
+    "cli-receiver-tests": {
+      "returncode": 0,
+      "seconds": 49.977
+    },
+    "cli-receiver-wheel": {
+      "returncode": 0,
+      "seconds": 1.069
+    },
+    "cli-receiver-installer": {
+      "returncode": 0,
+      "seconds": 0.035
+    },
+    "cli-pair": {
+      "returncode": 0
+    },
+    "dependency-audit": {
+      "returncode": 0
+    }
+  },
+  "current_ci_run": "https://github.com/indipranisha/GhostKeys/actions/runs/49090062145",
+  "native_exact_text": "Earlier macOS result reused: emission, focus and pacing source unchanged; not a fresh 2.6.0 physical run",
+  "windows_physical_linux_text": "not verified"
+}

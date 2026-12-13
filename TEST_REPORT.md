@@ -1,3 +1,13 @@
+# CLI validation report — 2.6.0
+
+13 December 2026. Local Sender suite: **33 passed**. Local Receiver suite: **43 discovered, 41 passed, 2 OS-specific skips**. Both wheels built; installer dry-run and combined fresh-environment dependency installation passed. The real restricted-SSH/recording test preserved 35 Character and 174 Batch/Humanise characters exactly, exercised pause/resume and Stop, rejected the wrong host key before password authentication, and failed closed on refused forwarding. The recording fixture emits no native keys.
+
+The complete local environment dependency audit reported no known vulnerabilities. This is a point-in-time advisory check, not proof that all vulnerabilities are absent. Current hosted verification: [run 49090062145](https://github.com/indipranisha/GhostKeys/actions/runs/49090062145). Final conclusions, exact source commits and hashes are in the coordinated release's CI_VERIFICATION.json and EXECUTION_REPORT.md. Native Windows application text and physical Linux desktop behavior remain unverified; Linux Receiver requires X11.
+
+The earlier macOS native exact-output and Xvfb key-event results below remain applicable to the unchanged emission/focus/pacing logic. They were **not re-executed as physical tests of 2.6.0**. No new long-soak, resource, external-network or Cloudflare benchmark is claimed. CLI settings are isolated from GUI settings.
+
+## Historical CLI candidate evidence (retained with original version and dates)
+
 # CLI validation report
 
 Candidate: **2.5.1+cli.1**. Local validation: 11 December 2026; CI/report update: 12 December 2026. These new CLI branches are development builds, not a new stable release. Existing GUI release assets and ten GUI branches are unchanged.

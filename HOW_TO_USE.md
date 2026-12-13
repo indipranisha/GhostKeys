@@ -25,7 +25,7 @@ For all commands, profile management, one-shot stdin operation, rates, QR export
 
 Use `profiles forget ALIAS` to remove the saved secrets for that Sender profile, then `configure --remember` to supply replacements privately. Do not put passwords or tokens into command arguments or Git. Changing the destination requires credentials for the new endpoint; old secrets are never reused across destinations.
 
-For an installation made with a Git URL rather than `install.py`, reinstall the branch to obtain newer commits even while the CLI candidate version remains unchanged. Run the appropriate command inside the environment where the role was installed:
+For an installation made with a Git URL rather than `install.py`, reinstall the branch to obtain newer commits even while the package version remains unchanged. Run the appropriate command inside the environment where the role was installed:
 
 ```sh
 python -m pip install --upgrade --force-reinstall "git+https://github.com/indipranisha/GhostKeys.git@cli-sender"
