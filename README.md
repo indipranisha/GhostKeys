@@ -2,7 +2,7 @@
 
 **Sent text remotely. Effortlessly!**
 
-Python-based, terminal-first sender for Windows, macOS and Linux. This branch contains only the CLI sender and its required modules; no Tk GUI, tray app, Android/iOS project or embedded SSH server. It reuses the GhostKeys 2.5.1 protocol and native backends. Candidate version **2.5.1+cli.1** is new CLI development work, not a new stable release or an all-platform hardware certification. Existing GUI branches remain unchanged.
+Python-based, terminal-first sender for Windows, macOS and Linux. This branch contains only the CLI sender and its required modules; no Tk GUI, tray app, Android/iOS project or embedded SSH server. It uses the existing compatible GhostKeys protocol and native input backends. Version **2.6.0** adds these CLI applications to the coordinated GhostKeys release. Platform limitations and validation scope are documented; this is not an all-platform hardware certification.
 
 [CLI Sender](https://github.com/indipranisha/GhostKeys/tree/cli-sender) · [CLI Receiver](https://github.com/indipranisha/GhostKeys/tree/cli-receiver) · [Documentation index](DOCUMENTATION.md) · [Project website](https://ghostkeys.prateekdubey.in/)
 
@@ -53,6 +53,6 @@ Some capabilities above apply to the other CLI role; see [the command reference]
 
 A Sender works in a terminal on all three OSes. A Receiver needs an interactive input session: macOS Accessibility, Windows compatible privilege/desktop, or **Linux X11**. Wayland Receiver, secure login/UEFI surfaces and Bluetooth/USB HID are not supported. Do not interpret a configuration ceiling or CI pass as a guarantee of actual throughput or every target application.
 
-[Tested results](TEST_REPORT.md) distinguish local native Mac typing, real SSH with a recording backend, cross-platform CI and remaining native/hardware gaps. [Known issues](KNOWN_ISSUES.md) retain these restrictions explicitly. No existing GUI stable release, website deployment or app installation was replaced.
+[Tested results](TEST_REPORT.md) distinguish local native Mac typing, real SSH with a recording backend, cross-platform CI and remaining native/hardware gaps. [Known issues](KNOWN_ISSUES.md) retain these restrictions explicitly. The GUI applications retain their existing functionality. Website deployment and local application installation are separate operations.
 
 Created with ❤️ by [Prateek Dubey](http://prateekdubey.in). Apache-2.0; see LICENSE and NOTICE.

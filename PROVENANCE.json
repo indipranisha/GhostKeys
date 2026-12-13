@@ -2,7 +2,7 @@
   "base_branch": "sender-macos",
   "base_commit": "330077478bf255536ef8899e1076d0f346755494",
   "cli_status": "development",
-  "runtime_version": "2.5.1+cli.1",
+  "runtime_version": "2.6.0",
   "reused": [
     "common.py",
     "network.py",
